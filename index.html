@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroTycoon Web3 | إمبراطورية الإلكترونيات</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 onclick="openAdmin()">🏭 ElectroTycoon Web3 | إمبراطورية الإلكترونيات</h1>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="mktBadge" class="badge">📈 السوق: 1.00x</span>
+        <button id="connBtn" class="btn-green" onclick="connectWallet()">🔗 ربط محفظة Web3</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>💰 الرصيد</span><b id="vEcash" style="color:#facc15">3,000 eCash</b></div>
+      <div class="stat"><span>🔌 الرقائق</span><b id="vChips">25</b></div>
+      <div class="stat"><span>📱 الهواتف</span><b id="vPhones">6</b></div>
+      <div class="stat"><span>💻 الحواسيب</span><b id="vLaptops">2</b></div>
+      <div class="stat"><span>📺 الشاشات</span><b id="vTvs">1</b></div>
+      <div class="stat"><span>🏢 المنشآت</span><b id="vLvl" style="color:#34d399">م1 / 1 محل</b></div>
+    </div>
+    <canvas id="gameCanvas" width="860" height="140"></canvas>
+    <div class="actions">
+      <button class="btn-blue" onclick="buyChips()"><span>🔌 شراء 15 رقاقة خام</span><span>-200 eCash</span></button>
+      <button class="btn-amber" onclick="mfg('phone')"><span>📱 تصنيع 5 هواتف</span><span id="cPhone">-100 eCash</span></button>
+      <button class="btn-green" onclick="sell('phone')"><span>🏪 بيع 5 هواتف</span><span id="rPhone">+550 eCash</span></button>
+      <button class="btn-blue" onclick="importContainer()"><span>🚢 استيراد حاوية</span><span>-1,200 eCash</span></button>
+      <button class="btn-amber" onclick="mfg('laptop')"><span>💻 تصنيع 2 حاسوب</span><span id="cLap">-250 eCash</span></button>
+      <button class="btn-green" onclick="sell('laptop')"><span>🏪 بيع 2 حاسوب</span><span id="rLap">+850 eCash</span></button>
+      <button class="btn-purple" onclick="upgrade()"><span>⬆️ ترقية وفتح محل</span><span id="cUpg">-600 eCash</span></button>
+      <button class="btn-amber" onclick="mfg('tv')"><span>📺 تصنيع 2 شاشة</span><span id="cTv">-180 eCash</span></button>
+      <button class="btn-purple" onclick="exportOrder()"><span>🌍 عقد تصدير دولي</span><span id="rExp">+2,400 eCash</span></button>
+    </div>
+    <div class="web3-box">
+      <div>
+        <div style="font-size:13px;color:#facc15;font-weight:bold">💎 السحب المتاح: <span id="vUsdt">3.00 USDT</span></div>
+        <div id="feeNote" style="font-size:11px;color:#94a3b8">1,000 eCash = 1 USDT | عمولة المنصة 5%</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select id="netSelect" onchange="switchNetwork()">
+          <option value="0x38">BNB Chain (BEP20)</option>
+          <option value="0x89">Polygon (PoS)</option>
+          <option value="0x61">BNB Testnet</option>
+        </select>
+        <input type="number" id="depAmt" value="5" min="1" style="width:70px;text-align:center" />
+        <button class="btn-blue" onclick="depositUSDT()">📥 إيداع USDT</button>
+        <button class="btn-green" onclick="withdrawUSDT()">📤 سحب USDT</button>
+        <button class="btn-dark" onclick="resetGame()">🔄</button>
+      </div>
+    </div>
+    <div id="logBox" class="log">✅ أهلاً بك! اضغط على "ربط محفظة Web3" للبدء.</div>
+    <div id="adminPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;color:#f59e0b">👑 لوحة تحكم المدير السرية</h3>
+        <button class="btn-red" onclick="document.getElementById('adminPanel').style.display='none'">إغلاق</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+        <label>العمولة (%): <input type="number" id="admFee" value="5" style="width:60px"></label>
+        <label>المضاعف: <input type="number" id="admMult" value="1.0" step="0.1" style="width:70px"></label>
+        <label>السحب: <select id="admWit"><option value="true">مفتوح</option><option value="false">مغلق</option></select></label>
+        <button class="btn-green" onclick="applyLocalAdmin()">💾 تطبيق</button>
+      </div>
+      <table><thead><tr><th>التاريخ</th><th>النوع</th><th>المحفظة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="txTableBody"></tbody></table>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
