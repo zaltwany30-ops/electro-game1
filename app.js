@@ -1,9 +1,8 @@
 const CONFIG = {
   ADMIN_PASS: "Admin2026",
   TREASURY_ADDRESS: "0x3d7116458C367660EC45B8Cd34A4b2AA384176E8",
-  // اختياري: ضع توكن بوت تيليجرام ورقم حسابك لتصلك إشعارات السحب والإيداع فوراً على هاتفك
-  TG_BOT_TOKEN: "", 
-  TG_CHAT_ID: "",   
+  TG_BOT_TOKEN: "",
+  TG_CHAT_ID: "",
   NETWORKS: {
     "0x38": { usdt: "0x55d398326f99059fF775485246999027B3197955", decimals: 18 },
     "0x89": { usdt: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
@@ -12,10 +11,12 @@ const CONFIG = {
 };
 
 let detectedProvider = window.ethereum || null;
-window.addEventListener("eip6963:announceProvider", (e) => { if (e.detail && e.detail.provider) detectedProvider = e.detail.provider; });
+window.addEventListener("eip6963:announceProvider", (e) => {
+  if (e.detail && e.detail.provider) detectedProvider = e.detail.provider;
+});
 window.dispatchEvent(new Event("eip6963:requestProvider"));
 
-const saved = JSON.parse(localStorage.getItem("ET_PRO_V4") || "null");
+const saved = JSON.parse(localStorage.getItem("ET_PRO_V5") || "null");
 const s = saved || {
   ecash: 3000, realEcash: 0, chips: 25, phones: 6, laptops: 2, tvs: 1, acc: 5,
   lvl: 1, shops: 1, decorBonus: 0, ownedDecors: [],
@@ -35,14 +36,16 @@ const log = (msg, err = false) => {
 function switchTab(tabId, btn) {
   document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
   document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
-  $("tab-" + tabId).classList.add("active");
-  btn.classList.add("active");
+  const target = $("tab-" + tabId);
+  if (target) target.classList.add("active");
+  if (btn) btn.classList.add("active");
 }
 
 async function notifyAdmin(text) {
   if (!CONFIG.TG_BOT_TOKEN || !CONFIG.TG_CHAT_ID) return;
   fetch(`https://telegram.org{CONFIG.TG_BOT_TOKEN}/sendMessage`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: CONFIG.TG_CHAT_ID, text })
   }).catch(() => {});
 }
@@ -62,16 +65,20 @@ function applyLocalAdmin() {
   s.mult = parseFloat($("admMult").value) || 1.0;
   s.witOpen = $("admWit").value === "true";
   $("feeNote").textContent = `عمولة الشبكة والمنصة: ${s.fee}%`;
-  updateUI(); alert("✅ تم تحديث إعدادات اللعبة!");
+  updateUI();
+  alert("✅ تم تحديث إعدادات اللعبة!");
 }
 
 function renderTxTable() {
-  const tb = $("txTableBody"); tb.textContent = "";
+  const tb = $("txTableBody");
+  tb.textContent = "";
   s.txs.forEach(tx => {
     const tr = document.createElement("tr");
     const w = tx.wallet ? tx.wallet.slice(0, 6) + "..." + tx.wallet.slice(-4) : "Guest";
     [tx.date, tx.type, w, tx.amt + " USDT", tx.status].forEach(t => {
-      const td = document.createElement("td"); td.textContent = t; tr.appendChild(td);
+      const td = document.createElement("td");
+      td.textContent = t;
+      tr.appendChild(td);
     });
     tb.appendChild(tr);
   });
@@ -82,8 +89,11 @@ const updateUI = () => {
   $("vEcash").textContent = Math.round(s.ecash).toLocaleString() + " eCash";
   $("vRealUsdt").textContent = (s.realEcash / 1000).toFixed(2) + " USDT";
   $("wEligible").textContent = (s.realEcash / 1000).toFixed(2) + " USDT";
-  $("vChips").textContent = s.chips; $("vPhones").textContent = s.phones;
-  $("vLaptops").textContent = s.laptops; $("vTvs").textContent = s.tvs; $("vAcc").textContent = s.acc;
+  $("vChips").textContent = s.chips;
+  $("vPhones").textContent = s.phones;
+  $("vLaptops").textContent = s.laptops;
+  $("vTvs").textContent = s.tvs;
+  $("vAcc").textContent = s.acc;
   $("vDecor").textContent = `+${Math.round(s.decorBonus * 100)}% ربح`;
   $("vLvl").textContent = `م${s.lvl} / ${s.shops} محل`;
 
@@ -98,13 +108,14 @@ const updateUI = () => {
   $("rAcc").textContent = `+${Math.round(450 * totalMult)}`;
   $("rExp").textContent = `+${Math.round(2400 * totalMult)}`;
 
-  [1, 2, 3].forEach(id => {
+  const decorIds =;
+  decorIds.forEach(id => {
     if (s.ownedDecors.includes(id)) {
       $("dec" + id).textContent = "✅ مُركّب في محالك";
       $("dec" + id).disabled = true;
     }
   });
-  localStorage.setItem("ET_PRO_V4", JSON.stringify(s));
+  localStorage.setItem("ET_PRO_V5", JSON.stringify(s));
 };
 
 setInterval(() => {
@@ -113,21 +124,37 @@ setInterval(() => {
   updateUI();
 }, 10000);
 
-// محرك الرسومات Canvas
 const ctx = $("gameCanvas").getContext("2d");
 const spawnTruck = (fx, tx, col, lbl) => trucks.push({ x: fx, y: 100, tx, col, lbl });
+
 function drawLoop() {
   ctx.clearRect(0, 0, 860, 135);
-  ctx.fillStyle = "#1e293b"; ctx.fillRect(50, 96, 760, 16);
-  [{ x: 125, c: "#0284c7", t: "🚢 الميناء" }, { x: 430, c: "#d97706", t: `🏭 المصنع (م${s.lvl})` }, { x: 735, c: "#059669", t: `🏪 المحال (${s.shops})` }].forEach(n => {
-    ctx.fillStyle = n.c + "33"; ctx.strokeStyle = n.c; ctx.lineWidth = 2;
-    ctx.fillRect(n.x - 85, 12, 170, 68); ctx.strokeRect(n.x - 85, 12, 170, 68);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(n.t, n.x, 50);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(50, 96, 760, 16);
+  const nodes = [
+    { x: 125, c: "#0284c7", t: "🚢 الميناء" },
+    { x: 430, c: "#d97706", t: `🏭 المصنع (م${s.lvl})` },
+    { x: 735, c: "#059669", t: `🏪 المحال (${s.shops})` }
+  ];
+  nodes.forEach(n => {
+    ctx.fillStyle = n.c + "33";
+    ctx.strokeStyle = n.c;
+    ctx.lineWidth = 2;
+    ctx.fillRect(n.x - 85, 12, 170, 68);
+    ctx.strokeRect(n.x - 85, 12, 170, 68);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(n.t, n.x, 50);
   });
   for (let i = trucks.length - 1; i >= 0; i--) {
-    const t = trucks[i]; t.x += t.tx > t.x ? 5 : -5;
-    ctx.fillStyle = t.col; ctx.fillRect(t.x - 16, t.y - 4, 32, 13);
-    ctx.fillStyle = "#fff"; ctx.font = "11px sans-serif"; ctx.fillText(t.lbl, t.x, t.y - 9);
+    const t = trucks[i];
+    t.x += t.tx > t.x ? 5 : -5;
+    ctx.fillStyle = t.col;
+    ctx.fillRect(t.x - 16, t.y - 4, 32, 13);
+    ctx.fillStyle = "#fff";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(t.lbl, t.x, t.y - 9);
     if (Math.abs(t.x - t.tx) < 6) trucks.splice(i, 1);
   }
   requestAnimationFrame(drawLoop);
@@ -146,45 +173,104 @@ function earn(amt, isRealProfit = false) {
   if (isRealProfit) s.realEcash += amt;
 }
 
-function buyChips() { if (!spend(200)) return log("⚠️ رصيد غير كافٍ!", true); s.chips += 15; spawnTruck(125, 430, "#38bdf8", "🔌 رقائق"); updateUI(); log("🔌 تم شراء 15 رقاقة."); }
-function buyAcc() { if (!spend(300)) return log("⚠️ رصيد غير كافٍ!", true); s.acc += 10; spawnTruck(125, 735, "#38bdf8", "🎧 إكسسوارات"); updateUI(); log("🎧 تم استيراد 10 أطقم إكسسوارات لمحالك."); }
+function buyChips() {
+  if (!spend(200)) return log("⚠️ رصيد غير كافٍ!", true);
+  s.chips += 15;
+  spawnTruck(125, 430, "#38bdf8", "🔌 رقائق");
+  updateUI();
+  log("🔌 تم شراء 15 رقاقة.");
+}
+
+function buyAcc() {
+  if (!spend(300)) return log("⚠️ رصيد غير كافٍ!", true);
+  s.acc += 10;
+  spawnTruck(125, 735, "#38bdf8", "🎧 إكسسوارات");
+  updateUI();
+  log("🎧 تم استيراد 10 أطقم إكسسوارات لمحالك.");
+}
+
 function sellAcc() {
   if (s.acc < 5) return log("⚠️ المخزون أقل من 5 إكسسوارات!", true);
   const r = Math.round(450 * s.mkt * s.mult * (1 + s.decorBonus));
-  s.acc -= 5; earn(r, s.realEcash > 0); spawnTruck(735, 830, "#10b981", "+" + r); updateUI(); log(`🎧 تم بيع 5 إكسسوارات بعائد +${r} eCash!`);
+  s.acc -= 5;
+  earn(r, s.realEcash > 0);
+  spawnTruck(735, 830, "#10b981", "+" + r);
+  updateUI();
+  log(`🎧 تم بيع 5 إكسسوارات بعائد +${r} eCash!`);
 }
 
 function buyDecor(id, cost, bonus) {
   if (s.ownedDecors.includes(id)) return;
   if (!spend(cost)) return log(`⚠️ تحتاج ${cost} eCash لشراء هذه الزينة!`, true);
-  s.ownedDecors.push(id); s.decorBonus += bonus; updateUI();
+  s.ownedDecors.push(id);
+  s.decorBonus += bonus;
+  updateUI();
   log(`✨ مبروك! تم تركيب الزينة وارتفعت أرباح مبيعاتك الدائمة بنسبة +${Math.round(bonus * 100)}%!`);
 }
 
 function mfg(t) {
   const d = Math.pow(0.95, s.lvl - 1);
-  if (t === "phone") { const c = Math.round(100 * d); if (s.chips < 3 || !spend(c)) return log("⚠️ موارد غير كافية!", true); s.chips -= 3; s.phones += 5; spawnTruck(430, 735, "#f59e0b", "📱 هواتف"); }
-  if (t === "laptop") { const c = Math.round(250 * d); if (s.chips < 4 || !spend(c)) return log("⚠️ موارد غير كافية!", true); s.chips -= 4; s.laptops += 2; spawnTruck(430, 735, "#d97706", "💻 حواسيب"); }
-  if (t === "tv") { const c = Math.round(180 * d); if (s.chips < 3 || !spend(c)) return log("⚠️ موارد غير كافية!", true); s.chips -= 3; s.tvs += 2; spawnTruck(430, 735, "#b45309", "📺 شاشات"); }
-  updateUI(); log("✅ تم التصنيع بنجاح!");
+  if (t === "phone") {
+    const c = Math.round(100 * d);
+    if (s.chips < 3 || !spend(c)) return log("⚠️ موارد غير كافية!", true);
+    s.chips -= 3; s.phones += 5;
+    spawnTruck(430, 735, "#f59e0b", "📱 هواتف");
+  } else if (t === "laptop") {
+    const c = Math.round(250 * d);
+    if (s.chips < 4 || !spend(c)) return log("⚠️ موارد غير كافية!", true);
+    s.chips -= 4; s.laptops += 2;
+    spawnTruck(430, 735, "#d97706", "💻 حواسيب");
+  } else if (t === "tv") {
+    const c = Math.round(180 * d);
+    if (s.chips < 3 || !spend(c)) return log("⚠️ موارد غير كافية!", true);
+    s.chips -= 3; s.tvs += 2;
+    spawnTruck(430, 735, "#b45309", "📺 شاشات");
+  }
+  updateUI();
+  log("✅ تم التصنيع بنجاح!");
 }
 
 function sell(t) {
   const m = s.mkt * s.mult * (1 + s.decorBonus);
-  if (t === "phone") { if (s.phones < 5) return log("⚠️ المخزون غير كافٍ!", true); const r = Math.round((550 + (s.shops - 1) * 40) * m); s.phones -= 5; earn(r, s.realEcash > 0); spawnTruck(735, 830, "#10b981", "+" + r); }
-  if (t === "laptop") { if (s.laptops < 2) return log("⚠️ المخزون غير كافٍ!", true); const r = Math.round((850 + (s.shops - 1) * 70) * m); s.laptops -= 2; earn(r, s.realEcash > 0); spawnTruck(735, 830, "#10b981", "+" + r); }
-  updateUI(); log("💵 تم البيع للأفراد بنجاح!");
+  if (t === "phone") {
+    if (s.phones < 5) return log("⚠️ المخزون غير كافٍ!", true);
+    const r = Math.round((550 + (s.shops - 1) * 40) * m);
+    s.phones -= 5; earn(r, s.realEcash > 0);
+    spawnTruck(735, 830, "#10b981", "+" + r);
+  } else if (t === "laptop") {
+    if (s.laptops < 2) return log("⚠️ المخزون غير كافٍ!", true);
+    const r = Math.round((850 + (s.shops - 1) * 70) * m);
+    s.laptops -= 2; earn(r, s.realEcash > 0);
+    spawnTruck(735, 830, "#10b981", "+" + r);
+  }
+  updateUI();
+  log("💵 تم البيع للأفراد بنجاح!");
 }
 
 function exportOrder() {
   if (s.phones < 5 || s.laptops < 2 || s.tvs < 2) return log("⚠️ التصدير يتطلب: 5 هواتف + 2 حاسوب + 2 شاشة!", true);
   const r = Math.round(2400 * s.mkt * s.mult * (1 + s.decorBonus));
-  s.phones -= 5; s.laptops -= 2; s.tvs -= 2; earn(r, s.realEcash > 0); spawnTruck(735, 125, "#a855f7", "🌍 +" + r);
-  updateUI(); log(`🌍 تم التصدير الدولي بنجاح (+${r} eCash)!`);
+  s.phones -= 5; s.laptops -= 2; s.tvs -= 2;
+  earn(r, s.realEcash > 0);
+  spawnTruck(735, 125, "#a855f7", "🌍 +" + r);
+  updateUI();
+  log(`🌍 تم التصدير الدولي بنجاح (+${r} eCash)!`);
 }
 
-function upgrade() { const c = 600 * s.lvl; if (!spend(c)) return log(`⚠️ تحتاج ${c} eCash!`, true); s.lvl++; s.shops++; updateUI(); log(`⬆️ تمت الترقية للمستوى ${s.lvl}!`); }
-function resetGame() { if (confirm("هل تريد تصفير اللعبة بالكامل؟")) { localStorage.removeItem("ET_PRO_V4"); location.reload(); } }
+function upgrade() {
+  const c = 600 * s.lvl;
+  if (!spend(c)) return log(`⚠️ تحتاج ${c} eCash!`, true);
+  s.lvl++; s.shops++;
+  updateUI();
+  log(`⬆️ تمت الترقية للمستوى ${s.lvl}!`);
+}
+
+function resetGame() {
+  if (confirm("هل تريد تصفير اللعبة بالكامل؟")) {
+    localStorage.removeItem("ET_PRO_V5");
+    location.reload();
+  }
+}
 
 async function connectWallet() {
   window.dispatchEvent(new Event("eip6963:requestProvider"));
@@ -197,15 +283,16 @@ async function connectWallet() {
     detectedProvider = p;
     $("connBtn").textContent = "✅ " + userWallet.slice(0, 6) + "..." + userWallet.slice(-4);
     log("🔗 تم ربط المحفظة بأمان: " + userWallet);
-  } catch (e) { log("❌ تعذر الربط: " + (e.message || "ملغى"), true); }
+  } catch (e) {
+    log("❌ تعذر الربط: " + (e.message || "ملغى"), true);
+  }
 }
 
 async function switchNetwork() {
   if (!detectedProvider) return;
-  try { await detectedProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: $("netSelect").value }] }); } catch {}
+  try {
+    await detectedProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: $("netSelect").value }] });
+  } catch {}
 }
 
 async function depositUSDT() {
-  if (!userWallet || !detectedProvider) return log("⚠️ اربط محفظتك أولاً من الزر العلوي!", true);
-  try {
-    const chainId = await detectedProvider.request({ method: "eth_chainId" });
