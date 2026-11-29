@@ -1,70 +1,170 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon Web3 | إمبراطورية الإلكترونيات</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ElectroTycoon Pro | إمبراطورية الإلكترونيات</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <h1 onclick="openAdmin()">🏭 ElectroTycoon Web3 | إمبراطورية الإلكترونيات</h1>
-      <div style="display:flex;gap:8px;align-items:center">
-        <span id="mktBadge" class="badge">📈 السوق: 1.00x</span>
-        <button id="connBtn" class="btn-green" onclick="connectWallet()">🔗 ربط محفظة Web3</button>
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <div class="brand" onclick="openAdmin()" title="لوحة الإدارة">
+        <span class="logo">⚡</span>
+        <div>
+          <h1>ElectroTycoon <span class="pro-tag">PRO</span></h1>
+          <small>منصة التجارة وتصنيع الإلكترونيات</small>
+        </div>
       </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><span>💰 الرصيد</span><b id="vEcash" style="color:#facc15">3,000 eCash</b></div>
-      <div class="stat"><span>🔌 الرقائق</span><b id="vChips">25</b></div>
-      <div class="stat"><span>📱 الهواتف</span><b id="vPhones">6</b></div>
-      <div class="stat"><span>💻 الحواسيب</span><b id="vLaptops">2</b></div>
-      <div class="stat"><span>📺 الشاشات</span><b id="vTvs">1</b></div>
-      <div class="stat"><span>🏢 المنشآت</span><b id="vLvl" style="color:#34d399">م1 / 1 محل</b></div>
-    </div>
-    <canvas id="gameCanvas" width="860" height="140"></canvas>
-    <div class="actions">
-      <button class="btn-blue" onclick="buyChips()"><span>🔌 شراء 15 رقاقة خام</span><span>-200 eCash</span></button>
-      <button class="btn-amber" onclick="mfg('phone')"><span>📱 تصنيع 5 هواتف</span><span id="cPhone">-100 eCash</span></button>
-      <button class="btn-green" onclick="sell('phone')"><span>🏪 بيع 5 هواتف</span><span id="rPhone">+550 eCash</span></button>
-      <button class="btn-blue" onclick="importContainer()"><span>🚢 استيراد حاوية</span><span>-1,200 eCash</span></button>
-      <button class="btn-amber" onclick="mfg('laptop')"><span>💻 تصنيع 2 حاسوب</span><span id="cLap">-250 eCash</span></button>
-      <button class="btn-green" onclick="sell('laptop')"><span>🏪 بيع 2 حاسوب</span><span id="rLap">+850 eCash</span></button>
-      <button class="btn-purple" onclick="upgrade()"><span>⬆️ ترقية وفتح محل</span><span id="cUpg">-600 eCash</span></button>
-      <button class="btn-amber" onclick="mfg('tv')"><span>📺 تصنيع 2 شاشة</span><span id="cTv">-180 eCash</span></button>
-      <button class="btn-purple" onclick="exportOrder()"><span>🌍 عقد تصدير دولي</span><span id="rExp">+2,400 eCash</span></button>
-    </div>
-    <div class="web3-box">
-      <div>
-        <div style="font-size:13px;color:#facc15;font-weight:bold">💎 السحب المتاح: <span id="vUsdt">3.00 USDT</span></div>
-        <div id="feeNote" style="font-size:11px;color:#94a3b8">1,000 eCash = 1 USDT | عمولة المنصة 5%</div>
+      <div class="top-actions">
+        <span id="mktBadge" class="mkt-pill">📈 السوق: 1.00x</span>
+        <button id="connBtn" class="btn-wallet" onclick="connectWallet()">🔗 ربط المحفظة</button>
       </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select id="netSelect" onchange="switchNetwork()">
-          <option value="0x38">BNB Chain (BEP20)</option>
-          <option value="0x89">Polygon (PoS)</option>
-          <option value="0x61">BNB Testnet</option>
-        </select>
-        <input type="number" id="depAmt" value="5" min="1" style="width:70px;text-align:center" />
-        <button class="btn-blue" onclick="depositUSDT()">📥 إيداع USDT</button>
-        <button class="btn-green" onclick="withdrawUSDT()">📤 سحب USDT</button>
-        <button class="btn-dark" onclick="resetGame()">🔄</button>
+    </header>
+
+    <!-- شريط الأرصدة السريع -->
+    <section class="kpi-grid">
+      <div class="kpi gold"><span>💰 رصيد التشغيل</span><b id="vEcash">3,000 eCash</b></div>
+      <div class="kpi emerald"><span>💎 رصيد السحب الحقيقي</span><b id="vRealUsdt">0.00 USDT</b></div>
+      <div class="kpi blue"><span>🔌 الرقائق</span><b id="vChips">25</b></div>
+      <div class="kpi purple"><span>✨ جاذبية المحل (الزينة)</span><b id="vDecor">+0% ربح</b></div>
+      <div class="kpi cyan"><span>🏢 المنشآت</span><b id="vLvl">م1 / 1 محل</b></div>
+    </section>
+
+    <!-- قائمة التنقل بين الأقسام (Tabs) -->
+    <nav class="tabs">
+      <button class="tab active" onclick="switchTab('factory', this)">🏭 المصنع والتصدير</button>
+      <button class="tab" onclick="switchTab('store', this)">🎧 الإكسسوارات والزينة</button>
+      <button class="tab" onclick="switchTab('wallet', this)">🏦 الإيداع والسحب الآمن</button>
+    </nav>
+
+    <!-- القسم 1: المصنع والتصدير -->
+    <main id="tab-factory" class="tab-content active">
+      <canvas id="gameCanvas" width="860" height="135"></canvas>
+      <div class="inv-bar">
+        <span>📱 الهواتف: <b id="vPhones">6</b></span>
+        <span>💻 الحواسيب: <b id="vLaptops">2</b></span>
+        <span>📺 الشاشات: <b id="vTvs">1</b></span>
+        <span>🎧 الإكسسوارات: <b id="vAcc">5</b></span>
       </div>
-    </div>
-    <div id="logBox" class="log">✅ أهلاً بك! اضغط على "ربط محفظة Web3" للبدء.</div>
+      <div class="cards-grid">
+        <div class="item-card">
+          <h4>🔌 خط المواد الخام</h4>
+          <p>شراء رقائق إلكترونية وبطاريات ليثيوم للتصنيع.</p>
+          <button class="btn-blue" onclick="buyChips()">شراء 15 رقاقة (-200 eCash)</button>
+        </div>
+        <div class="item-card">
+          <h4>📱 الهواتف الذكية</h4>
+          <p>تصنيع (3 رقائق) أو بيع للأفراد في محالك.</p>
+          <div class="btn-row">
+            <button class="btn-amber" onclick="mfg('phone')">تصنيع 5 (<span id="cPhone">-100</span>)</button>
+            <button class="btn-green" onclick="sell('phone')">بيع 5 (<span id="rPhone">+550</span>)</button>
+          </div>
+        </div>
+        <div class="item-card">
+          <h4>💻 الحواسيب المحمولة</h4>
+          <p>تصنيع (4 رقائق) بهامش ربح مرتفع للتجزئة.</p>
+          <div class="btn-row">
+            <button class="btn-amber" onclick="mfg('laptop')">تصنيع 2 (<span id="cLap">-250</span>)</button>
+            <button class="btn-green" onclick="sell('laptop')">بيع 2 (<span id="rLap">+850</span>)</button>
+          </div>
+        </div>
+        <div class="item-card">
+          <h4>📺 الشاشات الذكية والتصدير</h4>
+          <p>تصنيع شاشات (3 رقائق) وتصدير شحنات دولية.</p>
+          <div class="btn-row">
+            <button class="btn-amber" onclick="mfg('tv')">تصنيع 2 (<span id="cTv">-180</span>)</button>
+            <button class="btn-purple" onclick="exportOrder()">🌍 تصدير (<span id="rExp">+2400</span>)</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-upgrade" onclick="upgrade()">⬆️ تطوير المصنع وافتتاح فرع تجاري جديد (<span id="cUpg">-600 eCash</span>)</button>
+    </main>
+
+    <!-- القسم 2: متجر الإكسسوارات والزينة -->
+    <main id="tab-store" class="tab-content">
+      <h3 class="sec-title">🎧 قسم الإكسسوارات الإلكترونية (بيع سريع للأفراد)</h3>
+      <div class="cards-grid">
+        <div class="item-card">
+          <h4>🎧 حزمة سماعات وشواحن سريعة</h4>
+          <p>استيراد 10 أطقم إكسسوارات وبيعها للزبائن.</p>
+          <div class="btn-row">
+            <button class="btn-blue" onclick="buyAcc()">استيراد 10 (-300 eCash)</button>
+            <button class="btn-green" onclick="sellAcc()">بيع 5 (<span id="rAcc">+450</span>)</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sec-title">✨ قسم ديكورات وزينة المحال (ترفع أرباح البيع دائماً)</h3>
+      <div class="cards-grid">
+        <div class="item-card decor-card">
+          <h4>💡 إضاءة نيون ولافتات LED</h4>
+          <p>تزيد جاذبية المتجر وترفع أسعار البيع بنسبة <b>+10%</b>.</p>
+          <button id="dec1" class="btn-purple" onclick="buyDecor(1, 500, 0.10)">شراء وتركيب (-500 eCash)</button>
+        </div>
+        <div class="item-card decor-card">
+          <h4>🪟 واجهات عرض زجاجية فاخرة</h4>
+          <p>تضاعف ثقة الزبائن وترفع أسعار البيع بنسبة <b>+15%</b>.</p>
+          <button id="dec2" class="btn-purple" onclick="buyDecor(2, 1200, 0.15)">شراء وتركيب (-1,200 eCash)</button>
+        </div>
+        <div class="item-card decor-card">
+          <h4>🤖 روبوت استقبال وشاشات 8K</h4>
+          <p>تجهيز ملكي يرفع أسعار البيع بنسبة <b>+20%</b>.</p>
+          <button id="dec3" class="btn-purple" onclick="buyDecor(3, 2500, 0.20)">شراء وتركيب (-2,500 eCash)</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- القسم 3: المحفظة والإيداع والسحب الآمن -->
+    <main id="tab-wallet" class="tab-content">
+      <div class="wallet-panel">
+        <div class="security-note">
+          🛡️ <b>نظام الحماية المزدوج:</b> الرصيد الترحيبي (3,000 eCash) مخصص للتجربة والتوسع فقط. عند إيداع USDT يتحول رصيدك إلى <b>رصيد حقيقي قابل للسحب</b> مع أرباحه بالكامل.
+        </div>
+        <div class="w-row">
+          <div>
+            <label>اختر شبكة البلوكشين:</label>
+            <select id="netSelect" onchange="switchNetwork()">
+              <option value="0x38">BNB Smart Chain (BEP20)</option>
+              <option value="0x89">Polygon Mainnet (PoS)</option>
+              <option value="0x61">BNB Testnet (تجريبي)</option>
+            </select>
+          </div>
+          <div>
+            <label>كمية الإيداع (USDT):</label>
+            <input type="number" id="depAmt" value="5" min="1" />
+            <button class="btn-blue" onclick="depositUSDT()">📥 إيداع فوري</button>
+          </div>
+        </div>
+        <hr class="sep" />
+        <div class="w-row">
+          <div>
+            <div>الرصيد المؤهل للسحب: <b id="wEligible" style="color:#34d399">0.00 USDT</b></div>
+            <small id="feeNote" style="color:#94a3b8">عمولة الشبكة والمنصة: 5%</small>
+          </div>
+          <button class="btn-green" onclick="withdrawUSDT()">📤 طلب سحب الأرباح إلى محفظتي</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- شريط الإشعارات -->
+    <div id="logBox" class="log">✅ أهلاً بك في ElectroTycoon Pro! اربط محفظتك وابدأ بناء إمبراطوريتك.</div>
+
+    <!-- لوحة الإدارة السرية -->
     <div id="adminPanel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 style="margin:0;color:#f59e0b">👑 لوحة تحكم المدير السرية</h3>
+      <div class="top-actions" style="justify-content:space-between">
+        <h3 style="margin:0;color:#f59e0b">👑 لوحة تحكم المدير (Admin)</h3>
         <button class="btn-red" onclick="document.getElementById('adminPanel').style.display='none'">إغلاق</button>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
-        <label>العمولة (%): <input type="number" id="admFee" value="5" style="width:60px"></label>
+      <div class="w-row" style="margin-top:10px">
+        <label>العمولة %: <input type="number" id="admFee" value="5" style="width:60px"></label>
         <label>المضاعف: <input type="number" id="admMult" value="1.0" step="0.1" style="width:70px"></label>
         <label>السحب: <select id="admWit"><option value="true">مفتوح</option><option value="false">مغلق</option></select></label>
-        <button class="btn-green" onclick="applyLocalAdmin()">💾 تطبيق</button>
+        <button class="btn-green" onclick="applyLocalAdmin()">💾 حفظ</button>
+        <button class="btn-dark" onclick="resetGame()">🔄 تصفير اللعبة</button>
       </div>
-      <table><thead><tr><th>التاريخ</th><th>النوع</th><th>المحفظة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="txTableBody"></tbody></table>
+      <table><thead><tr><th>التاريخ</th><th>العملية</th><th>المحفظة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="txTableBody"></tbody></table>
     </div>
   </div>
   <script src="app.js"></script>
