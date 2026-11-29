@@ -16,7 +16,7 @@ window.addEventListener("eip6963:announceProvider", (e) => {
 });
 window.dispatchEvent(new Event("eip6963:requestProvider"));
 
-const saved = JSON.parse(localStorage.getItem("ET_PRO_V5") || "null");
+const saved = JSON.parse(localStorage.getItem("ET_PRO_V6") || "null");
 const s = saved || {
   ecash: 3000, realEcash: 0, chips: 25, phones: 6, laptops: 2, tvs: 1, acc: 5,
   lvl: 1, shops: 1, decorBonus: 0, ownedDecors: [],
@@ -28,6 +28,7 @@ const trucks = [];
 const $ = id => document.getElementById(id);
 
 const log = (msg, err = false) => {
+  if (!$("logBox")) return;
   $("logBox").textContent = msg;
   $("logBox").style.color = err ? "#f87171" : "#34d399";
   $("logBox").style.borderRightColor = err ? "#ef4444" : "#10b981";
@@ -108,14 +109,14 @@ const updateUI = () => {
   $("rAcc").textContent = `+${Math.round(450 * totalMult)}`;
   $("rExp").textContent = `+${Math.round(2400 * totalMult)}`;
 
-  const decorIds =;
-  decorIds.forEach(id => {
-    if (s.ownedDecors.includes(id)) {
+  const decorList = new Array(1, 2, 3);
+  decorList.forEach(id => {
+    if (s.ownedDecors.includes(id) && $("dec" + id)) {
       $("dec" + id).textContent = "✅ مُركّب في محالك";
       $("dec" + id).disabled = true;
     }
   });
-  localStorage.setItem("ET_PRO_V5", JSON.stringify(s));
+  localStorage.setItem("ET_PRO_V6", JSON.stringify(s));
 };
 
 setInterval(() => {
@@ -131,11 +132,11 @@ function drawLoop() {
   ctx.clearRect(0, 0, 860, 135);
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(50, 96, 760, 16);
-  const nodes = [
+  const nodes = new Array(
     { x: 125, c: "#0284c7", t: "🚢 الميناء" },
     { x: 430, c: "#d97706", t: `🏭 المصنع (م${s.lvl})` },
     { x: 735, c: "#059669", t: `🏪 المحال (${s.shops})` }
-  ];
+  );
   nodes.forEach(n => {
     ctx.fillStyle = n.c + "33";
     ctx.strokeStyle = n.c;
@@ -267,7 +268,7 @@ function upgrade() {
 
 function resetGame() {
   if (confirm("هل تريد تصفير اللعبة بالكامل؟")) {
-    localStorage.removeItem("ET_PRO_V5");
+    localStorage.removeItem("ET_PRO_V6");
     location.reload();
   }
 }
@@ -279,7 +280,7 @@ async function connectWallet() {
   if (!p) return log("⚠️ لم يتم اكتشاف محفظة! افتح الرابط في Chrome مع MetaMask أو متصفح Trust Wallet.", true);
   try {
     const accounts = await p.request({ method: "eth_requestAccounts" });
-    userWallet = String(Array.isArray(accounts) ? accounts : accounts);
+    userWallet = String(Array.isArray(accounts) ? accounts.at(0) : accounts);
     detectedProvider = p;
     $("connBtn").textContent = "✅ " + userWallet.slice(0, 6) + "..." + userWallet.slice(-4);
     log("🔗 تم ربط المحفظة بأمان: " + userWallet);
@@ -291,8 +292,114 @@ async function connectWallet() {
 async function switchNetwork() {
   if (!detectedProvider) return;
   try {
-    await detectedProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: $("netSelect").value }] });
+function sell(t) {
+  const m = s.mkt * s.mult * (1 + s.decorBonus);
+  if (t === "phone") {
+    if (s.phones < 5) return log("⚠️ المخزون غير كافٍ!", true);
+    const r = Math.round((550 + (s.shops - 1) * 40) * m);
+    s.phones -= 5; earn(r, s.realEcash > 0);
+    spawnTruck(735, 830, "#10b981", "+" + r);
+  } else if (t === "laptop") {
+    if (s.laptops < 2) return log("⚠️ المخزون غير كافٍ!", true);
+    const r = Math.round((850 + (s.shops - 1) * 70) * m);
+    s.laptops -= 2; earn(r, s.realEcash > 0);
+    spawnTruck(735, 830, "#10b981", "+" + r);
+  }
+  updateUI();
+  log("💵 تم البيع للأفراد بنجاح!");
+}
+
+function exportOrder() {
+  if (s.phones < 5 || s.laptops < 2 || s.tvs < 2) return log("⚠️ التصدير يتطلب: 5 هواتف + 2 حاسوب + 2 شاشة!", true);
+  const r = Math.round(2400 * s.mkt * s.mult * (1 + s.decorBonus));
+  s.phones -= 5; s.laptops -= 2; s.tvs -= 2;
+  earn(r, s.realEcash > 0);
+  spawnTruck(735, 125, "#a855f7", "🌍 +" + r);
+  updateUI();
+  log(`🌍 تم التصدير الدولي بنجاح (+${r} eCash)!`);
+}
+
+function upgrade() {
+  const c = 600 * s.lvl;
+  if (!spend(c)) return log(`⚠️ تحتاج ${c} eCash!`, true);
+  s.lvl++; s.shops++;
+  updateUI();
+  log(`⬆️ تمت الترقية للمستوى ${s.lvl}!`);
+}
+
+function resetGame() {
+  if (confirm("هل تريد تصفير اللعبة بالكامل؟")) {
+    localStorage.removeItem("ET_PRO_V6");
+    location.reload();
+  }
+}
+
+async function connectWallet() {
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  await new Promise(r => setTimeout(r, 250));
+  const p = detectedProvider || window.ethereum;
+  if (!p) return log("⚠️ لم يتم اكتشاف محفظة! افتح الرابط في Chrome مع MetaMask أو متصفح Trust Wallet.", true);
+  try {
+    const accounts = await p.request({ method: "eth_requestAccounts" });
+    userWallet = String(Array.isArray(accounts) ? accounts.at(0) : accounts);
+    detectedProvider = p;
+    $("connBtn").textContent = "✅ " + userWallet.slice(0, 6) + "..." + userWallet.slice(-4);
+    log("🔗 تم ربط المحفظة بأمان: " + userWallet);
+  } catch (e) {
+    log("❌ تعذر الربط: " + (e.message || "ملغى"), true);
+  }
+}
+
+async function switchNetwork() {
+  if (!detectedProvider) return;
+  try {
+    await detectedProvider.request({ method: "wallet_switchEthereumChain", params: new Array({ chainId: $("netSelect").value }) });
   } catch {}
 }
 
 async function depositUSDT() {
+  if (!userWallet || !detectedProvider) return log("⚠️ اربط محفظتك أولاً من الزر العلوي!", true);
+  try {
+    const chainId = await detectedProvider.request({ method: "eth_chainId" });
+    const net = CONFIG.NETWORKS[chainId] || CONFIG.NETWORKS["0x38"];
+    const amt = parseFloat($("depAmt").value);
+    if (!amt || amt <= 0) return log("⚠️ أدخل كمية صحيحة.", true);
+
+    const amountWei = BigInt(Math.round(amt * 1000)) * (BigInt(10) ** BigInt(net.decimals - 3));
+    const txData = "0xa9059cbb" + CONFIG.TREASURY_ADDRESS.replace("0x", "").toLowerCase().padStart(64, "0") + amountWei.toString(16).padStart(64, "0");
+
+    log(`⏳ أكّد إرسال ${amt} USDT في محفظتك...`);
+    const txHash = await detectedProvider.request({
+      method: "eth_sendTransaction",
+      params: new Array({ from: userWallet, to: net.usdt, data: txData, gas: "0x15F90" })
+    });
+
+    const added = amt * 1000;
+    s.ecash += added;
+    s.realEcash += added;
+    s.txs.unshift({ date: new Date().toLocaleDateString("ar-EG"), type: "📥 إيداع", wallet: userWallet, amt, status: "مؤكد" });
+    updateUI();
+    notifyAdmin(`📥 إيداع جديد في ElectroTycoon!\nالمبلغ: ${amt} USDT\nالمحفظة: ${userWallet}\nTx: ${txHash}`);
+    log(`✅ تم إيداع ${amt} USDT وإضافة ${added.toLocaleString()} eCash إلى رصيدك القابل للسحب!`);
+  } catch (e) {
+    log("❌ فشل الإيداع (تأكد من وجود USDT و BNB للغاز): " + (e.message || "ملغى"), true);
+  }
+}
+
+function withdrawUSDT() {
+  if (!userWallet) return log("⚠️ اربط محفظتك أولاً!", true);
+  if (!s.witOpen) return log("⚠️ السحب مغلق مؤقتاً للصيانة.", true);
+  if (s.realEcash < 1000) return log("⚠️ الحد الأدنى للسحب 1.00 USDT من الرصيد الحقيقي (الرصيد الترحيبي غير قابل للسحب).", true);
+
+  const grossUsdt = s.realEcash / 1000;
+  const netUsdt = +(grossUsdt * (1 - s.fee / 100)).toFixed(2);
+  s.ecash = Math.max(0, s.ecash - s.realEcash);
+  s.realEcash = 0;
+
+  s.txs.unshift({ date: new Date().toLocaleDateString("ar-EG"), type: "📤 سحب", wallet: userWallet, amt: netUsdt, status: "قيد المراجعة" });
+  updateUI();
+  notifyAdmin(`📤 طلب سحب جديد!\nالمبلغ الصافي: ${netUsdt} USDT\nإلى محفظة: ${userWallet}`);
+  log(`📤 تم إرسال طلب سحب ${netUsdt} USDT للإدارة بنجاح وسيصلك لمحفظتك قريباً.`);
+}
+
+updateUI();
