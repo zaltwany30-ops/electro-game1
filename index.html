@@ -3,35 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon Web3 | إمبراطورية الإلكترونيات</title>
+  <title>ElectroTycoon Cartoon | إمبراطورية الإلكترونيات</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand" onclick="admin()">⚡ <b>ElectroTycoon</b> <span>CARTOON PRO</span></div>
+      <div class="brand" onclick="admin()">⚡ <b>ElectroTycoon</b> <span>3D CARTOON</span></div>
       <div class="nav-right">
         <span id="mkt" class="pill">📈 السوق: 1.00x</span>
         <button id="btnConn" class="btn-green" onclick="connect()">🔗 ربط المحفظة</button>
       </div>
     </header>
-
     <div class="stats">
       <div class="box"><span>💰 رصيد اللعب</span><b id="vCash">3,000 eCash</b></div>
-      <div class="box"><span>💎 رصيد السحب الحقيقي</span><b id="vReal" style="color:#34d399">0.00 USDT</b></div>
+      <div class="box"><span>💎 السحب الحقيقي</span><b id="vReal" style="color:#34d399">0.00 USDT</b></div>
       <div class="box"><span>🔌 الرقائق</span><b id="vChips">25</b></div>
       <div class="box"><span>✨ مكافأة الزينة</span><b id="vDecor">+0%</b></div>
-      <div class="box"><span>🏢 المستوى</span><b id="vLvl">م1 / 1 محل</b></div>
+      <div class="box"><span>🏢 المنشآت</span><b id="vLvl">م1 / 1 محل</b></div>
     </div>
-
     <div class="tabs">
       <button class="tbtn active" onclick="tab('work',this)">🏭 المصنع والتجارة</button>
       <button class="tbtn" onclick="tab('shop',this)">🎧 الإكسسوارات والزينة</button>
-      <button class="tbtn" onclick="tab('bank',this)">🏦 الإيداع والسحب الفوري</button>
+      <button class="tbtn" onclick="tab('bank',this)">🏦 الإيداع والسحب</button>
     </div>
-
     <div id="p-work" class="panel active">
-      <canvas id="cvs" width="840" height="230"></canvas>
+      <canvas id="cvs" width="840" height="240"></canvas>
       <div class="inv">📱 هواتف: <b id="vP">6</b> | 💻 حواسيب: <b id="vL">2</b> | 📺 شاشات: <b id="vT">1</b> | 🎧 إكسسوارات: <b id="vA">5</b></div>
       <div class="grid">
         <div class="card"><h4>🔌 المواد الخام</h4><p>شراء رقائق وبطاريات للتصنيع</p><button class="btn-blue" onclick="act('chips')">شراء 15 رقاقة (-200)</button></div>
@@ -41,7 +38,6 @@
       </div>
       <button class="btn-purple full" onclick="act('upg')">⬆️ ترقية المصنع وفتح فرع جديد (<span id="cUpg">-600 eCash</span>)</button>
     </div>
-
     <div id="p-shop" class="panel">
       <div class="grid">
         <div class="card"><h4>🎧 سماعات وشواحن سريعة</h4><p>تجارة الإكسسوارات السريعة</p><div class="row"><button class="btn-blue" onclick="act('buyA')">استيراد 10 (-300)</button><button class="btn-green" onclick="act('sellA')">بيع 5 (+450)</button></div></div>
@@ -50,7 +46,6 @@
         <div class="card"><h4>🤖 روبوت استقبال وشاشات 8K</h4><p>ترفع أرباح البيع الدائمة +20%</p><button id="d3" class="btn-purple" onclick="decor(3,2500,0.20)">تركيب (-2,500 eCash)</button></div>
       </div>
     </div>
-
     <div id="p-bank" class="panel">
       <div class="bank-box">
         <div class="note">🛡️ <b>الأمان المالي:</b> الرصيد الترحيبي (3,000 eCash) للتجربة فقط. الإيداع بـ USDT يفتح السحب لأرباحك على شبكة BNB Smart Chain (BEP20).</div>
@@ -61,8 +56,7 @@
         </div>
       </div>
     </div>
-
-    <div id="log" class="log">✅ أهلاً بك في النسخة الكارتونية المطورة! اربط محفظتك للبدء.</div>
+    <div id="log" class="log">✅ أهلاً بك في عالم ElectroTycoon الكارتوني! اربط محفظتك للبدء.</div>
   </div>
   <script src="app.js"></script>
 </body>
