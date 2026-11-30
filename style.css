@@ -9,7 +9,7 @@ header{display:flex;justify-content:space-between;align-items:center;border-bott
 .tabs{display:flex;gap:6px;background:#090d16;padding:5px;border-radius:10px}
 .tbtn{flex:1;background:transparent;color:#94a3b8;border:none;padding:9px;border-radius:8px;font-weight:bold;cursor:pointer}.tbtn.active{background:#2563eb;color:#fff}
 .panel{display:none;flex-direction:column;gap:10px}.panel.active{display:flex}
-canvas{width:100%;height:120px;background:#080c17;border-radius:10px;border:1px solid #334155}
+canvas{width:100%;height:230px;background:#38bdf8;border-radius:14px;border:2px solid #334155;display:block}
 .inv{background:#1e293b;padding:8px;border-radius:8px;text-align:center;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
 .card{background:#162032;border:1px solid #2d3b55;padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:8px}.card h4,.card p{margin:0}.card p{font-size:12px;color:#94a3b8}
