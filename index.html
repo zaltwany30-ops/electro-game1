@@ -3,60 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon Cartoon | إمبراطورية الإلكترونيات</title>
+  <title>ElectroTycoon Pro | إمبراطورية الإلكترونيات الحديثة</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand" onclick="admin()">⚡ <b>ElectroTycoon</b> <span>3D CARTOON</span></div>
+      <div class="brand" onclick="admin()">⚡ <b>ElectroTycoon</b> <span>PRO ECONOMY</span></div>
       <div class="nav-right">
         <span id="mkt" class="pill">📈 السوق: 1.00x</span>
         <button id="btnConn" class="btn-green" onclick="connect()">🔗 ربط المحفظة</button>
       </div>
     </header>
+
     <div class="stats">
       <div class="box"><span>💰 رصيد اللعب</span><b id="vCash">3,000 eCash</b></div>
       <div class="box"><span>💎 السحب الحقيقي</span><b id="vReal" style="color:#34d399">0.00 USDT</b></div>
-      <div class="box"><span>🔌 الرقائق</span><b id="vChips">25</b></div>
+      <div class="box"><span>🔌 الرقائق / الطاقة</span><b id="vChips">15 (⚡100%)</b></div>
       <div class="box"><span>✨ مكافأة الزينة</span><b id="vDecor">+0%</b></div>
       <div class="box"><span>🏢 المنشآت</span><b id="vLvl">م1 / 1 محل</b></div>
     </div>
+
     <div class="tabs">
-      <button class="tbtn active" onclick="tab('work',this)">🏭 المصنع والتجارة</button>
-      <button class="tbtn" onclick="tab('shop',this)">🎧 الإكسسوارات والزينة</button>
+      <button class="tbtn active" onclick="tab('work',this)">🏭 المصنع الأساسي</button>
+      <button class="tbtn" onclick="tab('pro',this)">🚀 الأجهزة الحديثة والمتطورة</button>
+      <button class="tbtn" onclick="tab('shop',this)">✨ الزينة والإكسسوارات</button>
       <button class="tbtn" onclick="tab('bank',this)">🏦 الإيداع والسحب</button>
     </div>
+
+    <!-- القسم 1: المصنع الأساسي -->
     <div id="p-work" class="panel active">
       <canvas id="cvs" width="840" height="240"></canvas>
-      <div class="inv">📱 هواتف: <b id="vP">6</b> | 💻 حواسيب: <b id="vL">2</b> | 📺 شاشات: <b id="vT">1</b> | 🎧 إكسسوارات: <b id="vA">5</b></div>
+      <div class="inv">📱 هواتف: <b id="vP">5</b> | 💻 حواسيب: <b id="vL">2</b> | 📺 شاشات: <b id="vT">1</b> | 🎧 إكسسوارات: <b id="vA">5</b></div>
       <div class="grid">
-        <div class="card"><h4>🔌 المواد الخام</h4><p>شراء رقائق وبطاريات للتصنيع</p><button class="btn-blue" onclick="act('chips')">شراء 15 رقاقة (-200)</button></div>
-        <div class="card"><h4>📱 الهواتف الذكية</h4><p>تصنيع (3 رقائق) أو بيع بالتجزئة</p><div class="row"><button class="btn-amber" onclick="act('mfgP')">تصنيع 5 (-100)</button><button class="btn-green" onclick="act('sellP')">بيع 5 (+550)</button></div></div>
-        <div class="card"><h4>💻 الحواسيب</h4><p>تصنيع (4 رقائق) بهامش ربح عالٍ</p><div class="row"><button class="btn-amber" onclick="act('mfgL')">تصنيع 2 (-250)</button><button class="btn-green" onclick="act('sellL')">بيع 2 (+850)</button></div></div>
-        <div class="card"><h4>📺 الشاشات والتصدير</h4><p>شاشات (3 رقائق) وعقود تصدير</p><div class="row"><button class="btn-amber" onclick="act('mfgT')">تصنيع 2 (-180)</button><button class="btn-purple" onclick="act('exp')">🌍 تصدير (+2400)</button></div></div>
+        <div class="card"><h4>🔌 المواد الخام والرقائق</h4><p>تزويد المصنع بالرقائق الإلكترونية</p><button class="btn-blue" onclick="act('chips')">شراء 15 رقاقة (-300 eCash)</button></div>
+        <div class="card"><h4>📱 الهواتف القياسية</h4><p>تصنيع (3 رقائق) وبيع سريع (+20%)</p><div class="row"><button class="btn-amber" onclick="act('mfgP')">تصنيع 5 (-140)</button><button class="btn-green" onclick="act('sellP')">بيع 5 (+240)</button></div></div>
+        <div class="card"><h4>💻 الحواسيب المحمولة</h4><p>تصنيع (4 رقائق) وبيع للتجزئة (+23%)</p><div class="row"><button class="btn-amber" onclick="act('mfgL')">تصنيع 2 (-270)</button><button class="btn-green" onclick="act('sellL')">بيع 2 (+430)</button></div></div>
+        <div class="card"><h4>📺 الشاشات وعقود التصدير</h4><p>شاشات (3 رقائق) وتصدير دولي (+33%)</p><div class="row"><button class="btn-amber" onclick="act('mfgT')">تصنيع 2 (-180)</button><button class="btn-purple" onclick="act('exp')">🌍 تصدير (+1050)</button></div></div>
       </div>
-      <button class="btn-purple full" onclick="act('upg')">⬆️ ترقية المصنع وفتح فرع جديد (<span id="cUpg">-600 eCash</span>)</button>
+      <button class="btn-purple full" onclick="act('upg')">⬆️ ترقية المصنع وفتح فئات الأجهزة الحديثة (<span id="cUpg">-1,000 eCash</span>)</button>
     </div>
-    <div id="p-shop" class="panel">
+
+    <!-- القسم 2: الأجهزة الحديثة والمتطورة (ارتقاء ربحي) -->
+    <div id="p-pro" class="panel">
+      <div class="note">🚀 <b>نظام الارتقاء التجاري:</b> استثمر أرباحك في استيراد وبيع أحدث الأجهزة التقنية ذات الهامش الربحي المرتفع (يتطلب تطوير مستوى مصنعك).</div>
+      <div class="inv">📲 فلاجشيب: <b id="vProP">0</b> | 🖥️ محطات AI: <b id="vProL">0</b> | 🏠 منزل ذكي: <b id="vProH">0</b></div>
       <div class="grid">
-        <div class="card"><h4>🎧 سماعات وشواحن سريعة</h4><p>تجارة الإكسسوارات السريعة</p><div class="row"><button class="btn-blue" onclick="act('buyA')">استيراد 10 (-300)</button><button class="btn-green" onclick="act('sellA')">بيع 5 (+450)</button></div></div>
-        <div class="card"><h4>💡 إضاءة نيون ولافتات LED</h4><p>ترفع أرباح البيع الدائمة +10%</p><button id="d1" class="btn-purple" onclick="decor(1,500,0.10)">تركيب (-500 eCash)</button></div>
-        <div class="card"><h4>🪟 واجهات عرض زجاجية</h4><p>ترفع أرباح البيع الدائمة +15%</p><button id="d2" class="btn-purple" onclick="decor(2,1200,0.15)">تركيب (-1,200 eCash)</button></div>
-        <div class="card"><h4>🤖 روبوت استقبال وشاشات 8K</h4><p>ترفع أرباح البيع الدائمة +20%</p><button id="d3" class="btn-purple" onclick="decor(3,2500,0.20)">تركيب (-2,500 eCash)</button></div>
-      </div>
-    </div>
-    <div id="p-bank" class="panel">
-      <div class="bank-box">
-        <div class="note">🛡️ <b>الأمان المالي:</b> الرصيد الترحيبي (3,000 eCash) للتجربة فقط. الإيداع بـ USDT يفتح السحب لأرباحك على شبكة BNB Smart Chain (BEP20).</div>
-        <div class="row" style="margin-top:12px">
-          <input type="number" id="amt" value="5" min="1" />
-          <button class="btn-blue" onclick="deposit()">📥 إيداع USDT (1 USDT = 1000 eCash)</button>
-          <button class="btn-green" onclick="withdraw()">⚡ سحب الأرباح إلى محفظتي (عمولة 5%)</button>
+        <div class="card">
+          <h4>📲 هواتف الفلاجشيب القابلة للطي (يتطلب م2)</h4>
+          <p>شراء بالجملة (600 eCash) وبيعها للنخبة بربح <b>+26%</b>.</p>
+          <div class="row">
+            <button class="btn-blue" onclick="proAct('buyP')">شراء 3 (-600)</button>
+            <button class="btn-green" onclick="proAct('sellP')">بيع 3 (+760)</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>🖥️ حواسيب متطورة للذكاء الاصطناعي (يتطلب م3)</h4>
+          <p>تجميع محطات خارقة (1,200 eCash) وبيعها للشركات بربح <b>+30%</b>.</p>
+          <div class="row">
+            <button class="btn-blue" onclick="proAct('buyL')">شراء 2 (-1200)</button>
+            <button class="btn-green" onclick="proAct('sellL')">بيع 2 (+1560)</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>🏠 أنظمة المنزل الذكي وشاشات 8K (يتطلب م4)</h4>
+          <p>تجهيز القصور والمكاتب (2,500 eCash) بعائد ضخم <b>+35%</b>.</p>
+          <div class="row">
+            <button class="btn-blue" onclick="proAct('buyH')">شراء 2 (-2500)</button>
+            <button class="btn-green" onclick="proAct('sellH')">بيع 2 (+3375)</button>
+          </div>
         </div>
       </div>
     </div>
-    <div id="log" class="log">✅ أهلاً بك في عالم ElectroTycoon الكارتوني! اربط محفظتك للبدء.</div>
+
+    <!-- القسم 3: الإكسسوارات والزينة -->
+    <div id="p-shop" class="panel">
+      <div class="grid">
+        <div class="card"><h4>🎧 سماعات وشواحن سريعة</h4><p>تجارة الإكسسوارات السريعة</p><div class="row"><button class="btn-blue" onclick="act('buyA')">استيراد 10 (-400)</button><button class="btn-green" onclick="act('sellA')">بيع 5 (+240)</button></div></div>
+        <div class="card"><h4>💡 إضاءة نيون ولافتات LED</h4><p>ترفع أرباح جميع المبيعات +10%</p><button id="d1" class="btn-purple" onclick="decor(1,600,0.10)">تركيب (-600 eCash)</button></div>
+        <div class="card"><h4>🪟 واجهات عرض زجاجية</h4><p>ترفع أرباح جميع المبيعات +15%</p><button id="d2" class="btn-purple" onclick="decor(2,1500,0.15)">تركيب (-1,500 eCash)</button></div>
+        <div class="card"><h4>🤖 روبوت استقبال وشاشات عرض</h4><p>ترفع أرباح جميع المبيعات +20%</p><button id="d3" class="btn-purple" onclick="decor(3,3000,0.20)">تركيب (-3,000 eCash)</button></div>
+      </div>
+    </div>
+
+    <!-- القسم 4: الإيداع والسحب -->
+    <div id="p-bank" class="panel">
+      <div class="bank-box">
+        <div class="note">🛡️ <b>الأمان المالي:</b> الرصيد الترحيبي (3,000 eCash) للتجربة والتوسع فقط. الإيداع بـ USDT يفتح السحب الفوري لأرباحك على شبكة BNB Smart Chain (BEP20).</div>
+        <div class="row" style="margin-top:12px">
+          <input type="number" id="amt" value="5" min="1" />
+          <button class="btn-blue" onclick="deposit()">📥 إيداع USDT (1 USDT = 1000 eCash)</button>
+          <button class="btn-green" onclick="withdraw()">⚡ سحب الأرباح (الحد الأدنى 5 USDT - عمولة 5%)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="log" class="log">✅ أهلاً بك في الإصدار الاحترافي! طوّر مصنعك لفتح تجارة الأجهزة الحديثة.</div>
   </div>
   <script src="app.js"></script>
 </body>
