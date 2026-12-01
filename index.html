@@ -19,7 +19,7 @@
       background: #fef9c3;
       border: 2px solid #eab308;
       border-radius: 22px;
-      box-shadow: 0 10px 24px rgba(161, 98, 7, 0.14);
+      box-shadow: 0 8px 20px rgba(161, 98, 7, 0.12);
     }
     .panel-cream {
       background: #fefce8;
@@ -28,10 +28,7 @@
     .btn-act {
       cursor: pointer;
       user-select: none;
-      transition: transform 0.08s ease, box-shadow 0.12s ease;
-    }
-    .btn-act:hover:not(:disabled) {
-      box-shadow: 0 4px 12px rgba(161, 98, 7, 0.24);
+      transition: transform 0.08s ease;
     }
     .btn-act:active:not(:disabled) {
       transform: scale(0.97);
@@ -40,46 +37,9 @@
       opacity: 0.55;
       cursor: not-allowed;
     }
-    @keyframes driftCloud {
-      0% { transform: translateX(-140px); }
-      100% { transform: translateX(1200px); }
-    }
-    .sky-cloud {
-      position: absolute;
-      top: 14px;
-      left: 0;
-      background: #fef9c3;
-      border: 1px solid #facc15;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #713f12;
-      box-shadow: 0 3px 8px rgba(161, 98, 7, 0.15);
-      animation: driftCloud 26s linear infinite;
-      pointer-events: none;
-    }
-    .sky-cloud-2 {
-      top: 28px;
-      animation-duration: 36s;
-      animation-delay: -11s;
-    }
-    @keyframes flyBirds {
-      0% { transform: translateX(110%) translateY(0px); }
-      50% { transform: translateX(-10%) translateY(-6px); }
-      100% { transform: translateX(-130%) translateY(0px); }
-    }
-    .sky-birds {
-      position: absolute;
-      top: 46px;
-      right: 0;
-      font-size: 15px;
-      animation: flyBirds 13s linear infinite;
-      pointer-events: none;
-    }
     @keyframes driveTruck {
-      0% { transform: translateX(115%); }
-      100% { transform: translateX(-135%); }
+      0% { transform: translateX(110%); }
+      100% { transform: translateX(-130%); }
     }
     .street-truck {
       position: absolute;
@@ -92,31 +52,17 @@
       padding: 2px 10px;
       font-size: 11px;
       font-weight: 900;
-      animation: driveTruck 8.5s linear infinite;
+      animation: driveTruck 10s linear infinite;
       pointer-events: none;
       white-space: nowrap;
-    }
-    .street-truck-2 {
-      bottom: 7px;
-      background: #fde047;
-      color: #422006;
-      border-color: #ca8a04;
-      animation: driveTruck 11s linear infinite;
-      animation-delay: -4.5s;
-    }
-    .win-blink {
-      animation: pulseWin 2.4s ease-in-out infinite;
-    }
-    @keyframes pulseWin {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
+      will-change: transform;
     }
   </style>
 </head>
 <body class="pb-20">
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-yellow-100/95 border-b-2 border-yellow-400 px-3 py-2.5 shadow-sm">
+  <header class="sticky top-0 z-30 bg-yellow-100 border-b-2 border-yellow-400 px-3 py-2.5 shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="text-2xl">⚡</span>
@@ -133,7 +79,7 @@
         <div class="panel-cream px-3 py-1.5 rounded-xl">
           رصيد اللعب: <span id="lblBalance" class="text-amber-950">5,000 د.ع</span>
         </div>
-        <div class="bg-amber-200/80 border border-amber-500 px-3 py-1.5 rounded-xl">
+        <div class="bg-amber-200 border border-amber-500 px-3 py-1.5 rounded-xl">
           الرصيد الفعلي: <span id="lblReal" class="text-rose-800">0 د.ع</span>
         </div>
         <div class="bg-yellow-200 border border-yellow-500 px-3 py-1.5 rounded-xl">
@@ -166,44 +112,39 @@
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black text-amber-950">
         <span>🟢 نشاط المشتركين المباشر في السوق:</span>
         <span id="lblLiveTicker" class="bg-yellow-200 border border-yellow-500 px-3 py-1 rounded-full text-amber-950">
-          جارٍ تحديث حركة السوق والمشتركين...
+          حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)
         </span>
       </div>
     </section>
 
-    <!-- ANIMATED CITY & STREET -->
+    <!-- CITY & STREET -->
     <section class="card-yellow overflow-hidden">
-      <div class="relative h-48 w-full bg-gradient-to-b from-amber-300 via-yellow-200 to-yellow-100 overflow-hidden">
-        <div class="sky-cloud">☁️ سماء بغداد</div>
-        <div class="sky-cloud sky-cloud-2">☁️ منطقة التجارة</div>
-        <div class="sky-birds">🕊️ 🐦 🕊️</div>
+      <div class="relative h-44 w-full bg-gradient-to-b from-amber-300 via-yellow-200 to-yellow-100 overflow-hidden">
+        <div class="absolute top-3 left-4 bg-yellow-100 border border-yellow-400 px-3 py-1 rounded-full text-xs font-extrabold text-amber-900 pointer-events-none">
+          ☁️ سماء بغداد • منطقة التجارة
+        </div>
 
         <div class="absolute bottom-11 inset-x-0 flex items-end justify-around px-3 pointer-events-none">
           <div class="w-16 h-20 bg-amber-900 rounded-t-md border-t-4 border-yellow-500 p-1 grid grid-cols-2 gap-1">
-            <span class="bg-yellow-200 h-2 win-blink"></span><span class="bg-amber-200 h-2"></span>
-            <span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2 win-blink"></span>
+            <span class="bg-yellow-200 h-2"></span><span class="bg-amber-200 h-2"></span>
+            <span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2"></span>
           </div>
-          <div class="w-20 h-28 bg-stone-800 rounded-t-md border-t-4 border-amber-500 p-1.5 grid grid-cols-3 gap-1">
-            <span class="bg-yellow-200 h-2 win-blink"></span><span class="bg-yellow-300 h-2"></span><span class="bg-amber-200 h-2"></span>
-            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2 win-blink"></span><span class="bg-yellow-200 h-2"></span>
+          <div class="w-20 h-24 bg-stone-800 rounded-t-md border-t-4 border-amber-500 p-1.5 grid grid-cols-3 gap-1">
+            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2"></span><span class="bg-amber-200 h-2"></span>
+            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2"></span>
           </div>
           <div class="w-16 h-16 bg-amber-900 rounded-t-md border-t-4 border-yellow-400 p-1 grid grid-cols-2 gap-1">
-            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2 win-blink"></span>
-          </div>
-          <div class="w-20 h-24 bg-stone-800 rounded-t-md border-t-4 border-yellow-500 p-1.5 hidden sm:grid grid-cols-3 gap-1">
-            <span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2 win-blink"></span><span class="bg-yellow-200 h-2"></span>
-            <span class="bg-amber-200 h-2"></span><span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2 win-blink"></span>
+            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2"></span>
           </div>
         </div>
 
         <div class="absolute bottom-0 inset-x-0 h-11 bg-stone-700 border-t-4 border-yellow-500 overflow-hidden">
-          <div class="street-truck">🚚 شحن إلكترونيات • خط التوزيع</div>
-          <div class="street-truck street-truck-2">📦 استيراد وتصدير • نقل رقائق</div>
+          <div class="street-truck">🚚 شحن إلكترونيات • استيراد وتصدير</div>
         </div>
 
         <div class="relative z-20 p-2.5 flex flex-wrap justify-between items-center gap-2">
           <span class="bg-yellow-100 border border-yellow-500 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow-sm">
-            🏙️ المدينة التجارية الحية • المحلات المملوكة: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span>
+            🏙️ المدينة التجارية • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span>
           </span>
           <div class="flex gap-2">
             <button id="btnDaily" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs shadow">
@@ -612,8 +553,8 @@
         }
       }
 
-      let state = sanitizeState(safeReadJson("et_state_v8", {}));
-      let reqs = safeReadJson("et_reqs_v8", []);
+      let state = sanitizeState(safeReadJson("et_state_v9", {}));
+      let reqs = safeReadJson("et_reqs_v9", []);
       if (!Array.isArray(reqs)) reqs = [];
 
       const fallbackMessages = [
@@ -631,7 +572,7 @@
 
       function setText(id, val) {
         const el = document.getElementById(id);
-        if (el) el.textContent = val;
+        if (el && el.textContent !== val) el.textContent = val;
       }
 
       function updateLiveFeed() {
@@ -658,7 +599,7 @@
           el.textContent = text;
           el.classList.remove("hidden");
           clearTimeout(window._t);
-          window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+          window._t = setTimeout(() => el.classList.add("hidden"), 2600);
         } catch (e) {}
       }
       window.showToastMsg = toast;
@@ -779,12 +720,12 @@
           if (!statusEl || !remEl || !payoutEl || !barEl || !claimBtn) return;
 
           if (!sub) {
-            statusEl.textContent = "لا يوجد اشتراك نشط";
-            remEl.textContent = "20 يوم 00:00:00";
-            payoutEl.textContent = "0 د.ع";
+            setText("lblSubStatus", "لا يوجد اشتراك نشط");
+            setText("lblSubRemaining", "20 يوم 00:00:00");
+            setText("lblSubPayout", "0 د.ع");
             barEl.style.width = "0%";
             claimBtn.disabled = true;
-            claimBtn.textContent = "💰 استلام عائد الـ 20 يوم (لا يوجد اشتراك)";
+            setText("btnClaimMatured", "💰 استلام عائد الـ 20 يوم (لا يوجد اشتراك)");
             return;
           }
 
@@ -799,15 +740,536 @@
           const pad = n => String(n).padStart(2, "0");
 
           const payout = computeSubPayout(sub);
-          payoutEl.textContent = fmt(payout);
+          setText("lblSubPayout", fmt(payout));
           barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-          remEl.textContent = `${days} يوم ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+          setText("lblSubRemaining", `${days} يوم ${pad(hours)}:${pad(mins)}:${pad(secs)}`);
 
           if (ratio >= 1) {
-            statusEl.textContent = "مكتمل (20 يوم) — جاهز للاستلام";
+            setText("lblSubStatus", "مكتمل (20 يوم) — جاهز للاستلام");
             statusEl.className = "text-emerald-800";
             claimBtn.disabled = false;
-            claimBtn.textContent = `💰 استلام عائد الـ 20 يوم (${fmt(payout)})`;
+            setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmt(payout)})`);
           } else {
-            statusEl.textContent = "قيد التشغيل (مقفل قبل 20 يوم)";
+            setText("lblSubStatus", "قيد التشغيل (مقفل قبل 20 يوم)");
             statusEl.className = "text-amber-800";
+            claimBtn.disabled = true;
+            setText("btnClaimMatured", "🔒 مقفل حتى اكتمال 20 يوم");
+          }
+        } catch (e) {}
+      }
+
+      function updateLicenseUI() {
+        try {
+          const active = hasActiveLicense();
+          const badge = document.getElementById("lblLicenseBadge");
+          if (!badge) return;
+
+          if (active) {
+            const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / (24 * 60 * 60 * 1000)));
+            setText("lblLicenseBadge", `سارية (${daysLeft}ي)`);
+            badge.className = "text-emerald-800";
+            setText("lblLicenseExpiry", `الحالة: سارية (${daysLeft} يوم متبقي)`);
+            setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (3,000 فعلي)");
+          } else {
+            setText("lblLicenseBadge", "غير مفعّلة");
+            badge.className = "text-rose-700";
+            setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
+            setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)");
+          }
+        } catch (e) {}
+      }
+
+      function renderUIOnly() {
+        try {
+          state = sanitizeState(state);
+          const b = totalBonus();
+          setText("lblBalance", fmt(state.balance));
+          setText("lblReal", fmt(state.real));
+          setText("lblLevel", `م${state.level} (+${b}%)`);
+          setText("lblXp", `${state.xp} / ${state.level * 100}`);
+          setText("lblChips", String(state.chips));
+          setText("lblEnergy", `${state.energy}%`);
+
+          setText("lblFactoryLvl", String(state.factoryLevel));
+          setText("lblBonus", `${b}%`);
+          setText("lblFactoryCost", (state.factoryLevel * 2500).toLocaleString("en-US"));
+          setText("lblChipsCard", String(state.chips));
+          setText("lblPhonesCard", String(state.phones));
+          setText("lblLaptopsCard", String(state.laptops));
+          setText("lblPhoneSell", Math.round(1450 * (1 + b / 100)).toLocaleString("en-US"));
+          setText("lblLaptopSell", Math.round(2950 * (1 + b / 100)).toLocaleString("en-US"));
+
+          setText("lblOwnedShopsCount", String(state.shopsCount));
+          setText("lblOwnedPlantsCount", String(state.plantsCount));
+          setText("lblShopsOwned", String(state.shopsCount));
+          setText("lblPlantsOwned", String(state.plantsCount));
+          setText("lblAssetsBonus", `${state.assetsBonus}%`);
+
+          setText("lblMiningLvl", String(state.miningLevel));
+          setText("lblMiningLevelBonus", `${miningLevelIncreasePct()}%`);
+          setText("lblAccelBonus", `${totalAccelerationPct()}%`);
+          setText("lblMiningCost", miningUpgradeCost().toLocaleString("en-US"));
+
+          setText("lblFlagship", String(state.flagship));
+          setText("lblAi", String(state.ai));
+          setText("lblSmart", String(state.smartHome));
+
+          setText("lblVipStatus", state.isVip
+            ? `الحالة: VIP ذهبية (+${totalAccelerationPct()}% تسريع)`
+            : `الحالة: تسريع ${totalAccelerationPct()}%`);
+
+          document.querySelectorAll(".btn-decor").forEach(btn => {
+            const k = btn.dataset.key;
+            if (state.ownedDecor[k]) {
+              btn.disabled = true;
+              btn.textContent = "✅ تم التركيب";
+            }
+          });
+
+          document.querySelectorAll(".btn-asset").forEach(btn => {
+            const key = btn.dataset.asset;
+            if (state.ownedAssets[key]) {
+              btn.disabled = true;
+              btn.textContent = "✅ مملوك: " + btn.dataset.name;
+            }
+          });
+
+          const turboBtn = document.getElementById("btnAccelTurbo");
+          if (turboBtn && state.ownedAddons.turbo) {
+            turboBtn.disabled = true;
+            turboBtn.textContent = "✅ معزّز التسريع مفعل (+15%)";
+          }
+          const hyperBtn = document.getElementById("btnAccelHyper");
+          if (hyperBtn && state.ownedAddons.hyper) {
+            hyperBtn.disabled = true;
+            hyperBtn.textContent = "✅ توربو التعدين مفعل (+30%)";
+          }
+
+          updateLicenseUI();
+          updateSubscriptionUI();
+        } catch (e) {}
+      }
+
+      let syncTimer = null;
+      function saveAndRender() {
+        renderUIOnly();
+        try {
+          localStorage.setItem("et_state_v9", JSON.stringify(state));
+          localStorage.setItem("et_reqs_v9", JSON.stringify(reqs));
+        } catch (e) {}
+        if (typeof window.syncUserStateToFirestore === "function") {
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(() => {
+            window.syncUserStateToFirestore(state);
+          }, 400);
+        }
+      }
+
+      // Remote updates ONLY update UI and local cache without re-triggering Firestore writes
+      window.applyRemoteUserState = function (remoteData) {
+        if (!remoteData) return;
+        state = sanitizeState(Object.assign({}, state, remoteData));
+        try {
+          localStorage.setItem("et_state_v9", JSON.stringify(state));
+        } catch (e) {}
+        renderUIOnly();
+      };
+
+      function switchTab(tab) {
+        const target = document.getElementById("sec-" + tab);
+        if (!target) return;
+        document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
+        target.classList.remove("hidden");
+        document.querySelectorAll(".tab-switch").forEach(b => {
+          const active = b.dataset.tab === tab;
+          b.className = active
+            ? "tab-switch btn-act py-2.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs"
+            : "tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs";
+        });
+      }
+
+      document.addEventListener("click", async function (e) {
+        const target = e.target.closest("button");
+        if (!target) return;
+
+        try {
+          if (target.classList.contains("tab-switch") && target.dataset.tab) {
+            switchTab(target.dataset.tab);
+            return;
+          }
+
+          if (target.id === "btnAdmin") {
+            const adminSec = document.getElementById("sec-admin");
+            if (adminSec) adminSec.classList.toggle("hidden");
+            return;
+          }
+
+          if (target.id === "btnDaily") {
+            const today = new Date().toDateString();
+            if (state.lastDaily === today) return toast("تم استلام مكافأة اليوم بالفعل");
+            state.balance += state.isVip ? 3000 : 1500;
+            state.chips += 5;
+            state.lastDaily = today;
+            gainXp(25);
+            toast("🎁 تم استلام المكافأة اليومية!");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnEnergy") {
+            if (state.energy >= 100) return toast("الطاقة 100% بالفعل");
+            if (state.balance < 300) return toast("تحتاج 300 د.ع");
+            state.balance -= 300;
+            state.energy = 100;
+            toast("⚡ تم شحن الطاقة 100%");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnBuyChips") {
+            if (state.balance < 1000) return toast("الرصيد غير كافٍ (1,000 د.ع)");
+            state.balance -= 1000;
+            state.chips += 5;
+            toast("🔌 تم شراء 5 رقائق");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnCraftPhone") {
+            if (state.balance < 1000 || state.chips < 2 || state.energy < 5) return toast("تحتاج 1,000 د.ع + 2 رقيقة + 5% طاقة");
+            state.balance -= 1000; state.chips -= 2; state.energy -= 5; state.phones += 1;
+            gainXp(15); toast("📱 تم تصنيع هاتف"); saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnSellPhone") {
+            if (state.phones < 1) return toast("لا توجد هواتف للبيع");
+            const gain = Math.round(1450 * (1 + totalBonus() / 100));
+            state.phones -= 1; state.balance += gain;
+            toast("💰 تم بيع هاتف (+ " + gain.toLocaleString("en-US") + " د.ع)"); saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnCraftLaptop") {
+            if (state.balance < 2000 || state.chips < 4 || state.energy < 10) return toast("تحتاج 2,000 د.ع + 4 رقائق + 10% طاقة");
+            state.balance -= 2000; state.chips -= 4; state.energy -= 10; state.laptops += 1;
+            gainXp(35); toast("💻 تم تصنيع حاسوب"); saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnSellLaptop") {
+            if (state.laptops < 1) return toast("لا توجد حواسيب للبيع");
+            const gain = Math.round(2950 * (1 + totalBonus() / 100));
+            state.laptops -= 1; state.balance += gain;
+            toast("💰 تم بيع حاسوب (+ " + gain.toLocaleString("en-US") + " د.ع)"); saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnUpgradeFactory") {
+            const cost = state.factoryLevel * 2500;
+            if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+            state.balance -= cost; state.factoryLevel += 1;
+            gainXp(50); toast("⬆️ تمت ترقية خط الإنتاج"); saveAndRender();
+            return;
+          }
+
+          if (target.classList.contains("btn-asset")) {
+            const key = target.dataset.asset;
+            const kind = target.dataset.kind;
+            const cost = Number(target.dataset.cost);
+            const bonusPct = Number(target.dataset.bonus) || 0;
+            const extraChips = Number(target.dataset.chips) || 0;
+            if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
+            if (state.balance < cost) return toast("⚠️ رصيد اللعب غير كافٍ (" + cost.toLocaleString("en-US") + " د.ع)");
+            state.balance -= cost;
+            state.ownedAssets[key] = true;
+            state.assetsBonus = Number(((Number(state.assetsBonus) || 0) + bonusPct).toFixed(1));
+            if (extraChips > 0) state.chips += extraChips;
+            if (kind === "shop") state.shopsCount += 1;
+            if (kind === "plant") state.plantsCount += 1;
+            gainXp(50);
+            toast("🏢 تم امتلاك " + target.dataset.name);
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnBuyLicense") {
+            const fee = 3000;
+            if (Number(state.real) < fee) return toast("⚠️ تحتاج 3,000 د.ع من الرصيد الفعلي لإصدار أو تجديد الإجازة");
+            state.real = Number(state.real) - fee;
+            const baseTime = Math.max(Date.now(), Number(state.tradeLicenseUntil) || 0);
+            state.tradeLicenseUntil = baseTime + LICENSE_DURATION_MS;
+            gainXp(45);
+            toast("📜 تم تفعيل إجازة الاستيراد والتصدير لمدة 14 يومًا");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnImportChips") {
+            if (!hasActiveLicense()) return toast("⚠️ يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
+            const cost = 1800;
+            if (state.balance < cost) return toast("⚠️ رصيد اللعب غير كافٍ (1,800 د.ع)");
+            state.balance -= cost;
+            state.chips += 12;
+            gainXp(25);
+            toast("📥 تم استيراد 12 رقيقة بنجاح");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnExportPhones") {
+            if (!hasActiveLicense()) return toast("⚠️ يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
+            if (state.phones < 2) return toast("⚠️ تحتاج 2 هاتف جاهز للتصدير");
+            const exportGain = Math.round(2900 * (1 + (totalBonus() + 15) / 100));
+            state.phones -= 2;
+            state.balance += exportGain;
+            gainXp(45);
+            toast("📤 تم تصدير 2 هاتف بعائد +" + exportGain.toLocaleString("en-US") + " د.ع");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnUpgradeMining") {
+            const cost = miningUpgradeCost();
+            if (state.balance < cost) return toast("رصيد اللعب غير كافٍ (" + cost.toLocaleString("en-US") + " د.ع)");
+            state.balance -= cost;
+            state.miningLevel += 1;
+            gainXp(60);
+            toast(`⬆️ ارتقى التعدين إلى المستوى ${state.miningLevel} (+2.5% زيادة)`);
+            saveAndRender();
+            return;
+          }
+
+          if (target.classList.contains("btn-sub-plan")) {
+            if (state.subActive) return toast("⚠️ يوجد اشتراك 20 يوم نشط بالفعل؛ انتظر اكتماله أو استلامه أولاً");
+            const principal = Number(target.dataset.principal);
+            const baseReturn = Number(target.dataset.baseReturn);
+            if (!Number.isFinite(principal) || principal <= 0 || state.balance < principal) {
+              return toast("⚠️ رصيد اللعب غير كافٍ لبدء الاشتراك");
+            }
+            const now = Date.now();
+            state.balance -= principal;
+            state.subActive = {
+              plan: target.dataset.plan,
+              principal,
+              baseReturn,
+              miningLevelAtStart: state.miningLevel,
+              accelPctAtStart: totalAccelerationPct(),
+              startAt: now,
+              endAt: now + SUB_DURATION_MS
+            };
+            gainXp(70);
+            toast("⏳ بدأ اشتراك التعدين لمدة 20 يومًا — يُصرف العائد عند الاكتمال");
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnClaimMatured") {
+            const sub = state.subActive;
+            if (!sub) return toast("لا يوجد اشتراك نشط");
+            const effElapsed = getEffectiveElapsedMs(sub, Date.now());
+            if (effElapsed < SUB_DURATION_MS) return toast("🔒 لا يمكن السحب أو الاستلام قبل اكتمال 20 يومًا");
+            const payout = computeSubPayout(sub);
+            state.balance += payout;
+            state.subActive = null;
+            gainXp(100);
+            toast("🎉 تم استلام عائد الـ 20 يوم بنجاح: +" + fmt(payout));
+            saveAndRender();
+            return;
+          }
+
+          if (target.classList.contains("btn-accel")) {
+            const addonKey = target.dataset.addon;
+            const cost = Number(target.dataset.cost);
+            const accelPct = Number(target.dataset.accel);
+            if (state.ownedAddons[addonKey]) return toast("الإضافة مفعلة مسبقًا");
+            if (Number(state.real) < cost) return toast("⚠️ تحتاج " + cost.toLocaleString("en-US") + " د.ع من الرصيد الفعلي لشراء الإضافة");
+            state.real = Number(state.real) - cost;
+            state.ownedAddons[addonKey] = true;
+            state.accelBonus = Number(((Number(state.accelBonus) || 0) + accelPct).toFixed(1));
+            toast(`🚀 تم تفعيل إضافة التسريع (+${accelPct}%)`);
+            saveAndRender();
+            return;
+          }
+
+          if (target.classList.contains("btn-vip")) {
+            const cost = Number(target.dataset.cost);
+            if (Number(state.real) < cost) return toast("⚠️ تحتاج " + cost.toLocaleString("en-US") + " د.ع في الرصيد الفعلي");
+            state.real = Number(state.real) - cost;
+            if (target.dataset.vip === "gold") {
+              state.isVip = true;
+              state.vipMultiplier = Math.max(Number(state.vipMultiplier) || 1, 1.5);
+            } else {
+              state.vipMultiplier = Math.max(Number(state.vipMultiplier) || 1, 1.2);
+            }
+            toast("👑 تم تفعيل باقة VIP بنجاح");
+            saveAndRender();
+            return;
+          }
+
+          if (target.classList.contains("btn-dev")) {
+            const key = target.dataset.dev;
+            const act = target.dataset.act;
+            const buyC = Number(target.dataset.buy);
+            const sellG = Number(target.dataset.sell);
+            const reqL = Number(target.dataset.lvl);
+            if (state.level < reqL) return toast("يتطلب المستوى " + reqL);
+            if (act === "buy") {
+              if (state.balance < buyC) return toast("الرصيد غير كافٍ");
+              state.balance -= buyC; state[key] += 1;
+              toast("تم الشراء"); saveAndRender();
+            } else {
+              if (state[key] < 1) return toast("المخزون فارغ");
+              const gain = Math.round(sellG * (1 + totalBonus() / 100));
+              state[key] -= 1; state.balance += gain;
+              gainXp(40); toast("تم البيع +" + gain.toLocaleString("en-US") + " د.ع"); saveAndRender();
+            }
+            return;
+          }
+
+          if (target.classList.contains("btn-decor")) {
+            const key = target.dataset.key;
+            const cost = Number(target.dataset.cost);
+            const pct = Number(target.dataset.pct);
+            if (state.ownedDecor[key]) return;
+            if (state.balance < cost) return toast("الرصيد غير كافٍ");
+            state.balance -= cost; state.ownedDecor[key] = true; state.decorBonus += pct;
+            gainXp(35); toast("✨ +" + pct + "% أرباح دائمة"); saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnSendReq") {
+            const type = document.getElementById("selReqType").value;
+            const method = document.getElementById("selReqMethod").value;
+            const amount = normalizeAmount(document.getElementById("inpReqAmount").value);
+            const ref = document.getElementById("inpReqRef").value.trim();
+
+            if (!Number.isFinite(amount) || amount < 1000 || amount > MAX_SINGLE_REQUEST) {
+              return toast("⚠️ أدخل مبلغاً صحيحاً بين 1,000 و 5,000,000 د.ع");
+            }
+            if (!ref || ref.length < 3) {
+              return toast("⚠️ أدخل رقم إشعار أو محفظة صحيح (3 أحرف/أرقام فأكثر)");
+            }
+
+            const currentUid = window.currentAuthUid || "guest";
+            const allReqs = getActiveRequestsList();
+
+            const hasPending = allReqs.some(r =>
+              r.status === "pending" &&
+              (window.currentAuthUid ? r.uid === currentUid : r.uid === "guest")
+            );
+            if (hasPending) {
+              return toast("⚠️ لديك طلب معلق بالفعل؛ انتظر البت فيه قبل إرسال طلب جديد");
+            }
+
+            const duplicateRef = allReqs.some(r =>
+              String(r.ref || "").trim().toLowerCase() === ref.toLowerCase()
+            );
+            if (duplicateRef) {
+              return toast("⚠️ رقم الإشعار أو المحفظة مستخدم مسبقًا ويُمنع تكراره");
+            }
+
+            if (type === "withdraw") {
+              if (Number(state.real) < amount) {
+                return toast("⚠️ الرصيد الفعلي غير كافٍ لعملية السحب");
+              }
+              const todayStr = new Date().toDateString();
+              const todayWithdrawTotal = allReqs
+                .filter(r =>
+                  r.type === "withdraw" &&
+                  r.status !== "rejected" &&
+                  (window.currentAuthUid ? r.uid === currentUid : r.uid === "guest") &&
+                  (!r.dayKey || r.dayKey === todayStr)
+                )
+                .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
+              if (todayWithdrawTotal + amount > DAILY_WITHDRAW_LIMIT) {
+                return toast("⚠️ تجاوزت الحد الأقصى للسحب اليومي (500,000 د.ع)");
+              }
+            }
+
+            const newItem = {
+              id: "R" + Date.now(),
+              uid: currentUid,
+              email: window.currentAuthEmail || "زائر",
+              dayKey: new Date().toDateString(),
+              type, method, amount, ref, status: "pending"
+            };
+
+            reqs.unshift(newItem);
+            renderRequestsView(window.latestCloudRequests || reqs);
+
+            if (window.currentAuthUid && typeof window.createCloudRequest === "function") {
+              const ok = await window.createCloudRequest(newItem);
+              if (!ok) return;
+            }
+
+            document.getElementById("inpReqAmount").value = "";
+            document.getElementById("inpReqRef").value = "";
+            toast("✅ تم إرسال الطلب الآمن بنجاح");
+            saveAndRender();
+            return;
+          }
+
+          if (target.dataset.act && target.closest("#boxAdminList")) {
+            const act = target.dataset.act;
+            const docId = target.dataset.docid;
+            const rid = target.dataset.rid;
+            const uid = target.dataset.uid;
+            const type = target.dataset.type;
+            const amount = Number(target.dataset.amount) || 0;
+
+            if (window.isCurrentUserAdmin && docId && typeof window.adminResolveCloudRequest === "function") {
+              await window.adminResolveCloudRequest(docId, uid, type, amount, act);
+              return;
+            }
+
+            const item = reqs.find(x => x.id === rid);
+            if (!item || item.status !== "pending") return;
+            item.status = act;
+            if (item.status === "approved") {
+              if (item.type === "deposit") state.real = Number(state.real) + Number(item.amount);
+              if (item.type === "withdraw") state.real = Math.max(0, Number(state.real) - Number(item.amount));
+            }
+            renderRequestsView(reqs);
+            saveAndRender();
+            return;
+          }
+
+          if (target.id === "btnSimMature") {
+            if (!window.isCurrentUserAdmin) return toast("⚠️ متاح فقط لحساب الإدارة zaltwany30@gmail.com");
+            if (!state.subActive) return toast("لا يوجد اشتراك نشط لمحاكاة اكتماله");
+            state.subActive.startAt = Date.now() - SUB_DURATION_MS - 1000;
+            toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم للاختبار");
+            saveAndRender();
+          }
+        } catch (err) {
+          toast("⚠️ حدث خطأ أثناء تنفيذ العملية");
+        }
+      });
+
+      setInterval(() => {
+        if (state.subActive) updateSubscriptionUI();
+      }, 1000);
+
+      setInterval(updateLiveFeed, 6000);
+
+      renderUIOnly();
+      renderRequestsView(reqs);
+      updateLiveFeed();
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc,
+      collection, addDoc, query, where, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+      authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+      projectId: "electrotycoon-5a3ab",
+      storage
