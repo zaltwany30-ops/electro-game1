@@ -335,7 +335,10 @@
 
     <!-- ADMIN PANEL -->
     <section id="sec-admin" class="hidden card-pink p-4 border-2 border-fuchsia-600 space-y-2">
-      <h2 class="font-black text-base text-fuchsia-900">🛡️ لوحة الإدارة</h2>
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 class="font-black text-base text-fuchsia-900">🛡️ لوحة الإدارة</h2>
+        <span id="lblAdminStatus" class="text-xs font-black text-rose-700">يتطلب دخول zaltwany30@gmail.com</span>
+      </div>
       <div id="boxAdminList" class="space-y-2 text-xs"></div>
     </section>
 
@@ -362,8 +365,10 @@
         el.textContent = text;
         el.classList.remove("hidden");
         clearTimeout(window._t);
-        window._t = setTimeout(() => el.classList.add("hidden"), 2600);
+        window._t = setTimeout(() => el.classList.add("hidden"), 2800);
       }
+
+      window.showToastMsg = toast;
 
       function fmt(n) {
         return Math.floor(Number(n) || 0).toLocaleString("en-US") + " د.ع";
@@ -383,6 +388,42 @@
           toast("🎉 مبروك! ارتفع مستواك إلى " + state.level);
         }
       }
+
+      function renderRequestsView(sourceList) {
+        const list = Array.isArray(sourceList) ? sourceList : reqs;
+        const reqBox = document.getElementById("boxReqList");
+        const admBox = document.getElementById("boxAdminList");
+        const canAdmin = Boolean(window.isCurrentUserAdmin);
+
+        if (!list.length) {
+          reqBox.innerHTML = "<div class='text-pink-700'>لا توجد طلبات حالياً.</div>";
+          admBox.innerHTML = "<div class='text-pink-700'>لا توجد طلبات للمراجعة.</div>";
+          return;
+        }
+
+        reqBox.innerHTML = list.map(r => `
+          <div class="bg-pink-50 border border-pink-200 p-2.5 rounded-xl flex justify-between">
+            <span><b>${r.type === "deposit" ? "إيداع" : "سحب"}</b> (${r.method || "-"}) - ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
+            <b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>
+          </div>
+        `).join("");
+
+        admBox.innerHTML = list.map(r => `
+          <div class="bg-white border border-pink-200 p-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
+            <span>${r.type} | ${Number(r.amount).toLocaleString("en-US")} د.ع | ${r.email || r.uid || "-"} | ${r.ref || "-"}</span>
+            ${r.status === "pending" && canAdmin ? `
+              <div class="flex gap-1">
+                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-adm-act btn-act px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">قبول</button>
+                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-adm-act btn-act px-2.5 py-1 rounded bg-rose-600 text-white font-bold">رفض</button>
+              </div>
+            ` : `<b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>`}
+          </div>
+        `).join("");
+      }
+
+      window.setCloudRequestsView = function (cloudList) {
+        renderRequestsView(cloudList);
+      };
 
       function render() {
         localStorage.setItem("et_state_v3", JSON.stringify(state));
@@ -424,34 +465,26 @@
           }
         });
 
-        const reqBox = document.getElementById("boxReqList");
-        const admBox = document.getElementById("boxAdminList");
-        if (!reqs.length) {
-          reqBox.innerHTML = "<div class='text-pink-700'>لا توجد طلبات حالياً.</div>";
-          admBox.innerHTML = "<div class='text-pink-700'>لا توجد طلبات للمراجعة.</div>";
-        } else {
-          reqBox.innerHTML = reqs.map(r => `
-            <div class="bg-pink-50 border border-pink-200 p-2.5 rounded-xl flex justify-between">
-              <span><b>${r.type === "deposit" ? "إيداع" : "سحب"}</b> (${r.method}) - ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref}]</span>
-              <b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>
-            </div>
-          `).join("");
-
-          admBox.innerHTML = reqs.map(r => `
-            <div class="bg-white border border-pink-200 p-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
-              <span>${r.type} | ${Number(r.amount).toLocaleString("en-US")} د.ع | ${r.ref}</span>
-              ${r.status === "pending" ? `
-                <div class="flex gap-1">
-                  <button data-rid="${r.id}" data-act="approved" type="button" class="btn-act px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">قبول</button>
-                  <button data-rid="${r.id}" data-act="rejected" type="button" class="btn-act px-2.5 py-1 rounded bg-rose-600 text-white font-bold">رفض</button>
-                </div>
-              ` : `<b>${r.status}</b>`}
-            </div>
-          `).join("");
+        renderRequestsView(window.latestCloudRequests || reqs);
+        if (typeof window.syncUserStateToFirestore === "function") {
+          window.syncUserStateToFirestore(state);
         }
       }
 
-      // Tabs
+      window.applyRemoteUserState = function (remoteData) {
+        if (!remoteData) return;
+        state = Object.assign({}, state, remoteData);
+        state.ownedDecor = Object.assign({}, initState.ownedDecor, state.ownedDecor || {});
+        localStorage.setItem("et_state_v3", JSON.stringify(state));
+        const b = totalBonus();
+        document.getElementById("lblBalance").textContent = fmt(state.balance);
+        document.getElementById("lblReal").textContent = fmt(state.real);
+        document.getElementById("lblLevel").textContent = `م${state.level} (+${b}%)`;
+        document.getElementById("lblXp").textContent = `${state.xp} / ${state.level * 100}`;
+        document.getElementById("lblChips").textContent = state.chips;
+        document.getElementById("lblEnergy").textContent = `${state.energy}%`;
+      };
+
       document.querySelectorAll(".tab-switch").forEach(btn => {
         btn.addEventListener("click", () => {
           const tab = btn.dataset.tab;
@@ -597,25 +630,55 @@
         });
       });
 
-      document.getElementById("btnSendReq").addEventListener("click", () => {
+      document.getElementById("btnSendReq").addEventListener("click", async () => {
         const type = document.getElementById("selReqType").value;
         const method = document.getElementById("selReqMethod").value;
         const amount = Number(document.getElementById("inpReqAmount").value);
         const ref = document.getElementById("inpReqRef").value.trim();
         if (!amount || amount < 1000 || !ref) return toast("أدخل المبلغ ورقم الإشعار");
         if (type === "withdraw" && Number(state.real) < amount) return toast("الرصيد الفعلي غير كافٍ");
-        reqs.unshift({ id: "R" + Date.now(), type, method, amount, ref, status: "pending" });
+
+        const newItem = {
+          id: "R" + Date.now(),
+          uid: window.currentAuthUid || "guest",
+          email: window.currentAuthEmail || "زائر",
+          type,
+          method,
+          amount,
+          ref,
+          status: "pending"
+        };
+
+        if (window.currentAuthUid && typeof window.createCloudRequest === "function") {
+          await window.createCloudRequest(newItem);
+        } else {
+          reqs.unshift(newItem);
+        }
+
         document.getElementById("inpReqAmount").value = "";
         document.getElementById("inpReqRef").value = "";
-        toast("✅ تم إرسال الطلب"); render();
+        toast("✅ تم إرسال الطلب");
+        render();
       });
 
-      document.getElementById("boxAdminList").addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-rid]");
+      document.getElementById("boxAdminList").addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-act]");
         if (!b) return;
-        const item = reqs.find(x => x.id === b.dataset.rid);
+        const act = b.dataset.act;
+        const docId = b.dataset.docid;
+        const rid = b.dataset.rid;
+        const uid = b.dataset.uid;
+        const type = b.dataset.type;
+        const amount = Number(b.dataset.amount) || 0;
+
+        if (window.isCurrentUserAdmin && docId && typeof window.adminResolveCloudRequest === "function") {
+          await window.adminResolveCloudRequest(docId, uid, type, amount, act);
+          return;
+        }
+
+        const item = reqs.find(x => x.id === rid);
         if (!item || item.status !== "pending") return;
-        item.status = b.dataset.act;
+        item.status = act;
         if (item.status === "approved") {
           if (item.type === "deposit") state.real = Number(state.real) + Number(item.amount);
           if (item.type === "withdraw") state.real = Math.max(0, Number(state.real) - Number(item.amount));
@@ -635,6 +698,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc,
+      collection, addDoc, query, where, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
@@ -645,25 +712,172 @@
       appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
     };
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const provider = new GoogleAuthProvider();
+    const ADMIN_EMAIL = "zaltwany30@gmail.com";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-      document.getElementById("btnGoogle").addEventListener("click", async () => {
-        try {
-          await signInWithPopup(auth, provider);
-        } catch (err) {
-          alert("سبب عدم تسجيل الدخول: " + (err.code || err.message));
+    let unsubUser = null;
+    let unsubReqs = null;
+
+    document.getElementById("btnGoogle").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("سبب عدم تسجيل الدخول: " + (err.code || err.message));
+      }
+    });
+
+    window.syncUserStateToFirestore = async function (s) {
+      const user = auth.currentUser;
+      if (!user || !s) return;
+      try {
+        await updateDoc(doc(db, "users", user.uid), {
+          balance: Math.max(0, Number(s.balance) || 0),
+          xp: Number(s.xp) || 0,
+          level: Number(s.level) || 1,
+          chips: Number(s.chips) || 0,
+          energy: Number(s.energy) || 0,
+          phones: Number(s.phones) || 0,
+          laptops: Number(s.laptops) || 0,
+          flagship: Number(s.flagship) || 0,
+          ai: Number(s.ai) || 0,
+          smartHome: Number(s.smartHome) || 0,
+          factoryLevel: Number(s.factoryLevel) || 1,
+          miningLevel: Number(s.miningLevel) || 1,
+          minedVault: Number(s.minedVault) || 0,
+          contracts: Number(s.contracts) || 0,
+          decorBonus: Number(s.decorBonus) || 0,
+          ownedDecor: s.ownedDecor || { lights: false, windows: false, robot: false },
+          isVip: Boolean(s.isVip),
+          vipMultiplier: Number(s.vipMultiplier) || 1,
+          lastDaily: s.lastDaily || ""
+        });
+      } catch (e) {}
+    };
+
+    window.createCloudRequest = async function (item) {
+      const user = auth.currentUser;
+      if (!user) return;
+      try {
+        await addDoc(collection(db, "requests"), {
+          uid: user.uid,
+          email: user.email || "",
+          type: item.type,
+          method: item.method,
+          amount: Number(item.amount),
+          ref: item.ref,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        window.showToastMsg?.("تعذر إرسال الطلب السحابي: " + (err.code || err.message));
+      }
+    };
+
+    window.adminResolveCloudRequest = async function (docId, uid, type, amount, act) {
+      const user = auth.currentUser;
+      if (!user || user.email !== ADMIN_EMAIL) {
+        return window.showToastMsg?.("يجب تسجيل الدخول بحساب الإدارة zaltwany30@gmail.com");
+      }
+      try {
+        await updateDoc(doc(db, "requests", docId), { status: act });
+        if (act === "approved" && uid) {
+          const targetRef = doc(db, "users", uid);
+          const snap = await getDoc(targetRef);
+          if (snap.exists()) {
+            const currentReal = Number(snap.data().real) || 0;
+            const nextReal = type === "deposit"
+              ? currentReal + amount
+              : Math.max(0, currentReal - amount);
+            await updateDoc(targetRef, { real: nextReal });
+          }
         }
-      });
+        window.showToastMsg?.(act === "approved" ? "تم اعتماد الطلب وتحديث الرصيد ✅" : "تم رفض الطلب ❌");
+      } catch (err) {
+        window.showToastMsg?.("فشل تحديث الطلب: " + (err.code || err.message));
+      }
+    };
 
-      onAuthStateChanged(auth, (user) => {
-        document.getElementById("lblUser").textContent = user ? (user.displayName || user.email) : "زائر";
-      });
-    } catch (e) {
-      console.error(e);
-    }
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubUser) { unsubUser(); unsubUser = null; }
+      if (unsubReqs) { unsubReqs(); unsubReqs = null; }
+
+      if (user) {
+        const isAdmin = user.email === ADMIN_EMAIL;
+        window.currentAuthUid = user.uid;
+        window.currentAuthEmail = user.email || "";
+        window.isCurrentUserAdmin = isAdmin;
+
+        document.getElementById("lblUser").textContent = (user.displayName || user.email) + (isAdmin ? " (إدارة)" : "");
+        document.getElementById("lblAdminStatus").textContent = isAdmin
+          ? "مفعل لحساب الإدارة: " + user.email
+          : "حساب عادي (" + user.email + ") - صلاحية الإدارة لـ zaltwany30@gmail.com";
+
+        const userRef = doc(db, "users", user.uid);
+        try {
+          const snap = await getDoc(userRef);
+          if (!snap.exists()) {
+            await setDoc(userRef, {
+              email: user.email || "",
+              balance: 5000,
+              real: 0,
+              xp: 0,
+              level: 1,
+              chips: 10,
+              energy: 100,
+              phones: 2,
+              laptops: 1,
+              flagship: 0,
+              ai: 0,
+              smartHome: 0,
+              factoryLevel: 1,
+              miningLevel: 1,
+              minedVault: 0,
+              contracts: 0,
+              decorBonus: 0,
+              ownedDecor: { lights: false, windows: false, robot: false },
+              isVip: false,
+              vipMultiplier: 1,
+              lastDaily: ""
+            });
+          }
+
+          unsubUser = onSnapshot(userRef, (dSnap) => {
+            if (dSnap.exists()) {
+              window.applyRemoteUserState?.(dSnap.data());
+            }
+          });
+        } catch (err) {
+          window.showToastMsg?.("تنبيه قاعدة البيانات: " + (err.code || err.message));
+        }
+
+        try {
+          const q = isAdmin
+            ? query(collection(db, "requests"))
+            : query(collection(db, "requests"), where("uid", "==", user.uid));
+
+          unsubReqs = onSnapshot(q, (qSnap) => {
+            const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
+            window.latestCloudRequests = items;
+            window.setCloudRequestsView?.(items);
+          });
+        } catch (err) {}
+
+        if (isAdmin) {
+          document.getElementById("sec-admin").classList.remove("hidden");
+        }
+      } else {
+        window.currentAuthUid = null;
+        window.currentAuthEmail = null;
+        window.isCurrentUserAdmin = false;
+        window.latestCloudRequests = null;
+        document.getElementById("lblUser").textContent = "زائر";
+        document.getElementById("lblAdminStatus").textContent = "يتطلب دخول zaltwany30@gmail.com";
+        window.setCloudRequestsView?.();
+      }
+    });
   </script>
 </body>
 </html>
