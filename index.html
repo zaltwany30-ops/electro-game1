@@ -16,71 +16,102 @@
       overflow-x: hidden;
     }
     .card-pink {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 2px solid #f472b6;
-      border-radius: 20px;
-      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.12);
+      border-radius: 22px;
+      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.14);
     }
     .btn-act {
       cursor: pointer;
-      transition: transform 0.08s ease;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
     }
-    .btn-act:active {
+    .btn-act:hover:not(:disabled) {
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.22);
+    }
+    .btn-act:active:not(:disabled) {
       transform: scale(0.97);
     }
-    @keyframes moveSky {
-      0% { transform: translateX(-120px); }
-      100% { transform: translateX(1100px); }
+    .btn-act:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-140px); }
+      100% { transform: translateX(1200px); }
     }
     .sky-cloud {
       position: absolute;
       top: 14px;
       left: 0;
-      background: #ffffff;
-      padding: 6px 16px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #0369a1;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-      animation: moveSky 28s linear infinite;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.15);
+      animation: driftCloud 26s linear infinite;
       pointer-events: none;
     }
-    @keyframes moveBirds {
-      0% { transform: translateX(110%); }
-      100% { transform: translateX(-130%); }
+    .sky-cloud-2 {
+      top: 28px;
+      animation-duration: 36s;
+      animation-delay: -11s;
+      opacity: 0.9;
+    }
+    @keyframes flyBirds {
+      0% { transform: translateX(110%) translateY(0px); }
+      50% { transform: translateX(-10%) translateY(-6px); }
+      100% { transform: translateX(-130%) translateY(0px); }
     }
     .sky-birds {
       position: absolute;
-      top: 44px;
+      top: 46px;
       right: 0;
-      font-size: 16px;
-      animation: moveBirds 12s linear infinite;
+      font-size: 15px;
+      animation: flyBirds 13s linear infinite;
       pointer-events: none;
     }
-    @keyframes moveTruck {
+    @keyframes driveTruck {
       0% { transform: translateX(115%); }
-      100% { transform: translateX(-130%); }
+      100% { transform: translateX(-135%); }
     }
-    .street-vehicle {
+    .street-truck {
       position: absolute;
-      bottom: 8px;
+      bottom: 7px;
       right: 0;
       background: #ffffff;
       color: #9d174d;
       border: 2px solid #ec4899;
       border-radius: 10px;
       padding: 2px 10px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
-      animation: moveTruck 8.5s linear infinite;
+      animation: driveTruck 8.5s linear infinite;
       pointer-events: none;
+      white-space: nowrap;
+    }
+    .street-truck-2 {
+      bottom: 7px;
+      background: #fdf2f8;
+      color: #831843;
+      border-color: #f472b6;
+      animation: driveTruck 11s linear infinite;
+      animation-delay: -4.5s;
+    }
+    .win-blink {
+      animation: pulseWin 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseWin {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
   </style>
 </head>
 <body class="pb-20">
 
-  <!-- TOP BAR -->
+  <!-- TOP HEADER -->
   <header class="sticky top-0 z-30 bg-white/95 border-b-2 border-pink-300 px-3 py-2.5 shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -101,7 +132,7 @@
           الرصيد الفعلي: <span id="lblReal" class="text-rose-700">0 د.ع</span>
         </div>
         <div class="bg-fuchsia-50 border border-fuchsia-300 px-3 py-1.5 rounded-xl">
-          المستوى: <span id="lblLevel" class="text-fuchsia-800">م1 (+0%)</span>
+          المستوى: <span id="lblLevel" class="text-fuchsia-800">م1 (+2.5%)</span>
         </div>
       </div>
 
@@ -124,39 +155,41 @@
 
   <main class="max-w-6xl mx-auto px-3 pt-3 space-y-4 relative z-10">
 
-    <!-- SCENIC BLUE SKY, BIRDS, BUILDINGS & STREET -->
+    <!-- ANIMATED CITY & STREET -->
     <section class="card-pink overflow-hidden">
       <div class="relative h-48 w-full bg-gradient-to-b from-sky-400 via-sky-200 to-cyan-100 overflow-hidden">
-        <div class="sky-cloud">☁️ سماء صافية</div>
+        <div class="sky-cloud">☁️ سماء بغداد</div>
+        <div class="sky-cloud sky-cloud-2">☁️ نسيم لطيف</div>
         <div class="sky-birds">🕊️ 🐦 🕊️</div>
 
-        <!-- Buildings Row -->
+        <!-- Buildings -->
         <div class="absolute bottom-11 inset-x-0 flex items-end justify-around px-3 pointer-events-none">
           <div class="w-16 h-20 bg-slate-700 rounded-t-md border-t-4 border-pink-400 p-1 grid grid-cols-2 gap-1">
-            <span class="bg-amber-200 h-2"></span><span class="bg-sky-200 h-2"></span>
-            <span class="bg-pink-200 h-2"></span><span class="bg-amber-200 h-2"></span>
+            <span class="bg-amber-200 h-2 win-blink"></span><span class="bg-sky-200 h-2"></span>
+            <span class="bg-pink-200 h-2"></span><span class="bg-amber-200 h-2 win-blink"></span>
           </div>
           <div class="w-20 h-28 bg-slate-800 rounded-t-md border-t-4 border-rose-500 p-1.5 grid grid-cols-3 gap-1">
-            <span class="bg-amber-300 h-2"></span><span class="bg-amber-300 h-2"></span><span class="bg-pink-200 h-2"></span>
-            <span class="bg-sky-200 h-2"></span><span class="bg-amber-300 h-2"></span><span class="bg-amber-300 h-2"></span>
+            <span class="bg-amber-300 h-2 win-blink"></span><span class="bg-amber-300 h-2"></span><span class="bg-pink-200 h-2"></span>
+            <span class="bg-sky-200 h-2"></span><span class="bg-amber-300 h-2 win-blink"></span><span class="bg-amber-300 h-2"></span>
           </div>
           <div class="w-16 h-16 bg-slate-700 rounded-t-md border-t-4 border-fuchsia-400 p-1 grid grid-cols-2 gap-1">
-            <span class="bg-amber-200 h-2"></span><span class="bg-pink-200 h-2"></span>
+            <span class="bg-amber-200 h-2"></span><span class="bg-pink-200 h-2 win-blink"></span>
           </div>
           <div class="w-20 h-24 bg-slate-800 rounded-t-md border-t-4 border-amber-400 p-1.5 hidden sm:grid grid-cols-3 gap-1">
-            <span class="bg-sky-200 h-2"></span><span class="bg-amber-200 h-2"></span><span class="bg-amber-200 h-2"></span>
-            <span class="bg-pink-200 h-2"></span><span class="bg-amber-200 h-2"></span><span class="bg-sky-200 h-2"></span>
+            <span class="bg-sky-200 h-2"></span><span class="bg-amber-200 h-2 win-blink"></span><span class="bg-amber-200 h-2"></span>
+            <span class="bg-pink-200 h-2"></span><span class="bg-amber-200 h-2"></span><span class="bg-sky-200 h-2 win-blink"></span>
           </div>
         </div>
 
         <!-- Street -->
         <div class="absolute bottom-0 inset-x-0 h-11 bg-slate-700 border-t-4 border-pink-400 overflow-hidden">
-          <div class="street-vehicle">🚚 شارع التوزيع • شحن إلكترونيات</div>
+          <div class="street-truck">🚚 شحن إلكترونيات • خط التوزيع</div>
+          <div class="street-truck street-truck-2">⚡ نقل رقائق وأجهزة</div>
         </div>
 
-        <!-- Quick Action Buttons -->
+        <!-- Top Overlay Controls -->
         <div class="relative z-20 p-2.5 flex flex-wrap justify-between items-center gap-2">
-          <span class="bg-white/90 text-pink-950 px-3 py-1 rounded-full text-xs font-black">
+          <span class="bg-white/95 text-pink-950 px-3 py-1 rounded-full text-xs font-black shadow-sm">
             🏙️ المدينة والشوارع الحية
           </span>
           <div class="flex gap-2">
@@ -171,21 +204,21 @@
       </div>
     </section>
 
-    <!-- TABS -->
-    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+    <!-- NAVIGATION TABS -->
+    <nav class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="أقسام اللعبة">
       <button data-tab="factory" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-pink-600 text-white font-black text-xs sm:text-sm">🏭 المصنع</button>
-      <button data-tab="mining" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">⛏️ التعدين</button>
+      <button data-tab="mining" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">⛏️ التعدين (20 يوم)</button>
       <button data-tab="devices" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">🚀 الأجهزة</button>
       <button data-tab="decor" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">✨ الزينة</button>
-      <button data-tab="vip" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-rose-800 border border-rose-300 font-black text-xs sm:text-sm">👑 VIP</button>
+      <button data-tab="vip" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-rose-800 border border-rose-300 font-black text-xs sm:text-sm">👑 VIP والتسريع</button>
       <button data-tab="bank" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">💳 البنك</button>
-    </div>
+    </nav>
 
-    <!-- FACTORY PANEL -->
+    <!-- FACTORY TAB -->
     <section id="sec-factory" class="sec-box card-pink p-4 space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <h2 class="font-black text-base text-pink-950">
-          🏭 المصنع (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">0%</span>)
+          🏭 المصنع (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
         </h2>
         <button id="btnUpgradeFactory" type="button" class="btn-act px-3.5 py-2 rounded-xl bg-fuchsia-600 text-white font-black text-xs">
           ⬆️ ترقية المصنع (<span id="lblFactoryCost">2,500</span> د.ع)
@@ -204,7 +237,7 @@
           <div class="font-black text-pink-950">📱 الهواتف (الجاهز: <span id="lblPhonesCard">2</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button id="btnCraftPhone" type="button" class="btn-act py-2 rounded-xl bg-white border border-pink-400 text-pink-950 font-black text-xs">تصنيع (1,000)</button>
-            <button id="btnSellPhone" type="button" class="btn-act py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">بيع (<span id="lblPhoneSell">1,450</span>)</button>
+            <button id="btnSellPhone" type="button" class="btn-act py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">بيع (<span id="lblPhoneSell">1,486</span>)</button>
           </div>
         </div>
 
@@ -212,48 +245,83 @@
           <div class="font-black text-pink-950">💻 الحواسيب (الجاهز: <span id="lblLaptopsCard">1</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button id="btnCraftLaptop" type="button" class="btn-act py-2 rounded-xl bg-white border border-pink-400 text-pink-950 font-black text-xs">تصنيع (2,000)</button>
-            <button id="btnSellLaptop" type="button" class="btn-act py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">بيع (<span id="lblLaptopSell">2,950</span>)</button>
+            <button id="btnSellLaptop" type="button" class="btn-act py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">بيع (<span id="lblLaptopSell">3,024</span>)</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- MINING PANEL -->
+    <!-- MINING TAB (20-DAY SUBSCRIPTION + 2.5% PER LEVEL) -->
     <section id="sec-mining" class="sec-box hidden card-pink p-4 space-y-4">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
+      <div class="flex flex-wrap justify-between items-start gap-3">
+        <div class="space-y-1">
           <h2 class="font-black text-base text-pink-950">
-            ⛏️ التعدين (مستوى <span id="lblMiningLvl">1</span> • <span id="lblMiningRate">25</span> د.ع/ثانية)
+            ⛏️ اشتراك التعدين الصارم (20 يوم • زيادة <span id="lblMiningRatePct">2.5%</span> لكل مستوى)
           </h2>
-          <div class="text-sm font-black text-emerald-700 mt-1">
-            المتجمع في الخزنة: <span id="lblVault">0 د.ع</span>
+          <div class="text-xs font-extrabold text-pink-800">
+            مستوى التعدين: <span id="lblMiningLvl">1</span> |
+            نسبة الارتقاء للتعدين: <span id="lblMiningLevelBonus">2.5%</span> |
+            سرعة التسريع الإضافية: <span id="lblAccelBonus">0%</span>
+          </div>
+          <div class="text-xs font-extrabold text-rose-800">
+            نظام صارم: لا يوجد سحب يومي — يُصرف العائد التراكمي فقط عند اكتمال 20 يومًا كاملة.
           </div>
         </div>
-        <div class="flex gap-2">
-          <button id="btnCollectMining" type="button" class="btn-act px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">جمع الأرباح 💰</button>
-          <button id="btnUpgradeMining" type="button" class="btn-act px-4 py-2 rounded-xl bg-amber-500 text-white font-black text-xs">
-            ⚡ تطوير (<span id="lblMiningCost">5,000</span>)
+
+        <button id="btnUpgradeMining" type="button" class="btn-act px-4 py-2 rounded-xl bg-amber-500 text-white font-black text-xs">
+          ⬆️ ارتقاء مستوى التعدين +2.5% (<span id="lblMiningCost">6,000</span>)
+        </button>
+      </div>
+
+      <!-- Active 20-Day Subscription Status Card -->
+      <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl p-3.5 space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-black">
+          <span>حالة الاشتراك: <span id="lblSubStatus" class="text-rose-700">لا يوجد اشتراك نشط</span></span>
+          <span>المدة المتبقية: <span id="lblSubRemaining" class="text-pink-950">20 يوم 00:00:00</span></span>
+          <span>العائد المتوقع عند الاكتمال: <span id="lblSubPayout" class="text-emerald-700">0 د.ع</span></span>
+        </div>
+        <div class="w-full bg-pink-200 h-2.5 rounded-full overflow-hidden">
+          <div id="barSubProgress" class="bg-fuchsia-600 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+          <span class="text-[11px] font-bold text-pink-800">
+            * العائد يُحسب على أساس الاشتراك + نسبة الارتقاء (2.5% لكل مستوى) + إضافات التسريع الشرائية.
+          </span>
+          <button id="btnClaimMatured" type="button" disabled class="btn-act px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">
+            💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
           </button>
         </div>
       </div>
 
+      <!-- 20-Day Subscription Plans -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-pink-200">
-        <div class="bg-pink-50 p-3 rounded-xl border border-pink-200">
-          <div class="font-black text-xs text-pink-950">🥉 عقد 10,000 د.ع (20 يوم)</div>
-          <button data-cost="10000" data-name="عقد 10,000" type="button" class="btn-contract btn-act w-full mt-2 py-2 rounded-lg bg-pink-600 text-white font-black text-xs">تفعيل العقد</button>
+        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200 space-y-2">
+          <div class="font-black text-xs text-pink-950">🥉 اشتراك 20 يوم • رأس مال 10,000 د.ع</div>
+          <div class="text-[11px] font-bold text-emerald-800">عائد أساسي عند الاكتمال: 12,500 د.ع (+25%) × مستوى التعدين (+2.5%/مستوى)</div>
+          <button data-plan="10k" data-principal="10000" data-base-return="12500" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-pink-600 text-white font-black text-xs">
+            بدء اشتراك 20 يوم (10,000 د.ع)
+          </button>
         </div>
-        <div class="bg-pink-50 p-3 rounded-xl border border-pink-200">
-          <div class="font-black text-xs text-pink-950">🥈 عقد 100,000 د.ع (20 يوم)</div>
-          <button data-cost="100000" data-name="عقد 100,000" type="button" class="btn-contract btn-act w-full mt-2 py-2 rounded-lg bg-rose-600 text-white font-black text-xs">تفعيل العقد</button>
+
+        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200 space-y-2">
+          <div class="font-black text-xs text-pink-950">🥈 اشتراك 20 يوم • رأس مال 100,000 د.ع</div>
+          <div class="text-[11px] font-bold text-emerald-800">عائد أساسي عند الاكتمال: 130,000 د.ع (+30%) × مستوى التعدين (+2.5%/مستوى)</div>
+          <button data-plan="100k" data-principal="100000" data-base-return="130000" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-rose-600 text-white font-black text-xs">
+            بدء اشتراك 20 يوم (100,000 د.ع)
+          </button>
         </div>
-        <div class="bg-pink-50 p-3 rounded-xl border border-pink-200">
-          <div class="font-black text-xs text-pink-950">🥇 عقد 1,000,000 د.ع (20 يوم)</div>
-          <button data-cost="1000000" data-name="عقد 1,000,000" type="button" class="btn-contract btn-act w-full mt-2 py-2 rounded-lg bg-fuchsia-600 text-white font-black text-xs">تفعيل العقد</button>
+
+        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200 space-y-2">
+          <div class="font-black text-xs text-pink-950">🥇 اشتراك 20 يوم • رأس مال 1,000,000 د.ع</div>
+          <div class="text-[11px] font-bold text-emerald-800">عائد أساسي عند الاكتمال: 1,350,000 د.ع (+35%) × مستوى التعدين (+2.5%/مستوى)</div>
+          <button data-plan="1m" data-principal="1000000" data-base-return="1350000" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-fuchsia-600 text-white font-black text-xs">
+            بدء اشتراك 20 يوم (1,000,000 د.ع)
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- DEVICES PANEL -->
+    <!-- DEVICES TAB -->
     <section id="sec-devices" class="sec-box hidden card-pink p-4">
       <h2 class="font-black text-base text-pink-950 mb-3">🚀 الأجهزة المتقدمة</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -281,7 +349,7 @@
       </div>
     </section>
 
-    <!-- DECOR PANEL -->
+    <!-- DECOR TAB -->
     <section id="sec-decor" class="sec-box hidden card-pink p-4">
       <h2 class="font-black text-base text-pink-950 mb-3">✨ الزينة (زيادة دائمة في الأرباح)</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -297,23 +365,40 @@
       </div>
     </section>
 
-    <!-- VIP PANEL -->
-    <section id="sec-vip" class="sec-box hidden card-pink p-4">
-      <h2 class="font-black text-base text-pink-950 mb-3">👑 باقات VIP</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button data-vip="silver" data-cost="5000" type="button" class="btn-vip btn-act p-4 rounded-xl bg-pink-600 text-white font-black text-xs sm:text-sm">
-          💎 مسرّع التعدين 2x (5,000 من الرصيد الفعلي)
+    <!-- VIP & PAID ACCELERATION TAB (REVENUE ENGINE) -->
+    <section id="sec-vip" class="sec-box hidden card-pink p-4 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="font-black text-base text-pink-950">👑 باقات VIP وإضافات التسريع المدفوعة</h2>
+          <div class="text-xs font-bold text-pink-800">
+            الإضافات المشتراة ترفع سرعة احتساب عائد التعدين وتزيد ربح المنصة من الرصيد الفعلي.
+          </div>
+        </div>
+        <span id="lblVipStatus" class="text-xs font-black text-fuchsia-800">الحالة: عادي (1x)</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button id="btnAccelTurbo" data-addon="turbo" data-cost="4000" data-accel="15" type="button" class="btn-accel btn-act p-3.5 rounded-xl bg-amber-500 text-white font-black text-xs">
+          ⚡ معزّز التسريع (+15% سرعة) • 4,000 فعلي
         </button>
-        <button data-vip="gold" data-cost="15000" type="button" class="btn-vip btn-act p-4 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-sm">
-          👑 عضوية VIP الشاملة (15,000 من الرصيد الفعلي)
+        <button id="btnAccelHyper" data-addon="hyper" data-cost="9000" data-accel="30" type="button" class="btn-accel btn-act p-3.5 rounded-xl bg-fuchsia-600 text-white font-black text-xs">
+          🚀 توربو التعدين (+30% سرعة) • 9,000 فعلي
+        </button>
+        <button data-vip="silver" data-cost="5000" type="button" class="btn-vip btn-act p-3.5 rounded-xl bg-pink-600 text-white font-black text-xs">
+          💎 مسرّع VIP فضي (+20% سرعة) • 5,000 فعلي
+        </button>
+        <button data-vip="gold" data-cost="15000" type="button" class="btn-vip btn-act p-3.5 rounded-xl bg-rose-600 text-white font-black text-xs">
+          👑 عضوية VIP ذهبية (+50% سرعة) • 15,000 فعلي
         </button>
       </div>
     </section>
 
-    <!-- BANK PANEL -->
+    <!-- BANK TAB -->
     <section id="sec-bank" class="sec-box hidden card-pink p-4 space-y-3">
       <h2 class="font-black text-base text-pink-950">💳 البنك (زين كاش • آسيا حوالة • ماستر الرافدين)</h2>
-      <div class="text-xs font-extrabold text-pink-800">رقم التحويل: <span class="text-pink-950">07700000000</span> • عمولة السحب 5%</div>
+      <div class="text-xs font-extrabold text-pink-800">
+        رقم التحويل: <span class="text-pink-950">07700000000</span> • عمولة السحب 5% • حد أدنى 1,000 د.ع
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
         <select id="selReqType" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
           <option value="deposit">📥 إيداع</option>
@@ -324,8 +409,8 @@
           <option value="AsiaHawala">آسيا حوالة</option>
           <option value="MasterRafidain">ماستر الرافدين</option>
         </select>
-        <input id="inpReqAmount" type="number" placeholder="المبلغ (د.ع)" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
-        <input id="inpReqRef" type="text" placeholder="رقم الإشعار / المحفظة" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
+        <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ (مثلاً 5000)" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
+        <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
       </div>
       <button id="btnSendReq" type="button" class="btn-act px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">
         إرسال الطلب ✅
@@ -334,10 +419,15 @@
     </section>
 
     <!-- ADMIN PANEL -->
-    <section id="sec-admin" class="hidden card-pink p-4 border-2 border-fuchsia-600 space-y-2">
+    <section id="sec-admin" class="hidden card-pink p-4 border-2 border-fuchsia-600 space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <h2 class="font-black text-base text-fuchsia-900">🛡️ لوحة الإدارة</h2>
         <span id="lblAdminStatus" class="text-xs font-black text-rose-700">يتطلب دخول zaltwany30@gmail.com</span>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button id="btnSimMature" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-fuchsia-700 text-white font-black">
+          ⏱️ محاكاة اكتمال الـ 20 يوم (للاختبار الفوري)
+        </button>
       </div>
       <div id="boxAdminList" class="space-y-2 text-xs"></div>
     </section>
@@ -348,44 +438,138 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      const SUB_DURATION_MS = 20 * 24 * 60 * 60 * 1000;
+      const LEVEL_STEP_RATE = 0.025;
+
       const initState = {
-        balance: 5000, real: 0, xp: 0, level: 1, chips: 10, energy: 100,
-        phones: 2, laptops: 1, flagship: 0, ai: 0, smartHome: 0,
-        factoryLevel: 1, miningLevel: 1, minedVault: 0, contracts: 0,
-        decorBonus: 0, ownedDecor: { lights: false, windows: false, robot: false },
-        isVip: false, vipMultiplier: 1, lastDaily: ""
+        balance: 5000,
+        real: 0,
+        xp: 0,
+        level: 1,
+        chips: 10,
+        energy: 100,
+        phones: 2,
+        laptops: 1,
+        flagship: 0,
+        ai: 0,
+        smartHome: 0,
+        factoryLevel: 1,
+        miningLevel: 1,
+        decorBonus: 0,
+        ownedDecor: { lights: false, windows: false, robot: false },
+        ownedAddons: { turbo: false, hyper: false },
+        accelBonus: 0,
+        isVip: false,
+        vipMultiplier: 1,
+        lastDaily: "",
+        subActive: null
       };
 
-      let state = Object.assign({}, initState, JSON.parse(localStorage.getItem("et_state_v3") || "{}"));
-      state.ownedDecor = Object.assign({}, initState.ownedDecor, state.ownedDecor || {});
-      let reqs = JSON.parse(localStorage.getItem("et_reqs_v3") || "[]");
+      function sanitizeState(raw) {
+        const merged = Object.assign({}, initState, raw || {});
+        merged.balance = Math.max(0, Number.isFinite(Number(merged.balance)) ? Number(merged.balance) : 5000);
+        merged.real = Math.max(0, Number.isFinite(Number(merged.real)) ? Number(merged.real) : 0);
+        merged.xp = Math.max(0, Math.floor(Number(merged.xp) || 0));
+        merged.level = Math.max(1, Math.floor(Number(merged.level) || 1));
+        merged.chips = Math.max(0, Math.floor(Number(merged.chips) || 0));
+        merged.energy = Math.min(100, Math.max(0, Math.floor(Number(merged.energy) || 0)));
+        merged.phones = Math.max(0, Math.floor(Number(merged.phones) || 0));
+        merged.laptops = Math.max(0, Math.floor(Number(merged.laptops) || 0));
+        merged.flagship = Math.max(0, Math.floor(Number(merged.flagship) || 0));
+        merged.ai = Math.max(0, Math.floor(Number(merged.ai) || 0));
+        merged.smartHome = Math.max(0, Math.floor(Number(merged.smartHome) || 0));
+        merged.factoryLevel = Math.max(1, Math.floor(Number(merged.factoryLevel) || 1));
+        merged.miningLevel = Math.max(1, Math.floor(Number(merged.miningLevel) || 1));
+        merged.decorBonus = Math.max(0, Number(merged.decorBonus) || 0);
+        merged.accelBonus = Math.max(0, Number(merged.accelBonus) || 0);
+        merged.vipMultiplier = Math.max(1, Number(merged.vipMultiplier) || 1);
+        merged.ownedDecor = Object.assign({ lights: false, windows: false, robot: false }, merged.ownedDecor || {});
+        merged.ownedAddons = Object.assign({ turbo: false, hyper: false }, merged.ownedAddons || {});
+        if (merged.subActive && typeof merged.subActive === "object") {
+          const p = Number(merged.subActive.principal) || 0;
+          const bReturn = Number(merged.subActive.baseReturn) || 0;
+          const startAt = Number(merged.subActive.startAt) || 0;
+          const endAt = Number(merged.subActive.endAt) || 0;
+          if (p <= 0 || bReturn <= 0 || endAt <= startAt) {
+            merged.subActive = null;
+          }
+        } else {
+          merged.subActive = null;
+        }
+        return merged;
+      }
+
+      let state = sanitizeState(JSON.parse(localStorage.getItem("et_state_v5") || "{}"));
+      let reqs = JSON.parse(localStorage.getItem("et_reqs_v5") || "[]");
+      if (!Array.isArray(reqs)) reqs = [];
 
       function toast(text) {
         const el = document.getElementById("toastMsg");
+        if (!el) return;
         el.textContent = text;
         el.classList.remove("hidden");
         clearTimeout(window._t);
         window._t = setTimeout(() => el.classList.add("hidden"), 2800);
       }
-
       window.showToastMsg = toast;
 
       function fmt(n) {
         return Math.floor(Number(n) || 0).toLocaleString("en-US") + " د.ع";
       }
 
+      function normalizeAmount(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        const ar = "٠١٢٣٤٥٦٧٨٩";
+        const fa = "۰۱۲۳۴۵۶۷۸۹";
+        let s = String(raw).trim();
+        for (let i = 0; i < 10; i++) {
+          s = s.replaceAll(ar[i], String(i)).replaceAll(fa[i], String(i));
+        }
+        s = s.replace(/[^0-9.]/g, "");
+        return Number(s);
+      }
+
       function totalBonus() {
-        return (Number(state.decorBonus) || 0) + ((Number(state.factoryLevel) || 1) - 1) * 5 + (state.isVip ? 50 : 0);
+        const lvlStepPct = state.level * (LEVEL_STEP_RATE * 100);
+        const decorPct = Number(state.decorBonus) || 0;
+        const factoryPct = ((Number(state.factoryLevel) || 1) - 1) * 5;
+        const vipPct = state.isVip ? 50 : 0;
+        return Number((lvlStepPct + decorPct + factoryPct + vipPct).toFixed(1));
+      }
+
+      function miningLevelIncreasePct() {
+        return Number((state.miningLevel * LEVEL_STEP_RATE * 100).toFixed(1));
+      }
+
+      function totalAccelerationPct() {
+        return Number(((Number(state.accelBonus) || 0) + (((Number(state.vipMultiplier) || 1) - 1) * 100)).toFixed(1));
+      }
+
+      function miningUpgradeCost() {
+        return Math.round(6000 * Math.pow(1.4, (Number(state.miningLevel) || 1) - 1));
+      }
+
+      function computeSubPayout(sub) {
+        if (!sub) return 0;
+        const levelMult = 1 + ((Number(sub.miningLevelAtStart) || state.miningLevel || 1) * LEVEL_STEP_RATE);
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        return Math.round(Number(sub.baseReturn) * levelMult * accelMult);
+      }
+
+      function getEffectiveElapsedMs(sub, nowMs) {
+        if (!sub) return 0;
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        const realElapsed = Math.max(0, nowMs - Number(sub.startAt));
+        return Math.min(SUB_DURATION_MS, realElapsed * accelMult);
       }
 
       function gainXp(v) {
-        state.xp += v;
-        const cap = state.level * 100;
-        if (state.xp >= cap) {
-          state.xp -= cap;
+        state.xp += Math.max(0, Number(v) || 0);
+        while (state.xp >= state.level * 100) {
+          state.xp -= state.level * 100;
           state.level += 1;
           state.energy = 100;
-          toast("🎉 مبروك! ارتفع مستواك إلى " + state.level);
+          toast("🎉 ارتفع مستواك إلى " + state.level + " (+2.5% زيادة جديدة)");
         }
       }
 
@@ -402,7 +586,7 @@
         }
 
         reqBox.innerHTML = list.map(r => `
-          <div class="bg-pink-50 border border-pink-200 p-2.5 rounded-xl flex justify-between">
+          <div class="bg-pink-50 border border-pink-200 p-2.5 rounded-xl flex justify-between gap-2">
             <span><b>${r.type === "deposit" ? "إيداع" : "سحب"}</b> (${r.method || "-"}) - ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
             <b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>
           </div>
@@ -410,11 +594,11 @@
 
         admBox.innerHTML = list.map(r => `
           <div class="bg-white border border-pink-200 p-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
-            <span>${r.type} | ${Number(r.amount).toLocaleString("en-US")} د.ع | ${r.email || r.uid || "-"} | ${r.ref || "-"}</span>
+            <span>${r.type === "deposit" ? "إيداع" : "سحب"} | ${Number(r.amount).toLocaleString("en-US")} د.ع | ${r.email || r.uid || "-"} | ${r.ref || "-"}</span>
             ${r.status === "pending" && canAdmin ? `
               <div class="flex gap-1">
-                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-adm-act btn-act px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">قبول</button>
-                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-adm-act btn-act px-2.5 py-1 rounded bg-rose-600 text-white font-bold">رفض</button>
+                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">قبول</button>
+                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act px-2.5 py-1 rounded bg-rose-600 text-white font-bold">رفض</button>
               </div>
             ` : `<b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>`}
           </div>
@@ -425,9 +609,56 @@
         renderRequestsView(cloudList);
       };
 
+      function updateSubscriptionUI() {
+        const sub = state.subActive;
+        const statusEl = document.getElementById("lblSubStatus");
+        const remEl = document.getElementById("lblSubRemaining");
+        const payoutEl = document.getElementById("lblSubPayout");
+        const barEl = document.getElementById("barSubProgress");
+        const claimBtn = document.getElementById("btnClaimMatured");
+
+        if (!sub) {
+          statusEl.textContent = "لا يوجد اشتراك نشط";
+          remEl.textContent = "20 يوم 00:00:00";
+          payoutEl.textContent = "0 د.ع";
+          barEl.style.width = "0%";
+          claimBtn.disabled = true;
+          claimBtn.textContent = "💰 استلام عائد الـ 20 يوم (لا يوجد اشتراك)";
+          return;
+        }
+
+        const now = Date.now();
+        const effElapsed = getEffectiveElapsedMs(sub, now);
+        const ratio = Math.min(1, effElapsed / SUB_DURATION_MS);
+        const remMs = Math.max(0, SUB_DURATION_MS - effElapsed);
+        const days = Math.floor(remMs / (24 * 60 * 60 * 1000));
+        const hours = Math.floor((remMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+        const mins = Math.floor((remMs % (60 * 60 * 1000)) / (60 * 1000));
+        const secs = Math.floor((remMs % (60 * 1000)) / 1000);
+        const pad = n => String(n).padStart(2, "0");
+
+        const payout = computeSubPayout(sub);
+        payoutEl.textContent = fmt(payout);
+        barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+        remEl.textContent = `${days} يوم ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+
+        if (ratio >= 1) {
+          statusEl.textContent = "مكتمل (20 يوم) — جاهز للاستلام";
+          statusEl.className = "text-emerald-700";
+          claimBtn.disabled = false;
+          claimBtn.textContent = `💰 استلام عائد الـ 20 يوم (${fmt(payout)})`;
+        } else {
+          statusEl.textContent = "قيد التشغيل (مقفل قبل 20 يوم)";
+          statusEl.className = "text-amber-700";
+          claimBtn.disabled = true;
+          claimBtn.textContent = "🔒 مقفل حتى اكتمال 20 يوم";
+        }
+      }
+
       function render() {
-        localStorage.setItem("et_state_v3", JSON.stringify(state));
-        localStorage.setItem("et_reqs_v3", JSON.stringify(reqs));
+        state = sanitizeState(state);
+        localStorage.setItem("et_state_v5", JSON.stringify(state));
+        localStorage.setItem("et_reqs_v5", JSON.stringify(reqs));
 
         const b = totalBonus();
         document.getElementById("lblBalance").textContent = fmt(state.balance);
@@ -446,25 +677,39 @@
         document.getElementById("lblPhoneSell").textContent = Math.round(1450 * (1 + b / 100)).toLocaleString("en-US");
         document.getElementById("lblLaptopSell").textContent = Math.round(2950 * (1 + b / 100)).toLocaleString("en-US");
 
-        const rate = state.miningLevel * 25 * state.vipMultiplier;
         document.getElementById("lblMiningLvl").textContent = state.miningLevel;
-        document.getElementById("lblMiningRate").textContent = rate;
-        document.getElementById("lblMiningCost").textContent = (state.miningLevel * 5000).toLocaleString("en-US");
-        document.getElementById("lblVault").textContent = fmt(state.minedVault);
+        document.getElementById("lblMiningLevelBonus").textContent = `${miningLevelIncreasePct()}%`;
+        document.getElementById("lblAccelBonus").textContent = `${totalAccelerationPct()}%`;
+        document.getElementById("lblMiningCost").textContent = miningUpgradeCost().toLocaleString("en-US");
 
         document.getElementById("lblFlagship").textContent = state.flagship;
         document.getElementById("lblAi").textContent = state.ai;
         document.getElementById("lblSmart").textContent = state.smartHome;
 
+        document.getElementById("lblVipStatus").textContent = state.isVip
+          ? `الحالة: VIP ذهبية (+${totalAccelerationPct()}% تسريع)`
+          : `الحالة: تسريع ${totalAccelerationPct()}%`;
+
         document.querySelectorAll(".btn-decor").forEach(btn => {
           const k = btn.dataset.key;
           if (state.ownedDecor[k]) {
             btn.disabled = true;
-            btn.classList.add("opacity-50");
             btn.textContent = "✅ تم التركيب";
           }
         });
 
+        const turboBtn = document.getElementById("btnAccelTurbo");
+        if (state.ownedAddons.turbo) {
+          turboBtn.disabled = true;
+          turboBtn.textContent = "✅ معزّز التسريع مفعل (+15%)";
+        }
+        const hyperBtn = document.getElementById("btnAccelHyper");
+        if (state.ownedAddons.hyper) {
+          hyperBtn.disabled = true;
+          hyperBtn.textContent = "✅ توربو التعدين مفعل (+30%)";
+        }
+
+        updateSubscriptionUI();
         renderRequestsView(window.latestCloudRequests || reqs);
         if (typeof window.syncUserStateToFirestore === "function") {
           window.syncUserStateToFirestore(state);
@@ -473,18 +718,18 @@
 
       window.applyRemoteUserState = function (remoteData) {
         if (!remoteData) return;
-        state = Object.assign({}, state, remoteData);
-        state.ownedDecor = Object.assign({}, initState.ownedDecor, state.ownedDecor || {});
-        localStorage.setItem("et_state_v3", JSON.stringify(state));
-        const b = totalBonus();
+        state = sanitizeState(Object.assign({}, state, remoteData));
+        localStorage.setItem("et_state_v5", JSON.stringify(state));
         document.getElementById("lblBalance").textContent = fmt(state.balance);
         document.getElementById("lblReal").textContent = fmt(state.real);
-        document.getElementById("lblLevel").textContent = `م${state.level} (+${b}%)`;
+        document.getElementById("lblLevel").textContent = `م${state.level} (+${totalBonus()}%)`;
         document.getElementById("lblXp").textContent = `${state.xp} / ${state.level * 100}`;
         document.getElementById("lblChips").textContent = state.chips;
         document.getElementById("lblEnergy").textContent = `${state.energy}%`;
+        updateSubscriptionUI();
       };
 
+      // Tabs
       document.querySelectorAll(".tab-switch").forEach(btn => {
         btn.addEventListener("click", () => {
           const tab = btn.dataset.tab;
@@ -498,8 +743,7 @@
       });
 
       document.getElementById("btnAdmin").addEventListener("click", () => {
-        const sec = document.getElementById("sec-admin");
-        sec.classList.toggle("hidden");
+        document.getElementById("sec-admin").classList.toggle("hidden");
       });
 
       document.getElementById("btnDaily").addEventListener("click", () => {
@@ -563,29 +807,99 @@
         gainXp(50); toast("⬆️ تمت ترقية المصنع"); render();
       });
 
-      document.getElementById("btnCollectMining").addEventListener("click", () => {
-        if (state.minedVault < 1) return toast("الخزنة فارغة");
-        const amt = Math.floor(state.minedVault);
-        state.balance += amt; state.minedVault = 0;
-        toast("⛏️ تم جمع " + amt.toLocaleString("en-US") + " د.ع"); render();
-      });
-
+      // Upgrade Mining Level (+2.5% per level)
       document.getElementById("btnUpgradeMining").addEventListener("click", () => {
-        const cost = state.miningLevel * 5000;
-        if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
-        state.balance -= cost; state.miningLevel += 1;
-        gainXp(60); toast("⚡ تم تطوير التعدين"); render();
+        const cost = miningUpgradeCost();
+        if (state.balance < cost) return toast("رصيد اللعب غير كافٍ (" + cost.toLocaleString("en-US") + " د.ع)");
+        state.balance -= cost;
+        state.miningLevel += 1;
+        gainXp(60);
+        toast(`⬆️ ارتقى التعدين إلى المستوى ${state.miningLevel} (+2.5% زيادة)`);
+        render();
       });
 
-      document.querySelectorAll(".btn-contract").forEach(btn => {
+      // Start 20-Day Mining Subscription (Strict: no daily withdrawal, payout at 20 days)
+      document.querySelectorAll(".btn-sub-plan").forEach(btn => {
         btn.addEventListener("click", () => {
-          const cost = Number(btn.dataset.cost);
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
-          state.balance -= cost; state.contracts += 1;
-          gainXp(70); toast("⏳ تم تفعيل " + btn.dataset.name); render();
+          if (state.subActive) {
+            return toast("⚠️ يوجد اشتراك 20 يوم نشط بالفعل؛ انتظر اكتماله أو استلامه أولاً");
+          }
+          const principal = Number(btn.dataset.principal);
+          const baseReturn = Number(btn.dataset.baseReturn);
+          if (!Number.isFinite(principal) || principal <= 0 || state.balance < principal) {
+            return toast("⚠️ رصيد اللعب غير كافٍ لبدء الاشتراك");
+          }
+          const now = Date.now();
+          state.balance -= principal;
+          state.subActive = {
+            plan: btn.dataset.plan,
+            principal,
+            baseReturn,
+            miningLevelAtStart: state.miningLevel,
+            accelPctAtStart: totalAccelerationPct(),
+            startAt: now,
+            endAt: now + SUB_DURATION_MS
+          };
+          gainXp(70);
+          toast("⏳ بدأ اشتراك التعدين لمدة 20 يومًا — يُصرف العائد عند الاكتمال");
+          render();
         });
       });
 
+      // Claim Matured 20-Day Payout
+      document.getElementById("btnClaimMatured").addEventListener("click", () => {
+        const sub = state.subActive;
+        if (!sub) return toast("لا يوجد اشتراك نشط");
+        const effElapsed = getEffectiveElapsedMs(sub, Date.now());
+        if (effElapsed < SUB_DURATION_MS) {
+          return toast("🔒 لا يمكن السحب أو الاستلام قبل اكتمال 20 يومًا");
+        }
+        const payout = computeSubPayout(sub);
+        state.balance += payout;
+        state.subActive = null;
+        gainXp(100);
+        toast("🎉 تم استلام عائد الـ 20 يوم بنجاح: +" + fmt(payout));
+        render();
+      });
+
+      // Paid Acceleration Addons (Revenue engine using real balance)
+      document.querySelectorAll(".btn-accel").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const addonKey = btn.dataset.addon;
+          const cost = Number(btn.dataset.cost);
+          const accelPct = Number(btn.dataset.accel);
+          if (state.ownedAddons[addonKey]) return toast("الإضافة مفعلة مسبقًا");
+          if (Number(state.real) < cost) {
+            return toast("⚠️ تحتاج " + cost.toLocaleString("en-US") + " د.ع من الرصيد الفعلي لشراء الإضافة");
+          }
+          state.real = Number(state.real) - cost;
+          state.ownedAddons[addonKey] = true;
+          state.accelBonus = Number(((Number(state.accelBonus) || 0) + accelPct).toFixed(1));
+          toast(`🚀 تم تفعيل إضافة التسريع (+${accelPct}%)`);
+          render();
+        });
+      });
+
+      // VIP Packages (Revenue engine using real balance)
+      document.querySelectorAll(".btn-vip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cost = Number(btn.dataset.cost);
+          if (Number(state.real) < cost) {
+            return toast("⚠️ تحتاج " + cost.toLocaleString("en-US") + " د.ع في الرصيد الفعلي");
+          }
+          state.real = Number(state.real) - cost;
+          if (btn.dataset.vip === "gold") {
+            state.isVip = true;
+            state.vipMultiplier = Math.max(Number(state.vipMultiplier) || 1, 1.5);
+          } else {
+            state.vipMultiplier = Math.max(Number(state.vipMultiplier) || 1, 1.2);
+          }
+          toast("👑 تم تفعيل باقة VIP بنجاح");
+          render();
+        });
+      });
+
+      // Devices
       document.querySelectorAll(".btn-dev").forEach(btn => {
         btn.addEventListener("click", () => {
           const key = btn.dataset.dev;
@@ -607,6 +921,7 @@
         });
       });
 
+      // Decor
       document.querySelectorAll(".btn-decor").forEach(btn => {
         btn.addEventListener("click", () => {
           const key = btn.dataset.key;
@@ -619,40 +934,37 @@
         });
       });
 
-      document.querySelectorAll(".btn-vip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cost = Number(btn.dataset.cost);
-          if (Number(state.real) < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع في الرصيد الفعلي");
-          state.real = Number(state.real) - cost;
-          state.vipMultiplier = 2;
-          if (btn.dataset.vip === "gold") state.isVip = true;
-          toast("👑 تم التفعيل بنجاح"); render();
-        });
-      });
-
-      document.getElementById("btnSendReq").addEventListener("click", async () => {
+      // Bank Requests (Strict validation)
+      document.getElementById("btnSendReq").addEventListener("click", async (event) => {
+        event.preventDefault();
         const type = document.getElementById("selReqType").value;
         const method = document.getElementById("selReqMethod").value;
-        const amount = Number(document.getElementById("inpReqAmount").value);
+        const amount = normalizeAmount(document.getElementById("inpReqAmount").value);
         const ref = document.getElementById("inpReqRef").value.trim();
-        if (!amount || amount < 1000 || !ref) return toast("أدخل المبلغ ورقم الإشعار");
-        if (type === "withdraw" && Number(state.real) < amount) return toast("الرصيد الفعلي غير كافٍ");
+
+        if (!Number.isFinite(amount) || amount < 1000) {
+          return toast("⚠️ أدخل مبلغاً صحيحاً (1,000 د.ع فأكثر)");
+        }
+        if (!ref) {
+          return toast("⚠️ أدخل رقم الإشعار أو المحفظة");
+        }
+        if (type === "withdraw" && Number(state.real) < amount) {
+          return toast("⚠️ الرصيد الفعلي غير كافٍ للسحب");
+        }
 
         const newItem = {
           id: "R" + Date.now(),
           uid: window.currentAuthUid || "guest",
           email: window.currentAuthEmail || "زائر",
-          type,
-          method,
-          amount,
-          ref,
-          status: "pending"
+          type, method, amount, ref, status: "pending"
         };
+
+        reqs.unshift(newItem);
+        localStorage.setItem("et_reqs_v5", JSON.stringify(reqs));
+        renderRequestsView(window.latestCloudRequests || reqs);
 
         if (window.currentAuthUid && typeof window.createCloudRequest === "function") {
           await window.createCloudRequest(newItem);
-        } else {
-          reqs.unshift(newItem);
         }
 
         document.getElementById("inpReqAmount").value = "";
@@ -661,6 +973,7 @@
         render();
       });
 
+      // Admin Resolution
       document.getElementById("boxAdminList").addEventListener("click", async (e) => {
         const b = e.target.closest("button[data-act]");
         if (!b) return;
@@ -686,9 +999,23 @@
         render();
       });
 
+      // Admin test button to simulate 20-day completion
+      document.getElementById("btnSimMature").addEventListener("click", () => {
+        if (!window.isCurrentUserAdmin) {
+          return toast("⚠️ متاح فقط لحساب الإدارة zaltwany30@gmail.com");
+        }
+        if (!state.subActive) {
+          return toast("لا يوجد اشتراك نشط لمحاكاة اكتماله");
+        }
+        state.subActive.startAt = Date.now() - SUB_DURATION_MS - 1000;
+        toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم للاختبار");
+        render();
+      });
+
       setInterval(() => {
-        state.minedVault = (Number(state.minedVault) || 0) + (state.miningLevel * 25 * state.vipMultiplier);
-        document.getElementById("lblVault").textContent = fmt(state.minedVault);
+        if (state.subActive) {
+          updateSubscriptionUI();
+        }
       }, 1000);
 
       render();
@@ -735,31 +1062,32 @@
       try {
         await updateDoc(doc(db, "users", user.uid), {
           balance: Math.max(0, Number(s.balance) || 0),
-          xp: Number(s.xp) || 0,
-          level: Number(s.level) || 1,
-          chips: Number(s.chips) || 0,
-          energy: Number(s.energy) || 0,
-          phones: Number(s.phones) || 0,
-          laptops: Number(s.laptops) || 0,
-          flagship: Number(s.flagship) || 0,
-          ai: Number(s.ai) || 0,
-          smartHome: Number(s.smartHome) || 0,
-          factoryLevel: Number(s.factoryLevel) || 1,
-          miningLevel: Number(s.miningLevel) || 1,
-          minedVault: Number(s.minedVault) || 0,
-          contracts: Number(s.contracts) || 0,
+          xp: Math.max(0, Number(s.xp) || 0),
+          level: Math.max(1, Number(s.level) || 1),
+          chips: Math.max(0, Number(s.chips) || 0),
+          energy: Math.min(100, Math.max(0, Number(s.energy) || 0)),
+          phones: Math.max(0, Number(s.phones) || 0),
+          laptops: Math.max(0, Number(s.laptops) || 0),
+          flagship: Math.max(0, Number(s.flagship) || 0),
+          ai: Math.max(0, Number(s.ai) || 0),
+          smartHome: Math.max(0, Number(s.smartHome) || 0),
+          factoryLevel: Math.max(1, Number(s.factoryLevel) || 1),
+          miningLevel: Math.max(1, Number(s.miningLevel) || 1),
           decorBonus: Number(s.decorBonus) || 0,
           ownedDecor: s.ownedDecor || { lights: false, windows: false, robot: false },
+          ownedAddons: s.ownedAddons || { turbo: false, hyper: false },
+          accelBonus: Number(s.accelBonus) || 0,
           isVip: Boolean(s.isVip),
           vipMultiplier: Number(s.vipMultiplier) || 1,
-          lastDaily: s.lastDaily || ""
+          lastDaily: s.lastDaily || "",
+          subActive: s.subActive || null
         });
       } catch (e) {}
     };
 
     window.createCloudRequest = async function (item) {
       const user = auth.currentUser;
-      if (!user) return;
+      if (!user) return false;
       try {
         await addDoc(collection(db, "requests"), {
           uid: user.uid,
@@ -771,8 +1099,10 @@
           status: "pending",
           createdAt: serverTimestamp()
         });
+        return true;
       } catch (err) {
         window.showToastMsg?.("تعذر إرسال الطلب السحابي: " + (err.code || err.message));
+        return false;
       }
     };
 
@@ -787,7 +1117,7 @@
           const targetRef = doc(db, "users", uid);
           const snap = await getDoc(targetRef);
           if (snap.exists()) {
-            const currentReal = Number(snap.data().real) || 0;
+            const currentReal = Math.max(0, Number(snap.data().real) || 0);
             const nextReal = type === "deposit"
               ? currentReal + amount
               : Math.max(0, currentReal - amount);
@@ -821,26 +1151,12 @@
           if (!snap.exists()) {
             await setDoc(userRef, {
               email: user.email || "",
-              balance: 5000,
-              real: 0,
-              xp: 0,
-              level: 1,
-              chips: 10,
-              energy: 100,
-              phones: 2,
-              laptops: 1,
-              flagship: 0,
-              ai: 0,
-              smartHome: 0,
-              factoryLevel: 1,
-              miningLevel: 1,
-              minedVault: 0,
-              contracts: 0,
-              decorBonus: 0,
+              balance: 5000, real: 0, xp: 0, level: 1, chips: 10, energy: 100,
+              phones: 2, laptops: 1, flagship: 0, ai: 0, smartHome: 0,
+              factoryLevel: 1, miningLevel: 1, decorBonus: 0,
               ownedDecor: { lights: false, windows: false, robot: false },
-              isVip: false,
-              vipMultiplier: 1,
-              lastDaily: ""
+              ownedAddons: { turbo: false, hyper: false },
+              accelBonus: 0, isVip: false, vipMultiplier: 1, lastDaily: "", subActive: null
             });
           }
 
