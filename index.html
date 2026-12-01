@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon IQ</title>
+  <title>ElectroTycoon IQ 🇮🇶</title>
   <style>
     * { box-sizing: border-box; }
     body {
       font-family: Tahoma, Arial, sans-serif;
       margin: 0;
-      padding: 0 0 40px 0;
+      padding: 0 0 48px 0;
       background: #fef9c3;
       color: #291d00;
     }
@@ -18,9 +18,12 @@
       background: #fef08a;
       border-bottom: 2px solid #eab308;
       padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
     .wrap {
-      max-width: 1000px;
+      max-width: 1020px;
       margin: 0 auto;
       padding: 0 12px;
     }
@@ -47,7 +50,7 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 8px;
       margin: 14px 0;
     }
@@ -60,6 +63,11 @@
       padding: 8px 12px;
       font-weight: bold;
       font-size: 13px;
+    }
+    button.google-btn {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
     }
     button.sec-btn {
       background: #fefce8;
@@ -108,6 +116,12 @@
       gap: 10px;
       margin: 10px 0;
     }
+    .uid-note {
+      font-size: 11px;
+      color: #78350f;
+      margin-top: 2px;
+      word-break: break-all;
+    }
     #toastBox {
       position: fixed;
       bottom: 14px;
@@ -130,9 +144,15 @@
       <div class="row">
         <div>
           <strong>ElectroTycoon IQ</strong>
-          <div style="font-size:12px;">المستخدم: <span id="lblUser">زائر</span></div>
+          <div style="font-size:12px;">
+            المستخدم: <strong id="lblUser">زائر</strong>
+            <span id="lblAccountBadge" class="badge" style="padding:2px 7px; font-size:11px; margin-right:6px;">غير مرتبط</span>
+          </div>
+          <div id="lblUidLine" class="uid-note hidden">المعرّف (UID): <span id="lblUid"></span></div>
         </div>
         <div class="row">
+          <button id="btnGoogle" type="button" class="google-btn">🔴 دخول جوجل</button>
+          <button id="btnLogout" type="button" class="sec-btn hidden">خروج</button>
           <button id="btnDaily" type="button">مكافأة اليوم (+1,500)</button>
           <button id="btnEnergy" type="button" class="sec-btn">شحن الطاقة (300)</button>
         </div>
@@ -155,6 +175,7 @@
       <button type="button" data-tab="mining" class="tab-btn sec-btn">التعدين (20 يوم)</button>
       <button type="button" data-tab="vip" class="tab-btn sec-btn">VIP والتسريع</button>
       <button type="button" data-tab="bank" class="tab-btn sec-btn">البنك</button>
+      <button type="button" id="tabAdminBtn" data-tab="admin" class="tab-btn sec-btn hidden">الإدارة</button>
     </nav>
 
     <section id="sec-factory" class="tab-sec card">
@@ -246,6 +267,11 @@
       <button id="btnSendReq" type="button">إرسال الطلب</button>
       <div id="boxReqs" style="margin-top:12px; font-size:13px;"></div>
     </section>
+
+    <section id="sec-admin" class="tab-sec card hidden">
+      <h3>لوحة الإدارة</h3>
+      <div id="boxAdminReqs" style="font-size:13px;">لا توجد طلبات للمراجعة.</div>
+    </section>
   </main>
 
   <div id="toastBox" class="hidden"></div>
@@ -262,15 +288,13 @@
 
       let state = Object.assign({}, defaultState);
       try {
-        const saved = JSON.parse(localStorage.getItem("et_lite_state") || "null");
+        const saved = JSON.parse(localStorage.getItem("et_linked_state") || "null");
         if (saved && typeof saved === "object") state = Object.assign({}, defaultState, saved);
       } catch (e) {}
 
       let reqs = [];
-      try {
-        const savedReqs = JSON.parse(localStorage.getItem("et_lite_reqs") || "[]");
-        if (Array.isArray(savedReqs)) reqs = savedReqs;
-      } catch (e) {}
+      let cloudReqs = null;
+      let syncTimer = null;
 
       let toastTimer = null;
       function showToast(msg) {
@@ -279,8 +303,9 @@
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
       }
+      window.showGameToast = showToast;
 
       function fmt(n) {
         return Math.floor(Number(n) || 0).toLocaleString("en-US") + " د.ع";
@@ -299,16 +324,41 @@
         }
       }
 
+      function activeReqsList() {
+        return Array.isArray(cloudReqs) ? cloudReqs : reqs;
+      }
+
       function renderReqs() {
         const box = document.getElementById("boxReqs");
-        if (!box) return;
-        if (!reqs.length) {
-          box.innerHTML = "لا توجد طلبات حالياً.";
-          return;
+        const adminBox = document.getElementById("boxAdminReqs");
+        const list = activeReqsList();
+        const isAdmin = Boolean(window.isGameAdmin);
+
+        if (box) {
+          if (!list.length) {
+            box.innerHTML = "لا توجد طلبات حالياً.";
+          } else {
+            box.innerHTML = list.map(r =>
+              `<div class="box" style="margin-bottom:8px;">${r.type === "deposit" ? "إيداع" : "سحب"} (${r.method || "-"}) — ${fmt(r.amount)} — [${r.ref || "-"}] — <strong>${r.status || "pending"}</strong></div>`
+            ).join("");
+          }
         }
-        box.innerHTML = reqs.map(r =>
-          `<div class="box" style="margin-bottom:8px;">${r.type === "deposit" ? "إيداع" : "سحب"} (${r.method}) — ${fmt(r.amount)} — [${r.ref}] — <strong>${r.status}</strong></div>`
-        ).join("");
+
+        if (adminBox) {
+          if (!list.length) {
+            adminBox.innerHTML = "لا توجد طلبات للمراجعة.";
+          } else {
+            adminBox.innerHTML = list.map(r => {
+              const actions = (r.status === "pending" && isAdmin && r.docId)
+                ? `<div style="margin-top:6px; display:flex; gap:6px;">
+                     <button type="button" class="btn-admin-act" data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${Number(r.amount) || 0}" data-act="approved">قبول</button>
+                     <button type="button" class="btn-admin-act sec-btn" data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${Number(r.amount) || 0}" data-act="rejected">رفض</button>
+                   </div>`
+                : "";
+              return `<div class="box" style="margin-bottom:8px;">${r.type === "deposit" ? "إيداع" : "سحب"} — ${fmt(r.amount)} — ${r.email || r.uid || "-"} — [${r.ref || "-"}] — <strong>${r.status || "pending"}</strong>${actions}</div>`;
+            }).join("");
+          }
+        }
       }
 
       function renderSub() {
@@ -342,7 +392,7 @@
         }
       }
 
-      function render() {
+      function paintUI() {
         const b = bonusPct();
         document.getElementById("lblBalance").textContent = fmt(state.balance);
         document.getElementById("lblReal").textContent = fmt(state.real);
@@ -366,16 +416,54 @@
 
         renderSub();
         renderReqs();
-
-        try {
-          localStorage.setItem("et_lite_state", JSON.stringify(state));
-          localStorage.setItem("et_lite_reqs", JSON.stringify(reqs));
-        } catch (e) {}
       }
 
-      document.addEventListener("click", function (e) {
+      function saveAndRender(shouldSyncCloud = true) {
+        paintUI();
+        try {
+          localStorage.setItem("et_linked_state", JSON.stringify(state));
+        } catch (e) {}
+        if (shouldSyncCloud && typeof window.pushGameStateToAccount === "function") {
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(() => {
+            window.pushGameStateToAccount(Object.assign({}, state));
+          }, 350);
+        }
+      }
+
+      window.applyAccountGameState = function (remote) {
+        if (!remote || typeof remote !== "object") return;
+        state = Object.assign({}, defaultState, remote);
+        try {
+          localStorage.setItem("et_linked_state", JSON.stringify(state));
+        } catch (e) {}
+        paintUI();
+      };
+
+      window.setAccountRequests = function (list) {
+        cloudReqs = Array.isArray(list) ? list : null;
+        renderReqs();
+      };
+
+      document.addEventListener("click", async function (e) {
         const btn = e.target.closest("button");
         if (!btn) return;
+
+        if (btn.id === "btnGoogle") {
+          if (typeof window.startGoogleLogin === "function") {
+            await window.startGoogleLogin();
+          } else {
+            showToast("خدمة جوجل لم تُحمّل؛ تحقق من الاتصال أو من Authorized domains في Firebase");
+          }
+          return;
+        }
+
+        if (btn.id === "btnLogout") {
+          if (typeof window.logoutAccount === "function") {
+            await window.logoutAccount();
+          }
+          return;
+        }
 
         if (btn.classList.contains("tab-btn")) {
           const tab = btn.dataset.tab;
@@ -398,7 +486,7 @@
           state.lastDaily = today;
           gainXp(25);
           showToast("تمت إضافة المكافأة اليومية");
-          render();
+          saveAndRender(true);
           return;
         }
 
@@ -408,7 +496,7 @@
           state.balance -= 300;
           state.energy = 100;
           showToast("تم شحن الطاقة");
-          render();
+          saveAndRender(true);
           return;
         }
 
@@ -417,14 +505,14 @@
           state.balance -= 1000;
           state.chips += 5;
           showToast("تم شراء 5 رقائق");
-          render();
+          saveAndRender(true);
           return;
         }
 
         if (btn.id === "btnCraftPhone") {
           if (state.balance < 1000 || state.chips < 2 || state.energy < 5) return showToast("الموارد غير كافية");
           state.balance -= 1000; state.chips -= 2; state.energy -= 5; state.phones += 1;
-          gainXp(15); showToast("تم تصنيع هاتف"); render();
+          gainXp(15); showToast("تم تصنيع هاتف"); saveAndRender(true);
           return;
         }
 
@@ -432,14 +520,14 @@
           if (state.phones < 1) return showToast("لا توجد هواتف");
           const gain = Math.round(1450 * (1 + bonusPct() / 100));
           state.phones -= 1; state.balance += gain;
-          showToast("تم بيع هاتف +" + fmt(gain)); render();
+          showToast("تم بيع هاتف +" + fmt(gain)); saveAndRender(true);
           return;
         }
 
         if (btn.id === "btnCraftLaptop") {
           if (state.balance < 2000 || state.chips < 4 || state.energy < 10) return showToast("الموارد غير كافية");
           state.balance -= 2000; state.chips -= 4; state.energy -= 10; state.laptops += 1;
-          gainXp(35); showToast("تم تصنيع حاسوب"); render();
+          gainXp(35); showToast("تم تصنيع حاسوب"); saveAndRender(true);
           return;
         }
 
@@ -447,7 +535,7 @@
           if (state.laptops < 1) return showToast("لا توجد حواسيب");
           const gain = Math.round(2950 * (1 + bonusPct() / 100));
           state.laptops -= 1; state.balance += gain;
-          showToast("تم بيع حاسوب +" + fmt(gain)); render();
+          showToast("تم بيع حاسوب +" + fmt(gain)); saveAndRender(true);
           return;
         }
 
@@ -455,7 +543,7 @@
           const cost = state.factoryLevel * 2500;
           if (state.balance < cost) return showToast("الرصيد غير كافٍ");
           state.balance -= cost; state.factoryLevel += 1;
-          gainXp(50); showToast("تمت ترقية المصنع"); render();
+          gainXp(50); showToast("تمت ترقية المصنع"); saveAndRender(true);
           return;
         }
 
@@ -463,7 +551,7 @@
           const cost = Math.round(6000 * Math.pow(1.4, state.miningLevel - 1));
           if (state.balance < cost) return showToast("الرصيد غير كافٍ");
           state.balance -= cost; state.miningLevel += 1;
-          gainXp(60); showToast("تمت ترقية التعدين"); render();
+          gainXp(60); showToast("تمت ترقية التعدين"); saveAndRender(true);
           return;
         }
 
@@ -481,7 +569,7 @@
             startAt: Date.now()
           };
           showToast("بدأ اشتراك الـ 20 يوم");
-          render();
+          saveAndRender(true);
           return;
         }
 
@@ -495,7 +583,7 @@
           state.subActive = null;
           gainXp(100);
           showToast("تم استلام العائد +" + fmt(payout));
-          render();
+          saveAndRender(true);
           return;
         }
 
@@ -506,7 +594,7 @@
           state.real -= cost;
           state.accelBonus += pct;
           showToast("تمت إضافة التسريع +" + pct + "%");
-          render();
+          saveAndRender(true);
           return;
         }
 
@@ -516,7 +604,7 @@
           state.real -= cost;
           state.isVip = true;
           showToast("تم تفعيل VIP");
-          render();
+          saveAndRender(true);
           return;
         }
 
@@ -528,11 +616,35 @@
           if (!Number.isFinite(amount) || amount < 1000) return showToast("أدخل مبلغًا صحيحًا (1,000 فأكثر)");
           if (!ref) return showToast("أدخل رقم الإشعار");
           if (type === "withdraw" && state.real < amount) return showToast("الرصيد الفعلي غير كافٍ");
-          reqs.unshift({ type, method, amount, ref, status: "pending" });
+
+          const item = {
+            uid: window.gameAuthUid || "guest",
+            email: window.gameAuthEmail || "زائر",
+            type, method, amount, ref, status: "pending"
+          };
+
+          if (window.gameAuthUid && typeof window.submitAccountRequest === "function") {
+            const ok = await window.submitAccountRequest(item);
+            if (!ok) return;
+          } else {
+            reqs.unshift(item);
+          }
+
           document.getElementById("inpAmount").value = "";
           document.getElementById("inpRef").value = "";
           showToast("تم إرسال الطلب");
-          render();
+          paintUI();
+          return;
+        }
+
+        if (btn.classList.contains("btn-admin-act") && typeof window.resolveAdminRequest === "function") {
+          await window.resolveAdminRequest(
+            btn.dataset.docid,
+            btn.dataset.uid,
+            btn.dataset.type,
+            Number(btn.dataset.amount) || 0,
+            btn.dataset.act
+          );
         }
       });
 
@@ -540,8 +652,220 @@
         if (state.subActive) renderSub();
       }, 1000);
 
-      render();
+      paintUI();
     })();
+  </script>
+
+  <script type="module">
+    try {
+      const [appMod, authMod, dbMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+        authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+        projectId: "electrotycoon-5a3ab",
+        storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
+        messagingSenderId: "956953704141",
+        appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
+      };
+
+      const ADMIN_EMAIL = "zaltwany30@gmail.com";
+      const app = appMod.initializeApp(firebaseConfig);
+      const auth = authMod.getAuth(app);
+      const db = dbMod.getFirestore(app);
+      const provider = new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      let unsubUser = null;
+      let unsubReqs = null;
+      let lastSyncedJson = "";
+
+      authMod.getRedirectResult(auth).catch((err) => {
+        if (err && err.code) {
+          window.showGameToast?.("تنبيه جوجل: " + err.code);
+        }
+      });
+
+      window.startGoogleLogin = async function () {
+        try {
+          await authMod.signInWithPopup(auth, provider);
+        } catch (err) {
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            try {
+              await authMod.signInWithRedirect(auth, provider);
+              return;
+            } catch (redErr) {
+              alert("سبب عدم تسجيل الدخول: " + (redErr.code || redErr.message));
+              return;
+            }
+          }
+          alert("سبب عدم تسجيل الدخول: " + (code || err.message));
+        }
+      };
+
+      window.logoutAccount = async function () {
+        try {
+          await authMod.signOut(auth);
+          window.showGameToast?.("تم تسجيل الخروج");
+        } catch (e) {}
+      };
+
+      window.pushGameStateToAccount = async function (s) {
+        const user = auth.currentUser;
+        if (!user || !s) return;
+        const payload = {
+          email: user.email || "",
+          balance: Math.max(0, Number(s.balance) || 0),
+          real: Math.max(0, Number(s.real) || 0),
+          xp: Math.max(0, Number(s.xp) || 0),
+          level: Math.max(1, Number(s.level) || 1),
+          chips: Math.max(0, Number(s.chips) || 0),
+          energy: Math.min(100, Math.max(0, Number(s.energy) || 0)),
+          phones: Math.max(0, Number(s.phones) || 0),
+          laptops: Math.max(0, Number(s.laptops) || 0),
+          factoryLevel: Math.max(1, Number(s.factoryLevel) || 1),
+          miningLevel: Math.max(1, Number(s.miningLevel) || 1),
+          accelBonus: Number(s.accelBonus) || 0,
+          isVip: Boolean(s.isVip),
+          lastDaily: s.lastDaily || "",
+          subActive: s.subActive || null
+        };
+        const serialized = JSON.stringify(payload);
+        if (serialized === lastSyncedJson) return;
+        lastSyncedJson = serialized;
+
+        try {
+          await dbMod.updateDoc(dbMod.doc(db, "users", user.uid), payload);
+        } catch (e) {}
+      };
+
+      window.submitAccountRequest = async function (item) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        try {
+          await dbMod.addDoc(dbMod.collection(db, "requests"), {
+            uid: user.uid,
+            email: user.email || "",
+            type: item.type,
+            method: item.method,
+            amount: Number(item.amount),
+            ref: item.ref,
+            status: "pending",
+            createdAt: dbMod.serverTimestamp()
+          });
+          return true;
+        } catch (err) {
+          window.showGameToast?.("تعذر إرسال الطلب: " + (err.code || err.message));
+          return false;
+        }
+      };
+
+      window.resolveAdminRequest = async function (docId, uid, type, amount, act) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL) return;
+        try {
+          await dbMod.updateDoc(dbMod.doc(db, "requests", docId), { status: act });
+          if (act === "approved" && uid) {
+            const targetDoc = dbMod.doc(db, "users", uid);
+            const snap = await dbMod.getDoc(targetDoc);
+            if (snap.exists()) {
+              const curReal = Math.max(0, Number(snap.data().real) || 0);
+              const nextReal = type === "deposit" ? curReal + amount : Math.max(0, curReal - amount);
+              await dbMod.updateDoc(targetDoc, { real: nextReal });
+            }
+          }
+          window.showGameToast?.(act === "approved" ? "تم قبول الطلب" : "تم رفض الطلب");
+        } catch (err) {
+          window.showGameToast?.("فشل تحديث الطلب: " + (err.code || err.message));
+        }
+      };
+
+      authMod.onAuthStateChanged(auth, async (user) => {
+        if (unsubUser) { unsubUser(); unsubUser = null; }
+        if (unsubReqs) { unsubReqs(); unsubReqs = null; }
+
+        const lblUser = document.getElementById("lblUser");
+        const lblBadge = document.getElementById("lblAccountBadge");
+        const uidLine = document.getElementById("lblUidLine");
+        const lblUid = document.getElementById("lblUid");
+        const btnGoogle = document.getElementById("btnGoogle");
+        const btnLogout = document.getElementById("btnLogout");
+        const tabAdminBtn = document.getElementById("tabAdminBtn");
+
+        if (user) {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          window.gameAuthUid = user.uid;
+          window.gameAuthEmail = user.email || "";
+          window.isGameAdmin = isAdmin;
+
+          lblUser.textContent = user.displayName || user.email || "حساب جوجل";
+          lblBadge.textContent = isAdmin ? "حساب مرتبط (إدارة)" : "حساب مرتبط";
+          lblUid.textContent = user.uid;
+          uidLine.classList.remove("hidden");
+          btnGoogle.classList.add("hidden");
+          btnLogout.classList.remove("hidden");
+          if (isAdmin) tabAdminBtn.classList.remove("hidden");
+          else tabAdminBtn.classList.add("hidden");
+
+          const userDoc = dbMod.doc(db, "users", user.uid);
+          try {
+            const snap = await dbMod.getDoc(userDoc);
+            if (!snap.exists()) {
+              await dbMod.setDoc(userDoc, {
+                email: user.email || "",
+                balance: 5000, real: 0, xp: 0, level: 1,
+                chips: 10, energy: 100, phones: 2, laptops: 1,
+                factoryLevel: 1, miningLevel: 1, accelBonus: 0,
+                isVip: false, lastDaily: "", subActive: null
+              });
+            } else {
+              lastSyncedJson = JSON.stringify(snap.data());
+              window.applyAccountGameState?.(snap.data());
+            }
+
+            unsubUser = dbMod.onSnapshot(userDoc, (dSnap) => {
+              if (dSnap.exists()) {
+                lastSyncedJson = JSON.stringify(dSnap.data());
+                window.applyAccountGameState?.(dSnap.data());
+              }
+            });
+          } catch (err) {
+            window.showGameToast?.("تنبيه قاعدة البيانات: " + (err.code || err.message));
+          }
+
+          try {
+            const q = isAdmin
+              ? dbMod.query(dbMod.collection(db, "requests"))
+              : dbMod.query(dbMod.collection(db, "requests"), dbMod.where("uid", "==", user.uid));
+
+            unsubReqs = dbMod.onSnapshot(q, (qSnap) => {
+              const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
+              window.setAccountRequests?.(items);
+            });
+          } catch (e) {}
+        } else {
+          window.gameAuthUid = null;
+          window.gameAuthEmail = null;
+          window.isGameAdmin = false;
+          lastSyncedJson = "";
+          window.setAccountRequests?.(null);
+
+          lblUser.textContent = "زائر";
+          lblBadge.textContent = "غير مرتبط";
+          uidLine.classList.add("hidden");
+          btnGoogle.classList.remove("hidden");
+          btnLogout.classList.add("hidden");
+          tabAdminBtn.classList.add("hidden");
+        }
+      });
+    } catch (e) {
+      window.showGameToast?.("تعذر تحميل Firebase؛ تحقق من الاتصال بالإنترنت");
+    }
   </script>
 </body>
 </html>
