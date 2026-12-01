@@ -278,7 +278,7 @@
 
     @keyframes walkBob {
       0%, 100% { margin-top: 0px; }
-      50% { margin-top: -3px; }
+      50% { margin-top: -2.5px; }
     }
 
     .anim-cloud-r {
@@ -372,6 +372,7 @@
       pointer-events: none;
     }
 
+    /* Normal walking pace for pedestrians */
     .anim-ped-l {
       position: absolute;
       top: 146px;
@@ -380,7 +381,7 @@
       height: 20px;
       border-radius: 4px;
       border: 2px solid #1e293b;
-      animation: moveLeftLoop 18s linear infinite, walkBob 0.55s ease-in-out infinite;
+      animation: moveLeftLoop 17s linear infinite, walkBob 0.55s ease-in-out infinite;
       pointer-events: none;
     }
 
@@ -392,7 +393,7 @@
       height: 20px;
       border-radius: 4px;
       border: 2px solid #1e293b;
-      animation: moveRightLoop 20s linear infinite, walkBob 0.58s ease-in-out infinite;
+      animation: moveRightLoop 19s linear infinite, walkBob 0.58s ease-in-out infinite;
       pointer-events: none;
     }
 
@@ -442,23 +443,23 @@
       box-shadow: 42px 0 0 #0f172a;
     }
 
-    /* Slow, calm car speeds */
+    /* Normal street traffic speed */
     .anim-car-r1 {
       top: 186px;
       background: #facc15;
-      animation: moveRightLoop 9.5s linear infinite;
+      animation: moveRightLoop 7.2s linear infinite;
     }
 
     .anim-car-l1 {
       top: 218px;
       background: #ef4444;
-      animation: moveLeftLoop 7.8s linear infinite;
+      animation: moveLeftLoop 6.0s linear infinite;
     }
 
     .anim-car-r2 {
       top: 244px;
       background: #38bdf8;
-      animation: moveRightLoop 6.4s linear infinite;
+      animation: moveRightLoop 5.2s linear infinite;
     }
 
     .tabs-nav {
@@ -599,9 +600,9 @@
         <div class="road-stripe-y"></div>
         <div class="road-stripe-w"></div>
 
-        <div class="car-base anim-car-r1" style="animation-delay:-1.5s;"></div>
-        <div class="car-base anim-car-l1" style="animation-delay:-3.2s;"></div>
-        <div class="car-base anim-car-r2" style="animation-delay:-2.4s;"></div>
+        <div class="car-base anim-car-r1" style="animation-delay:-1.2s;"></div>
+        <div class="car-base anim-car-l1" style="animation-delay:-2.6s;"></div>
+        <div class="car-base anim-car-r2" style="animation-delay:-1.9s;"></div>
 
         <div class="stage-hud">
           <span class="city-pill">
@@ -664,3 +665,154 @@
             <button id="btnCraftLaptop" type="button" class="btn-act btn-light">تصنيع (2,000)</button>
             <button id="btnSellLaptop" type="button" class="btn-act btn-green">بيع (<span id="lblLaptopSell">3,024</span>)</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-assets" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🏢 شراء وإدارة المحلات والمصانع والشركات</h2>
+          <div class="section-desc">المحلات ترفع عائد البيع، والمصانع تزيد الإنتاج والرقائق، والشركات تمنح دفعات رقائق ونسب أرباح إضافية.</div>
+        </div>
+        <span class="stat-chip highlight">عائد المحلات والمصانع والشركات: +<span id="lblAssetsBonus">0%</span></span>
+      </div>
+
+      <div class="grid-3">
+        <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
+          <button data-asset="shop_kiosk" data-kind="shop" data-cost="4500" data-bonus="6" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
+            🏪 محل إلكترونيات محلي • 4,500 د.ع (+6% مبيعات)
+          </button>
+          <button data-asset="shop_mall" data-kind="shop" data-cost="14000" data-bonus="14" data-name="معرض أجهزة متكامل" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
+            🏬 معرض أجهزة متكامل • 14,000 د.ع (+14% مبيعات)
+          </button>
+        </div>
+
+        <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
+          <button data-asset="plant_chips" data-kind="plant" data-cost="7500" data-bonus="8" data-chips="4" data-name="مصنع رقائق دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
+            🔌 مصنع رقائق دقيق • 7,500 د.ع (+4 رقائق و+8% إنتاج)
+          </button>
+          <button data-asset="plant_smart" data-kind="plant" data-cost="22000" data-bonus="18" data-chips="10" data-name="مجمع صناعات إلكترونية" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
+            🏗️ مجمع صناعات إلكترونية • 22,000 د.ع (+10 رقائق و+18% إنتاج)
+          </button>
+        </div>
+
+        <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
+          <button data-asset="corp_dist" data-kind="corp" data-cost="18000" data-bonus="12" data-chips="6" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn-act btn-corp" style="text-align:right;">
+            📦 شركة توزيع إلكترونيات • 18,000 د.ع (+6 رقائق و+12% أرباح)
+          </button>
+          <button data-asset="corp_tech" data-kind="corp" data-cost="38000" data-bonus="24" data-chips="15" data-name="شركة تقنية إقليمية" type="button" class="btn-asset btn-act btn-green" style="text-align:right;">
+            🌐 شركة تقنية إقليمية • 38,000 د.ع (+15 رقائق و+24% أرباح)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-trade" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🌐 إجازة الاستيراد والتصدير</h2>
+          <div class="section-desc">فعّل الإجازة لفتح شحنات استيراد الرقائق وتصدير الهواتف بعائد إضافي.</div>
+        </div>
+        <span id="lblLicenseExpiry" class="stat-chip highlight">الحالة: غير مفعّلة</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📜 إجازة تجارية (14 يومًا)</div>
+          <div class="section-desc" style="margin-bottom:10px;">رسوم الإصدار: 3,000 من الرصيد الفعلي</div>
+          <button id="btnBuyLicense" type="button" class="btn-act" style="width:100%;">
+            تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📥 استيراد رقائق (12 رقيقة)</div>
+          <div class="section-desc" style="margin-bottom:10px;">التكلفة: 1,800 د.ع (يتطلب إجازة سارية)</div>
+          <button id="btnImportChips" type="button" class="btn-act btn-admin" style="width:100%;">
+            استيراد 12 رقيقة (-1,800 د.ع)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📤 تصدير هواتف (2 هاتف)</div>
+          <div class="section-desc" style="margin-bottom:10px;">عائد تصدير محسن +15% إضافي</div>
+          <button id="btnExportPhones" type="button" class="btn-act btn-green" style="width:100%;">
+            تصدير 2 هاتف بعائد محسن
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-mining" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">⛏️ اشتراك التعدين (20 يوم • زيادة 2.5% لكل مستوى)</h2>
+          <div class="section-desc">
+            مستوى التعدين: <span id="lblMiningLvl">1</span> |
+            نسبة الارتقاء: <span id="lblMiningLevelBonus">2.5%</span> |
+            التسريع الإضافي: <span id="lblAccelBonus">0%</span>
+          </div>
+        </div>
+        <button id="btnUpgradeMining" type="button" class="btn-act">
+          ⬆️ ارتقاء مستوى التعدين +2.5% (<span id="lblMiningCost">6,000</span>)
+        </button>
+      </div>
+
+      <div class="item-panel" style="margin-bottom:12px;">
+        <div class="row-between" style="font-size:12px; font-weight:900;">
+          <span>الحالة: <span id="lblSubStatus" style="color:#be123c;">لا يوجد اشتراك نشط</span></span>
+          <span>المتبقي: <span id="lblSubRemaining">20 يوم 00:00:00</span></span>
+          <span>العائد المتوقع: <span id="lblSubPayout" style="color:#166534;">0 د.ع</span></span>
+        </div>
+        <div class="progress-rail">
+          <div id="barSubProgress" class="progress-bar"></div>
+        </div>
+        <div class="row-between">
+          <span class="section-desc">يُصرف العائد التراكمي عند اكتمال 20 يومًا.</span>
+          <button id="btnClaimMatured" type="button" disabled class="btn-act btn-green">
+            💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🥉 باقة 10,000 د.ع (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 12,500 د.ع</div>
+          <button data-plan="10k" data-principal="10000" data-base-return="12500" type="button" class="btn-sub-plan btn-act" style="width:100%;">
+            بدء اشتراك 20 يوم (10,000 د.ع)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🥈 باقة 100,000 د.ع (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 130,000 د.ع</div>
+          <button data-plan="100k" data-principal="100000" data-base-return="130000" type="button" class="btn-sub-plan btn-act btn-admin" style="width:100%;">
+            بدء اشتراك 20 يوم (100,000 د.ع)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🥇 باقة 1,000,000 د.ع (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 1,350,000 د.ع</div>
+          <button data-plan="1m" data-principal="1000000" data-base-return="1350000" type="button" class="btn-sub-plan btn-act btn-green" style="width:100%;">
+            بدء اشتراك 20 يوم (1,000,000 د.ع)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-devices" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🚀 الأجهزة المتقدمة</h2>
+          <div class="section-desc">تُفتح حسب المستوى وتمنح هوامش بيع أعلى.</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📲 فلاجشيب
