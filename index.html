@@ -37,7 +37,7 @@
       transform: scale(0.97);
     }
     .btn-act:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
       cursor: not-allowed;
     }
     @keyframes driftCloud {
@@ -528,7 +528,7 @@
   <div id="toastMsg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-amber-950 text-yellow-100 border border-yellow-400 text-xs font-black px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    (function () {
       const SUB_DURATION_MS = 20 * 24 * 60 * 60 * 1000;
       const LICENSE_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
       const LEVEL_STEP_RATE = 0.025;
@@ -603,8 +603,17 @@
         return merged;
       }
 
-      let state = sanitizeState(JSON.parse(localStorage.getItem("et_state_v7") || "{}"));
-      let reqs = JSON.parse(localStorage.getItem("et_reqs_v7") || "[]");
+      function safeReadJson(key, fallback) {
+        try {
+          const val = JSON.parse(localStorage.getItem(key) || "null");
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      let state = sanitizeState(safeReadJson("et_state_v8", {}));
+      let reqs = safeReadJson("et_reqs_v8", []);
       if (!Array.isArray(reqs)) reqs = [];
 
       const fallbackMessages = [
@@ -620,21 +629,185 @@
         return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
       }
 
-      function updateLiveFeed() {
-        const tickerEl = document.getElementById("lblLiveTicker");
-        const onlineEl = document.getElementById("lblOnlineCount");
-        const activeList = getActiveRequestsList();
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
 
-        if (tickerEl) {
+      function updateLiveFeed() {
+        try {
+          const activeList = getActiveRequestsList();
           if (activeList.length > 0 && tickerIdx % 2 === 0) {
             const item = activeList[Math.floor(tickerIdx / 2) % activeList.length];
             const kindLabel = item.type === "deposit" ? "طلب إيداع" : "طلب سحب";
             const statusLabel = item.status === "approved" ? "معتمد" : (item.status === "pending" ? "قيد المراجعة" : "مرفوض");
-            tickerEl.textContent = `${kindLabel} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${statusLabel}`;
+            setText("lblLiveTicker", `${kindLabel} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${statusLabel}`);
           } else {
-            tickerEl.textContent = fallbackMessages[tickerIdx % fallbackMessages.length];
+            setText("lblLiveTicker", fallbackMessages[tickerIdx % fallbackMessages.length]);
           }
           tickerIdx += 1;
-        }
+          const baseOnline = 12 + ((state.level + state.shopsCount + state.plantsCount + activeList.length) % 12);
+          setText("lblOnlineCount", String(baseOnline));
+        } catch (e) {}
+      }
 
-        if (onlineEl) {
+      function toast(text) {
+        try {
+          const el = document.getElementById("toastMsg");
+          if (!el) return;
+          el.textContent = text;
+          el.classList.remove("hidden");
+          clearTimeout(window._t);
+          window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+        } catch (e) {}
+      }
+      window.showToastMsg = toast;
+
+      function fmt(n) {
+        return Math.floor(Number(n) || 0).toLocaleString("en-US") + " د.ع";
+      }
+
+      function normalizeAmount(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        const ar = "٠١٢٣٤٥٦٧٨٩";
+        const fa = "۰۱۲۳۴۵۶۷۸۹";
+        let s = String(raw).trim();
+        for (let i = 0; i < 10; i++) {
+          s = s.split(ar[i]).join(String(i)).split(fa[i]).join(String(i));
+        }
+        s = s.replace(/[^0-9.]/g, "");
+        return Number(s);
+      }
+
+      function hasActiveLicense() {
+        return Number(state.tradeLicenseUntil) > Date.now();
+      }
+
+      function totalBonus() {
+        const lvlStepPct = state.level * (LEVEL_STEP_RATE * 100);
+        const decorPct = Number(state.decorBonus) || 0;
+        const assetsPct = Number(state.assetsBonus) || 0;
+        const factoryPct = ((Number(state.factoryLevel) || 1) - 1) * 5;
+        const vipPct = state.isVip ? 50 : 0;
+        return Number((lvlStepPct + decorPct + assetsPct + factoryPct + vipPct).toFixed(1));
+      }
+
+      function miningLevelIncreasePct() {
+        return Number((state.miningLevel * LEVEL_STEP_RATE * 100).toFixed(1));
+      }
+
+      function totalAccelerationPct() {
+        return Number(((Number(state.accelBonus) || 0) + (((Number(state.vipMultiplier) || 1) - 1) * 100)).toFixed(1));
+      }
+
+      function miningUpgradeCost() {
+        return Math.round(6000 * Math.pow(1.4, (Number(state.miningLevel) || 1) - 1));
+      }
+
+      function computeSubPayout(sub) {
+        if (!sub) return 0;
+        const levelMult = 1 + ((Number(sub.miningLevelAtStart) || state.miningLevel || 1) * LEVEL_STEP_RATE);
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        return Math.round(Number(sub.baseReturn) * levelMult * accelMult);
+      }
+
+      function getEffectiveElapsedMs(sub, nowMs) {
+        if (!sub) return 0;
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        const realElapsed = Math.max(0, nowMs - Number(sub.startAt));
+        return Math.min(SUB_DURATION_MS, realElapsed * accelMult);
+      }
+
+      function gainXp(v) {
+        state.xp += Math.max(0, Number(v) || 0);
+        while (state.xp >= state.level * 100) {
+          state.xp -= state.level * 100;
+          state.level += 1;
+          state.energy = 100;
+          toast("🎉 ارتفع مستواك إلى " + state.level + " (+2.5% زيادة جديدة)");
+        }
+      }
+
+      function renderRequestsView(sourceList) {
+        try {
+          const list = Array.isArray(sourceList) ? sourceList : reqs;
+          const reqBox = document.getElementById("boxReqList");
+          const admBox = document.getElementById("boxAdminList");
+          const canAdmin = Boolean(window.isCurrentUserAdmin);
+          if (!reqBox || !admBox) return;
+
+          if (!list.length) {
+            reqBox.innerHTML = "<div class='text-amber-800'>لا توجد طلبات حالياً.</div>";
+            admBox.innerHTML = "<div class='text-amber-800'>لا توجد طلبات للمراجعة.</div>";
+            return;
+          }
+
+          reqBox.innerHTML = list.map(r => `
+            <div class="panel-cream p-2.5 rounded-xl flex justify-between gap-2">
+              <span><b>${r.type === "deposit" ? "إيداع" : "سحب"}</b> (${r.method || "-"}) - ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
+              <b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>
+            </div>
+          `).join("");
+
+          admBox.innerHTML = list.map(r => `
+            <div class="panel-cream p-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
+              <span>${r.type === "deposit" ? "إيداع" : "سحب"} | ${Number(r.amount).toLocaleString("en-US")} د.ع | ${r.email || r.uid || "-"} | ${r.ref || "-"}</span>
+              ${r.status === "pending" && canAdmin ? `
+                <div class="flex gap-1">
+                  <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act px-2.5 py-1 rounded bg-emerald-700 text-yellow-50 font-bold">قبول</button>
+                  <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act px-2.5 py-1 rounded bg-rose-600 text-white font-bold">رفض</button>
+                </div>
+              ` : `<b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>`}
+            </div>
+          `).join("");
+        } catch (e) {}
+      }
+
+      window.setCloudRequestsView = function (cloudList) {
+        renderRequestsView(cloudList);
+        updateLiveFeed();
+      };
+
+      function updateSubscriptionUI() {
+        try {
+          const sub = state.subActive;
+          const statusEl = document.getElementById("lblSubStatus");
+          const remEl = document.getElementById("lblSubRemaining");
+          const payoutEl = document.getElementById("lblSubPayout");
+          const barEl = document.getElementById("barSubProgress");
+          const claimBtn = document.getElementById("btnClaimMatured");
+          if (!statusEl || !remEl || !payoutEl || !barEl || !claimBtn) return;
+
+          if (!sub) {
+            statusEl.textContent = "لا يوجد اشتراك نشط";
+            remEl.textContent = "20 يوم 00:00:00";
+            payoutEl.textContent = "0 د.ع";
+            barEl.style.width = "0%";
+            claimBtn.disabled = true;
+            claimBtn.textContent = "💰 استلام عائد الـ 20 يوم (لا يوجد اشتراك)";
+            return;
+          }
+
+          const now = Date.now();
+          const effElapsed = getEffectiveElapsedMs(sub, now);
+          const ratio = Math.min(1, effElapsed / SUB_DURATION_MS);
+          const remMs = Math.max(0, SUB_DURATION_MS - effElapsed);
+          const days = Math.floor(remMs / (24 * 60 * 60 * 1000));
+          const hours = Math.floor((remMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+          const mins = Math.floor((remMs % (60 * 60 * 1000)) / (60 * 1000));
+          const secs = Math.floor((remMs % (60 * 1000)) / 1000);
+          const pad = n => String(n).padStart(2, "0");
+
+          const payout = computeSubPayout(sub);
+          payoutEl.textContent = fmt(payout);
+          barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+          remEl.textContent = `${days} يوم ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+
+          if (ratio >= 1) {
+            statusEl.textContent = "مكتمل (20 يوم) — جاهز للاستلام";
+            statusEl.className = "text-emerald-800";
+            claimBtn.disabled = false;
+            claimBtn.textContent = `💰 استلام عائد الـ 20 يوم (${fmt(payout)})`;
+          } else {
+            statusEl.textContent = "قيد التشغيل (مقفل قبل 20 يوم)";
+            statusEl.className = "text-amber-800";
