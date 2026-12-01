@@ -173,7 +173,7 @@
     .hero-card {
       margin-top: 14px;
       background: var(--card-bg);
-      border: 3px solid #3f3f46;
+      border: 3px solid #27272a;
       border-radius: 22px;
       overflow: hidden;
     }
@@ -237,26 +237,18 @@
       color: #422006;
     }
 
-    .live-street-stage {
+    /* HTML/CSS street elements for smooth hardware-accelerated motion */
+    .street-canvas {
       position: relative;
       width: 100%;
-      height: 275px;
-      background: #bae6fd;
+      height: 270px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 54%, #e5e7eb 54%, #e5e7eb 63%, #475569 63%, #334155 100%);
       overflow: hidden;
-    }
-
-    .live-street-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
     }
 
     .stage-hud {
       position: relative;
-      z-index: 10;
+      z-index: 20;
       padding: 12px 14px;
       display: flex;
       flex-wrap: wrap;
@@ -273,6 +265,142 @@
       font-size: 12px;
       font-weight: 900;
       color: #27272a;
+    }
+
+    .sky-cloud {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      width: 76px;
+      height: 24px;
+      background: #ffffff;
+      border: 2px solid #334155;
+      border-radius: 999px;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .sky-cloud::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 14px;
+      width: 28px;
+      height: 20px;
+      background: #ffffff;
+      border: 2px solid #334155;
+      border-radius: 999px;
+    }
+
+    .city-row {
+      position: absolute;
+      top: 58px;
+      left: 0;
+      right: 0;
+      height: 88px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 8px;
+      pointer-events: none;
+    }
+
+    .bldg {
+      width: 78px;
+      border: 2.5px solid #1e293b;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      position: relative;
+    }
+
+    .bldg::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      height: 12px;
+      background: rgba(254, 249, 195, 0.85);
+      border: 1.5px solid #1e293b;
+      border-radius: 2px;
+    }
+
+    .road-stripe-y {
+      position: absolute;
+      top: 205px;
+      left: -40px;
+      right: -40px;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #facc15 0 24px, transparent 24px 44px);
+      pointer-events: none;
+    }
+
+    .road-stripe-w {
+      position: absolute;
+      top: 238px;
+      left: -40px;
+      right: -40px;
+      height: 3px;
+      background: repeating-linear-gradient(90deg, #f8fafc 0 18px, transparent 18px 36px);
+      pointer-events: none;
+    }
+
+    .person-actor {
+      position: absolute;
+      top: 146px;
+      left: 0;
+      width: 14px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid #1e293b;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .person-actor::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1e293b;
+    }
+
+    .car-actor {
+      position: absolute;
+      left: 0;
+      width: 78px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2.5px solid #1e293b;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .car-actor::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 14px;
+      width: 44px;
+      height: 11px;
+      border-radius: 5px 5px 0 0;
+      border: 2px solid #1e293b;
+      background: #e0f2fe;
+    }
+
+    .car-actor::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 10px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0f172a;
+      box-shadow: 42px 0 0 #0f172a;
     }
 
     .tabs-nav {
@@ -391,99 +519,31 @@
     </section>
 
     <section class="hero-card">
-      <div class="live-street-stage">
-        <svg class="live-street-svg" viewBox="0 0 1120 275" preserveAspectRatio="none" aria-hidden="true">
-          <!-- Sky & Sun -->
-          <rect x="0" y="0" width="1120" height="150" fill="#bae6fd" />
-          <circle cx="960" cy="40" r="24" fill="#fde047" stroke="#ca8a04" stroke-width="2.5" />
+      <div id="streetStage" class="street-canvas">
+        <div id="mCloud1" class="sky-cloud"></div>
+        <div id="mCloud2" class="sky-cloud" style="top:36px; transform:scale(0.82);"></div>
 
-          <!-- Moving Clouds -->
-          <g id="scCloud1" transform="translate(180, 34)">
-            <ellipse cx="0" cy="6" rx="34" ry="11" fill="#ffffff" stroke="#334155" stroke-width="2" />
-            <circle cx="-11" cy="1" r="12" fill="#ffffff" stroke="#334155" stroke-width="2" />
-            <circle cx="11" cy="2" r="10" fill="#ffffff" stroke="#334155" stroke-width="2" />
-          </g>
-          <g id="scCloud2" transform="translate(640, 46)">
-            <ellipse cx="0" cy="6" rx="28" ry="10" fill="#ffffff" stroke="#334155" stroke-width="2" />
-            <circle cx="-9" cy="1" r="10" fill="#ffffff" stroke="#334155" stroke-width="2" />
-          </g>
+        <div class="city-row">
+          <div class="bldg" style="height:78px; background:#f59e0b;"></div>
+          <div class="bldg" style="height:64px; background:#ef4444;"></div>
+          <div class="bldg" style="height:86px; background:#10b981;"></div>
+          <div class="bldg" style="height:72px; background:#3b82f6;"></div>
+          <div class="bldg" style="height:60px; background:#8b5cf6;"></div>
+          <div class="bldg" style="height:82px; background:#f97316;"></div>
+          <div class="bldg" style="height:68px; background:#14b8a6;"></div>
+          <div class="bldg" style="height:88px; background:#eab308;"></div>
+        </div>
 
-          <!-- City Towers & Shops Skyline -->
-          <rect x="0" y="42" width="88" height="126" fill="#64748b" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="88" y="64" width="96" height="104" fill="#ef4444" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="184" y="24" width="86" height="144" fill="#10b981" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="270" y="54" width="104" height="114" fill="#3b82f6" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="374" y="76" width="92" height="92" fill="#f59e0b" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="654" y="72" width="96" height="96" fill="#8b5cf6" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="750" y="34" width="94" height="134" fill="#14b8a6" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="844" y="58" width="102" height="110" fill="#f97316" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="946" y="20" width="92" height="148" fill="#6366f1" stroke="#1e293b" stroke-width="2.5" />
-          <rect x="1038" y="48" width="82" height="120" fill="#eab308" stroke="#1e293b" stroke-width="2.5" />
+        <div id="mPed1" class="person-actor" style="background:#ef4444;"></div>
+        <div id="mPed2" class="person-actor" style="background:#3b82f6;"></div>
+        <div id="mPed3" class="person-actor" style="background:#22c55e;"></div>
 
-          <!-- Building Windows -->
-          <g fill="#fef9c3" stroke="#1e293b" stroke-width="1.5">
-            <rect x="16" y="58" width="16" height="18" rx="2" />
-            <rect x="44" y="58" width="16" height="18" rx="2" />
-            <rect x="202" y="42" width="16" height="20" rx="2" />
-            <rect x="232" y="42" width="16" height="20" rx="2" />
-            <rect x="292" y="72" width="18" height="18" rx="2" />
-            <rect x="326" y="72" width="18" height="18" rx="2" />
-            <rect x="772" y="52" width="18" height="20" rx="2" />
-            <rect x="804" y="52" width="18" height="20" rx="2" />
-            <rect x="968" y="38" width="18" height="20" rx="2" />
-            <rect x="1000" y="38" width="18" height="20" rx="2" />
-          </g>
+        <div class="road-stripe-y"></div>
+        <div class="road-stripe-w"></div>
 
-          <!-- Sidewalk & Green Trees -->
-          <rect x="0" y="166" width="1120" height="22" fill="#e5e7eb" stroke="#1e293b" stroke-width="2.5" />
-          <circle cx="135" cy="158" r="14" fill="#22c55e" stroke="#14532d" stroke-width="2" />
-          <circle cx="445" cy="158" r="14" fill="#22c55e" stroke="#14532d" stroke-width="2" />
-          <circle cx="675" cy="158" r="14" fill="#22c55e" stroke="#14532d" stroke-width="2" />
-          <circle cx="985" cy="158" r="14" fill="#22c55e" stroke="#14532d" stroke-width="2" />
-
-          <!-- Pedestrians on Sidewalk -->
-          <g id="scPed1" transform="translate(220, 155)">
-            <circle cx="0" cy="0" r="4.5" fill="#1e293b" />
-            <rect x="-4" y="5" width="8" height="10" rx="2" fill="#ef4444" stroke="#1e293b" stroke-width="1.5" />
-          </g>
-          <g id="scPed2" transform="translate(560, 155)">
-            <circle cx="0" cy="0" r="4.5" fill="#1e293b" />
-            <rect x="-4" y="5" width="8" height="10" rx="2" fill="#2563eb" stroke="#1e293b" stroke-width="1.5" />
-          </g>
-          <g id="scPed3" transform="translate(890, 155)">
-            <circle cx="0" cy="0" r="4.5" fill="#1e293b" />
-            <rect x="-4" y="5" width="8" height="10" rx="2" fill="#16a34a" stroke="#1e293b" stroke-width="1.5" />
-          </g>
-
-          <!-- Multi-Lane Road -->
-          <rect x="0" y="188" width="1120" height="87" fill="#475569" stroke="#1e293b" stroke-width="3" />
-          <line x1="0" y1="220" x2="1120" y2="220" stroke="#facc15" stroke-width="4" stroke-dasharray="22 18" />
-          <line x1="0" y1="248" x2="1120" y2="248" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="16 16" />
-
-          <!-- Lane 1: Moving Yellow Taxi -->
-          <g id="scTaxi" transform="translate(140, 194)">
-            <rect x="0" y="8" width="76" height="22" rx="6" fill="#facc15" stroke="#1e293b" stroke-width="2.5" />
-            <rect x="14" y="0" width="44" height="11" rx="4" fill="#fef08a" stroke="#1e293b" stroke-width="2" />
-            <circle cx="18" cy="31" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
-            <circle cx="58" cy="31" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
-          </g>
-
-          <!-- Lane 1: Moving Delivery Van -->
-          <g id="scVan" transform="translate(760, 192)">
-            <rect x="0" y="2" width="92" height="28" rx="6" fill="#f97316" stroke="#1e293b" stroke-width="2.5" />
-            <rect x="66" y="7" width="18" height="12" rx="2" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
-            <circle cx="20" cy="31" r="7.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
-            <circle cx="70" cy="31" r="7.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
-          </g>
-
-          <!-- Lane 2: Moving Blue Car -->
-          <g id="scBlueCar" transform="translate(460, 228)">
-            <rect x="0" y="8" width="84" height="24" rx="7" fill="#3b82f6" stroke="#1e293b" stroke-width="2.5" />
-            <rect x="16" y="0" width="48" height="12" rx="4" fill="#93c5fd" stroke="#1e293b" stroke-width="2" />
-            <circle cx="20" cy="33" r="8" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
-            <circle cx="64" cy="33" r="8" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
-          </g>
-        </svg>
+        <div id="mCar1" class="car-actor" style="top:186px; background:#facc15;"></div>
+        <div id="mCar2" class="car-actor" style="top:218px; background:#ef4444;"></div>
+        <div id="mCar3" class="car-actor" style="top:244px; background:#38bdf8;"></div>
 
         <div class="stage-hud">
           <span class="city-pill">
@@ -871,8 +931,8 @@
         }
       }
 
-      let state = sanitizeState(safeJsonRead("et_secure_street_state_v1", {}));
-      let reqs = safeJsonRead("et_secure_street_reqs_v1", []);
+      let state = sanitizeState(safeJsonRead("et_unfrozen_state_v1", {}));
+      let reqs = safeJsonRead("et_unfrozen_reqs_v1", []);
       if (!Array.isArray(reqs)) reqs = [];
 
       const tickerLines = [
@@ -903,506 +963,4 @@
       }
 
       function normalizeAmount(raw) {
-        const ar = "٠١٢٣٤٥٦٧٨٩";
-        const fa = "۰۱۲۳۴۵۶۷۸۹";
-        let s = String(raw || "").trim();
-        for (let i = 0; i < 10; i++) {
-          s = s.split(ar[i]).join(String(i)).split(fa[i]).join(String(i));
-        }
-        return Number(s.replace(/[^0-9.]/g, ""));
-      }
-
-      function hasActiveLicense() {
-        return Number(state.tradeLicenseUntil) > Date.now();
-      }
-
-      function totalBonus() {
-        return Number((
-          state.level * 2.5 +
-          (Number(state.decorBonus) || 0) +
-          (Number(state.assetsBonus) || 0) +
-          ((state.factoryLevel - 1) * 5) +
-          (state.isVip ? 50 : 0)
-        ).toFixed(1));
-      }
-
-      function totalAccelerationPct() {
-        return Number(((Number(state.accelBonus) || 0) + (((Number(state.vipMultiplier) || 1) - 1) * 100)).toFixed(1));
-      }
-
-      function miningUpgradeCost() {
-        return Math.round(6000 * Math.pow(1.4, state.miningLevel - 1));
-      }
-
-      function computeSubPayout(sub) {
-        if (!sub) return 0;
-        const levelMult = 1 + ((Number(sub.miningLevelAtStart) || state.miningLevel) * LEVEL_STEP_RATE);
-        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
-        return Math.round(Number(sub.baseReturn) * levelMult * accelMult);
-      }
-
-      function getEffectiveElapsedMs(sub, nowMs) {
-        if (!sub) return 0;
-        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
-        return Math.min(SUB_DURATION_MS, Math.max(0, nowMs - Number(sub.startAt)) * accelMult);
-      }
-
-      function gainXp(pts) {
-        state.xp += Math.max(0, Number(pts) || 0);
-        while (state.xp >= state.level * 100) {
-          state.xp -= state.level * 100;
-          state.level += 1;
-          state.energy = 100;
-          toast("🎉 ارتفع مستواك إلى " + state.level);
-        }
-      }
-
-      function getReqsList() {
-        return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
-      }
-
-      function renderRequests() {
-        const list = getReqsList();
-        const reqBox = document.getElementById("boxReqList");
-        const admBox = document.getElementById("boxAdminList");
-        const canAdmin = Boolean(window.isCurrentUserAdmin);
-
-        if (reqBox) {
-          reqBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; justify-content:space-between; gap:8px;">
-                <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
-                <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات حالياً.</div>";
-        }
-
-        if (admBox) {
-          admBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${Number(r.amount).toLocaleString("en-US")} د.ع — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
-                ${r.status === "pending" && canAdmin && r.docId
-                  ? `<div class="row-gap">
-                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول آمن</button>
-                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
-                    </div>`
-                  : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات للمراجعة.</div>";
-        }
-      }
-
-      window.setCloudRequestsView = function () {
-        renderRequests();
-        updateLiveFeed();
-      };
-
-      function updateLiveFeed() {
-        const list = getReqsList();
-        if (list.length > 0 && tickerIdx % 2 === 0) {
-          const item = list[Math.floor(tickerIdx / 2) % list.length];
-          setText("lblLiveTicker", `${item.type === "deposit" ? "إيداع" : "سحب"} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${item.status || "pending"}`);
-        } else {
-          setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
-        }
-        tickerIdx += 1;
-        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + state.corpsCount + list.length) % 12)));
-      }
-
-      function updateSubscriptionUI() {
-        const sub = state.subActive;
-        const claimBtn = document.getElementById("btnClaimMatured");
-        const barEl = document.getElementById("barSubProgress");
-        if (!claimBtn || !barEl) return;
-
-        if (!sub) {
-          setText("lblSubStatus", "لا يوجد اشتراك نشط");
-          setText("lblSubRemaining", "20 يوم 00:00:00");
-          setText("lblSubPayout", "0 د.ع");
-          barEl.style.width = "0%";
-          claimBtn.disabled = true;
-          return;
-        }
-
-        const eff = getEffectiveElapsedMs(sub, Date.now());
-        const ratio = Math.min(1, eff / SUB_DURATION_MS);
-        const rem = Math.max(0, SUB_DURATION_MS - eff);
-        const d = Math.floor(rem / 86400000);
-        const h = Math.floor((rem % 86400000) / 3600000);
-        const m = Math.floor((rem % 3600000) / 60000);
-        const s = Math.floor((rem % 60000) / 1000);
-        const p2 = x => String(x).padStart(2, "0");
-
-        setText("lblSubPayout", fmt(computeSubPayout(sub)));
-        barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-        setText("lblSubRemaining", `${d} يوم ${p2(h)}:${p2(m)}:${p2(s)}`);
-
-        if (ratio >= 1) {
-          setText("lblSubStatus", "مكتمل — جاهز للاستلام");
-          claimBtn.disabled = false;
-          setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmt(computeSubPayout(sub))})`);
-        } else {
-          setText("lblSubStatus", "قيد التشغيل");
-          claimBtn.disabled = true;
-          setText("btnClaimMatured", "🔒 مقفل حتى اكتمال 20 يوم");
-        }
-      }
-
-      function renderUIOnly() {
-        const b = totalBonus();
-        setText("lblBalance", fmt(state.balance));
-        setText("lblReal", fmt(state.real));
-        setText("lblLevel", `م${state.level} (+${b}%)`);
-        setText("lblXp", `${state.xp} / ${state.level * 100}`);
-        setText("lblChips", String(state.chips));
-        setText("lblEnergy", `${state.energy}%`);
-
-        setText("lblFactoryLvl", String(state.factoryLevel));
-        setText("lblBonus", `${b}%`);
-        setText("lblFactoryCost", (state.factoryLevel * 2500).toLocaleString("en-US"));
-        setText("lblChipsCard", String(state.chips));
-        setText("lblPhonesCard", String(state.phones));
-        setText("lblLaptopsCard", String(state.laptops));
-        setText("lblPhoneSell", Math.round(1450 * (1 + b / 100)).toLocaleString("en-US"));
-        setText("lblLaptopSell", Math.round(2950 * (1 + b / 100)).toLocaleString("en-US"));
-
-        setText("lblOwnedShopsCount", String(state.shopsCount));
-        setText("lblOwnedPlantsCount", String(state.plantsCount));
-        setText("lblOwnedCorpsCount", String(state.corpsCount));
-        setText("lblShopsOwned", String(state.shopsCount));
-        setText("lblPlantsOwned", String(state.plantsCount));
-        setText("lblCorpsOwned", String(state.corpsCount));
-        setText("lblAssetsBonus", `${state.assetsBonus}%`);
-
-        setText("lblMiningLvl", String(state.miningLevel));
-        setText("lblMiningLevelBonus", `${(state.miningLevel * 2.5).toFixed(1)}%`);
-        setText("lblAccelBonus", `${totalAccelerationPct()}%`);
-        setText("lblMiningCost", miningUpgradeCost().toLocaleString("en-US"));
-
-        setText("lblFlagship", String(state.flagship));
-        setText("lblAi", String(state.ai));
-        setText("lblSmart", String(state.smartHome));
-
-        setText("lblVipStatus", state.isVip
-          ? `الحالة: VIP ذهبية (+${totalAccelerationPct()}% تسريع)`
-          : `الحالة: تسريع ${totalAccelerationPct()}%`);
-
-        const licActive = hasActiveLicense();
-        if (licActive) {
-          const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / 86400000));
-          setText("lblLicenseBadge", `سارية (${daysLeft}ي)`);
-          setText("lblLicenseExpiry", `الحالة: سارية (${daysLeft} يوم متبقي)`);
-          setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (3,000 فعلي)");
-        } else {
-          setText("lblLicenseBadge", "غير مفعّلة");
-          setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
-          setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)");
-        }
-
-        document.querySelectorAll(".btn-decor").forEach(btn => {
-          if (state.ownedDecor[btn.dataset.key]) {
-            btn.disabled = true;
-            btn.textContent = "✅ تم التركيب";
-          }
-        });
-
-        document.querySelectorAll(".btn-asset").forEach(btn => {
-          if (state.ownedAssets[btn.dataset.asset]) {
-            btn.disabled = true;
-            btn.textContent = "✅ مملوك: " + btn.dataset.name;
-          }
-        });
-
-        const turboBtn = document.getElementById("btnAccelTurbo");
-        if (turboBtn && state.ownedAddons.turbo) {
-          turboBtn.disabled = true;
-          turboBtn.textContent = "✅ معزّز التسريع مفعل (+15%)";
-        }
-        const hyperBtn = document.getElementById("btnAccelHyper");
-        if (hyperBtn && state.ownedAddons.hyper) {
-          hyperBtn.disabled = true;
-          hyperBtn.textContent = "✅ توربو التعدين مفعل (+30%)";
-        }
-
-        updateSubscriptionUI();
-        renderRequests();
-      }
-
-      let syncTimer = null;
-      function saveAndRender() {
-        renderUIOnly();
-        try {
-          localStorage.setItem("et_secure_street_state_v1", JSON.stringify(state));
-          localStorage.setItem("et_secure_street_reqs_v1", JSON.stringify(reqs));
-        } catch (e) {}
-
-        if (typeof window.syncUserStateToFirestore === "function") {
-          clearTimeout(syncTimer);
-          syncTimer = setTimeout(() => {
-            window.syncUserStateToFirestore(state);
-          }, 500);
-        }
-      }
-
-      window.applyRemoteUserState = function (remoteData) {
-        if (!remoteData) return;
-        state = sanitizeState(Object.assign({}, state, remoteData));
-        try {
-          localStorage.setItem("et_secure_street_state_v1", JSON.stringify(state));
-        } catch (e) {}
-        renderUIOnly();
-      };
-
-      function switchTab(tab) {
-        const target = document.getElementById("sec-" + tab);
-        if (!target) return;
-        document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
-        target.classList.remove("hidden");
-        document.querySelectorAll(".tab-switch").forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.className = active
-            ? "tab-switch btn-act tab-btn-item"
-            : "tab-switch btn-act btn-light tab-btn-item";
-        });
-      }
-
-      // Live traffic & pedestrian loop
-      const c1 = document.getElementById("scCloud1");
-      const c2 = document.getElementById("scCloud2");
-      const p1 = document.getElementById("scPed1");
-      const p2 = document.getElementById("scPed2");
-      const p3 = document.getElementById("scPed3");
-      const taxi = document.getElementById("scTaxi");
-      const van = document.getElementById("scVan");
-      const blueCar = document.getElementById("scBlueCar");
-
-      let cx1 = 180, cx2 = 640;
-      let px1 = 220, px2 = 560, px3 = 890;
-      let tx = 140, vx = 760, bx = 460;
-      let lastTime = 0;
-
-      function runLiveStreet(now) {
-        if (document.hidden) {
-          lastTime = now;
-          requestAnimationFrame(runLiveStreet);
-          return;
-        }
-        const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
-        lastTime = now;
-
-        const pace = 1 + Math.min(0.7, (state.shopsCount + state.plantsCount + state.corpsCount) * 0.1);
-
-        cx1 += 10 * dt;
-        cx2 -= 8 * dt;
-        if (cx1 > 1180) cx1 = -70;
-        if (cx2 < -70) cx2 = 1180;
-
-        px1 -= 21 * dt;
-        px2 += 17 * dt;
-        px3 -= 23 * dt;
-        if (px1 < -25) px1 = 1140;
-        if (px2 > 1140) px2 = -25;
-        if (px3 < -25) px3 = 1150;
-
-        tx += 92 * pace * dt;
-        vx -= 74 * pace * dt;
-        bx += 110 * pace * dt;
-        if (tx > 1160) tx = -110;
-        if (vx < -130) vx = 1160;
-        if (bx > 1160) bx = -120;
-
-        const stepBob = Math.sin(now * 0.009) * 1.4;
-        if (c1) c1.setAttribute("transform", `translate(${cx1.toFixed(1)}, 34)`);
-        if (c2) c2.setAttribute("transform", `translate(${cx2.toFixed(1)}, 46)`);
-        if (p1) p1.setAttribute("transform", `translate(${px1.toFixed(1)}, ${(155 + stepBob).toFixed(1)})`);
-        if (p2) p2.setAttribute("transform", `translate(${px2.toFixed(1)}, ${(155 - stepBob).toFixed(1)})`);
-        if (p3) p3.setAttribute("transform", `translate(${px3.toFixed(1)}, ${(155 + stepBob).toFixed(1)})`);
-        if (taxi) taxi.setAttribute("transform", `translate(${tx.toFixed(1)}, 194)`);
-        if (van) van.setAttribute("transform", `translate(${vx.toFixed(1)}, 192)`);
-        if (blueCar) blueCar.setAttribute("transform", `translate(${bx.toFixed(1)}, 228)`);
-
-        requestAnimationFrame(runLiveStreet);
-      }
-      requestAnimationFrame(runLiveStreet);
-
-      document.addEventListener("click", async function (e) {
-        const target = e.target.closest("button");
-        if (!target) return;
-
-        if (target.id === "btnGoogle") {
-          if (typeof window.triggerGoogleSignIn === "function") {
-            await window.triggerGoogleSignIn();
-          } else {
-            toast("تحقق من الاتصال بالإنترنت ومن إعدادات Google في Firebase");
-          }
-          return;
-        }
-
-        if (target.id === "btnLogout") {
-          if (typeof window.triggerLogout === "function") {
-            await window.triggerLogout();
-          }
-          return;
-        }
-
-        if (target.classList.contains("tab-switch") && target.dataset.tab) {
-          switchTab(target.dataset.tab);
-          return;
-        }
-
-        if (target.id === "btnAdmin") {
-          document.getElementById("sec-admin").classList.toggle("hidden");
-          return;
-        }
-
-        if (target.id === "btnDaily") {
-          const today = new Date().toDateString();
-          if (state.lastDaily === today) return toast("تم استلام مكافأة اليوم بالفعل");
-          state.balance += state.isVip ? 3000 : 1500;
-          state.chips += 5;
-          state.lastDaily = today;
-          gainXp(25);
-          toast("🎁 تم استلام المكافأة اليومية!");
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnEnergy") {
-          if (state.energy >= 100) return toast("الطاقة 100% بالفعل");
-          if (state.balance < 300) return toast("تحتاج 300 د.ع");
-          state.balance -= 300;
-          state.energy = 100;
-          toast("⚡ تم شحن الطاقة 100%");
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnBuyChips") {
-          if (state.balance < 1000) return toast("الرصيد غير كافٍ (1,000 د.ع)");
-          state.balance -= 1000;
-          state.chips += 5;
-          toast("🔌 تم شراء 5 رقائق");
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnCraftPhone") {
-          if (state.balance < 1000 || state.chips < 2 || state.energy < 5) return toast("تحتاج 1,000 د.ع + 2 رقيقة + 5% طاقة");
-          state.balance -= 1000; state.chips -= 2; state.energy -= 5; state.phones += 1;
-          gainXp(15); toast("📱 تم تصنيع هاتف"); saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnSellPhone") {
-          if (state.phones < 1) return toast("لا توجد هواتف للبيع");
-          const gain = Math.round(1450 * (1 + totalBonus() / 100));
-          state.phones -= 1; state.balance += gain;
-          toast("💰 تم بيع هاتف +" + fmt(gain)); saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnCraftLaptop") {
-          if (state.balance < 2000 || state.chips < 4 || state.energy < 10) return toast("تحتاج 2,000 د.ع + 4 رقائق + 10% طاقة");
-          state.balance -= 2000; state.chips -= 4; state.energy -= 10; state.laptops += 1;
-          gainXp(35); toast("💻 تم تصنيع حاسوب"); saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnSellLaptop") {
-          if (state.laptops < 1) return toast("لا توجد حواسيب للبيع");
-          const gain = Math.round(2950 * (1 + totalBonus() / 100));
-          state.laptops -= 1; state.balance += gain;
-          toast("💰 تم بيع حاسوب +" + fmt(gain)); saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnUpgradeFactory") {
-          const cost = state.factoryLevel * 2500;
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
-          state.balance -= cost; state.factoryLevel += 1;
-          gainXp(50); toast("⬆️ تمت ترقية خط الإنتاج"); saveAndRender();
-          return;
-        }
-
-        if (target.classList.contains("btn-asset")) {
-          const key = target.dataset.asset;
-          const kind = target.dataset.kind;
-          const cost = Number(target.dataset.cost);
-          if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
-          state.balance -= cost;
-          state.ownedAssets[key] = true;
-          state.assetsBonus = Number((state.assetsBonus + (Number(target.dataset.bonus) || 0)).toFixed(1));
-          state.chips += Number(target.dataset.chips) || 0;
-          if (kind === "shop") state.shopsCount += 1;
-          if (kind === "plant") state.plantsCount += 1;
-          if (kind === "corp") state.corpsCount += 1;
-          gainXp(55);
-          toast("🏢 تم امتلاك " + target.dataset.name);
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnBuyLicense") {
-          if (state.real < 3000) return toast("تحتاج 3,000 د.ع من الرصيد الفعلي");
-          state.real -= 3000;
-          state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + LICENSE_DURATION_MS;
-          gainXp(45);
-          toast("📜 تم تفعيل إجازة الاستيراد والتصدير");
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnImportChips") {
-          if (!hasActiveLicense()) return toast("يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
-          if (state.balance < 1800) return toast("تحتاج 1,800 د.ع");
-          state.balance -= 1800;
-          state.chips += 12;
-          gainXp(25);
-          toast("📥 تم استيراد 12 رقيقة");
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnExportPhones") {
-          if (!hasActiveLicense()) return toast("يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
-          if (state.phones < 2) return toast("تحتاج 2 هاتف جاهز للتصدير");
-          const gain = Math.round(2900 * (1 + (totalBonus() + 15) / 100));
-          state.phones -= 2;
-          state.balance += gain;
-          gainXp(45);
-          toast("📤 تم تصدير 2 هاتف +" + fmt(gain));
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnUpgradeMining") {
-          const cost = miningUpgradeCost();
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
-          state.balance -= cost;
-          state.miningLevel += 1;
-          gainXp(60);
-          toast("⬆️ ارتقى التعدين إلى المستوى " + state.miningLevel);
-          saveAndRender();
-          return;
-        }
-
-        if (target.classList.contains("btn-sub-plan")) {
-          if (state.subActive) return toast("يوجد اشتراك 20 يوم نشط بالفعل");
-          const p = Number(target.dataset.principal);
-          const bReturn = Number(target.dataset.baseReturn);
-          if (state.balance < p) return toast("رصيد اللعب غير كافٍ");
-          const now = Date.now();
-          state.balance -= p;
-          state.subActive = {
-            plan: target.dataset.plan,
-            principal: p,
-            baseReturn: bReturn,
-            miningLevelAtStart: state.miningLevel,
-            accelPctAtStart: totalAccelerationPct(),
-            startAt: now,
-            endAt: now + SUB_DURATION_MS
-          };
-          gainXp(70);
-          toast("⏳ بدأ اشتراك التعدين لمدة 20 يومًا");
-          saveAndRender();
-          return
+        const ar = "٠١٢٣٤٥٦٧٨
