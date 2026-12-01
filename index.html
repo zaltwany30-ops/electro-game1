@@ -309,18 +309,9 @@
       100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
     }
 
-    /* MULTIPLE VEHICLES */
-    .truck-left {
-      animation: driveLeftFast 10.5s linear infinite;
-    }
-
-    .car-left {
-      animation: driveLeftMid 8.2s linear infinite;
-    }
-
-    .car-right {
-      animation: driveRightSlow 12.5s linear infinite;
-    }
+    .truck-left { animation: driveLeftFast 10.5s linear infinite; }
+    .car-left { animation: driveLeftMid 8.2s linear infinite; }
+    .car-right { animation: driveRightSlow 12.5s linear infinite; }
 
     @keyframes driveLeftFast {
       0% { transform: translateX(1180px); }
@@ -348,18 +339,9 @@
       to { transform: rotate(-360deg); }
     }
 
-    /* PEDESTRIANS ON SIDEWALK */
-    .walker-a {
-      animation: walkAcrossA 18s linear infinite;
-    }
-
-    .walker-b {
-      animation: walkAcrossB 22s linear infinite;
-    }
-
-    .walker-c {
-      animation: walkAcrossC 16s linear infinite;
-    }
+    .walker-a { animation: walkAcrossA 18s linear infinite; }
+    .walker-b { animation: walkAcrossB 22s linear infinite; }
+    .walker-c { animation: walkAcrossC 16s linear infinite; }
 
     @keyframes walkAcrossA {
       0% { transform: translateX(1160px); }
@@ -528,17 +510,15 @@
       </div>
     </section>
 
-    <!-- ANIMATED CARTOON STREET WITH CARS, TRUCK & PEDESTRIANS -->
+    <!-- ANIMATED CARTOON STREET -->
     <section class="hero-card">
       <div class="cartoon-stage">
         <svg class="cartoon-svg" viewBox="0 0 1120 245" preserveAspectRatio="none" aria-hidden="true">
-          <!-- Sun -->
           <g class="sun-spin">
             <circle cx="120" cy="46" r="22" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
             <circle cx="120" cy="46" r="30" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 6" />
           </g>
 
-          <!-- Clouds -->
           <g class="cloud-a">
             <ellipse cx="60" cy="40" rx="34" ry="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
             <circle cx="48" cy="35" r="13" fill="#ffffff" />
@@ -550,7 +530,6 @@
             <circle cx="76" cy="64" r="9" fill="#ffffff" />
           </g>
 
-          <!-- Buildings & Factory -->
           <rect x="75" y="84" width="76" height="92" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
           <rect x="88" y="98" width="13" height="13" rx="3" fill="#fef9c3" />
           <rect x="107" y="98" width="13" height="13" rx="3" fill="#fef9c3" />
@@ -571,10 +550,8 @@
           <circle class="smoke-puff" cx="928" cy="38" r="8" fill="#ffffff" />
           <circle class="smoke-puff" cx="936" cy="26" r="10" fill="#fefce8" />
 
-          <!-- Sidewalk Strip for Pedestrians -->
           <rect x="0" y="174" width="1120" height="22" fill="#fde68a" stroke="#b45309" stroke-width="2" />
 
-          <!-- Pedestrians Walking on Sidewalk -->
           <g class="walker-a">
             <g class="step-bob">
               <circle cx="0" cy="156" r="5" fill="#78350f" />
@@ -602,11 +579,9 @@
             </g>
           </g>
 
-          <!-- Road -->
           <rect x="0" y="196" width="1120" height="49" fill="#334155" stroke="#451a03" stroke-width="3" />
           <line x1="0" y1="220" x2="1120" y2="220" stroke="#facc15" stroke-width="4" stroke-dasharray="28 22" />
 
-          <!-- Vehicle 1: Cargo Truck Moving Left -->
           <g class="truck-left">
             <rect x="0" y="164" width="92" height="42" rx="7" fill="#fef08a" stroke="#451a03" stroke-width="3" />
             <text x="46" y="189" text-anchor="middle" font-size="12" font-weight="900" fill="#451a03">IQ ⚡</text>
@@ -622,7 +597,6 @@
             </g>
           </g>
 
-          <!-- Vehicle 2: Fast Red Sedan Moving Left -->
           <g class="car-left">
             <path d="M8 192 L22 178 L54 178 L66 192 L74 192 L74 205 L4 205 L4 192 Z" fill="#ef4444" stroke="#451a03" stroke-width="2.5" />
             <rect x="25" y="181" width="24" height="9" rx="2" fill="#e0f2fe" stroke="#451a03" stroke-width="1.5" />
@@ -634,7 +608,6 @@
             </g>
           </g>
 
-          <!-- Vehicle 3: Blue City Car Moving Right -->
           <g class="car-right">
             <path d="M6 196 L14 196 L26 183 L56 183 L68 196 L74 196 L74 209 L6 209 Z" fill="#0ea5e9" stroke="#451a03" stroke-width="2.5" />
             <rect x="28" y="186" width="22" height="9" rx="2" fill="#fef9c3" stroke="#451a03" stroke-width="1.5" />
@@ -986,4 +959,210 @@
       function sanitizeState(raw) {
         const m = Object.assign({}, initState, raw || {});
         m.balance = Math.max(0, Number.isFinite(Number(m.balance)) ? Number(m.balance) : 5000);
-        m.real = Math.max(0, Number.isFinite(Number(m.real)) ? Number(m.real) : 0
+        m.real = Math.max(0, Number.isFinite(Number(m.real)) ? Number(m.real) : 0);
+        m.xp = Math.max(0, Math.floor(Number(m.xp) || 0));
+        m.level = Math.max(1, Math.floor(Number(m.level) || 1));
+        m.chips = Math.max(0, Math.floor(Number(m.chips) || 0));
+        m.energy = Math.min(100, Math.max(0, Math.floor(Number(m.energy) || 0)));
+        m.phones = Math.max(0, Math.floor(Number(m.phones) || 0));
+        m.laptops = Math.max(0, Math.floor(Number(m.laptops) || 0));
+        m.flagship = Math.max(0, Math.floor(Number(m.flagship) || 0));
+        m.ai = Math.max(0, Math.floor(Number(m.ai) || 0));
+        m.smartHome = Math.max(0, Math.floor(Number(m.smartHome) || 0));
+        m.factoryLevel = Math.max(1, Math.floor(Number(m.factoryLevel) || 1));
+        m.miningLevel = Math.max(1, Math.floor(Number(m.miningLevel) || 1));
+        m.decorBonus = Math.max(0, Number(m.decorBonus) || 0);
+        m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
+        m.shopsCount = Math.max(0, Math.floor(Number(m.shopsCount) || 0));
+        m.plantsCount = Math.max(0, Math.floor(Number(m.plantsCount) || 0));
+        m.tradeLicenseUntil = Math.max(0, Number(m.tradeLicenseUntil) || 0);
+        m.accelBonus = Math.max(0, Number(m.accelBonus) || 0);
+        m.vipMultiplier = Math.max(1, Number(m.vipMultiplier) || 1);
+        m.ownedDecor = Object.assign({ lights: false, windows: false, robot: false }, m.ownedDecor || {});
+        m.ownedAddons = Object.assign({ turbo: false, hyper: false }, m.ownedAddons || {});
+        m.ownedAssets = Object.assign({ shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false }, m.ownedAssets || {});
+        if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) {
+          m.subActive = null;
+        }
+        return m;
+      }
+
+      function safeJsonRead(key, fallback) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "null");
+          return parsed !== null ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      let state = sanitizeState(safeJsonRead("et_street_state_v1", {}));
+      let reqs = safeJsonRead("et_street_reqs_v1", []);
+      if (!Array.isArray(reqs)) reqs = [];
+
+      const tickerLines = [
+        "حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)",
+        "نور من البصرة فعّلت إجازة الاستيراد والتصدير لـ 14 يومًا",
+        "علي من أربيل ارتقى بمستوى التعدين (+2.5% زيادة جديدة)",
+        "مصطفى من النجف صدّر شحنة إلكترونيات عبر خط التوزيع"
+      ];
+      let tickerIdx = 0;
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el && el.textContent !== val) el.textContent = val;
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toastBox");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+      window.showToastMsg = toast;
+
+      function fmt(n) {
+        return Math.floor(Number(n) || 0).toLocaleString("en-US") + " د.ع";
+      }
+
+      function normalizeAmount(raw) {
+        const ar = "٠١٢٣٤٥٦٧٨٩";
+        const fa = "۰۱۲۳۴۵۶۷۸۹";
+        let s = String(raw || "").trim();
+        for (let i = 0; i < 10; i++) {
+          s = s.split(ar[i]).join(String(i)).split(fa[i]).join(String(i));
+        }
+        return Number(s.replace(/[^0-9.]/g, ""));
+      }
+
+      function hasActiveLicense() {
+        return Number(state.tradeLicenseUntil) > Date.now();
+      }
+
+      function totalBonus() {
+        return Number((
+          state.level * 2.5 +
+          (Number(state.decorBonus) || 0) +
+          (Number(state.assetsBonus) || 0) +
+          ((state.factoryLevel - 1) * 5) +
+          (state.isVip ? 50 : 0)
+        ).toFixed(1));
+      }
+
+      function totalAccelerationPct() {
+        return Number(((Number(state.accelBonus) || 0) + (((Number(state.vipMultiplier) || 1) - 1) * 100)).toFixed(1));
+      }
+
+      function miningUpgradeCost() {
+        return Math.round(6000 * Math.pow(1.4, state.miningLevel - 1));
+      }
+
+      function computeSubPayout(sub) {
+        if (!sub) return 0;
+        const levelMult = 1 + ((Number(sub.miningLevelAtStart) || state.miningLevel) * LEVEL_STEP_RATE);
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        return Math.round(Number(sub.baseReturn) * levelMult * accelMult);
+      }
+
+      function getEffectiveElapsedMs(sub, nowMs) {
+        if (!sub) return 0;
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        return Math.min(SUB_DURATION_MS, Math.max(0, nowMs - Number(sub.startAt)) * accelMult);
+      }
+
+      function gainXp(pts) {
+        state.xp += Math.max(0, Number(pts) || 0);
+        while (state.xp >= state.level * 100) {
+          state.xp -= state.level * 100;
+          state.level += 1;
+          state.energy = 100;
+          toast("🎉 ارتفع مستواك إلى " + state.level);
+        }
+      }
+
+      function getReqsList() {
+        return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
+      }
+
+      function renderRequests() {
+        const list = getReqsList();
+        const reqBox = document.getElementById("boxReqList");
+        const admBox = document.getElementById("boxAdminList");
+        const canAdmin = Boolean(window.isCurrentUserAdmin);
+
+        if (reqBox) {
+          reqBox.innerHTML = list.length
+            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; justify-content:space-between; gap:8px;">
+                <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
+                <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
+              </div>`).join("")
+            : "<div style='color:#92400e;'>لا توجد طلبات حالياً.</div>";
+        }
+
+        if (admBox) {
+          admBox.innerHTML = list.length
+            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${Number(r.amount).toLocaleString("en-US")} د.ع — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
+                ${r.status === "pending" && canAdmin && r.docId
+                  ? `<div class="row-gap">
+                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول</button>
+                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
+                    </div>`
+                  : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
+              </div>`).join("")
+            : "<div style='color:#92400e;'>لا توجد طلبات للمراجعة.</div>";
+        }
+      }
+
+      window.setCloudRequestsView = function () {
+        renderRequests();
+        updateLiveFeed();
+      };
+
+      function updateLiveFeed() {
+        const list = getReqsList();
+        if (list.length > 0 && tickerIdx % 2 === 0) {
+          const item = list[Math.floor(tickerIdx / 2) % list.length];
+          setText("lblLiveTicker", `${item.type === "deposit" ? "إيداع" : "سحب"} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${item.status || "pending"}`);
+        } else {
+          setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
+        }
+        tickerIdx += 1;
+        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + list.length) % 12)));
+      }
+
+      function updateSubscriptionUI() {
+        const sub = state.subActive;
+        const claimBtn = document.getElementById("btnClaimMatured");
+        const barEl = document.getElementById("barSubProgress");
+        if (!claimBtn || !barEl) return;
+
+        if (!sub) {
+          setText("lblSubStatus", "لا يوجد اشتراك نشط");
+          setText("lblSubRemaining", "20 يوم 00:00:00");
+          setText("lblSubPayout", "0 د.ع");
+          barEl.style.width = "0%";
+          claimBtn.disabled = true;
+          return;
+        }
+
+        const eff = getEffectiveElapsedMs(sub, Date.now());
+        const ratio = Math.min(1, eff / SUB_DURATION_MS);
+        const rem = Math.max(0, SUB_DURATION_MS - eff);
+        const d = Math.floor(rem / 86400000);
+        const h = Math.floor((rem % 86400000) / 3600000);
+        const m = Math.floor((rem % 3600000) / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        const p2 = x => String(x).padStart(2, "0");
+
+        setText("lblSubPayout", fmt(computeSubPayout(sub)));
+        barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+        setText("lblSubRemaining", `${d} يوم ${p2(h)}:${p2(m)}:${p2(s)}`);
+
+        if (ratio >= 1) {
+          setText("lblSubStatus", "مكتمل — جاهز للاستلام");
+          claimBtn.disabled = false;
+          setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmt(computeSubPayout(sub))})`);
+        } else {
