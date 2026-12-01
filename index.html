@@ -40,16 +40,13 @@
       padding: 0 14px;
     }
 
-    /* HEADER */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(254, 249, 195, 0.96);
-      backdrop-filter: blur(8px);
+      background: #fef9c3;
       border-bottom: 2.5px solid var(--border);
       padding: 10px 0;
-      box-shadow: 0 6px 20px rgba(146, 64, 14, 0.12);
     }
 
     .row-between {
@@ -74,22 +71,20 @@
     }
 
     .brand-emblem {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #f59e0b, #b45309);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #f59e0b;
       border: 2px solid #78350f;
       display: grid;
       place-items: center;
-      font-size: 22px;
-      box-shadow: 0 4px 0 #78350f;
+      font-size: 20px;
     }
 
     .brand-title {
       font-weight: 900;
-      font-size: 18px;
+      font-size: 17px;
       color: #451a03;
-      line-height: 1.2;
     }
 
     .brand-meta {
@@ -106,7 +101,6 @@
       font-size: 12px;
       font-weight: 900;
       color: #451a03;
-      box-shadow: 0 2px 0 rgba(180, 83, 9, 0.18);
     }
 
     .stat-chip.highlight {
@@ -115,7 +109,7 @@
     }
 
     .sub-strip {
-      margin-top: 9px;
+      margin-top: 8px;
       padding-top: 8px;
       border-top: 1.5px dashed #eab308;
       display: flex;
@@ -127,7 +121,6 @@
       color: #451a03;
     }
 
-    /* BUTTONS */
     .btn-act {
       cursor: pointer;
       user-select: none;
@@ -139,70 +132,51 @@
       font-family: inherit;
       font-weight: 900;
       font-size: 12px;
-      box-shadow: 0 3px 0 var(--border-dark);
-      transition: transform 0.08s ease, filter 0.15s ease;
-    }
-
-    .btn-act:hover:not(:disabled) {
-      filter: brightness(1.05);
-    }
-
-    .btn-act:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--border-dark);
     }
 
     .btn-act:disabled {
       opacity: 0.55;
       cursor: not-allowed;
-      box-shadow: none;
     }
 
     .btn-google {
       background: var(--red);
       border-color: #7f1d1d;
       color: #ffffff;
-      box-shadow: 0 3px 0 #7f1d1d;
     }
 
     .btn-admin {
       background: #78350f;
       border-color: #451a03;
       color: #fef3c7;
-      box-shadow: 0 3px 0 #451a03;
     }
 
     .btn-light {
       background: var(--card-bg);
       color: #451a03;
       border-color: var(--border);
-      box-shadow: 0 3px 0 #ca8a04;
     }
 
     .btn-green {
       background: var(--green);
       border-color: #14532d;
       color: #f0fdf4;
-      box-shadow: 0 3px 0 #14532d;
     }
 
-    /* CARDS & PANELS */
     .hero-card {
       margin-top: 14px;
       background: var(--card-bg);
       border: 2.5px solid var(--border);
-      border-radius: 24px;
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 10px 24px rgba(146, 64, 14, 0.14);
     }
 
     .section-card {
       background: var(--card-bg);
       border: 2.5px solid var(--border);
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(146, 64, 14, 0.1);
     }
 
     .item-panel {
@@ -242,7 +216,7 @@
       margin-bottom: 12px;
       background: var(--panel-bg);
       border: 2px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 10px 14px;
     }
 
@@ -256,12 +230,11 @@
       color: #422006;
     }
 
-    /* CARTOON SCENE & STREET MOTION */
     .cartoon-stage {
       position: relative;
       width: 100%;
-      height: 245px;
-      background: linear-gradient(180deg, #bae6fd 0%, #fef08a 62%, #fde68a 100%);
+      height: 210px;
+      background: linear-gradient(180deg, #bae6fd 0%, #fef08a 65%, #fde68a 100%);
       overflow: hidden;
     }
 
@@ -274,99 +247,14 @@
       pointer-events: none;
     }
 
-    .sun-spin {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: sunPulse 4s ease-in-out infinite;
+    .truck-move {
+      animation: streetRun 14s linear infinite;
+      will-change: transform;
     }
 
-    @keyframes sunPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-
-    .cloud-a { animation: cloudMoveA 25s linear infinite; }
-    .cloud-b { animation: cloudMoveB 34s linear infinite; }
-
-    @keyframes cloudMoveA {
-      0% { transform: translateX(1160px); }
-      100% { transform: translateX(-280px); }
-    }
-
-    @keyframes cloudMoveB {
-      0% { transform: translateX(1300px); }
-      100% { transform: translateX(-340px); }
-    }
-
-    .smoke-puff {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: smokeRise 2.6s ease-out infinite;
-    }
-
-    @keyframes smokeRise {
-      0% { transform: translateY(0) scale(0.7); opacity: 0.75; }
-      100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
-    }
-
-    .truck-left { animation: driveLeftFast 10.5s linear infinite; }
-    .car-left { animation: driveLeftMid 8.2s linear infinite; }
-    .car-right { animation: driveRightSlow 12.5s linear infinite; }
-
-    @keyframes driveLeftFast {
-      0% { transform: translateX(1180px); }
-      100% { transform: translateX(-260px); }
-    }
-
-    @keyframes driveLeftMid {
-      0% { transform: translateX(1240px); }
+    @keyframes streetRun {
+      0% { transform: translateX(1140px); }
       100% { transform: translateX(-220px); }
-    }
-
-    @keyframes driveRightSlow {
-      0% { transform: translateX(-220px); }
-      100% { transform: translateX(1220px); }
-    }
-
-    .wheel-spin {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: wheelTurn 0.6s linear infinite;
-    }
-
-    @keyframes wheelTurn {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(-360deg); }
-    }
-
-    .walker-a { animation: walkAcrossA 18s linear infinite; }
-    .walker-b { animation: walkAcrossB 22s linear infinite; }
-    .walker-c { animation: walkAcrossC 16s linear infinite; }
-
-    @keyframes walkAcrossA {
-      0% { transform: translateX(1160px); }
-      100% { transform: translateX(-160px); }
-    }
-
-    @keyframes walkAcrossB {
-      0% { transform: translateX(-140px); }
-      100% { transform: translateX(1180px); }
-    }
-
-    @keyframes walkAcrossC {
-      0% { transform: translateX(1260px); }
-      100% { transform: translateX(-180px); }
-    }
-
-    .step-bob {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-      animation: stepBob 0.45s ease-in-out infinite;
-    }
-
-    @keyframes stepBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
     }
 
     .stage-hud {
@@ -381,14 +269,13 @@
     }
 
     .city-pill {
-      background: rgba(255, 253, 240, 0.95);
+      background: #fffdf0;
       border: 1.5px solid var(--border);
       border-radius: 999px;
       padding: 5px 14px;
       font-size: 12px;
       font-weight: 900;
       color: #451a03;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
     }
 
     .tabs-nav {
@@ -430,8 +317,7 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #15803d);
-      transition: width 0.25s ease;
+      background: #15803d;
     }
 
     input, select {
@@ -459,7 +345,6 @@
       padding: 10px 18px;
       font-size: 12px;
       font-weight: 900;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
   </style>
 </head>
@@ -502,7 +387,6 @@
   </header>
 
   <main class="wrap">
-    <!-- LIVE TICKER -->
     <section class="ticker-bar">
       <div class="row-between">
         <strong style="font-size:12px; color:#451a03;">🟢 نشاط المشتركين المباشر في السوق:</strong>
@@ -510,113 +394,31 @@
       </div>
     </section>
 
-    <!-- ANIMATED CARTOON STREET -->
     <section class="hero-card">
       <div class="cartoon-stage">
-        <svg class="cartoon-svg" viewBox="0 0 1120 245" preserveAspectRatio="none" aria-hidden="true">
-          <g class="sun-spin">
-            <circle cx="120" cy="46" r="22" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
-            <circle cx="120" cy="46" r="30" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 6" />
-          </g>
+        <svg class="cartoon-svg" viewBox="0 0 1120 210" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="120" cy="42" r="20" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
+          <rect x="80" y="76" width="76" height="84" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
+          <rect x="435" y="64" width="110" height="96" rx="10" fill="#fbbf24" stroke="#78350f" stroke-width="3" />
+          <polygon points="429,64 490,38 551,64" fill="#dc2626" stroke="#78350f" stroke-width="3" />
+          <rect x="840" y="88" width="124" height="72" rx="8" fill="#d97706" stroke="#451a03" stroke-width="3" />
+          <rect x="920" y="46" width="22" height="44" rx="4" fill="#78350f" stroke="#451a03" stroke-width="3" />
 
-          <g class="cloud-a">
-            <ellipse cx="60" cy="40" rx="34" ry="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-            <circle cx="48" cy="35" r="13" fill="#ffffff" />
-            <circle cx="72" cy="36" r="11" fill="#ffffff" />
-          </g>
-          <g class="cloud-b">
-            <ellipse cx="65" cy="68" rx="28" ry="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-            <circle cx="56" cy="63" r="10" fill="#ffffff" />
-            <circle cx="76" cy="64" r="9" fill="#ffffff" />
-          </g>
+          <rect x="0" y="158" width="1120" height="16" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+          <circle cx="320" cy="148" r="4.5" fill="#78350f" />
+          <rect x="316" y="153" width="8" height="10" rx="2" fill="#2563eb" />
+          <circle cx="690" cy="148" r="4.5" fill="#78350f" />
+          <rect x="686" y="153" width="8" height="10" rx="2" fill="#15803d" />
 
-          <rect x="75" y="84" width="76" height="92" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
-          <rect x="88" y="98" width="13" height="13" rx="3" fill="#fef9c3" />
-          <rect x="107" y="98" width="13" height="13" rx="3" fill="#fef9c3" />
-          <rect x="126" y="98" width="13" height="13" rx="3" fill="#fef9c3" />
-          <rect x="88" y="118" width="13" height="13" rx="3" fill="#fef9c3" />
-          <rect x="107" y="118" width="13" height="13" rx="3" fill="#fef9c3" />
-          <rect x="126" y="118" width="13" height="13" rx="3" fill="#fef9c3" />
+          <rect x="0" y="174" width="1120" height="36" fill="#334155" stroke="#451a03" stroke-width="3" />
+          <line x1="0" y1="192" x2="1120" y2="192" stroke="#facc15" stroke-width="3" stroke-dasharray="24 20" />
 
-          <rect x="430" y="68" width="112" height="108" rx="10" fill="#fbbf24" stroke="#78350f" stroke-width="3" />
-          <polygon points="424,68 486,40 548,68" fill="#dc2626" stroke="#78350f" stroke-width="3" />
-          <rect x="448" y="84" width="20" height="16" rx="3" fill="#e0f2fe" stroke="#78350f" stroke-width="2" />
-          <rect x="476" y="84" width="20" height="16" rx="3" fill="#e0f2fe" stroke="#78350f" stroke-width="2" />
-          <rect x="504" y="84" width="20" height="16" rx="3" fill="#e0f2fe" stroke="#78350f" stroke-width="2" />
-          <rect x="472" y="138" width="28" height="38" rx="4" fill="#92400e" />
-
-          <rect x="835" y="98" width="126" height="78" rx="8" fill="#d97706" stroke="#451a03" stroke-width="3" />
-          <rect x="916" y="50" width="24" height="50" rx="4" fill="#78350f" stroke="#451a03" stroke-width="3" />
-          <circle class="smoke-puff" cx="928" cy="38" r="8" fill="#ffffff" />
-          <circle class="smoke-puff" cx="936" cy="26" r="10" fill="#fefce8" />
-
-          <rect x="0" y="174" width="1120" height="22" fill="#fde68a" stroke="#b45309" stroke-width="2" />
-
-          <g class="walker-a">
-            <g class="step-bob">
-              <circle cx="0" cy="156" r="5" fill="#78350f" />
-              <rect x="-4" y="162" width="8" height="11" rx="3" fill="#2563eb" />
-              <line x1="-2" y1="173" x2="-4" y2="181" stroke="#1e293b" stroke-width="2.5" />
-              <line x1="2" y1="173" x2="4" y2="181" stroke="#1e293b" stroke-width="2.5" />
-            </g>
-          </g>
-
-          <g class="walker-b">
-            <g class="step-bob">
-              <circle cx="0" cy="157" r="5" fill="#78350f" />
-              <rect x="-4" y="163" width="8" height="11" rx="3" fill="#dc2626" />
-              <line x1="-2" y1="174" x2="-3" y2="182" stroke="#1e293b" stroke-width="2.5" />
-              <line x1="2" y1="174" x2="3" y2="182" stroke="#1e293b" stroke-width="2.5" />
-            </g>
-          </g>
-
-          <g class="walker-c">
-            <g class="step-bob">
-              <circle cx="0" cy="156" r="5" fill="#78350f" />
-              <rect x="-4" y="162" width="8" height="11" rx="3" fill="#15803d" />
-              <line x1="-2" y1="173" x2="-4" y2="181" stroke="#1e293b" stroke-width="2.5" />
-              <line x1="2" y1="173" x2="4" y2="181" stroke="#1e293b" stroke-width="2.5" />
-            </g>
-          </g>
-
-          <rect x="0" y="196" width="1120" height="49" fill="#334155" stroke="#451a03" stroke-width="3" />
-          <line x1="0" y1="220" x2="1120" y2="220" stroke="#facc15" stroke-width="4" stroke-dasharray="28 22" />
-
-          <g class="truck-left">
-            <rect x="0" y="164" width="92" height="42" rx="7" fill="#fef08a" stroke="#451a03" stroke-width="3" />
-            <text x="46" y="189" text-anchor="middle" font-size="12" font-weight="900" fill="#451a03">IQ ⚡</text>
-            <path d="M94 174 L120 174 L128 187 L128 206 L94 206 Z" fill="#f59e0b" stroke="#451a03" stroke-width="3" />
-            <rect x="100" y="179" width="15" height="10" rx="2" fill="#e0f2fe" stroke="#451a03" stroke-width="2" />
-            <g class="wheel-spin">
-              <circle cx="26" cy="208" r="10" fill="#1e293b" stroke="#facc15" stroke-width="2.5" />
-              <circle cx="26" cy="208" r="3.5" fill="#facc15" />
-            </g>
-            <g class="wheel-spin">
-              <circle cx="108" cy="208" r="10" fill="#1e293b" stroke="#facc15" stroke-width="2.5" />
-              <circle cx="108" cy="208" r="3.5" fill="#facc15" />
-            </g>
-          </g>
-
-          <g class="car-left">
-            <path d="M8 192 L22 178 L54 178 L66 192 L74 192 L74 205 L4 205 L4 192 Z" fill="#ef4444" stroke="#451a03" stroke-width="2.5" />
-            <rect x="25" y="181" width="24" height="9" rx="2" fill="#e0f2fe" stroke="#451a03" stroke-width="1.5" />
-            <g class="wheel-spin">
-              <circle cx="18" cy="206" r="8.5" fill="#1e293b" stroke="#f8fafc" stroke-width="2" />
-            </g>
-            <g class="wheel-spin">
-              <circle cx="58" cy="206" r="8.5" fill="#1e293b" stroke="#f8fafc" stroke-width="2" />
-            </g>
-          </g>
-
-          <g class="car-right">
-            <path d="M6 196 L14 196 L26 183 L56 183 L68 196 L74 196 L74 209 L6 209 Z" fill="#0ea5e9" stroke="#451a03" stroke-width="2.5" />
-            <rect x="28" y="186" width="22" height="9" rx="2" fill="#fef9c3" stroke="#451a03" stroke-width="1.5" />
-            <g class="wheel-spin">
-              <circle cx="20" cy="210" r="8.5" fill="#1e293b" stroke="#f8fafc" stroke-width="2" />
-            </g>
-            <g class="wheel-spin">
-              <circle cx="58" cy="210" r="8.5" fill="#1e293b" stroke="#f8fafc" stroke-width="2" />
-            </g>
+          <g class="truck-move">
+            <rect x="0" y="146" width="86" height="34" rx="6" fill="#fef08a" stroke="#451a03" stroke-width="2.5" />
+            <text x="43" y="167" text-anchor="middle" font-size="11" font-weight="900" fill="#451a03">IQ ⚡</text>
+            <path d="M88 154 L112 154 L118 165 L118 180 L88 180 Z" fill="#f59e0b" stroke="#451a03" stroke-width="2.5" />
+            <circle cx="24" cy="182" r="8.5" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+            <circle cx="100" cy="182" r="8.5" fill="#1e293b" stroke="#facc15" stroke-width="2" />
           </g>
         </svg>
 
@@ -632,7 +434,6 @@
       </div>
     </section>
 
-    <!-- 8 TABS -->
     <nav class="tabs-nav" aria-label="أقسام اللعبة">
       <button data-tab="factory" type="button" class="tab-switch btn-act tab-btn-item">🏭 المصنع</button>
       <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏬 المحلات والمصانع</button>
@@ -644,7 +445,6 @@
       <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 البنك</button>
     </nav>
 
-    <!-- 1. FACTORY -->
     <section id="sec-factory" class="sec-box section-card">
       <div class="section-head">
         <div>
@@ -687,7 +487,6 @@
       </div>
     </section>
 
-    <!-- 2. SHOPS & FACTORIES -->
     <section id="sec-assets" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -720,7 +519,6 @@
       </div>
     </section>
 
-    <!-- 3. IMPORT & EXPORT -->
     <section id="sec-trade" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -757,7 +555,6 @@
       </div>
     </section>
 
-    <!-- 4. MINING -->
     <section id="sec-mining" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -817,7 +614,6 @@
       </div>
     </section>
 
-    <!-- 5. DEVICES -->
     <section id="sec-devices" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -850,7 +646,6 @@
       </div>
     </section>
 
-    <!-- 6. DECOR -->
     <section id="sec-decor" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -871,7 +666,6 @@
       </div>
     </section>
 
-    <!-- 7. VIP -->
     <section id="sec-vip" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -896,7 +690,6 @@
       </div>
     </section>
 
-    <!-- 8. BANK -->
     <section id="sec-bank" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -921,7 +714,6 @@
       <div id="boxReqList" style="margin-top:12px; font-size:12px;"></div>
     </section>
 
-    <!-- ADMIN -->
     <section id="sec-admin" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -996,8 +788,8 @@
         }
       }
 
-      let state = sanitizeState(safeJsonRead("et_street_state_v1", {}));
-      let reqs = safeJsonRead("et_street_reqs_v1", []);
+      let state = sanitizeState(safeJsonRead("et_lite_state_v1", {}));
+      let reqs = safeJsonRead("et_lite_reqs_v1", []);
       if (!Array.isArray(reqs)) reqs = [];
 
       const tickerLines = [
@@ -1166,3 +958,669 @@
           claimBtn.disabled = false;
           setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmt(computeSubPayout(sub))})`);
         } else {
+          setText("lblSubStatus", "قيد التشغيل");
+          claimBtn.disabled = true;
+          setText("btnClaimMatured", "🔒 مقفل حتى اكتمال 20 يوم");
+        }
+      }
+
+      function renderUIOnly() {
+        const b = totalBonus();
+        setText("lblBalance", fmt(state.balance));
+        setText("lblReal", fmt(state.real));
+        setText("lblLevel", `م${state.level} (+${b}%)`);
+        setText("lblXp", `${state.xp} / ${state.level * 100}`);
+        setText("lblChips", String(state.chips));
+        setText("lblEnergy", `${state.energy}%`);
+
+        setText("lblFactoryLvl", String(state.factoryLevel));
+        setText("lblBonus", `${b}%`);
+        setText("lblFactoryCost", (state.factoryLevel * 2500).toLocaleString("en-US"));
+        setText("lblChipsCard", String(state.chips));
+        setText("lblPhonesCard", String(state.phones));
+        setText("lblLaptopsCard", String(state.laptops));
+        setText("lblPhoneSell", Math.round(1450 * (1 + b / 100)).toLocaleString("en-US"));
+        setText("lblLaptopSell", Math.round(2950 * (1 + b / 100)).toLocaleString("en-US"));
+
+        setText("lblOwnedShopsCount", String(state.shopsCount));
+        setText("lblOwnedPlantsCount", String(state.plantsCount));
+        setText("lblShopsOwned", String(state.shopsCount));
+        setText("lblPlantsOwned", String(state.plantsCount));
+        setText("lblAssetsBonus", `${state.assetsBonus}%`);
+
+        setText("lblMiningLvl", String(state.miningLevel));
+        setText("lblMiningLevelBonus", `${(state.miningLevel * 2.5).toFixed(1)}%`);
+        setText("lblAccelBonus", `${totalAccelerationPct()}%`);
+        setText("lblMiningCost", miningUpgradeCost().toLocaleString("en-US"));
+
+        setText("lblFlagship", String(state.flagship));
+        setText("lblAi", String(state.ai));
+        setText("lblSmart", String(state.smartHome));
+
+        setText("lblVipStatus", state.isVip
+          ? `الحالة: VIP ذهبية (+${totalAccelerationPct()}% تسريع)`
+          : `الحالة: تسريع ${totalAccelerationPct()}%`);
+
+        const licActive = hasActiveLicense();
+        if (licActive) {
+          const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / 86400000));
+          setText("lblLicenseBadge", `سارية (${daysLeft}ي)`);
+          setText("lblLicenseExpiry", `الحالة: سارية (${daysLeft} يوم متبقي)`);
+          setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (3,000 فعلي)");
+        } else {
+          setText("lblLicenseBadge", "غير مفعّلة");
+          setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
+          setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)");
+        }
+
+        document.querySelectorAll(".btn-decor").forEach(btn => {
+          if (state.ownedDecor[btn.dataset.key]) {
+            btn.disabled = true;
+            btn.textContent = "✅ تم التركيب";
+          }
+        });
+
+        document.querySelectorAll(".btn-asset").forEach(btn => {
+          if (state.ownedAssets[btn.dataset.asset]) {
+            btn.disabled = true;
+            btn.textContent = "✅ مملوك: " + btn.dataset.name;
+          }
+        });
+
+        const turboBtn = document.getElementById("btnAccelTurbo");
+        if (turboBtn && state.ownedAddons.turbo) {
+          turboBtn.disabled = true;
+          turboBtn.textContent = "✅ معزّز التسريع مفعل (+15%)";
+        }
+        const hyperBtn = document.getElementById("btnAccelHyper");
+        if (hyperBtn && state.ownedAddons.hyper) {
+          hyperBtn.disabled = true;
+          hyperBtn.textContent = "✅ توربو التعدين مفعل (+30%)";
+        }
+
+        updateSubscriptionUI();
+        renderRequests();
+      }
+
+      let syncTimer = null;
+      function saveAndRender() {
+        renderUIOnly();
+        try {
+          localStorage.setItem("et_lite_state_v1", JSON.stringify(state));
+          localStorage.setItem("et_lite_reqs_v1", JSON.stringify(reqs));
+        } catch (e) {}
+
+        if (typeof window.syncUserStateToFirestore === "function") {
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(() => {
+            window.syncUserStateToFirestore(state);
+          }, 500);
+        }
+      }
+
+      window.applyRemoteUserState = function (remoteData) {
+        if (!remoteData) return;
+        state = sanitizeState(Object.assign({}, state, remoteData));
+        try {
+          localStorage.setItem("et_lite_state_v1", JSON.stringify(state));
+        } catch (e) {}
+        renderUIOnly();
+      };
+
+      function switchTab(tab) {
+        const target = document.getElementById("sec-" + tab);
+        if (!target) return;
+        document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
+        target.classList.remove("hidden");
+        document.querySelectorAll(".tab-switch").forEach(b => {
+          const active = b.dataset.tab === tab;
+          b.className = active
+            ? "tab-switch btn-act tab-btn-item"
+            : "tab-switch btn-act btn-light tab-btn-item";
+        });
+      }
+
+      document.addEventListener("click", async function (e) {
+        const target = e.target.closest("button");
+        if (!target) return;
+
+        if (target.id === "btnGoogle") {
+          if (typeof window.triggerGoogleSignIn === "function") {
+            await window.triggerGoogleSignIn();
+          } else {
+            toast("تحقق من الاتصال بالإنترنت ومن إعدادات Google في Firebase");
+          }
+          return;
+        }
+
+        if (target.id === "btnLogout") {
+          if (typeof window.triggerLogout === "function") {
+            await window.triggerLogout();
+          }
+          return;
+        }
+
+        if (target.classList.contains("tab-switch") && target.dataset.tab) {
+          switchTab(target.dataset.tab);
+          return;
+        }
+
+        if (target.id === "btnAdmin") {
+          document.getElementById("sec-admin").classList.toggle("hidden");
+          return;
+        }
+
+        if (target.id === "btnDaily") {
+          const today = new Date().toDateString();
+          if (state.lastDaily === today) return toast("تم استلام مكافأة اليوم بالفعل");
+          state.balance += state.isVip ? 3000 : 1500;
+          state.chips += 5;
+          state.lastDaily = today;
+          gainXp(25);
+          toast("🎁 تم استلام المكافأة اليومية!");
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnEnergy") {
+          if (state.energy >= 100) return toast("الطاقة 100% بالفعل");
+          if (state.balance < 300) return toast("تحتاج 300 د.ع");
+          state.balance -= 300;
+          state.energy = 100;
+          toast("⚡ تم شحن الطاقة 100%");
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnBuyChips") {
+          if (state.balance < 1000) return toast("الرصيد غير كافٍ (1,000 د.ع)");
+          state.balance -= 1000;
+          state.chips += 5;
+          toast("🔌 تم شراء 5 رقائق");
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnCraftPhone") {
+          if (state.balance < 1000 || state.chips < 2 || state.energy < 5) return toast("تحتاج 1,000 د.ع + 2 رقيقة + 5% طاقة");
+          state.balance -= 1000; state.chips -= 2; state.energy -= 5; state.phones += 1;
+          gainXp(15); toast("📱 تم تصنيع هاتف"); saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnSellPhone") {
+          if (state.phones < 1) return toast("لا توجد هواتف للبيع");
+          const gain = Math.round(1450 * (1 + totalBonus() / 100));
+          state.phones -= 1; state.balance += gain;
+          toast("💰 تم بيع هاتف +" + fmt(gain)); saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnCraftLaptop") {
+          if (state.balance < 2000 || state.chips < 4 || state.energy < 10) return toast("تحتاج 2,000 د.ع + 4 رقائق + 10% طاقة");
+          state.balance -= 2000; state.chips -= 4; state.energy -= 10; state.laptops += 1;
+          gainXp(35); toast("💻 تم تصنيع حاسوب"); saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnSellLaptop") {
+          if (state.laptops < 1) return toast("لا توجد حواسيب للبيع");
+          const gain = Math.round(2950 * (1 + totalBonus() / 100));
+          state.laptops -= 1; state.balance += gain;
+          toast("💰 تم بيع حاسوب +" + fmt(gain)); saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnUpgradeFactory") {
+          const cost = state.factoryLevel * 2500;
+          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+          state.balance -= cost; state.factoryLevel += 1;
+          gainXp(50); toast("⬆️ تمت ترقية خط الإنتاج"); saveAndRender();
+          return;
+        }
+
+        if (target.classList.contains("btn-asset")) {
+          const key = target.dataset.asset;
+          const kind = target.dataset.kind;
+          const cost = Number(target.dataset.cost);
+          if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
+          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+          state.balance -= cost;
+          state.ownedAssets[key] = true;
+          state.assetsBonus = Number((state.assetsBonus + (Number(target.dataset.bonus) || 0)).toFixed(1));
+          state.chips += Number(target.dataset.chips) || 0;
+          if (kind === "shop") state.shopsCount += 1;
+          if (kind === "plant") state.plantsCount += 1;
+          gainXp(50);
+          toast("🏢 تم امتلاك " + target.dataset.name);
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnBuyLicense") {
+          if (state.real < 3000) return toast("تحتاج 3,000 د.ع من الرصيد الفعلي");
+          state.real -= 3000;
+          state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + LICENSE_DURATION_MS;
+          gainXp(45);
+          toast("📜 تم تفعيل إجازة الاستيراد والتصدير");
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnImportChips") {
+          if (!hasActiveLicense()) return toast("يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
+          if (state.balance < 1800) return toast("تحتاج 1,800 د.ع");
+          state.balance -= 1800;
+          state.chips += 12;
+          gainXp(25);
+          toast("📥 تم استيراد 12 رقيقة");
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnExportPhones") {
+          if (!hasActiveLicense()) return toast("يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
+          if (state.phones < 2) return toast("تحتاج 2 هاتف جاهز للتصدير");
+          const gain = Math.round(2900 * (1 + (totalBonus() + 15) / 100));
+          state.phones -= 2;
+          state.balance += gain;
+          gainXp(45);
+          toast("📤 تم تصدير 2 هاتف +" + fmt(gain));
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnUpgradeMining") {
+          const cost = miningUpgradeCost();
+          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+          state.balance -= cost;
+          state.miningLevel += 1;
+          gainXp(60);
+          toast("⬆️ ارتقى التعدين إلى المستوى " + state.miningLevel);
+          saveAndRender();
+          return;
+        }
+
+        if (target.classList.contains("btn-sub-plan")) {
+          if (state.subActive) return toast("يوجد اشتراك 20 يوم نشط بالفعل");
+          const p = Number(target.dataset.principal);
+          const bReturn = Number(target.dataset.baseReturn);
+          if (state.balance < p) return toast("رصيد اللعب غير كافٍ");
+          const now = Date.now();
+          state.balance -= p;
+          state.subActive = {
+            plan: target.dataset.plan,
+            principal: p,
+            baseReturn: bReturn,
+            miningLevelAtStart: state.miningLevel,
+            accelPctAtStart: totalAccelerationPct(),
+            startAt: now,
+            endAt: now + SUB_DURATION_MS
+          };
+          gainXp(70);
+          toast("⏳ بدأ اشتراك التعدين لمدة 20 يومًا");
+          saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnClaimMatured") {
+          const sub = state.subActive;
+          if (!sub) return;
+          if (getEffectiveElapsedMs(sub, Date.now()) < SUB_DURATION_MS) return toast("🔒 مقفل حتى اكتمال 20 يوم");
+          const payout = computeSubPayout(sub);
+          state.balance += payout;
+          state.subActive = null;
+          gainXp(100);
+          toast("🎉 تم استلام العائد +" + fmt(payout));
+          saveAndRender();
+          return;
+        }
+
+        if (target.classList.contains("btn-accel")) {
+          const cost = Number(target.dataset.cost);
+          const pct = Number(target.dataset.accel);
+          if (state.ownedAddons[target.dataset.addon]) return toast("الإضافة مفعلة مسبقًا");
+          if (state.real < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع من الرصيد الفعلي");
+          state.real -= cost;
+          state.ownedAddons[target.dataset.addon] = true;
+          state.accelBonus = Number((state.accelBonus + pct).toFixed(1));
+          toast("🚀 تم تفعيل التسريع +" + pct + "%");
+          saveAndRender();
+          return;
+        }
+
+        if (target.classList.contains("btn-vip")) {
+          const cost = Number(target.dataset.cost);
+          if (state.real < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع في الرصيد الفعلي");
+          state.real -= cost;
+          if (target.dataset.vip === "gold") {
+            state.isVip = true;
+            state.vipMultiplier = Math.max(state.vipMultiplier, 1.5);
+          } else {
+            state.vipMultiplier = Math.max(state.vipMultiplier, 1.2);
+          }
+          toast("👑 تم تفعيل VIP");
+          saveAndRender();
+          return;
+        }
+
+        if (target.classList.contains("btn-dev")) {
+          const key = target.dataset.dev;
+          const act = target.dataset.act;
+          const buyC = Number(target.dataset.buy);
+          const sellG = Number(target.dataset.sell);
+          const reqL = Number(target.dataset.lvl);
+          if (state.level < reqL) return toast("يتطلب المستوى " + reqL);
+          if (act === "buy") {
+            if (state.balance < buyC) return toast("الرصيد غير كافٍ");
+            state.balance -= buyC; state[key] += 1;
+            toast("تم الشراء"); saveAndRender();
+          } else {
+            if (state[key] < 1) return toast("المخزون فارغ");
+            const gain = Math.round(sellG * (1 + totalBonus() / 100));
+            state[key] -= 1; state.balance += gain;
+            gainXp(40); toast("تم البيع +" + fmt(gain)); saveAndRender();
+          }
+          return;
+        }
+
+        if (target.classList.contains("btn-decor")) {
+          const k = target.dataset.key;
+          if (state.ownedDecor[k]) return;
+          const cost = Number(target.dataset.cost);
+          if (state.balance < cost) return toast("الرصيد غير كافٍ");
+          state.balance -= cost;
+          state.ownedDecor[k] = true;
+          state.decorBonus += Number(target.dataset.pct) || 0;
+          gainXp(35); toast("✨ تمت إضافة الزينة"); saveAndRender();
+          return;
+        }
+
+        if (target.id === "btnSendReq") {
+          const type = document.getElementById("selReqType").value;
+          const method = document.getElementById("selReqMethod").value;
+          const amount = normalizeAmount(document.getElementById("inpReqAmount").value);
+          const ref = document.getElementById("inpReqRef").value.trim();
+
+          if (!Number.isFinite(amount) || amount < 1000 || amount > MAX_SINGLE_REQUEST) {
+            return toast("أدخل مبلغًا صحيحًا بين 1,000 و 5,000,000 د.ع");
+          }
+          if (!ref || ref.length < 3) return toast("أدخل رقم إشعار أو محفظة صحيح");
+
+          const uid = window.currentAuthUid || "guest";
+          const all = getReqsList();
+          if (all.some(r => r.status === "pending" && (window.currentAuthUid ? r.uid === uid : r.uid === "guest"))) {
+            return toast("لديك طلب معلق بالفعل");
+          }
+          if (all.some(r => String(r.ref || "").trim().toLowerCase() === ref.toLowerCase())) {
+            return toast("رقم الإشعار مستخدم مسبقًا");
+          }
+          if (type === "withdraw" && state.real < amount) return toast("الرصيد الفعلي غير كافٍ");
+
+          const item = {
+            id: "R" + Date.now(),
+            uid,
+            email: window.currentAuthEmail || "زائر",
+            type, method, amount, ref, status: "pending"
+          };
+          reqs.unshift(item);
+          renderRequests();
+
+          if (window.currentAuthUid && typeof window.createCloudRequest === "function") {
+            const ok = await window.createCloudRequest(item);
+            if (!ok) return;
+          }
+
+          document.getElementById("inpReqAmount").value = "";
+          document.getElementById("inpReqRef").value = "";
+          toast("✅ تم إرسال الطلب");
+          saveAndRender();
+          return;
+        }
+
+        if (target.dataset.act && target.closest("#boxAdminList") && typeof window.adminResolveCloudRequest === "function") {
+          await window.adminResolveCloudRequest(
+            target.dataset.docid,
+            target.dataset.uid,
+            target.dataset.type,
+            Number(target.dataset.amount) || 0,
+            target.dataset.act
+          );
+          return;
+        }
+
+        if (target.id === "btnSimMature") {
+          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
+          if (!state.subActive) return toast("لا يوجد اشتراك نشط");
+          state.subActive.startAt = Date.now() - SUB_DURATION_MS - 1000;
+          toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم");
+          saveAndRender();
+        }
+      });
+
+      setInterval(() => {
+        if (state.subActive) updateSubscriptionUI();
+      }, 2000);
+
+      renderUIOnly();
+      updateLiveFeed();
+    })();
+  </script>
+
+  <script type="module">
+    try {
+      const [appMod, authMod, dbMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+        authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+        projectId: "electrotycoon-5a3ab",
+        storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
+        messagingSenderId: "956953704141",
+        appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
+      };
+
+      const ADMIN_EMAIL = "zaltwany30@gmail.com";
+      const app = appMod.initializeApp(firebaseConfig);
+      const auth = authMod.getAuth(app);
+      const db = dbMod.getFirestore(app);
+      const provider = new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      let unsubUser = null;
+      let unsubReqs = null;
+      let lastSyncedHash = "";
+
+      authMod.getRedirectResult(auth).catch(() => {});
+
+      window.triggerGoogleSignIn = async function () {
+        try {
+          await authMod.signInWithPopup(auth, provider);
+        } catch (err) {
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            await authMod.signInWithRedirect(auth, provider);
+            return;
+          }
+          alert("سبب عدم تسجيل الدخول: " + (code || err.message));
+        }
+      };
+
+      window.triggerLogout = async function () {
+        await authMod.signOut(auth);
+        window.showToastMsg?.("تم تسجيل الخروج");
+      };
+
+      window.syncUserStateToFirestore = async function (s) {
+        const user = auth.currentUser;
+        if (!user || !s) return;
+        const payload = {
+          email: user.email || "",
+          balance: Math.max(0, Number(s.balance) || 0),
+          real: Math.max(0, Number(s.real) || 0),
+          xp: Math.max(0, Number(s.xp) || 0),
+          level: Math.max(1, Number(s.level) || 1),
+          chips: Math.max(0, Number(s.chips) || 0),
+          energy: Math.min(100, Math.max(0, Number(s.energy) || 0)),
+          phones: Math.max(0, Number(s.phones) || 0),
+          laptops: Math.max(0, Number(s.laptops) || 0),
+          flagship: Math.max(0, Number(s.flagship) || 0),
+          ai: Math.max(0, Number(s.ai) || 0),
+          smartHome: Math.max(0, Number(s.smartHome) || 0),
+          factoryLevel: Math.max(1, Number(s.factoryLevel) || 1),
+          miningLevel: Math.max(1, Number(s.miningLevel) || 1),
+          decorBonus: Number(s.decorBonus) || 0,
+          assetsBonus: Number(s.assetsBonus) || 0,
+          shopsCount: Number(s.shopsCount) || 0,
+          plantsCount: Number(s.plantsCount) || 0,
+          tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
+          ownedDecor: s.ownedDecor || { lights: false, windows: false, robot: false },
+          ownedAddons: s.ownedAddons || { turbo: false, hyper: false },
+          ownedAssets: s.ownedAssets || { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
+          accelBonus: Number(s.accelBonus) || 0,
+          isVip: Boolean(s.isVip),
+          vipMultiplier: Number(s.vipMultiplier) || 1,
+          lastDaily: s.lastDaily || "",
+          subActive: s.subActive || null
+        };
+        const nextHash = JSON.stringify(payload);
+        if (nextHash === lastSyncedHash) return;
+        lastSyncedHash = nextHash;
+        try {
+          await dbMod.updateDoc(dbMod.doc(db, "users", user.uid), payload);
+        } catch (e) {}
+      };
+
+      window.createCloudRequest = async function (item) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        try {
+          await dbMod.addDoc(dbMod.collection(db, "requests"), {
+            uid: user.uid,
+            email: user.email || "",
+            type: item.type,
+            method: item.method,
+            amount: Number(item.amount),
+            ref: item.ref,
+            status: "pending",
+            createdAt: dbMod.serverTimestamp()
+          });
+          return true;
+        } catch (err) {
+          window.showToastMsg?.("تعذر إرسال الطلب: " + (err.code || err.message));
+          return false;
+        }
+      };
+
+      window.adminResolveCloudRequest = async function (docId, uid, type, amount, act) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL) return;
+        try {
+          await dbMod.updateDoc(dbMod.doc(db, "requests", docId), { status: act });
+          if (act === "approved" && uid) {
+            const targetRef = dbMod.doc(db, "users", uid);
+            const snap = await dbMod.getDoc(targetRef);
+            if (snap.exists()) {
+              const curReal = Math.max(0, Number(snap.data().real) || 0);
+              const nextReal = type === "deposit" ? curReal + amount : Math.max(0, curReal - amount);
+              await dbMod.updateDoc(targetRef, { real: nextReal });
+            }
+          }
+          window.showToastMsg?.(act === "approved" ? "تم اعتماد الطلب" : "تم رفض الطلب");
+        } catch (err) {
+          window.showToastMsg?.("فشل تحديث الطلب: " + (err.code || err.message));
+        }
+      };
+
+      authMod.onAuthStateChanged(auth, async (user) => {
+        if (unsubUser) { unsubUser(); unsubUser = null; }
+        if (unsubReqs) { unsubReqs(); unsubReqs = null; }
+
+        const lblUser = document.getElementById("lblUser");
+        const lblUidWrap = document.getElementById("lblUidWrap");
+        const lblUid = document.getElementById("lblUid");
+        const btnGoogle = document.getElementById("btnGoogle");
+        const btnLogout = document.getElementById("btnLogout");
+
+        if (user) {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          window.currentAuthUid = user.uid;
+          window.currentAuthEmail = user.email || "";
+          window.isCurrentUserAdmin = isAdmin;
+
+          lblUser.textContent = (user.displayName || user.email) + (isAdmin ? " (إدارة)" : "");
+          lblUid.textContent = user.uid;
+          lblUidWrap.classList.remove("hidden");
+          btnGoogle.classList.add("hidden");
+          btnLogout.classList.remove("hidden");
+          document.getElementById("lblAdminStatus").textContent = isAdmin
+            ? "مفعل لحساب الإدارة: " + user.email
+            : "حساب عادي (" + user.email + ")";
+
+          const userRef = dbMod.doc(db, "users", user.uid);
+          try {
+            const snap = await dbMod.getDoc(userRef);
+            if (!snap.exists()) {
+              await dbMod.setDoc(userRef, {
+                email: user.email || "",
+                balance: 5000, real: 0, xp: 0, level: 1, chips: 10, energy: 100,
+                phones: 2, laptops: 1, flagship: 0, ai: 0, smartHome: 0,
+                factoryLevel: 1, miningLevel: 1, decorBonus: 0, assetsBonus: 0,
+                shopsCount: 0, plantsCount: 0, tradeLicenseUntil: 0,
+                ownedDecor: { lights: false, windows: false, robot: false },
+                ownedAddons: { turbo: false, hyper: false },
+                ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
+                accelBonus: 0, isVip: false, vipMultiplier: 1, lastDaily: "", subActive: null
+              });
+            } else {
+              lastSyncedHash = JSON.stringify(snap.data());
+              window.applyRemoteUserState?.(snap.data());
+            }
+
+            unsubUser = dbMod.onSnapshot(userRef, (dSnap) => {
+              if (dSnap.exists()) {
+                lastSyncedHash = JSON.stringify(dSnap.data());
+                window.applyRemoteUserState?.(dSnap.data());
+              }
+            });
+          } catch (err) {
+            window.showToastMsg?.("تنبيه قاعدة البيانات: " + (err.code || err.message));
+          }
+
+          try {
+            const q = isAdmin
+              ? dbMod.query(dbMod.collection(db, "requests"))
+              : dbMod.query(dbMod.collection(db, "requests"), dbMod.where("uid", "==", user.uid));
+
+            unsubReqs = dbMod.onSnapshot(q, (qSnap) => {
+              const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
+              window.latestCloudRequests = items;
+              window.setCloudRequestsView?.(items);
+            });
+          } catch (e) {}
+
+          if (isAdmin) {
+            document.getElementById("sec-admin").classList.remove("hidden");
+          }
+        } else {
+          window.currentAuthUid = null;
+          window.currentAuthEmail = null;
+          window.isCurrentUserAdmin = false;
+          window.latestCloudRequests = null;
+          lastSyncedHash = "";
+          lblUser.textContent = "زائر";
+          lblUidWrap.classList.add("hidden");
+          btnGoogle.classList.remove("hidden");
+          btnLogout.classList.add("hidden");
+          document.getElementById("lblAdminStatus").textContent = "يتطلب دخول zaltwany30@gmail.com";
+          window.setCloudRequestsView?.();
+        }
+      });
+    } catch (e) {}
+  </script>
+</body>
+</html>
