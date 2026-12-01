@@ -6,30 +6,53 @@
   <title>ElectroTycoon IQ 🇮🇶</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-top: #fffbeb;
+      --bg-bot: #fde68a;
+      --card-bg: #fffdf0;
+      --panel-bg: #fef9c3;
+      --border: #eab308;
+      --border-dark: #b45309;
+      --ink: #291d00;
+      --muted: #78350f;
+      --accent: #d97706;
+      --accent-dark: #92400e;
+      --green: #15803d;
+      --red: #dc2626;
+    }
+
     * { box-sizing: border-box; }
+
     body {
       font-family: 'Cairo', Tahoma, Arial, sans-serif;
       margin: 0;
       padding: 0 0 64px 0;
-      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
-      color: #291d00;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      color: var(--ink);
+      min-height: 100vh;
       overflow-x: hidden;
     }
+
     .hidden { display: none !important; }
+
     .wrap {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 0 12px;
+      padding: 0 14px;
     }
-    header {
+
+    /* HEADER */
+    .top-header {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: #fef9c3;
-      border-bottom: 2px solid #eab308;
+      z-index: 40;
+      background: rgba(254, 249, 195, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2.5px solid var(--border);
       padding: 10px 0;
-      box-shadow: 0 4px 14px rgba(161, 98, 7, 0.1);
+      box-shadow: 0 6px 20px rgba(146, 64, 14, 0.12);
     }
+
     .row-between {
       display: flex;
       flex-wrap: wrap;
@@ -37,321 +60,403 @@
       justify-content: space-between;
       gap: 10px;
     }
+
     .row-gap {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      border: 2px solid #78350f;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 0 #78350f;
+    }
+
     .brand-title {
       font-weight: 900;
-      font-size: 17px;
+      font-size: 18px;
       color: #451a03;
+      line-height: 1.2;
     }
-    .brand-sub {
+
+    .brand-meta {
       font-size: 12px;
-      font-weight: 700;
-      color: #92400e;
+      font-weight: 800;
+      color: var(--muted);
     }
-    .pill {
-      background: #fefce8;
-      border: 1.5px solid #facc15;
+
+    .stat-chip {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 900;
       color: #451a03;
+      box-shadow: 0 2px 0 rgba(180, 83, 9, 0.18);
     }
-    .pill-amber {
-      background: #fde68a;
-      border-color: #d97706;
+
+    .stat-chip.highlight {
+      background: #fde047;
+      border-color: #ca8a04;
     }
-    .sub-bar {
+
+    .sub-strip {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #eab308;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #eab308;
       font-size: 12px;
       font-weight: 800;
       color: #451a03;
     }
+
+    /* BUTTONS */
     .btn-act {
       cursor: pointer;
       user-select: none;
-      border: 1px solid #b45309;
-      background: #d97706;
+      border: 2px solid var(--border-dark);
+      background: var(--accent);
       color: #fffbeb;
       border-radius: 12px;
-      padding: 7px 12px;
+      padding: 7px 13px;
+      font-family: inherit;
       font-weight: 900;
       font-size: 12px;
-      transition: transform 0.08s ease, background 0.15s ease;
+      box-shadow: 0 3px 0 var(--border-dark);
+      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
     }
+
     .btn-act:hover:not(:disabled) {
-      background: #b45309;
+      filter: brightness(1.05);
     }
+
     .btn-act:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-dark);
     }
+
     .btn-act:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+      box-shadow: none;
     }
+
     .btn-google {
-      background: #dc2626;
-      border-color: #991b1b;
+      background: var(--red);
+      border-color: #7f1d1d;
       color: #ffffff;
+      box-shadow: 0 3px 0 #7f1d1d;
     }
-    .btn-google:hover:not(:disabled) {
-      background: #b91c1c;
-    }
+
     .btn-admin {
       background: #78350f;
       border-color: #451a03;
       color: #fef3c7;
+      box-shadow: 0 3px 0 #451a03;
     }
+
     .btn-light {
-      background: #fefce8;
+      background: var(--card-bg);
       color: #451a03;
-      border-color: #eab308;
+      border-color: var(--border);
+      box-shadow: 0 3px 0 #ca8a04;
     }
-    .btn-light:hover:not(:disabled) {
-      background: #fef08a;
-    }
+
     .btn-green {
-      background: #15803d;
-      border-color: #166534;
+      background: var(--green);
+      border-color: #14532d;
       color: #f0fdf4;
+      box-shadow: 0 3px 0 #14532d;
     }
-    .btn-green:hover:not(:disabled) {
-      background: #166534;
+
+    /* CARDS & PANELS */
+    .hero-card {
+      margin-top: 14px;
+      background: var(--card-bg);
+      border: 2.5px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(146, 64, 14, 0.14);
     }
-    .card-yellow {
-      background: #fef9c3;
-      border: 2px solid #eab308;
-      border-radius: 20px;
-      box-shadow: 0 8px 20px rgba(161, 98, 7, 0.12);
-      padding: 16px;
+
+    .section-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
       margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(146, 64, 14, 0.1);
     }
-    .panel-cream {
-      background: #fefce8;
+
+    .item-panel {
+      background: var(--panel-bg);
       border: 1.5px solid #facc15;
       border-radius: 16px;
       padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
-    .ticker-card {
-      padding: 10px 14px;
-      margin-top: 12px;
-    }
-    .ticker-badge {
-      background: #fde047;
-      border: 1px solid #eab308;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 900;
-      color: #422006;
-    }
-    .city-card {
-      padding: 0;
-      overflow: hidden;
-    }
-    .city-sky {
-      position: relative;
-      height: 176px;
-      width: 100%;
-      background: linear-gradient(180deg, #fcd34d 0%, #fef08a 58%, #fefce8 100%);
-      overflow: hidden;
-    }
-    .sky-tag {
-      position: absolute;
-      top: 48px;
-      left: 14px;
-      background: #fefce8;
-      border: 1px solid #eab308;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #78350f;
-      pointer-events: none;
-    }
-    .cloud-drift {
-      position: absolute;
-      top: 14px;
-      right: -140px;
-      background: rgba(254, 252, 232, 0.92);
-      border: 1px solid #facc15;
-      border-radius: 999px;
-      padding: 3px 12px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #78350f;
-      animation: driftCloud 22s linear infinite;
-      pointer-events: none;
-      white-space: nowrap;
-      will-change: transform;
-    }
-    @keyframes driftCloud {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-1250px); }
-    }
-    .buildings-row {
-      position: absolute;
-      bottom: 44px;
-      inset-inline: 0;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-around;
-      padding: 0 16px;
-      pointer-events: none;
-    }
-    .bldg {
-      border-top: 4px solid #eab308;
-      border-radius: 8px 8px 0 0;
-      padding: 6px;
-      display: grid;
-      gap: 4px;
-    }
-    .bldg-1 { width: 68px; height: 78px; background: #78350f; grid-template-columns: repeat(2, 1fr); }
-    .bldg-2 { width: 86px; height: 96px; background: #292524; border-top-color: #d97706; grid-template-columns: repeat(3, 1fr); }
-    .bldg-3 { width: 72px; height: 66px; background: #92400e; grid-template-columns: repeat(2, 1fr); }
-    .win {
-      height: 8px;
-      background: #fef08a;
-      border-radius: 2px;
-      opacity: 0.9;
-    }
-    .road-strip {
-      position: absolute;
-      bottom: 0;
-      inset-inline: 0;
-      height: 44px;
-      background: #44403c;
-      border-top: 4px solid #eab308;
-      overflow: hidden;
-    }
-    .street-truck {
-      position: absolute;
-      bottom: 7px;
-      right: 0;
-      background: #fef08a;
-      color: #422006;
-      border: 2px solid #eab308;
-      border-radius: 10px;
-      padding: 2px 11px;
-      font-size: 11px;
-      font-weight: 900;
-      animation: driveTruck 11s linear infinite;
-      pointer-events: none;
-      white-space: nowrap;
-      will-change: transform;
-    }
-    @keyframes driveTruck {
-      0% { transform: translateX(110%); }
-      100% { transform: translateX(-140%); }
-    }
-    .city-hud {
-      position: relative;
-      z-index: 10;
-      padding: 10px 12px;
+
+    .section-head {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #fde047;
     }
-    .city-summary {
-      background: #fefce8;
-      border: 1px solid #eab308;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
       font-weight: 900;
       color: #451a03;
     }
-    .tabs-grid {
+
+    .section-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* LIVE TICKER */
+    .ticker-bar {
+      margin-top: 12px;
+      margin-bottom: 12px;
+      background: var(--panel-bg);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(146, 64, 14, 0.08);
+    }
+
+    .ticker-pill {
+      background: #fde047;
+      border: 1.5px solid #ca8a04;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #422006;
+    }
+
+    /* CARTOON SCENE */
+    .cartoon-stage {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(180deg, #bae6fd 0%, #fef08a 64%, #fde68a 100%);
+      overflow: hidden;
+    }
+
+    .cartoon-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .sun-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sunPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .cloud-a {
+      animation: cloudMoveA 24s linear infinite;
+    }
+
+    .cloud-b {
+      animation: cloudMoveB 32s linear infinite;
+    }
+
+    @keyframes cloudMoveA {
+      0% { transform: translateX(1150px); }
+      100% { transform: translateX(-260px); }
+    }
+
+    @keyframes cloudMoveB {
+      0% { transform: translateX(1280px); }
+      100% { transform: translateX(-320px); }
+    }
+
+    .truck-anim {
+      animation: truckDrive 11s linear infinite;
+    }
+
+    @keyframes truckDrive {
+      0% { transform: translateX(1180px); }
+      100% { transform: translateX(-260px); }
+    }
+
+    .wheel-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wheelTurn 0.65s linear infinite;
+    }
+
+    @keyframes wheelTurn {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    .smoke-puff {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: smokeRise 2.6s ease-out infinite;
+    }
+
+    @keyframes smokeRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.75; }
+      100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
+    }
+
+    .stage-hud {
+      position: relative;
+      z-index: 10;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-pill {
+      background: rgba(255, 253, 240, 0.94);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #451a03;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* NAVIGATION TABS */
+    .tabs-nav {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
+
+    .tab-btn-item {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    /* GRIDS */
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 12px;
     }
+
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
       gap: 12px;
     }
+
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
     }
+
     .btn-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
     }
-    .progress-track {
+
+    .progress-rail {
       width: 100%;
-      height: 10px;
-      background: #fde68a;
+      height: 11px;
+      background: #fef08a;
+      border: 1px solid #eab308;
       border-radius: 999px;
       overflow: hidden;
       margin: 8px 0;
     }
-    .progress-fill {
+
+    .progress-bar {
       height: 100%;
       width: 0%;
-      background: #d97706;
+      background: linear-gradient(90deg, #f59e0b, #15803d);
       transition: width 0.25s ease;
     }
+
     input, select {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1.5px solid #eab308;
-      background: #fefce8;
-      color: #291d00;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--ink);
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
     }
-    #toastMsg {
+
+    #toastBox {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 60;
+      z-index: 70;
       background: #451a03;
       color: #fef3c7;
-      border: 1.5px solid #facc15;
-      border-radius: 12px;
+      border: 2px solid #facc15;
+      border-radius: 14px;
       padding: 10px 18px;
       font-size: 12px;
       font-weight: 900;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
   </style>
 </head>
 <body>
-  <header>
+  <header class="top-header">
     <div class="wrap">
       <div class="row-between">
-        <div class="row-gap">
-          <span style="font-size:24px;">⚡</span>
+        <div class="brand-box">
+          <div class="brand-emblem">⚡</div>
           <div>
             <div class="brand-title">ElectroTycoon IQ 🇮🇶</div>
-            <div class="brand-sub">
+            <div class="brand-meta">
               المستخدم: <span id="lblUser" style="color:#be123c;">زائر</span> •
               النشطون الآن: <span id="lblOnlineCount" style="color:#166534;">14</span>
               <span id="lblUidWrap" class="hidden"> • UID: <span id="lblUid"></span></span>
@@ -360,9 +465,9 @@
         </div>
 
         <div class="row-gap">
-          <div class="pill">رصيد اللعب: <span id="lblBalance">5,000 د.ع</span></div>
-          <div class="pill pill-amber">الرصيد الفعلي: <span id="lblReal" style="color:#9f1239;">0 د.ع</span></div>
-          <div class="pill pill-amber">المستوى: <span id="lblLevel">م1 (+2.5%)</span></div>
+          <div class="stat-chip">رصيد اللعب: <span id="lblBalance">5,000 د.ع</span></div>
+          <div class="stat-chip highlight">الرصيد الفعلي: <span id="lblReal" style="color:#9f1239;">0 د.ع</span></div>
+          <div class="stat-chip highlight">المستوى: <span id="lblLevel">م1 (+2.5%)</span></div>
         </div>
 
         <div class="row-gap">
@@ -372,7 +477,7 @@
         </div>
       </div>
 
-      <div class="sub-bar">
+      <div class="sub-strip">
         <span>⭐ الخبرة: <span id="lblXp">0 / 100</span></span>
         <span>🔌 الرقائق: <span id="lblChips">10</span></span>
         <span>⚡ الطاقة: <span id="lblEnergy">100%</span></span>
@@ -382,42 +487,96 @@
   </header>
 
   <main class="wrap">
-    <!-- LIVE FEED -->
-    <section class="card-yellow ticker-card">
+    <!-- LIVE TICKER -->
+    <section class="ticker-bar">
       <div class="row-between">
-        <strong style="font-size:12px;">🟢 نشاط المشتركين المباشر في السوق:</strong>
-        <span id="lblLiveTicker" class="ticker-badge">حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)</span>
+        <strong style="font-size:12px; color:#451a03;">🟢 نشاط المشتركين المباشر في السوق:</strong>
+        <span id="lblLiveTicker" class="ticker-pill">حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)</span>
       </div>
     </section>
 
-    <!-- ANIMATED CITY & STREET -->
-    <section class="card-yellow city-card">
-      <div class="city-sky">
-        <div class="cloud-drift">☁️ سحابة تجارية • شحن إلكترونيات</div>
-        <div class="sky-tag">☁️ سماء بغداد • منطقة التجارة</div>
+    <!-- ANIMATED CARTOON CITY -->
+    <section class="hero-card">
+      <div class="cartoon-stage">
+        <svg class="cartoon-svg" viewBox="0 0 1100 220" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Sun -->
+          <g class="sun-spin">
+            <circle cx="140" cy="48" r="24" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
+            <circle cx="140" cy="48" r="32" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 6" />
+          </g>
 
-        <div class="buildings-row">
-          <div class="bldg bldg-1">
-            <span class="win"></span><span class="win"></span>
-            <span class="win"></span><span class="win"></span>
-          </div>
-          <div class="bldg bldg-2">
-            <span class="win"></span><span class="win"></span><span class="win"></span>
-            <span class="win"></span><span class="win"></span><span class="win"></span>
-          </div>
-          <div class="bldg bldg-3">
-            <span class="win"></span><span class="win"></span>
-            <span class="win"></span><span class="win"></span>
-          </div>
-        </div>
+          <!-- Clouds -->
+          <g class="cloud-a">
+            <ellipse cx="60" cy="42" rx="34" ry="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            <circle cx="48" cy="36" r="14" fill="#ffffff" />
+            <circle cx="72" cy="37" r="12" fill="#ffffff" />
+          </g>
+          <g class="cloud-b">
+            <ellipse cx="65" cy="70" rx="28" ry="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            <circle cx="56" cy="65" r="11" fill="#ffffff" />
+            <circle cx="76" cy="66" r="10" fill="#ffffff" />
+          </g>
 
-        <div class="road-strip">
-          <div class="street-truck">🚚 شحن إلكترونيات • استيراد وتصدير</div>
-        </div>
+          <!-- Distant Hills -->
+          <path d="M0 165 Q240 120 520 165 T1100 155 L1100 182 L0 182 Z" fill="#fde047" opacity="0.7" />
 
-        <div class="city-hud">
-          <span class="city-summary">
-            🏙️ المدينة التجارية • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span>
+          <!-- Cartoon Buildings & Factory -->
+          <!-- Tower Left -->
+          <rect x="85" y="78" width="76" height="104" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
+          <rect x="97" y="92" width="14" height="14" rx="3" fill="#fef9c3" />
+          <rect x="117" y="92" width="14" height="14" rx="3" fill="#fef9c3" />
+          <rect x="137" y="92" width="14" height="14" rx="3" fill="#fef9c3" />
+          <rect x="97" y="114" width="14" height="14" rx="3" fill="#fef9c3" />
+          <rect x="117" y="114" width="14" height="14" rx="3" fill="#fef9c3" />
+          <rect x="137" y="114" width="14" height="14" rx="3" fill="#fef9c3" />
+          <rect x="112" y="148" width="22" height="34" rx="4" fill="#78350f" />
+
+          <!-- Center Tech Mall -->
+          <rect x="430" y="62" width="110" height="120" rx="10" fill="#fbbf24" stroke="#78350f" stroke-width="3" />
+          <polygon points="424,62 485,34 546,62" fill="#dc2626" stroke="#78350f" stroke-width="3" />
+          <rect x="446" y="78" width="20" height="18" rx="4" fill="#e0f2fe" stroke="#78350f" stroke-width="2" />
+          <rect x="475" y="78" width="20" height="18" rx="4" fill="#e0f2fe" stroke="#78350f" stroke-width="2" />
+          <rect x="504" y="78" width="20" height="18" rx="4" fill="#e0f2fe" stroke="#78350f" stroke-width="2" />
+          <rect x="446" y="106" width="20" height="18" rx="4" fill="#fef9c3" stroke="#78350f" stroke-width="2" />
+          <rect x="475" y="106" width="20" height="18" rx="4" fill="#fef9c3" stroke="#78350f" stroke-width="2" />
+          <rect x="504" y="106" width="20" height="18" rx="4" fill="#fef9c3" stroke="#78350f" stroke-width="2" />
+          <rect x="470" y="140" width="30" height="42" rx="5" fill="#92400e" />
+
+          <!-- Factory Right with Chimney & Smoke -->
+          <rect x="820" y="96" width="128" height="86" rx="8" fill="#d97706" stroke="#451a03" stroke-width="3" />
+          <rect x="904" y="48" width="24" height="52" rx="4" fill="#78350f" stroke="#451a03" stroke-width="3" />
+          <circle class="smoke-puff" cx="916" cy="36" r="8" fill="#ffffff" />
+          <circle class="smoke-puff" cx="924" cy="24" r="10" fill="#fefce8" />
+          <rect x="836" y="114" width="24" height="16" rx="3" fill="#fef08a" stroke="#451a03" stroke-width="2" />
+          <rect x="868" y="114" width="24" height="16" rx="3" fill="#fef08a" stroke="#451a03" stroke-width="2" />
+
+          <!-- Road -->
+          <rect x="0" y="180" width="1100" height="40" fill="#334155" stroke="#451a03" stroke-width="3" />
+          <line x1="0" y1="200" x2="1100" y2="200" stroke="#facc15" stroke-width="4" stroke-dasharray="28 22" />
+
+          <!-- Animated Delivery Truck -->
+          <g class="truck-anim">
+            <!-- Cargo Box -->
+            <rect x="0" y="138" width="96" height="44" rx="7" fill="#fef08a" stroke="#451a03" stroke-width="3" />
+            <text x="48" y="164" text-anchor="middle" font-size="13" font-weight="900" fill="#451a03">IQ ⚡</text>
+            <!-- Cab -->
+            <path d="M98 148 L126 148 L136 162 L136 182 L98 182 Z" fill="#f59e0b" stroke="#451a03" stroke-width="3" />
+            <rect x="105" y="153" width="17" height="11" rx="2" fill="#e0f2fe" stroke="#451a03" stroke-width="2" />
+            <!-- Wheels -->
+            <g class="wheel-spin">
+              <circle cx="28" cy="184" r="11" fill="#1e293b" stroke="#facc15" stroke-width="3" />
+              <circle cx="28" cy="184" r="4" fill="#facc15" />
+            </g>
+            <g class="wheel-spin">
+              <circle cx="114" cy="184" r="11" fill="#1e293b" stroke="#facc15" stroke-width="3" />
+              <circle cx="114" cy="184" r="4" fill="#facc15" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="stage-hud">
+          <span class="city-pill">
+            🏙️ مدينة بغداد التجارية • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span>
           </span>
           <div class="row-gap">
             <button id="btnDaily" type="button" class="btn-act">🎁 مكافأة اليوم (+1,500)</button>
@@ -428,46 +587,52 @@
     </section>
 
     <!-- 8 TABS -->
-    <nav class="tabs-grid" aria-label="أقسام اللعبة">
-      <button data-tab="factory" type="button" class="tab-switch btn-act">🏭 المصنع</button>
-      <button data-tab="assets" type="button" class="tab-switch btn-act btn-light">🏬 المحلات والمصانع</button>
-      <button data-tab="trade" type="button" class="tab-switch btn-act btn-light">🌐 استيراد وتصدير</button>
-      <button data-tab="mining" type="button" class="tab-switch btn-act btn-light">⛏️ التعدين (20 يوم)</button>
-      <button data-tab="devices" type="button" class="tab-switch btn-act btn-light">🚀 الأجهزة</button>
-      <button data-tab="decor" type="button" class="tab-switch btn-act btn-light">✨ الزينة</button>
-      <button data-tab="vip" type="button" class="tab-switch btn-act btn-light">👑 VIP والتسريع</button>
-      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light">💳 البنك</button>
+    <nav class="tabs-nav" aria-label="أقسام اللعبة">
+      <button data-tab="factory" type="button" class="tab-switch btn-act tab-btn-item">🏭 المصنع</button>
+      <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏬 المحلات والمصانع</button>
+      <button data-tab="trade" type="button" class="tab-switch btn-act btn-light tab-btn-item">🌐 استيراد وتصدير</button>
+      <button data-tab="mining" type="button" class="tab-switch btn-act btn-light tab-btn-item">⛏️ التعدين (20 يوم)</button>
+      <button data-tab="devices" type="button" class="tab-switch btn-act btn-light tab-btn-item">🚀 الأجهزة</button>
+      <button data-tab="decor" type="button" class="tab-switch btn-act btn-light tab-btn-item">✨ الزينة</button>
+      <button data-tab="vip" type="button" class="tab-switch btn-act btn-light tab-btn-item">👑 VIP والتسريع</button>
+      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 البنك</button>
     </nav>
 
     <!-- 1. FACTORY -->
-    <section id="sec-factory" class="sec-box card-yellow">
-      <div class="row-between" style="margin-bottom:12px;">
-        <h2 style="margin:0; font-size:16px; font-weight:900;">
-          🏭 خط الإنتاج الرئيسي (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
-        </h2>
+    <section id="sec-factory" class="sec-box section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">
+            🏭 خط الإنتاج الرئيسي (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
+          </h2>
+          <div class="section-desc">اشترِ الرقائق، صنّع الهواتف والحواسيب، وبِعها بربح متزايد مع المستوى والترقيات.</div>
+        </div>
         <button id="btnUpgradeFactory" type="button" class="btn-act btn-admin">
           ⬆️ ترقية خط الإنتاج (<span id="lblFactoryCost">2,500</span> د.ع)
         </button>
       </div>
 
       <div class="grid-3">
-        <div class="panel-cream">
-          <div style="font-weight:900;">🔌 الرقائق (المخزون: <span id="lblChipsCard">10</span>)</div>
-          <button id="btnBuyChips" type="button" class="btn-act" style="width:100%; margin-top:10px;">
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px;">🔌 الرقائق</div>
+          <div style="font-size:12px; font-weight:800; color:#78350f; margin-top:4px;">المخزون الحالي: <span id="lblChipsCard">10</span></div>
+          <button id="btnBuyChips" type="button" class="btn-act" style="width:100%; margin-top:12px;">
             شراء 5 رقائق (1,000 د.ع)
           </button>
         </div>
 
-        <div class="panel-cream">
-          <div style="font-weight:900;">📱 الهواتف (الجاهز: <span id="lblPhonesCard">2</span>)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px;">📱 الهواتف الذكية</div>
+          <div style="font-size:12px; font-weight:800; color:#78350f; margin-top:4px;">الجاهز للبيع: <span id="lblPhonesCard">2</span></div>
           <div class="btn-pair">
             <button id="btnCraftPhone" type="button" class="btn-act btn-light">تصنيع (1,000)</button>
             <button id="btnSellPhone" type="button" class="btn-act btn-green">بيع (<span id="lblPhoneSell">1,486</span>)</button>
           </div>
         </div>
 
-        <div class="panel-cream">
-          <div style="font-weight:900;">💻 الحواسيب (الجاهز: <span id="lblLaptopsCard">1</span>)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px;">💻 الحواسيب</div>
+          <div style="font-size:12px; font-weight:800; color:#78350f; margin-top:4px;">الجاهز للبيع: <span id="lblLaptopsCard">1</span></div>
           <div class="btn-pair">
             <button id="btnCraftLaptop" type="button" class="btn-act btn-light">تصنيع (2,000)</button>
             <button id="btnSellLaptop" type="button" class="btn-act btn-green">بيع (<span id="lblLaptopSell">3,024</span>)</button>
@@ -477,19 +642,17 @@
     </section>
 
     <!-- 2. SHOPS & FACTORIES -->
-    <section id="sec-assets" class="sec-box hidden card-yellow">
-      <div class="row-between" style="margin-bottom:12px;">
+    <section id="sec-assets" class="sec-box hidden section-card">
+      <div class="section-head">
         <div>
-          <h2 style="margin:0; font-size:16px; font-weight:900;">🏬 شراء وإدارة المحلات والمصانع</h2>
-          <div style="font-size:12px; font-weight:700; color:#92400e;">
-            المحلات ترفع عائد البيع المباشر، والمصانع توفر إنتاجًا إضافيًا متوازنًا.
-          </div>
+          <h2 class="section-title">🏬 شراء وإدارة المحلات والمصانع</h2>
+          <div class="section-desc">المحلات ترفع عائد البيع المباشر، والمصانع تمنح رقائق فورية ونسب إنتاج إضافية.</div>
         </div>
-        <span class="pill pill-amber">عائد المحلات والمصانع: +<span id="lblAssetsBonus">0%</span></span>
+        <span class="stat-chip highlight">عائد المحلات والمصانع: +<span id="lblAssetsBonus">0%</span></span>
       </div>
 
       <div class="grid-2">
-        <div class="panel-cream" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
           <button data-asset="shop_kiosk" data-kind="shop" data-cost="4500" data-bonus="6" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
             🏪 محل إلكترونيات محلي • 4,500 د.ع (+6% مبيعات)
@@ -499,7 +662,7 @@
           </button>
         </div>
 
-        <div class="panel-cream" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
           <button data-asset="plant_chips" data-kind="plant" data-cost="7500" data-bonus="8" data-chips="4" data-name="مصنع رقائق دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
             🔌 مصنع رقائق دقيق • 7,500 د.ع (+4 رقائق فورية و+8% إنتاج)
@@ -512,37 +675,35 @@
     </section>
 
     <!-- 3. IMPORT & EXPORT -->
-    <section id="sec-trade" class="sec-box hidden card-yellow">
-      <div class="row-between" style="margin-bottom:12px;">
+    <section id="sec-trade" class="sec-box hidden section-card">
+      <div class="section-head">
         <div>
-          <h2 style="margin:0; font-size:16px; font-weight:900;">🌐 إجازة الاستيراد والتصدير</h2>
-          <div style="font-size:12px; font-weight:700; color:#92400e;">
-            استيراد الرقائق بأسعار مخفضة وتصدير الهواتف بعائد أعلى عند تفعيل الإجازة.
-          </div>
+          <h2 class="section-title">🌐 إجازة الاستيراد والتصدير</h2>
+          <div class="section-desc">فعّل الإجازة لفتح شحنات استيراد الرقائق وتصدير الهواتف بعائد إضافي.</div>
         </div>
-        <span id="lblLicenseExpiry" class="pill pill-amber">الحالة: غير مفعّلة</span>
+        <span id="lblLicenseExpiry" class="stat-chip highlight">الحالة: غير مفعّلة</span>
       </div>
 
       <div class="grid-3">
-        <div class="panel-cream">
-          <div style="font-weight:900; font-size:13px;">📜 إصدار إجازة تجارية (14 يومًا)</div>
-          <div style="font-size:11px; font-weight:700; color:#92400e; margin:4px 0 10px;">رسوم الإصدار: 3,000 من الرصيد الفعلي</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📜 إجازة تجارية (14 يومًا)</div>
+          <div class="section-desc" style="margin-bottom:10px;">رسوم الإصدار: 3,000 من الرصيد الفعلي</div>
           <button id="btnBuyLicense" type="button" class="btn-act" style="width:100%;">
             تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)
           </button>
         </div>
 
-        <div class="panel-cream">
-          <div style="font-weight:900; font-size:13px;">📥 شحنة استيراد رقائق (12 رقيقة)</div>
-          <div style="font-size:11px; font-weight:700; color:#92400e; margin:4px 0 10px;">تكلفة الاستيراد: 1,800 د.ع (يتطلب إجازة سارية)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📥 استيراد رقائق (12 رقيقة)</div>
+          <div class="section-desc" style="margin-bottom:10px;">التكلفة: 1,800 د.ع (يتطلب إجازة سارية)</div>
           <button id="btnImportChips" type="button" class="btn-act btn-admin" style="width:100%;">
             استيراد 12 رقيقة (-1,800 د.ع)
           </button>
         </div>
 
-        <div class="panel-cream">
-          <div style="font-weight:900; font-size:13px;">📤 تصدير شحنة هواتف (2 هاتف)</div>
-          <div style="font-size:11px; font-weight:700; color:#92400e; margin:4px 0 10px;">عائد تصدير محسن +15% إضافي (يتطلب إجازة سارية)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">📤 تصدير هواتف (2 هاتف)</div>
+          <div class="section-desc" style="margin-bottom:10px;">عائد تصدير محسن +15% إضافي</div>
           <button id="btnExportPhones" type="button" class="btn-act btn-green" style="width:100%;">
             تصدير 2 هاتف بعائد محسن
           </button>
@@ -551,16 +712,14 @@
     </section>
 
     <!-- 4. MINING -->
-    <section id="sec-mining" class="sec-box hidden card-yellow">
-      <div class="row-between" style="margin-bottom:12px;">
+    <section id="sec-mining" class="sec-box hidden section-card">
+      <div class="section-head">
         <div>
-          <h2 style="margin:0; font-size:16px; font-weight:900;">
-            ⛏️ اشتراك التعدين الصارم (20 يوم • زيادة 2.5% لكل مستوى)
-          </h2>
-          <div style="font-size:12px; font-weight:800; color:#92400e;">
+          <h2 class="section-title">⛏️ اشتراك التعدين (20 يوم • زيادة 2.5% لكل مستوى)</h2>
+          <div class="section-desc">
             مستوى التعدين: <span id="lblMiningLvl">1</span> |
-            نسبة الارتقاء للتعدين: <span id="lblMiningLevelBonus">2.5%</span> |
-            سرعة التسريع الإضافية: <span id="lblAccelBonus">0%</span>
+            نسبة الارتقاء: <span id="lblMiningLevelBonus">2.5%</span> |
+            التسريع الإضافي: <span id="lblAccelBonus">0%</span>
           </div>
         </div>
         <button id="btnUpgradeMining" type="button" class="btn-act">
@@ -568,17 +727,17 @@
         </button>
       </div>
 
-      <div class="panel-cream" style="margin-bottom:12px;">
+      <div class="item-panel" style="margin-bottom:12px;">
         <div class="row-between" style="font-size:12px; font-weight:900;">
-          <span>حالة الاشتراك: <span id="lblSubStatus" style="color:#be123c;">لا يوجد اشتراك نشط</span></span>
-          <span>المدة المتبقية: <span id="lblSubRemaining">20 يوم 00:00:00</span></span>
+          <span>الحالة: <span id="lblSubStatus" style="color:#be123c;">لا يوجد اشتراك نشط</span></span>
+          <span>المتبقي: <span id="lblSubRemaining">20 يوم 00:00:00</span></span>
           <span>العائد المتوقع: <span id="lblSubPayout" style="color:#166534;">0 د.ع</span></span>
         </div>
-        <div class="progress-track">
-          <div id="barSubProgress" class="progress-fill"></div>
+        <div class="progress-rail">
+          <div id="barSubProgress" class="progress-bar"></div>
         </div>
         <div class="row-between">
-          <span style="font-size:11px; font-weight:700; color:#92400e;">يُصرف العائد عند اكتمال مدة الـ 20 يومًا.</span>
+          <span class="section-desc">يُصرف العائد التراكمي عند اكتمال 20 يومًا.</span>
           <button id="btnClaimMatured" type="button" disabled class="btn-act btn-green">
             💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
           </button>
@@ -586,25 +745,25 @@
       </div>
 
       <div class="grid-3">
-        <div class="panel-cream">
-          <div style="font-weight:900; font-size:13px;">🥉 اشتراك 20 يوم • رأس مال 10,000 د.ع</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 12,500 د.ع (+25%)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🥉 باقة 10,000 د.ع (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 12,500 د.ع</div>
           <button data-plan="10k" data-principal="10000" data-base-return="12500" type="button" class="btn-sub-plan btn-act" style="width:100%;">
             بدء اشتراك 20 يوم (10,000 د.ع)
           </button>
         </div>
 
-        <div class="panel-cream">
-          <div style="font-weight:900; font-size:13px;">🥈 اشتراك 20 يوم • رأس مال 100,000 د.ع</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 130,000 د.ع (+30%)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🥈 باقة 100,000 د.ع (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 130,000 د.ع</div>
           <button data-plan="100k" data-principal="100000" data-base-return="130000" type="button" class="btn-sub-plan btn-act btn-admin" style="width:100%;">
             بدء اشتراك 20 يوم (100,000 د.ع)
           </button>
         </div>
 
-        <div class="panel-cream">
-          <div style="font-weight:900; font-size:13px;">🥇 اشتراك 20 يوم • رأس مال 1,000,000 د.ع</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 1,350,000 د.ع (+35%)</div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🥇 باقة 1,000,000 د.ع (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 1,350,000 د.ع</div>
           <button data-plan="1m" data-principal="1000000" data-base-return="1350000" type="button" class="btn-sub-plan btn-act btn-green" style="width:100%;">
             بدء اشتراك 20 يوم (1,000,000 د.ع)
           </button>
@@ -613,18 +772,336 @@
     </section>
 
     <!-- 5. DEVICES -->
-    <section id="sec-devices" class="sec-box hidden card-yellow">
-      <h2 style="margin:0 0 12px; font-size:16px; font-weight:900;">🚀 الأجهزة المتقدمة</h2>
+    <section id="sec-devices" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🚀 الأجهزة المتقدمة</h2>
+          <div class="section-desc">تُفتح حسب المستوى وتمنح هوامش بيع أعلى.</div>
+        </div>
+      </div>
       <div class="grid-3">
-        <div class="panel-cream">
+        <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">📲 فلاجشيب (م2+ • المخزون: <span id="lblFlagship">0</span>)</div>
           <div class="btn-pair">
             <button data-dev="flagship" data-act="buy" data-buy="3000" data-sell="3950" data-lvl="2" type="button" class="btn-dev btn-act btn-light">شراء (-3,000)</button>
             <button data-dev="flagship" data-act="sell" data-buy="3000" data-sell="3950" data-lvl="2" type="button" class="btn-dev btn-act btn-green">بيع (+3,950)</button>
           </div>
         </div>
-        <div class="panel-cream">
+        <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">🖥️ محطات AI (م3+ • المخزون: <span id="lblAi">0</span>)</div>
           <div class="btn-pair">
             <button data-dev="ai" data-act="buy" data-buy="6000" data-sell="8100" data-lvl="3" type="button" class="btn-dev btn-act btn-light">شراء (-6,000)</button>
-            <button data-dev="ai" data-act="sell" data-buy="60
+            <button data-dev="ai" data-act="sell" data-buy="6000" data-sell="8100" data-lvl="3" type="button" class="btn-dev btn-act btn-green">بيع (+8,100)</button>
+          </div>
+        </div>
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:13px;">🏠 منزل ذكي (م4+ • المخزون: <span id="lblSmart">0</span>)</div>
+          <div class="btn-pair">
+            <button data-dev="smartHome" data-act="buy" data-buy="12000" data-sell="16500" data-lvl="4" type="button" class="btn-dev btn-act btn-light">شراء (-12,000)</button>
+            <button data-dev="smartHome" data-act="sell" data-buy="12000" data-sell="16500" data-lvl="4" type="button" class="btn-dev btn-act btn-green">بيع (+16,500)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DECOR -->
+    <section id="sec-decor" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">✨ الزينة (زيادة دائمة في الأرباح)</h2>
+          <div class="section-desc">ترقيات بصرية وعملية تزيد نسبة العائد باستمرار.</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <button id="btnDecLights" data-key="lights" data-cost="2000" data-pct="10" type="button" class="btn-decor btn-act">
+          💡 إضاءة (+10%) • 2,000 د.ع
+        </button>
+        <button id="btnDecWindows" data-key="windows" data-cost="5000" data-pct="15" type="button" class="btn-decor btn-act btn-admin">
+          🪟 واجهات (+15%) • 5,000 د.ع
+        </button>
+        <button id="btnDecRobot" data-key="robot" data-cost="10000" data-pct="20" type="button" class="btn-decor btn-act btn-green">
+          🤖 روبوت (+20%) • 10,000 د.ع
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. VIP -->
+    <section id="sec-vip" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">👑 باقات VIP وإضافات التسريع</h2>
+          <div class="section-desc">تسرّع دورة التعدين وتزيد المكافآت.</div>
+        </div>
+        <span id="lblVipStatus" class="stat-chip highlight">الحالة: تسريع 0%</span>
+      </div>
+      <div class="grid-4">
+        <button id="btnAccelTurbo" data-addon="turbo" data-cost="3500" data-accel="15" type="button" class="btn-accel btn-act">
+          ⚡ معزّز التسريع (+15%) • 3,500 فعلي
+        </button>
+        <button id="btnAccelHyper" data-addon="hyper" data-cost="7500" data-accel="30" type="button" class="btn-accel btn-act btn-admin">
+          🚀 توربو التعدين (+30%) • 7,500 فعلي
+        </button>
+        <button data-vip="silver" data-cost="4500" type="button" class="btn-vip btn-act">
+          💎 مسرّع VIP فضي (+20%) • 4,500 فعلي
+        </button>
+        <button data-vip="gold" data-cost="12000" type="button" class="btn-vip btn-act btn-green">
+          👑 عضوية VIP ذهبية (+50%) • 12,000 فعلي
+        </button>
+      </div>
+    </section>
+
+    <!-- 8. BANK -->
+    <section id="sec-bank" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">💳 البنك (زين كاش • آسيا حوالة • ماستر الرافدين)</h2>
+          <div class="section-desc">رقم التحويل: <strong>07700000000</strong> • حد السحب اليومي: 500,000 د.ع</div>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <select id="selReqType">
+          <option value="deposit">📥 إيداع</option>
+          <option value="withdraw">⚡ سحب</option>
+        </select>
+        <select id="selReqMethod">
+          <option value="ZainCash">زين كاش</option>
+          <option value="AsiaHawala">آسيا حوالة</option>
+          <option value="MasterRafidain">ماستر الرافدين</option>
+        </select>
+        <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ (مثلاً 5000)" />
+        <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" />
+      </div>
+      <button id="btnSendReq" type="button" class="btn-act btn-green">إرسال الطلب الآمن ✅</button>
+      <div id="boxReqList" style="margin-top:12px; font-size:12px;"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="sec-admin" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🛡️ لوحة الإدارة</h2>
+          <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">يتطلب دخول zaltwany30@gmail.com</div>
+        </div>
+        <button id="btnSimMature" type="button" class="btn-act btn-admin">⏱️ محاكاة اكتمال الـ 20 يوم</button>
+      </div>
+      <div id="boxAdminList" style="font-size:12px;"></div>
+    </section>
+  </main>
+
+  <div id="toastBox" class="hidden"></div>
+
+  <script>
+    (function () {
+      const SUB_DURATION_MS = 20 * 24 * 60 * 60 * 1000;
+      const LICENSE_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
+      const LEVEL_STEP_RATE = 0.025;
+      const DAILY_WITHDRAW_LIMIT = 500000;
+      const MAX_SINGLE_REQUEST = 5000000;
+
+      const initState = {
+        balance: 5000, real: 0, xp: 0, level: 1,
+        chips: 10, energy: 100, phones: 2, laptops: 1,
+        flagship: 0, ai: 0, smartHome: 0,
+        factoryLevel: 1, miningLevel: 1, decorBonus: 0,
+        ownedDecor: { lights: false, windows: false, robot: false },
+        ownedAddons: { turbo: false, hyper: false },
+        ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
+        shopsCount: 0, plantsCount: 0, assetsBonus: 0,
+        tradeLicenseUntil: 0, accelBonus: 0, isVip: false,
+        vipMultiplier: 1, lastDaily: "", subActive: null
+      };
+
+      function sanitizeState(raw) {
+        const m = Object.assign({}, initState, raw || {});
+        m.balance = Math.max(0, Number.isFinite(Number(m.balance)) ? Number(m.balance) : 5000);
+        m.real = Math.max(0, Number.isFinite(Number(m.real)) ? Number(m.real) : 0);
+        m.xp = Math.max(0, Math.floor(Number(m.xp) || 0));
+        m.level = Math.max(1, Math.floor(Number(m.level) || 1));
+        m.chips = Math.max(0, Math.floor(Number(m.chips) || 0));
+        m.energy = Math.min(100, Math.max(0, Math.floor(Number(m.energy) || 0)));
+        m.phones = Math.max(0, Math.floor(Number(m.phones) || 0));
+        m.laptops = Math.max(0, Math.floor(Number(m.laptops) || 0));
+        m.flagship = Math.max(0, Math.floor(Number(m.flagship) || 0));
+        m.ai = Math.max(0, Math.floor(Number(m.ai) || 0));
+        m.smartHome = Math.max(0, Math.floor(Number(m.smartHome) || 0));
+        m.factoryLevel = Math.max(1, Math.floor(Number(m.factoryLevel) || 1));
+        m.miningLevel = Math.max(1, Math.floor(Number(m.miningLevel) || 1));
+        m.decorBonus = Math.max(0, Number(m.decorBonus) || 0);
+        m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
+        m.shopsCount = Math.max(0, Math.floor(Number(m.shopsCount) || 0));
+        m.plantsCount = Math.max(0, Math.floor(Number(m.plantsCount) || 0));
+        m.tradeLicenseUntil = Math.max(0, Number(m.tradeLicenseUntil) || 0);
+        m.accelBonus = Math.max(0, Number(m.accelBonus) || 0);
+        m.vipMultiplier = Math.max(1, Number(m.vipMultiplier) || 1);
+        m.ownedDecor = Object.assign({ lights: false, windows: false, robot: false }, m.ownedDecor || {});
+        m.ownedAddons = Object.assign({ turbo: false, hyper: false }, m.ownedAddons || {});
+        m.ownedAssets = Object.assign({ shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false }, m.ownedAssets || {});
+        if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) {
+          m.subActive = null;
+        }
+        return m;
+      }
+
+      function safeJsonRead(key, fallback) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "null");
+          return parsed !== null ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      let state = sanitizeState(safeJsonRead("et_cartoon_state_v1", {}));
+      let reqs = safeJsonRead("et_cartoon_reqs_v1", []);
+      if (!Array.isArray(reqs)) reqs = [];
+
+      const tickerLines = [
+        "حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)",
+        "نور من البصرة فعّلت إجازة الاستيراد والتصدير لـ 14 يومًا",
+        "علي من أربيل ارتقى بمستوى التعدين (+2.5% زيادة جديدة)",
+        "مصطفى من النجف صدّر شحنة إلكترونيات عبر خط التوزيع"
+      ];
+      let tickerIdx = 0;
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el && el.textContent !== val) el.textContent = val;
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toastBox");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+      window.showToastMsg = toast;
+
+      function fmt(n) {
+        return Math.floor(Number(n) || 0).toLocaleString("en-US") + " د.ع";
+      }
+
+      function normalizeAmount(raw) {
+        const ar = "٠١٢٣٤٥٦٧٨٩";
+        const fa = "۰۱۲۳۴۵۶۷۸۹";
+        let s = String(raw || "").trim();
+        for (let i = 0; i < 10; i++) {
+          s = s.split(ar[i]).join(String(i)).split(fa[i]).join(String(i));
+        }
+        return Number(s.replace(/[^0-9.]/g, ""));
+      }
+
+      function hasActiveLicense() {
+        return Number(state.tradeLicenseUntil) > Date.now();
+      }
+
+      function totalBonus() {
+        return Number((
+          state.level * 2.5 +
+          (Number(state.decorBonus) || 0) +
+          (Number(state.assetsBonus) || 0) +
+          ((state.factoryLevel - 1) * 5) +
+          (state.isVip ? 50 : 0)
+        ).toFixed(1));
+      }
+
+      function totalAccelerationPct() {
+        return Number(((Number(state.accelBonus) || 0) + (((Number(state.vipMultiplier) || 1) - 1) * 100)).toFixed(1));
+      }
+
+      function miningUpgradeCost() {
+        return Math.round(6000 * Math.pow(1.4, state.miningLevel - 1));
+      }
+
+      function computeSubPayout(sub) {
+        if (!sub) return 0;
+        const levelMult = 1 + ((Number(sub.miningLevelAtStart) || state.miningLevel) * LEVEL_STEP_RATE);
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        return Math.round(Number(sub.baseReturn) * levelMult * accelMult);
+      }
+
+      function getEffectiveElapsedMs(sub, nowMs) {
+        if (!sub) return 0;
+        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
+        return Math.min(SUB_DURATION_MS, Math.max(0, nowMs - Number(sub.startAt)) * accelMult);
+      }
+
+      function gainXp(pts) {
+        state.xp += Math.max(0, Number(pts) || 0);
+        while (state.xp >= state.level * 100) {
+          state.xp -= state.level * 100;
+          state.level += 1;
+          state.energy = 100;
+          toast("🎉 ارتفع مستواك إلى " + state.level);
+        }
+      }
+
+      function getReqsList() {
+        return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
+      }
+
+      function renderRequests() {
+        const list = getReqsList();
+        const reqBox = document.getElementById("boxReqList");
+        const admBox = document.getElementById("boxAdminList");
+        const canAdmin = Boolean(window.isCurrentUserAdmin);
+
+        if (reqBox) {
+          reqBox.innerHTML = list.length
+            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; justify-content:space-between; gap:8px;">
+                <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
+                <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
+              </div>`).join("")
+            : "<div style='color:#92400e;'>لا توجد طلبات حالياً.</div>";
+        }
+
+        if (admBox) {
+          admBox.innerHTML = list.length
+            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${Number(r.amount).toLocaleString("en-US")} د.ع — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
+                ${r.status === "pending" && canAdmin && r.docId
+                  ? `<div class="row-gap">
+                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول</button>
+                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
+                    </div>`
+                  : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
+              </div>`).join("")
+            : "<div style='color:#92400e;'>لا توجد طلبات للمراجعة.</div>";
+        }
+      }
+
+      window.setCloudRequestsView = function () {
+        renderRequests();
+        updateLiveFeed();
+      };
+
+      function updateLiveFeed() {
+        const list = getReqsList();
+        if (list.length > 0 && tickerIdx % 2 === 0) {
+          const item = list[Math.floor(tickerIdx / 2) % list.length];
+          setText("lblLiveTicker", `${item.type === "deposit" ? "إيداع" : "سحب"} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${item.status || "pending"}`);
+        } else {
+          setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
+        }
+        tickerIdx += 1;
+        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + list.length) % 12)));
+      }
+
+      function updateSubscriptionUI() {
+        const sub = state.subActive;
+        const claimBtn = document.getElementById("btnClaimMatured");
+        const barEl = document.getElementById("barSubProgress");
+        if (!claimBtn || !barEl) return;
+
+        if (!sub) {
+          setText("lblSubStatus", "لا يوجد اشتراك نشط");
+          setText("lblSubRemaining", "20 يوم 00:00:00");
+          setText("lblSubPayout", "0 د.ع");
+          barEl.style.width = "0%";
+          claimBtn.disabled = true;
+          return;
+        }
+
+        const eff = getEffectiveElapsedMs(sub, Date.now());
+        const ratio = Math.min(1
