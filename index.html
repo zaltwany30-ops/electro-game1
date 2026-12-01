@@ -11,15 +11,19 @@
     body {
       font-family: 'Cairo', sans-serif;
       margin: 0;
-      background: linear-gradient(180deg, #fff0f6 0%, #ffe0ec 100%);
-      color: #2b1021;
+      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+      color: #291d00;
       overflow-x: hidden;
     }
-    .card-pink {
-      background: rgba(255, 255, 255, 0.94);
-      border: 2px solid #f472b6;
+    .card-yellow {
+      background: #fef9c3;
+      border: 2px solid #eab308;
       border-radius: 22px;
-      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.14);
+      box-shadow: 0 10px 24px rgba(161, 98, 7, 0.14);
+    }
+    .panel-cream {
+      background: #fefce8;
+      border: 1.5px solid #facc15;
     }
     .btn-act {
       cursor: pointer;
@@ -27,7 +31,7 @@
       transition: transform 0.08s ease, box-shadow 0.12s ease;
     }
     .btn-act:hover:not(:disabled) {
-      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.22);
+      box-shadow: 0 4px 12px rgba(161, 98, 7, 0.24);
     }
     .btn-act:active:not(:disabled) {
       transform: scale(0.97);
@@ -44,13 +48,14 @@
       position: absolute;
       top: 14px;
       left: 0;
-      background: rgba(255, 255, 255, 0.92);
+      background: #fef9c3;
+      border: 1px solid #facc15;
       padding: 5px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      color: #0369a1;
-      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.15);
+      color: #713f12;
+      box-shadow: 0 3px 8px rgba(161, 98, 7, 0.15);
       animation: driftCloud 26s linear infinite;
       pointer-events: none;
     }
@@ -58,7 +63,6 @@
       top: 28px;
       animation-duration: 36s;
       animation-delay: -11s;
-      opacity: 0.9;
     }
     @keyframes flyBirds {
       0% { transform: translateX(110%) translateY(0px); }
@@ -81,9 +85,9 @@
       position: absolute;
       bottom: 7px;
       right: 0;
-      background: #ffffff;
-      color: #9d174d;
-      border: 2px solid #ec4899;
+      background: #fef08a;
+      color: #422006;
+      border: 2px solid #eab308;
       border-radius: 10px;
       padding: 2px 10px;
       font-size: 11px;
@@ -94,9 +98,9 @@
     }
     .street-truck-2 {
       bottom: 7px;
-      background: #fdf2f8;
-      color: #831843;
-      border-color: #f472b6;
+      background: #fde047;
+      color: #422006;
+      border-color: #ca8a04;
       animation: driveTruck 11s linear infinite;
       animation-delay: -4.5s;
     }
@@ -112,27 +116,28 @@
 <body class="pb-20">
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-white/95 border-b-2 border-pink-300 px-3 py-2.5 shadow-sm">
+  <header class="sticky top-0 z-30 bg-yellow-100/95 border-b-2 border-yellow-400 px-3 py-2.5 shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="text-2xl">🌸</span>
+        <span class="text-2xl">⚡</span>
         <div>
-          <div class="font-black text-pink-950 text-base">ElectroTycoon IQ 🇮🇶</div>
-          <div class="text-[11px] text-pink-700 font-bold">
-            المستخدم: <span id="lblUser" class="text-rose-600">زائر</span>
+          <div class="font-black text-amber-950 text-base">ElectroTycoon IQ 🇮🇶</div>
+          <div class="text-[11px] text-amber-800 font-bold">
+            المستخدم: <span id="lblUser" class="text-rose-700">زائر</span> •
+            النشطون الآن: <span id="lblOnlineCount" class="text-emerald-800">14</span>
           </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs font-black">
-        <div class="bg-pink-50 border border-pink-300 px-3 py-1.5 rounded-xl">
-          رصيد اللعب: <span id="lblBalance" class="text-pink-900">5,000 د.ع</span>
+        <div class="panel-cream px-3 py-1.5 rounded-xl">
+          رصيد اللعب: <span id="lblBalance" class="text-amber-950">5,000 د.ع</span>
         </div>
-        <div class="bg-rose-50 border border-rose-300 px-3 py-1.5 rounded-xl">
-          الرصيد الفعلي: <span id="lblReal" class="text-rose-700">0 د.ع</span>
+        <div class="bg-amber-200/80 border border-amber-500 px-3 py-1.5 rounded-xl">
+          الرصيد الفعلي: <span id="lblReal" class="text-rose-800">0 د.ع</span>
         </div>
-        <div class="bg-fuchsia-50 border border-fuchsia-300 px-3 py-1.5 rounded-xl">
-          المستوى: <span id="lblLevel" class="text-fuchsia-800">م1 (+2.5%)</span>
+        <div class="bg-yellow-200 border border-yellow-500 px-3 py-1.5 rounded-xl">
+          المستوى: <span id="lblLevel" class="text-amber-950">م1 (+2.5%)</span>
         </div>
       </div>
 
@@ -140,63 +145,74 @@
         <button id="btnGoogle" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs">
           🔴 دخول جوجل
         </button>
-        <button id="btnAdmin" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-fuchsia-600 text-white font-black text-xs">
+        <button id="btnAdmin" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-amber-800 text-yellow-100 font-black text-xs">
           🛡️ الإدارة
         </button>
       </div>
     </div>
 
-    <div class="max-w-6xl mx-auto mt-2 flex flex-wrap justify-between text-[11px] font-extrabold text-pink-900 px-1">
+    <div class="max-w-6xl mx-auto mt-2 flex flex-wrap justify-between text-[11px] font-extrabold text-amber-950 px-1">
       <span>⭐ الخبرة: <span id="lblXp">0 / 100</span></span>
       <span>🔌 الرقائق: <span id="lblChips">10</span></span>
       <span>⚡ الطاقة: <span id="lblEnergy">100%</span></span>
+      <span>📜 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge" class="text-rose-700">غير مفعّلة</span></span>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto px-3 pt-3 space-y-4 relative z-10">
 
+    <!-- LIVE PARTICIPANTS FEED -->
+    <section class="card-yellow px-3.5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black text-amber-950">
+        <span>🟢 نشاط المشتركين المباشر في السوق:</span>
+        <span id="lblLiveTicker" class="bg-yellow-200 border border-yellow-500 px-3 py-1 rounded-full text-amber-950">
+          جارٍ تحديث حركة السوق والمشتركين...
+        </span>
+      </div>
+    </section>
+
     <!-- ANIMATED CITY & STREET -->
-    <section class="card-pink overflow-hidden">
-      <div class="relative h-48 w-full bg-gradient-to-b from-sky-400 via-sky-200 to-cyan-100 overflow-hidden">
+    <section class="card-yellow overflow-hidden">
+      <div class="relative h-48 w-full bg-gradient-to-b from-amber-300 via-yellow-200 to-yellow-100 overflow-hidden">
         <div class="sky-cloud">☁️ سماء بغداد</div>
-        <div class="sky-cloud sky-cloud-2">☁️ نسيم لطيف</div>
+        <div class="sky-cloud sky-cloud-2">☁️ منطقة التجارة</div>
         <div class="sky-birds">🕊️ 🐦 🕊️</div>
 
         <!-- Buildings -->
         <div class="absolute bottom-11 inset-x-0 flex items-end justify-around px-3 pointer-events-none">
-          <div class="w-16 h-20 bg-slate-700 rounded-t-md border-t-4 border-pink-400 p-1 grid grid-cols-2 gap-1">
-            <span class="bg-amber-200 h-2 win-blink"></span><span class="bg-sky-200 h-2"></span>
-            <span class="bg-pink-200 h-2"></span><span class="bg-amber-200 h-2 win-blink"></span>
+          <div class="w-16 h-20 bg-amber-900 rounded-t-md border-t-4 border-yellow-500 p-1 grid grid-cols-2 gap-1">
+            <span class="bg-yellow-200 h-2 win-blink"></span><span class="bg-amber-200 h-2"></span>
+            <span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2 win-blink"></span>
           </div>
-          <div class="w-20 h-28 bg-slate-800 rounded-t-md border-t-4 border-rose-500 p-1.5 grid grid-cols-3 gap-1">
-            <span class="bg-amber-300 h-2 win-blink"></span><span class="bg-amber-300 h-2"></span><span class="bg-pink-200 h-2"></span>
-            <span class="bg-sky-200 h-2"></span><span class="bg-amber-300 h-2 win-blink"></span><span class="bg-amber-300 h-2"></span>
+          <div class="w-20 h-28 bg-stone-800 rounded-t-md border-t-4 border-amber-500 p-1.5 grid grid-cols-3 gap-1">
+            <span class="bg-yellow-200 h-2 win-blink"></span><span class="bg-yellow-300 h-2"></span><span class="bg-amber-200 h-2"></span>
+            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2 win-blink"></span><span class="bg-yellow-200 h-2"></span>
           </div>
-          <div class="w-16 h-16 bg-slate-700 rounded-t-md border-t-4 border-fuchsia-400 p-1 grid grid-cols-2 gap-1">
-            <span class="bg-amber-200 h-2"></span><span class="bg-pink-200 h-2 win-blink"></span>
+          <div class="w-16 h-16 bg-amber-900 rounded-t-md border-t-4 border-yellow-400 p-1 grid grid-cols-2 gap-1">
+            <span class="bg-yellow-200 h-2"></span><span class="bg-yellow-300 h-2 win-blink"></span>
           </div>
-          <div class="w-20 h-24 bg-slate-800 rounded-t-md border-t-4 border-amber-400 p-1.5 hidden sm:grid grid-cols-3 gap-1">
-            <span class="bg-sky-200 h-2"></span><span class="bg-amber-200 h-2 win-blink"></span><span class="bg-amber-200 h-2"></span>
-            <span class="bg-pink-200 h-2"></span><span class="bg-amber-200 h-2"></span><span class="bg-sky-200 h-2 win-blink"></span>
+          <div class="w-20 h-24 bg-stone-800 rounded-t-md border-t-4 border-yellow-500 p-1.5 hidden sm:grid grid-cols-3 gap-1">
+            <span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2 win-blink"></span><span class="bg-yellow-200 h-2"></span>
+            <span class="bg-amber-200 h-2"></span><span class="bg-yellow-300 h-2"></span><span class="bg-yellow-200 h-2 win-blink"></span>
           </div>
         </div>
 
         <!-- Street -->
-        <div class="absolute bottom-0 inset-x-0 h-11 bg-slate-700 border-t-4 border-pink-400 overflow-hidden">
+        <div class="absolute bottom-0 inset-x-0 h-11 bg-stone-700 border-t-4 border-yellow-500 overflow-hidden">
           <div class="street-truck">🚚 شحن إلكترونيات • خط التوزيع</div>
-          <div class="street-truck street-truck-2">⚡ نقل رقائق وأجهزة</div>
+          <div class="street-truck street-truck-2">📦 استيراد وتصدير • نقل رقائق</div>
         </div>
 
         <!-- Top Overlay Controls -->
         <div class="relative z-20 p-2.5 flex flex-wrap justify-between items-center gap-2">
-          <span class="bg-white/95 text-pink-950 px-3 py-1 rounded-full text-xs font-black shadow-sm">
-            🏙️ المدينة والشوارع الحية
+          <span class="bg-yellow-100 border border-yellow-500 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow-sm">
+            🏙️ المدينة التجارية الحية • المحلات المملوكة: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span>
           </span>
           <div class="flex gap-2">
-            <button id="btnDaily" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-pink-600 text-white font-black text-xs shadow">
+            <button id="btnDaily" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs shadow">
               🎁 مكافأة اليوم (+1,500)
             </button>
-            <button id="btnEnergy" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-white text-pink-950 border border-pink-400 font-black text-xs shadow">
+            <button id="btnEnergy" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-500 font-black text-xs shadow">
               ⚡ شحن الطاقة (300)
             </button>
           </div>
@@ -205,60 +221,142 @@
     </section>
 
     <!-- NAVIGATION TABS -->
-    <nav class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="أقسام اللعبة">
-      <button data-tab="factory" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-pink-600 text-white font-black text-xs sm:text-sm">🏭 المصنع</button>
-      <button data-tab="mining" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">⛏️ التعدين (20 يوم)</button>
-      <button data-tab="devices" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">🚀 الأجهزة</button>
-      <button data-tab="decor" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">✨ الزينة</button>
-      <button data-tab="vip" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-rose-800 border border-rose-300 font-black text-xs sm:text-sm">👑 VIP والتسريع</button>
-      <button data-tab="bank" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm">💳 البنك</button>
+    <nav class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" aria-label="أقسام اللعبة">
+      <button data-tab="factory" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs">🏭 المصنع</button>
+      <button data-tab="assets" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">🏬 المحلات والمصانع</button>
+      <button data-tab="trade" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">🌐 استيراد وتصدير</button>
+      <button data-tab="mining" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">⛏️ التعدين (20 يوم)</button>
+      <button data-tab="devices" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">🚀 الأجهزة</button>
+      <button data-tab="decor" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">✨ الزينة</button>
+      <button data-tab="vip" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">👑 VIP والتسريع</button>
+      <button data-tab="bank" type="button" class="tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs">💳 البنك</button>
     </nav>
 
     <!-- FACTORY TAB -->
-    <section id="sec-factory" class="sec-box card-pink p-4 space-y-4">
+    <section id="sec-factory" class="sec-box card-yellow p-4 space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="font-black text-base text-pink-950">
-          🏭 المصنع (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
+        <h2 class="font-black text-base text-amber-950">
+          🏭 خط الإنتاج الرئيسي (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
         </h2>
-        <button id="btnUpgradeFactory" type="button" class="btn-act px-3.5 py-2 rounded-xl bg-fuchsia-600 text-white font-black text-xs">
-          ⬆️ ترقية المصنع (<span id="lblFactoryCost">2,500</span> د.ع)
+        <button id="btnUpgradeFactory" type="button" class="btn-act px-3.5 py-2 rounded-xl bg-amber-700 text-yellow-50 font-black text-xs">
+          ⬆️ ترقية خط الإنتاج (<span id="lblFactoryCost">2,500</span> د.ع)
         </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5">
-          <div class="font-black text-pink-950">🔌 الرقائق (المخزون: <span id="lblChipsCard">10</span>)</div>
-          <button id="btnBuyChips" type="button" class="btn-act w-full mt-3 py-2 rounded-xl bg-pink-600 text-white font-black text-xs">
-            شراء 5 رقائق (1,000 د.ع)
+        <div class="panel-cream rounded-2xl p-3.5">
+          <div class="font-black text-amber-950">🔌 الرقائق (المخزون: <span id="lblChipsCard">10</span>)</div>
+          <button id="btnBuyChips" type="button" class="btn-act w-full mt-3 py-2 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs">
+            شراء 5 رقائق (<span id="lblChipsCost">1,000</span> د.ع)
           </button>
         </div>
 
-        <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5">
-          <div class="font-black text-pink-950">📱 الهواتف (الجاهز: <span id="lblPhonesCard">2</span>)</div>
+        <div class="panel-cream rounded-2xl p-3.5">
+          <div class="font-black text-amber-950">📱 الهواتف (الجاهز: <span id="lblPhonesCard">2</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <button id="btnCraftPhone" type="button" class="btn-act py-2 rounded-xl bg-white border border-pink-400 text-pink-950 font-black text-xs">تصنيع (1,000)</button>
-            <button id="btnSellPhone" type="button" class="btn-act py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">بيع (<span id="lblPhoneSell">1,486</span>)</button>
+            <button id="btnCraftPhone" type="button" class="btn-act py-2 rounded-xl bg-yellow-200 border border-yellow-500 text-amber-950 font-black text-xs">تصنيع (1,000)</button>
+            <button id="btnSellPhone" type="button" class="btn-act py-2 rounded-xl bg-emerald-700 text-yellow-50 font-black text-xs">بيع (<span id="lblPhoneSell">1,486</span>)</button>
           </div>
         </div>
 
-        <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5">
-          <div class="font-black text-pink-950">💻 الحواسيب (الجاهز: <span id="lblLaptopsCard">1</span>)</div>
+        <div class="panel-cream rounded-2xl p-3.5">
+          <div class="font-black text-amber-950">💻 الحواسيب (الجاهز: <span id="lblLaptopsCard">1</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <button id="btnCraftLaptop" type="button" class="btn-act py-2 rounded-xl bg-white border border-pink-400 text-pink-950 font-black text-xs">تصنيع (2,000)</button>
-            <button id="btnSellLaptop" type="button" class="btn-act py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">بيع (<span id="lblLaptopSell">3,024</span>)</button>
+            <button id="btnCraftLaptop" type="button" class="btn-act py-2 rounded-xl bg-yellow-200 border border-yellow-500 text-amber-950 font-black text-xs">تصنيع (2,000)</button>
+            <button id="btnSellLaptop" type="button" class="btn-act py-2 rounded-xl bg-emerald-700 text-yellow-50 font-black text-xs">بيع (<span id="lblLaptopSell">3,024</span>)</button>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- SHOPS & FACTORIES TAB -->
+    <section id="sec-assets" class="sec-box hidden card-yellow p-4 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="font-black text-base text-amber-950">🏬 شراء وإدارة المحلات والمصانع</h2>
+          <div class="text-xs font-bold text-amber-800">
+            المحلات ترفع عائد البيع المباشر، والمصانع توفر إنتاجًا إضافيًا متوازنًا دون تضخم مفاجئ.
+          </div>
+        </div>
+        <span class="text-xs font-black bg-yellow-200 border border-yellow-500 px-3 py-1 rounded-xl">
+          عائد المحلات والمصانع: +<span id="lblAssetsBonus">0%</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Shops -->
+        <div class="panel-cream rounded-2xl p-3.5 space-y-3">
+          <div class="font-black text-sm text-amber-950">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
+          <button data-asset="shop_kiosk" data-kind="shop" data-cost="4500" data-bonus="6" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act w-full py-2.5 px-3 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs text-right">
+            🏪 محل إلكترونيات محلي • 4,500 د.ع (+6% مبيعات)
+          </button>
+          <button data-asset="shop_mall" data-kind="shop" data-cost="14000" data-bonus="14" data-name="معرض أجهزة متكامل" type="button" class="btn-asset btn-act w-full py-2.5 px-3 rounded-xl bg-amber-700 text-yellow-50 font-black text-xs text-right">
+            🏬 معرض أجهزة متكامل • 14,000 د.ع (+14% مبيعات)
+          </button>
+        </div>
+
+        <!-- Plants / Factories -->
+        <div class="panel-cream rounded-2xl p-3.5 space-y-3">
+          <div class="font-black text-sm text-amber-950">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
+          <button data-asset="plant_chips" data-kind="plant" data-cost="7500" data-bonus="8" data-chips="4" data-name="مصنع رقائق دقيق" type="button" class="btn-asset btn-act w-full py-2.5 px-3 rounded-xl bg-yellow-700 text-yellow-50 font-black text-xs text-right">
+            🔌 مصنع رقائق دقيق • 7,500 د.ع (+4 رقائق فورية و+8% إنتاج)
+          </button>
+          <button data-asset="plant_smart" data-kind="plant" data-cost="22000" data-bonus="18" data-chips="10" data-name="مجمع صناعات إلكترونية" type="button" class="btn-asset btn-act w-full py-2.5 px-3 rounded-xl bg-stone-800 text-yellow-100 font-black text-xs text-right">
+            🏗️ مجمع صناعات إلكترونية • 22,000 د.ع (+10 رقائق فورية و+18% إنتاج)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPORT & EXPORT LICENSE TAB -->
+    <section id="sec-trade" class="sec-box hidden card-yellow p-4 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="font-black text-base text-amber-950">🌐 إجازة الاستيراد والتصدير</h2>
+          <div class="text-xs font-bold text-amber-800">
+            تمنحك خصمًا على استيراد الرقائق وزيادة في عائد تصدير الأجهزة مع رسوم إصدار معقولة تدعم خزينة اللعبة.
+          </div>
+        </div>
+        <span id="lblLicenseExpiry" class="text-xs font-black text-amber-950 bg-yellow-200 border border-yellow-500 px-3 py-1 rounded-xl">
+          الحالة: غير مفعّلة
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="panel-cream rounded-2xl p-3.5 space-y-2">
+          <div class="font-black text-xs text-amber-950">📜 إصدار إجازة تجارية (14 يومًا)</div>
+          <div class="text-[11px] font-bold text-amber-800">رسوم الإصدار: 3,000 من الرصيد الفعلي • تفتح الاستيراد والتصدير</div>
+          <button id="btnBuyLicense" type="button" class="btn-act w-full py-2 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs">
+            تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)
+          </button>
+        </div>
+
+        <div class="panel-cream rounded-2xl p-3.5 space-y-2">
+          <div class="font-black text-xs text-amber-950">📥 شحنة استيراد رقائق (12 رقيقة)</div>
+          <div class="text-[11px] font-bold text-amber-800">تكلفة الاستيراد: 1,800 د.ع (يتطلب إجازة سارية)</div>
+          <button id="btnImportChips" type="button" class="btn-act w-full py-2 rounded-xl bg-yellow-700 text-yellow-50 font-black text-xs">
+            استيراد 12 رقيقة (-1,800 د.ع)
+          </button>
+        </div>
+
+        <div class="panel-cream rounded-2xl p-3.5 space-y-2">
+          <div class="font-black text-xs text-amber-950">📤 تصدير شحنة هواتف (2 هاتف)</div>
+          <div class="text-[11px] font-bold text-amber-800">عائد تصدير محسن +15% إضافي (يتطلب إجازة سارية)</div>
+          <button id="btnExportPhones" type="button" class="btn-act w-full py-2 rounded-xl bg-emerald-700 text-yellow-50 font-black text-xs">
+            تصدير 2 هاتف بعائد محسن
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- MINING TAB (20-DAY SUBSCRIPTION + 2.5% PER LEVEL) -->
-    <section id="sec-mining" class="sec-box hidden card-pink p-4 space-y-4">
+    <section id="sec-mining" class="sec-box hidden card-yellow p-4 space-y-4">
       <div class="flex flex-wrap justify-between items-start gap-3">
         <div class="space-y-1">
-          <h2 class="font-black text-base text-pink-950">
+          <h2 class="font-black text-base text-amber-950">
             ⛏️ اشتراك التعدين الصارم (20 يوم • زيادة <span id="lblMiningRatePct">2.5%</span> لكل مستوى)
           </h2>
-          <div class="text-xs font-extrabold text-pink-800">
+          <div class="text-xs font-extrabold text-amber-800">
             مستوى التعدين: <span id="lblMiningLvl">1</span> |
             نسبة الارتقاء للتعدين: <span id="lblMiningLevelBonus">2.5%</span> |
             سرعة التسريع الإضافية: <span id="lblAccelBonus">0%</span>
@@ -268,53 +366,53 @@
           </div>
         </div>
 
-        <button id="btnUpgradeMining" type="button" class="btn-act px-4 py-2 rounded-xl bg-amber-500 text-white font-black text-xs">
+        <button id="btnUpgradeMining" type="button" class="btn-act px-4 py-2 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs">
           ⬆️ ارتقاء مستوى التعدين +2.5% (<span id="lblMiningCost">6,000</span>)
         </button>
       </div>
 
       <!-- Active 20-Day Subscription Status Card -->
-      <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl p-3.5 space-y-2">
+      <div class="panel-cream rounded-2xl p-3.5 space-y-2">
         <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-black">
           <span>حالة الاشتراك: <span id="lblSubStatus" class="text-rose-700">لا يوجد اشتراك نشط</span></span>
-          <span>المدة المتبقية: <span id="lblSubRemaining" class="text-pink-950">20 يوم 00:00:00</span></span>
-          <span>العائد المتوقع عند الاكتمال: <span id="lblSubPayout" class="text-emerald-700">0 د.ع</span></span>
+          <span>المدة المتبقية: <span id="lblSubRemaining" class="text-amber-950">20 يوم 00:00:00</span></span>
+          <span>العائد المتوقع عند الاكتمال: <span id="lblSubPayout" class="text-emerald-800">0 د.ع</span></span>
         </div>
-        <div class="w-full bg-pink-200 h-2.5 rounded-full overflow-hidden">
-          <div id="barSubProgress" class="bg-fuchsia-600 h-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full bg-yellow-200 h-2.5 rounded-full overflow-hidden">
+          <div id="barSubProgress" class="bg-amber-600 h-full transition-all duration-300" style="width: 0%"></div>
         </div>
         <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
-          <span class="text-[11px] font-bold text-pink-800">
+          <span class="text-[11px] font-bold text-amber-800">
             * العائد يُحسب على أساس الاشتراك + نسبة الارتقاء (2.5% لكل مستوى) + إضافات التسريع الشرائية.
           </span>
-          <button id="btnClaimMatured" type="button" disabled class="btn-act px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">
+          <button id="btnClaimMatured" type="button" disabled class="btn-act px-4 py-2 rounded-xl bg-emerald-700 text-yellow-50 font-black text-xs">
             💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
           </button>
         </div>
       </div>
 
       <!-- 20-Day Subscription Plans -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-pink-200">
-        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200 space-y-2">
-          <div class="font-black text-xs text-pink-950">🥉 اشتراك 20 يوم • رأس مال 10,000 د.ع</div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-yellow-400">
+        <div class="panel-cream p-3.5 rounded-xl space-y-2">
+          <div class="font-black text-xs text-amber-950">🥉 اشتراك 20 يوم • رأس مال 10,000 د.ع</div>
           <div class="text-[11px] font-bold text-emerald-800">عائد أساسي عند الاكتمال: 12,500 د.ع (+25%) × مستوى التعدين (+2.5%/مستوى)</div>
-          <button data-plan="10k" data-principal="10000" data-base-return="12500" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-pink-600 text-white font-black text-xs">
+          <button data-plan="10k" data-principal="10000" data-base-return="12500" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-amber-600 text-yellow-50 font-black text-xs">
             بدء اشتراك 20 يوم (10,000 د.ع)
           </button>
         </div>
 
-        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200 space-y-2">
-          <div class="font-black text-xs text-pink-950">🥈 اشتراك 20 يوم • رأس مال 100,000 د.ع</div>
+        <div class="panel-cream p-3.5 rounded-xl space-y-2">
+          <div class="font-black text-xs text-amber-950">🥈 اشتراك 20 يوم • رأس مال 100,000 د.ع</div>
           <div class="text-[11px] font-bold text-emerald-800">عائد أساسي عند الاكتمال: 130,000 د.ع (+30%) × مستوى التعدين (+2.5%/مستوى)</div>
-          <button data-plan="100k" data-principal="100000" data-base-return="130000" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-rose-600 text-white font-black text-xs">
+          <button data-plan="100k" data-principal="100000" data-base-return="130000" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-amber-700 text-yellow-50 font-black text-xs">
             بدء اشتراك 20 يوم (100,000 د.ع)
           </button>
         </div>
 
-        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200 space-y-2">
-          <div class="font-black text-xs text-pink-950">🥇 اشتراك 20 يوم • رأس مال 1,000,000 د.ع</div>
+        <div class="panel-cream p-3.5 rounded-xl space-y-2">
+          <div class="font-black text-xs text-amber-950">🥇 اشتراك 20 يوم • رأس مال 1,000,000 د.ع</div>
           <div class="text-[11px] font-bold text-emerald-800">عائد أساسي عند الاكتمال: 1,350,000 د.ع (+35%) × مستوى التعدين (+2.5%/مستوى)</div>
-          <button data-plan="1m" data-principal="1000000" data-base-return="1350000" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-fuchsia-600 text-white font-black text-xs">
+          <button data-plan="1m" data-principal="1000000" data-base-return="1350000" type="button" class="btn-sub-plan btn-act w-full py-2 rounded-lg bg-stone-800 text-yellow-100 font-black text-xs">
             بدء اشتراك 20 يوم (1,000,000 د.ع)
           </button>
         </div>
@@ -322,110 +420,110 @@
     </section>
 
     <!-- DEVICES TAB -->
-    <section id="sec-devices" class="sec-box hidden card-pink p-4">
-      <h2 class="font-black text-base text-pink-950 mb-3">🚀 الأجهزة المتقدمة</h2>
+    <section id="sec-devices" class="sec-box hidden card-yellow p-4">
+      <h2 class="font-black text-base text-amber-950 mb-3">🚀 الأجهزة المتقدمة</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200">
+        <div class="panel-cream p-3.5 rounded-xl">
           <div class="font-black text-sm">📲 فلاجشيب (م2+ • المخزون: <span id="lblFlagship">0</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <button data-dev="flagship" data-act="buy" data-buy="3000" data-sell="3950" data-lvl="2" type="button" class="btn-dev btn-act py-2 rounded-lg bg-white border border-pink-300 font-black text-xs">شراء (-3,000)</button>
-            <button data-dev="flagship" data-act="sell" data-buy="3000" data-sell="3950" data-lvl="2" type="button" class="btn-dev btn-act py-2 rounded-lg bg-emerald-600 text-white font-black text-xs">بيع (+3,950)</button>
+            <button data-dev="flagship" data-act="buy" data-buy="3000" data-sell="3950" data-lvl="2" type="button" class="btn-dev btn-act py-2 rounded-lg bg-yellow-200 border border-yellow-500 font-black text-xs">شراء (-3,000)</button>
+            <button data-dev="flagship" data-act="sell" data-buy="3000" data-sell="3950" data-lvl="2" type="button" class="btn-dev btn-act py-2 rounded-lg bg-emerald-700 text-yellow-50 font-black text-xs">بيع (+3,950)</button>
           </div>
         </div>
-        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200">
+        <div class="panel-cream p-3.5 rounded-xl">
           <div class="font-black text-sm">🖥️ محطات AI (م3+ • المخزون: <span id="lblAi">0</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <button data-dev="ai" data-act="buy" data-buy="6000" data-sell="8100" data-lvl="3" type="button" class="btn-dev btn-act py-2 rounded-lg bg-white border border-pink-300 font-black text-xs">شراء (-6,000)</button>
-            <button data-dev="ai" data-act="sell" data-buy="6000" data-sell="8100" data-lvl="3" type="button" class="btn-dev btn-act py-2 rounded-lg bg-emerald-600 text-white font-black text-xs">بيع (+8,100)</button>
+            <button data-dev="ai" data-act="buy" data-buy="6000" data-sell="8100" data-lvl="3" type="button" class="btn-dev btn-act py-2 rounded-lg bg-yellow-200 border border-yellow-500 font-black text-xs">شراء (-6,000)</button>
+            <button data-dev="ai" data-act="sell" data-buy="6000" data-sell="8100" data-lvl="3" type="button" class="btn-dev btn-act py-2 rounded-lg bg-emerald-700 text-yellow-50 font-black text-xs">بيع (+8,100)</button>
           </div>
         </div>
-        <div class="bg-pink-50 p-3.5 rounded-xl border border-pink-200">
+        <div class="panel-cream p-3.5 rounded-xl">
           <div class="font-black text-sm">🏠 منزل ذكي (م4+ • المخزون: <span id="lblSmart">0</span>)</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <button data-dev="smartHome" data-act="buy" data-buy="12000" data-sell="16500" data-lvl="4" type="button" class="btn-dev btn-act py-2 rounded-lg bg-white border border-pink-300 font-black text-xs">شراء (-12,000)</button>
-            <button data-dev="smartHome" data-act="sell" data-buy="12000" data-sell="16500" data-lvl="4" type="button" class="btn-dev btn-act py-2 rounded-lg bg-emerald-600 text-white font-black text-xs">بيع (+16,500)</button>
+            <button data-dev="smartHome" data-act="buy" data-buy="12000" data-sell="16500" data-lvl="4" type="button" class="btn-dev btn-act py-2 rounded-lg bg-yellow-200 border border-yellow-500 font-black text-xs">شراء (-12,000)</button>
+            <button data-dev="smartHome" data-act="sell" data-buy="12000" data-sell="16500" data-lvl="4" type="button" class="btn-dev btn-act py-2 rounded-lg bg-emerald-700 text-yellow-50 font-black text-xs">بيع (+16,500)</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- DECOR TAB -->
-    <section id="sec-decor" class="sec-box hidden card-pink p-4">
-      <h2 class="font-black text-base text-pink-950 mb-3">✨ الزينة (زيادة دائمة في الأرباح)</h2>
+    <section id="sec-decor" class="sec-box hidden card-yellow p-4">
+      <h2 class="font-black text-base text-amber-950 mb-3">✨ الزينة (زيادة دائمة في الأرباح)</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button id="btnDecLights" data-key="lights" data-cost="2000" data-pct="10" type="button" class="btn-decor btn-act p-3.5 rounded-xl bg-pink-600 text-white font-black text-xs">
+        <button id="btnDecLights" data-key="lights" data-cost="2000" data-pct="10" type="button" class="btn-decor btn-act p-3.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs">
           💡 إضاءة (+10%) • 2,000 د.ع
         </button>
-        <button id="btnDecWindows" data-key="windows" data-cost="5000" data-pct="15" type="button" class="btn-decor btn-act p-3.5 rounded-xl bg-rose-600 text-white font-black text-xs">
+        <button id="btnDecWindows" data-key="windows" data-cost="5000" data-pct="15" type="button" class="btn-decor btn-act p-3.5 rounded-xl bg-amber-700 text-yellow-50 font-black text-xs">
           🪟 واجهات (+15%) • 5,000 د.ع
         </button>
-        <button id="btnDecRobot" data-key="robot" data-cost="10000" data-pct="20" type="button" class="btn-decor btn-act p-3.5 rounded-xl bg-fuchsia-600 text-white font-black text-xs">
+        <button id="btnDecRobot" data-key="robot" data-cost="10000" data-pct="20" type="button" class="btn-decor btn-act p-3.5 rounded-xl bg-stone-800 text-yellow-100 font-black text-xs">
           🤖 روبوت (+20%) • 10,000 د.ع
         </button>
       </div>
     </section>
 
-    <!-- VIP & PAID ACCELERATION TAB (REVENUE ENGINE) -->
-    <section id="sec-vip" class="sec-box hidden card-pink p-4 space-y-4">
+    <!-- VIP & PAID ACCELERATION TAB -->
+    <section id="sec-vip" class="sec-box hidden card-yellow p-4 space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
-          <h2 class="font-black text-base text-pink-950">👑 باقات VIP وإضافات التسريع المدفوعة</h2>
-          <div class="text-xs font-bold text-pink-800">
-            الإضافات المشتراة ترفع سرعة احتساب عائد التعدين وتزيد ربح المنصة من الرصيد الفعلي.
+          <h2 class="font-black text-base text-amber-950">👑 باقات VIP وإضافات التسريع المدفوعة</h2>
+          <div class="text-xs font-bold text-amber-800">
+            أسعار معقولة تدعم استدامة اللعبة وتسرّع دورة التعدين دون الإضرار بالخزينة.
           </div>
         </div>
-        <span id="lblVipStatus" class="text-xs font-black text-fuchsia-800">الحالة: عادي (1x)</span>
+        <span id="lblVipStatus" class="text-xs font-black text-amber-950">الحالة: تسريع 0%</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <button id="btnAccelTurbo" data-addon="turbo" data-cost="4000" data-accel="15" type="button" class="btn-accel btn-act p-3.5 rounded-xl bg-amber-500 text-white font-black text-xs">
-          ⚡ معزّز التسريع (+15% سرعة) • 4,000 فعلي
+        <button id="btnAccelTurbo" data-addon="turbo" data-cost="3500" data-accel="15" type="button" class="btn-accel btn-act p-3.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs">
+          ⚡ معزّز التسريع (+15% سرعة) • 3,500 فعلي
         </button>
-        <button id="btnAccelHyper" data-addon="hyper" data-cost="9000" data-accel="30" type="button" class="btn-accel btn-act p-3.5 rounded-xl bg-fuchsia-600 text-white font-black text-xs">
-          🚀 توربو التعدين (+30% سرعة) • 9,000 فعلي
+        <button id="btnAccelHyper" data-addon="hyper" data-cost="7500" data-accel="30" type="button" class="btn-accel btn-act p-3.5 rounded-xl bg-amber-700 text-yellow-50 font-black text-xs">
+          🚀 توربو التعدين (+30% سرعة) • 7,500 فعلي
         </button>
-        <button data-vip="silver" data-cost="5000" type="button" class="btn-vip btn-act p-3.5 rounded-xl bg-pink-600 text-white font-black text-xs">
-          💎 مسرّع VIP فضي (+20% سرعة) • 5,000 فعلي
+        <button data-vip="silver" data-cost="4500" type="button" class="btn-vip btn-act p-3.5 rounded-xl bg-yellow-700 text-yellow-50 font-black text-xs">
+          💎 مسرّع VIP فضي (+20% سرعة) • 4,500 فعلي
         </button>
-        <button data-vip="gold" data-cost="15000" type="button" class="btn-vip btn-act p-3.5 rounded-xl bg-rose-600 text-white font-black text-xs">
-          👑 عضوية VIP ذهبية (+50% سرعة) • 15,000 فعلي
+        <button data-vip="gold" data-cost="12000" type="button" class="btn-vip btn-act p-3.5 rounded-xl bg-stone-800 text-yellow-100 font-black text-xs">
+          👑 عضوية VIP ذهبية (+50% سرعة) • 12,000 فعلي
         </button>
       </div>
     </section>
 
     <!-- BANK TAB -->
-    <section id="sec-bank" class="sec-box hidden card-pink p-4 space-y-3">
-      <h2 class="font-black text-base text-pink-950">💳 البنك (زين كاش • آسيا حوالة • ماستر الرافدين)</h2>
-      <div class="text-xs font-extrabold text-pink-800">
-        رقم التحويل: <span class="text-pink-950">07700000000</span> • عمولة السحب 5% • حد أدنى 1,000 د.ع
+    <section id="sec-bank" class="sec-box hidden card-yellow p-4 space-y-3">
+      <h2 class="font-black text-base text-amber-950">💳 البنك (زين كاش • آسيا حوالة • ماستر الرافدين)</h2>
+      <div class="text-xs font-extrabold text-amber-800">
+        رقم التحويل: <span class="text-amber-950">07700000000</span> • عمولة السحب 5% • حد أدنى 1,000 د.ع
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-        <select id="selReqType" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+        <select id="selReqType" class="panel-cream rounded-xl px-3 py-2 text-xs font-bold">
           <option value="deposit">📥 إيداع</option>
           <option value="withdraw">⚡ سحب (-5%)</option>
         </select>
-        <select id="selReqMethod" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+        <select id="selReqMethod" class="panel-cream rounded-xl px-3 py-2 text-xs font-bold">
           <option value="ZainCash">زين كاش</option>
           <option value="AsiaHawala">آسيا حوالة</option>
           <option value="MasterRafidain">ماستر الرافدين</option>
         </select>
-        <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ (مثلاً 5000)" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
-        <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" class="border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
+        <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ (مثلاً 5000)" class="panel-cream rounded-xl px-3 py-2 text-xs font-bold" />
+        <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" class="panel-cream rounded-xl px-3 py-2 text-xs font-bold" />
       </div>
-      <button id="btnSendReq" type="button" class="btn-act px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">
+      <button id="btnSendReq" type="button" class="btn-act px-5 py-2.5 rounded-xl bg-emerald-700 text-yellow-50 font-black text-xs">
         إرسال الطلب ✅
       </button>
       <div id="boxReqList" class="space-y-2 text-xs pt-2"></div>
     </section>
 
     <!-- ADMIN PANEL -->
-    <section id="sec-admin" class="hidden card-pink p-4 border-2 border-fuchsia-600 space-y-3">
+    <section id="sec-admin" class="hidden card-yellow p-4 border-2 border-amber-700 space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="font-black text-base text-fuchsia-900">🛡️ لوحة الإدارة</h2>
+        <h2 class="font-black text-base text-amber-950">🛡️ لوحة الإدارة</h2>
         <span id="lblAdminStatus" class="text-xs font-black text-rose-700">يتطلب دخول zaltwany30@gmail.com</span>
       </div>
       <div class="flex flex-wrap gap-2 text-xs">
-        <button id="btnSimMature" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-fuchsia-700 text-white font-black">
+        <button id="btnSimMature" type="button" class="btn-act px-3 py-1.5 rounded-xl bg-amber-800 text-yellow-100 font-black">
           ⏱️ محاكاة اكتمال الـ 20 يوم (للاختبار الفوري)
         </button>
       </div>
@@ -434,11 +532,12 @@
 
   </main>
 
-  <div id="toastMsg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-pink-950 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toastMsg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-amber-950 text-yellow-100 border border-yellow-400 text-xs font-black px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const SUB_DURATION_MS = 20 * 24 * 60 * 60 * 1000;
+      const LICENSE_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
       const LEVEL_STEP_RATE = 0.025;
 
       const initState = {
@@ -458,6 +557,11 @@
         decorBonus: 0,
         ownedDecor: { lights: false, windows: false, robot: false },
         ownedAddons: { turbo: false, hyper: false },
+        ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
+        shopsCount: 0,
+        plantsCount: 0,
+        assetsBonus: 0,
+        tradeLicenseUntil: 0,
         accelBonus: 0,
         isVip: false,
         vipMultiplier: 1,
@@ -481,10 +585,15 @@
         merged.factoryLevel = Math.max(1, Math.floor(Number(merged.factoryLevel) || 1));
         merged.miningLevel = Math.max(1, Math.floor(Number(merged.miningLevel) || 1));
         merged.decorBonus = Math.max(0, Number(merged.decorBonus) || 0);
+        merged.assetsBonus = Math.max(0, Number(merged.assetsBonus) || 0);
+        merged.shopsCount = Math.max(0, Math.floor(Number(merged.shopsCount) || 0));
+        merged.plantsCount = Math.max(0, Math.floor(Number(merged.plantsCount) || 0));
+        merged.tradeLicenseUntil = Math.max(0, Number(merged.tradeLicenseUntil) || 0);
         merged.accelBonus = Math.max(0, Number(merged.accelBonus) || 0);
         merged.vipMultiplier = Math.max(1, Number(merged.vipMultiplier) || 1);
         merged.ownedDecor = Object.assign({ lights: false, windows: false, robot: false }, merged.ownedDecor || {});
         merged.ownedAddons = Object.assign({ turbo: false, hyper: false }, merged.ownedAddons || {});
+        merged.ownedAssets = Object.assign({ shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false }, merged.ownedAssets || {});
         if (merged.subActive && typeof merged.subActive === "object") {
           const p = Number(merged.subActive.principal) || 0;
           const bReturn = Number(merged.subActive.baseReturn) || 0;
@@ -499,9 +608,31 @@
         return merged;
       }
 
-      let state = sanitizeState(JSON.parse(localStorage.getItem("et_state_v5") || "{}"));
-      let reqs = JSON.parse(localStorage.getItem("et_reqs_v5") || "[]");
+      let state = sanitizeState(JSON.parse(localStorage.getItem("et_state_v6") || "{}"));
+      let reqs = JSON.parse(localStorage.getItem("et_reqs_v6") || "[]");
       if (!Array.isArray(reqs)) reqs = [];
+
+      const liveMessages = [
+        "حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)",
+        "نور من البصرة فعّلت إجازة الاستيراد والتصدير لـ 14 يومًا",
+        "علي من أربيل ارتقى بمستوى التعدين (+2.5% زيادة جديدة)",
+        "مصطفى من النجف صدّر شحنة إلكترونيات عبر خط التوزيع",
+        "سارة من كربلاء فعّلت إضافة التسريع لتعدين الـ 20 يومًا"
+      ];
+      let tickerIdx = 0;
+
+      function updateLiveFeed() {
+        const tickerEl = document.getElementById("lblLiveTicker");
+        const onlineEl = document.getElementById("lblOnlineCount");
+        if (tickerEl) {
+          tickerEl.textContent = liveMessages[tickerIdx % liveMessages.length];
+          tickerIdx += 1;
+        }
+        if (onlineEl) {
+          const baseOnline = 12 + ((state.level + state.shopsCount + state.plantsCount) % 9);
+          onlineEl.textContent = String(baseOnline);
+        }
+      }
 
       function toast(text) {
         const el = document.getElementById("toastMsg");
@@ -529,12 +660,17 @@
         return Number(s);
       }
 
+      function hasActiveLicense() {
+        return Number(state.tradeLicenseUntil) > Date.now();
+      }
+
       function totalBonus() {
         const lvlStepPct = state.level * (LEVEL_STEP_RATE * 100);
         const decorPct = Number(state.decorBonus) || 0;
+        const assetsPct = Number(state.assetsBonus) || 0;
         const factoryPct = ((Number(state.factoryLevel) || 1) - 1) * 5;
         const vipPct = state.isVip ? 50 : 0;
-        return Number((lvlStepPct + decorPct + factoryPct + vipPct).toFixed(1));
+        return Number((lvlStepPct + decorPct + assetsPct + factoryPct + vipPct).toFixed(1));
       }
 
       function miningLevelIncreasePct() {
@@ -580,24 +716,24 @@
         const canAdmin = Boolean(window.isCurrentUserAdmin);
 
         if (!list.length) {
-          reqBox.innerHTML = "<div class='text-pink-700'>لا توجد طلبات حالياً.</div>";
-          admBox.innerHTML = "<div class='text-pink-700'>لا توجد طلبات للمراجعة.</div>";
+          reqBox.innerHTML = "<div class='text-amber-800'>لا توجد طلبات حالياً.</div>";
+          admBox.innerHTML = "<div class='text-amber-800'>لا توجد طلبات للمراجعة.</div>";
           return;
         }
 
         reqBox.innerHTML = list.map(r => `
-          <div class="bg-pink-50 border border-pink-200 p-2.5 rounded-xl flex justify-between gap-2">
+          <div class="panel-cream p-2.5 rounded-xl flex justify-between gap-2">
             <span><b>${r.type === "deposit" ? "إيداع" : "سحب"}</b> (${r.method || "-"}) - ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
             <b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>
           </div>
         `).join("");
 
         admBox.innerHTML = list.map(r => `
-          <div class="bg-white border border-pink-200 p-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
+          <div class="panel-cream p-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
             <span>${r.type === "deposit" ? "إيداع" : "سحب"} | ${Number(r.amount).toLocaleString("en-US")} د.ع | ${r.email || r.uid || "-"} | ${r.ref || "-"}</span>
             ${r.status === "pending" && canAdmin ? `
               <div class="flex gap-1">
-                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">قبول</button>
+                <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act px-2.5 py-1 rounded bg-emerald-700 text-yellow-50 font-bold">قبول</button>
                 <button data-docid="${r.docId || ""}" data-rid="${r.id || ""}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act px-2.5 py-1 rounded bg-rose-600 text-white font-bold">رفض</button>
               </div>
             ` : `<b>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</b>`}
@@ -644,21 +780,40 @@
 
         if (ratio >= 1) {
           statusEl.textContent = "مكتمل (20 يوم) — جاهز للاستلام";
-          statusEl.className = "text-emerald-700";
+          statusEl.className = "text-emerald-800";
           claimBtn.disabled = false;
           claimBtn.textContent = `💰 استلام عائد الـ 20 يوم (${fmt(payout)})`;
         } else {
           statusEl.textContent = "قيد التشغيل (مقفل قبل 20 يوم)";
-          statusEl.className = "text-amber-700";
+          statusEl.className = "text-amber-800";
           claimBtn.disabled = true;
           claimBtn.textContent = "🔒 مقفل حتى اكتمال 20 يوم";
         }
       }
 
+      function updateLicenseUI() {
+        const active = hasActiveLicense();
+        const badge = document.getElementById("lblLicenseBadge");
+        const expEl = document.getElementById("lblLicenseExpiry");
+        const buyBtn = document.getElementById("btnBuyLicense");
+        if (active) {
+          const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / (24 * 60 * 60 * 1000)));
+          badge.textContent = `سارية (${daysLeft}ي)`;
+          badge.className = "text-emerald-800";
+          expEl.textContent = `الحالة: سارية (${daysLeft} يوم متبقي)`;
+          buyBtn.textContent = "تجديد إجازة الاستيراد والتصدير (3,000 فعلي)";
+        } else {
+          badge.textContent = "غير مفعّلة";
+          badge.className = "text-rose-700";
+          expEl.textContent = "الحالة: غير مفعّلة";
+          buyBtn.textContent = "تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)";
+        }
+      }
+
       function render() {
         state = sanitizeState(state);
-        localStorage.setItem("et_state_v5", JSON.stringify(state));
-        localStorage.setItem("et_reqs_v5", JSON.stringify(reqs));
+        localStorage.setItem("et_state_v6", JSON.stringify(state));
+        localStorage.setItem("et_reqs_v6", JSON.stringify(reqs));
 
         const b = totalBonus();
         document.getElementById("lblBalance").textContent = fmt(state.balance);
@@ -676,6 +831,12 @@
         document.getElementById("lblLaptopsCard").textContent = state.laptops;
         document.getElementById("lblPhoneSell").textContent = Math.round(1450 * (1 + b / 100)).toLocaleString("en-US");
         document.getElementById("lblLaptopSell").textContent = Math.round(2950 * (1 + b / 100)).toLocaleString("en-US");
+
+        document.getElementById("lblOwnedShopsCount").textContent = state.shopsCount;
+        document.getElementById("lblOwnedPlantsCount").textContent = state.plantsCount;
+        document.getElementById("lblShopsOwned").textContent = state.shopsCount;
+        document.getElementById("lblPlantsOwned").textContent = state.plantsCount;
+        document.getElementById("lblAssetsBonus").textContent = `${state.assetsBonus}%`;
 
         document.getElementById("lblMiningLvl").textContent = state.miningLevel;
         document.getElementById("lblMiningLevelBonus").textContent = `${miningLevelIncreasePct()}%`;
@@ -698,6 +859,14 @@
           }
         });
 
+        document.querySelectorAll(".btn-asset").forEach(btn => {
+          const key = btn.dataset.asset;
+          if (state.ownedAssets[key]) {
+            btn.disabled = true;
+            btn.textContent = "✅ مملوك: " + btn.dataset.name;
+          }
+        });
+
         const turboBtn = document.getElementById("btnAccelTurbo");
         if (state.ownedAddons.turbo) {
           turboBtn.disabled = true;
@@ -709,7 +878,9 @@
           hyperBtn.textContent = "✅ توربو التعدين مفعل (+30%)";
         }
 
+        updateLicenseUI();
         updateSubscriptionUI();
+        updateLiveFeed();
         renderRequestsView(window.latestCloudRequests || reqs);
         if (typeof window.syncUserStateToFirestore === "function") {
           window.syncUserStateToFirestore(state);
@@ -719,13 +890,14 @@
       window.applyRemoteUserState = function (remoteData) {
         if (!remoteData) return;
         state = sanitizeState(Object.assign({}, state, remoteData));
-        localStorage.setItem("et_state_v5", JSON.stringify(state));
+        localStorage.setItem("et_state_v6", JSON.stringify(state));
         document.getElementById("lblBalance").textContent = fmt(state.balance);
         document.getElementById("lblReal").textContent = fmt(state.real);
         document.getElementById("lblLevel").textContent = `م${state.level} (+${totalBonus()}%)`;
         document.getElementById("lblXp").textContent = `${state.xp} / ${state.level * 100}`;
         document.getElementById("lblChips").textContent = state.chips;
         document.getElementById("lblEnergy").textContent = `${state.energy}%`;
+        updateLicenseUI();
         updateSubscriptionUI();
       };
 
@@ -736,9 +908,9 @@
           document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
           document.getElementById("sec-" + tab).classList.remove("hidden");
           document.querySelectorAll(".tab-switch").forEach(b => {
-            b.className = "tab-switch btn-act py-2.5 rounded-xl bg-white text-pink-950 border border-pink-300 font-black text-xs sm:text-sm";
+            b.className = "tab-switch btn-act py-2.5 rounded-xl bg-yellow-100 text-amber-950 border border-yellow-400 font-black text-xs";
           });
-          btn.className = "tab-switch btn-act py-2.5 rounded-xl bg-pink-600 text-white font-black text-xs sm:text-sm";
+          btn.className = "tab-switch btn-act py-2.5 rounded-xl bg-amber-600 text-yellow-50 font-black text-xs";
         });
       });
 
@@ -804,7 +976,69 @@
         const cost = state.factoryLevel * 2500;
         if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
         state.balance -= cost; state.factoryLevel += 1;
-        gainXp(50); toast("⬆️ تمت ترقية المصنع"); render();
+        gainXp(50); toast("⬆️ تمت ترقية خط الإنتاج"); render();
+      });
+
+      // Buy Shops or Factories
+      document.querySelectorAll(".btn-asset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.asset;
+          const kind = btn.dataset.kind;
+          const cost = Number(btn.dataset.cost);
+          const bonusPct = Number(btn.dataset.bonus) || 0;
+          const extraChips = Number(btn.dataset.chips) || 0;
+          if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
+          if (state.balance < cost) return toast("⚠️ رصيد اللعب غير كافٍ (" + cost.toLocaleString("en-US") + " د.ع)");
+          state.balance -= cost;
+          state.ownedAssets[key] = true;
+          state.assetsBonus = Number(((Number(state.assetsBonus) || 0) + bonusPct).toFixed(1));
+          if (extraChips > 0) state.chips += extraChips;
+          if (kind === "shop") state.shopsCount += 1;
+          if (kind === "plant") state.plantsCount += 1;
+          gainXp(50);
+          toast(`🏢 تم امتلاك ${btn.dataset.name}`);
+          render();
+        });
+      });
+
+      // Import & Export License + Operations
+      document.getElementById("btnBuyLicense").addEventListener("click", () => {
+        const fee = 3000;
+        if (Number(state.real) < fee) {
+          return toast("⚠️ تحتاج 3,000 د.ع من الرصيد الفعلي لإصدار أو تجديد الإجازة");
+        }
+        state.real = Number(state.real) - fee;
+        const baseTime = Math.max(Date.now(), Number(state.tradeLicenseUntil) || 0);
+        state.tradeLicenseUntil = baseTime + LICENSE_DURATION_MS;
+        gainXp(45);
+        toast("📜 تم تفعيل إجازة الاستيراد والتصدير لمدة 14 يومًا");
+        render();
+      });
+
+      document.getElementById("btnImportChips").addEventListener("click", () => {
+        if (!hasActiveLicense()) {
+          return toast("⚠️ يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
+        }
+        const cost = 1800;
+        if (state.balance < cost) return toast("⚠️ رصيد اللعب غير كافٍ (1,800 د.ع)");
+        state.balance -= cost;
+        state.chips += 12;
+        gainXp(25);
+        toast("📥 تم استيراد 12 رقيقة بنجاح");
+        render();
+      });
+
+      document.getElementById("btnExportPhones").addEventListener("click", () => {
+        if (!hasActiveLicense()) {
+          return toast("⚠️ يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
+        }
+        if (state.phones < 2) return toast("⚠️ تحتاج 2 هاتف جاهز للتصدير");
+        const exportGain = Math.round(2900 * (1 + (totalBonus() + 15) / 100));
+        state.phones -= 2;
+        state.balance += exportGain;
+        gainXp(45);
+        toast("📤 تم تصدير 2 هاتف بعائد +" + exportGain.toLocaleString("en-US") + " د.ع");
+        render();
       });
 
       // Upgrade Mining Level (+2.5% per level)
@@ -818,7 +1052,7 @@
         render();
       });
 
-      // Start 20-Day Mining Subscription (Strict: no daily withdrawal, payout at 20 days)
+      // Start 20-Day Mining Subscription
       document.querySelectorAll(".btn-sub-plan").forEach(btn => {
         btn.addEventListener("click", () => {
           if (state.subActive) {
@@ -862,7 +1096,7 @@
         render();
       });
 
-      // Paid Acceleration Addons (Revenue engine using real balance)
+      // Paid Acceleration Addons
       document.querySelectorAll(".btn-accel").forEach(btn => {
         btn.addEventListener("click", () => {
           const addonKey = btn.dataset.addon;
@@ -880,7 +1114,7 @@
         });
       });
 
-      // VIP Packages (Revenue engine using real balance)
+      // VIP Packages
       document.querySelectorAll(".btn-vip").forEach(btn => {
         btn.addEventListener("click", () => {
           const cost = Number(btn.dataset.cost);
@@ -934,7 +1168,7 @@
         });
       });
 
-      // Bank Requests (Strict validation)
+      // Bank Requests
       document.getElementById("btnSendReq").addEventListener("click", async (event) => {
         event.preventDefault();
         const type = document.getElementById("selReqType").value;
@@ -960,7 +1194,7 @@
         };
 
         reqs.unshift(newItem);
-        localStorage.setItem("et_reqs_v5", JSON.stringify(reqs));
+        localStorage.setItem("et_reqs_v6", JSON.stringify(reqs));
         renderRequestsView(window.latestCloudRequests || reqs);
 
         if (window.currentAuthUid && typeof window.createCloudRequest === "function") {
@@ -1016,8 +1250,10 @@
         if (state.subActive) {
           updateSubscriptionUI();
         }
+        updateLicenseUI();
       }, 1000);
 
+      setInterval(updateLiveFeed, 5000);
       render();
     });
   </script>
@@ -1074,8 +1310,13 @@
           factoryLevel: Math.max(1, Number(s.factoryLevel) || 1),
           miningLevel: Math.max(1, Number(s.miningLevel) || 1),
           decorBonus: Number(s.decorBonus) || 0,
+          assetsBonus: Number(s.assetsBonus) || 0,
+          shopsCount: Number(s.shopsCount) || 0,
+          plantsCount: Number(s.plantsCount) || 0,
+          tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
           ownedDecor: s.ownedDecor || { lights: false, windows: false, robot: false },
           ownedAddons: s.ownedAddons || { turbo: false, hyper: false },
+          ownedAssets: s.ownedAssets || { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
           accelBonus: Number(s.accelBonus) || 0,
           isVip: Boolean(s.isVip),
           vipMultiplier: Number(s.vipMultiplier) || 1,
@@ -1153,9 +1394,11 @@
               email: user.email || "",
               balance: 5000, real: 0, xp: 0, level: 1, chips: 10, energy: 100,
               phones: 2, laptops: 1, flagship: 0, ai: 0, smartHome: 0,
-              factoryLevel: 1, miningLevel: 1, decorBonus: 0,
+              factoryLevel: 1, miningLevel: 1, decorBonus: 0, assetsBonus: 0,
+              shopsCount: 0, plantsCount: 0, tradeLicenseUntil: 0,
               ownedDecor: { lights: false, windows: false, robot: false },
               ownedAddons: { turbo: false, hyper: false },
+              ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
               accelBonus: 0, isVip: false, vipMultiplier: 1, lastDaily: "", subActive: null
             });
           }
