@@ -929,6 +929,9 @@
 
   <script>
     (function () {
+      if (window.__etAppBooted) return;
+      window.__etAppBooted = true;
+
       const SUB_DURATION_MS = 20 * 24 * 60 * 60 * 1000;
       const LICENSE_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
       const LEVEL_STEP_RATE = 0.025;
@@ -999,8 +1002,8 @@
         }
       }
 
-      let state = sanitizeState(safeJsonRead("et_v3_state", {}));
-      let reqs = safeJsonRead("et_v3_reqs", []);
+      let state = sanitizeState(safeJsonRead("et_v4_state", {}));
+      let reqs = safeJsonRead("et_v4_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
       let lastRequestAt = 0;
 
@@ -1065,152 +1068,4 @@
 
       function computeSubPayout(sub) {
         if (!sub) return 0;
-        const levelMult = 1 + ((Number(sub.miningLevelAtStart) || state.miningLevel) * LEVEL_STEP_RATE);
-        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
-        return Math.round(Number(sub.baseReturn) * levelMult * accelMult);
-      }
-
-      function getEffectiveElapsedMs(sub, nowMs) {
-        if (!sub) return 0;
-        const accelMult = 1 + ((Number(sub.accelPctAtStart) || totalAccelerationPct()) / 100);
-        return Math.min(SUB_DURATION_MS, Math.max(0, nowMs - Number(sub.startAt)) * accelMult);
-      }
-
-      function gainXp(pts) {
-        state.xp += Math.max(0, Number(pts) || 0);
-        while (state.xp >= state.level * 100) {
-          state.xp -= state.level * 100;
-          state.level += 1;
-          state.energy = 100;
-          toast("🎉 ارتفع مستواك إلى " + state.level);
-        }
-      }
-
-      function getReqsList() {
-        return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
-      }
-
-      function renderRequests() {
-        const list = getReqsList();
-        const reqBox = document.getElementById("boxReqList");
-        const admBox = document.getElementById("boxAdminList");
-        const canAdmin = Boolean(window.isCurrentUserAdmin);
-
-        if (reqBox) {
-          reqBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; justify-content:space-between; gap:8px;">
-                <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
-                <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات حالياً.</div>";
-        }
-
-        if (admBox) {
-          admBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${Number(r.amount).toLocaleString("en-US")} د.ع — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
-                ${r.status === "pending" && canAdmin && r.docId
-                  ? `<div class="row-gap">
-                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول آمن</button>
-                      <button data-docid="${r.docId}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
-                    </div>`
-                  : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات للمراجعة.</div>";
-        }
-      }
-
-      window.setCloudRequestsView = function () {
-        renderRequests();
-        updateLiveFeed();
-      };
-
-      function updateLiveFeed() {
-        const list = getReqsList();
-        if (list.length > 0 && tickerIdx % 2 === 0) {
-          const item = list[Math.floor(tickerIdx / 2) % list.length];
-          setText("lblLiveTicker", `${item.type === "deposit" ? "إيداع" : "سحب"} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${item.status || "pending"}`);
-        } else {
-          setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
-        }
-        tickerIdx += 1;
-        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + state.corpsCount + list.length) % 12)));
-      }
-
-      function updateSubscriptionUI() {
-        const sub = state.subActive;
-        const claimBtn = document.getElementById("btnClaimMatured");
-        const barEl = document.getElementById("barSubProgress");
-        if (!claimBtn || !barEl) return;
-
-        if (!sub) {
-          setText("lblSubStatus", "لا يوجد اشتراك نشط");
-          setText("lblSubRemaining", "20 يوم 00:00:00");
-          setText("lblSubPayout", "0 د.ع");
-          barEl.style.width = "0%";
-          claimBtn.disabled = true;
-          return;
-        }
-
-        const eff = getEffectiveElapsedMs(sub, Date.now());
-        const ratio = Math.min(1, eff / SUB_DURATION_MS);
-        const rem = Math.max(0, SUB_DURATION_MS - eff);
-        const d = Math.floor(rem / 86400000);
-        const h = Math.floor((rem % 86400000) / 3600000);
-        const m = Math.floor((rem % 3600000) / 60000);
-        const s = Math.floor((rem % 60000) / 1000);
-        const p2 = x => String(x).padStart(2, "0");
-
-        setText("lblSubPayout", fmt(computeSubPayout(sub)));
-        barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-        setText("lblSubRemaining", `${d} يوم ${p2(h)}:${p2(m)}:${p2(s)}`);
-
-        if (ratio >= 1) {
-          setText("lblSubStatus", "مكتمل — جاهز للاستلام");
-          claimBtn.disabled = false;
-          setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmt(computeSubPayout(sub))})`);
-        } else {
-          setText("lblSubStatus", "قيد التشغيل");
-          claimBtn.disabled = true;
-          setText("btnClaimMatured", "🔒 مقفل حتى اكتمال 20 يوم");
-        }
-      }
-
-      function renderUIOnly() {
-        const b = totalBonus();
-        setText("lblBalance", fmt(state.balance));
-        setText("lblReal", fmt(state.real));
-        setText("lblLevel", `م${state.level} (+${b}%)`);
-        setText("lblXp", `${state.xp} / ${state.level * 100}`);
-        setText("lblChips", String(state.chips));
-        setText("lblEnergy", `${state.energy}%`);
-
-        setText("lblFactoryLvl", String(state.factoryLevel));
-        setText("lblBonus", `${b}%`);
-        setText("lblFactoryCost", (state.factoryLevel * 2500).toLocaleString("en-US"));
-        setText("lblChipsCard", String(state.chips));
-        setText("lblPhonesCard", String(state.phones));
-        setText("lblLaptopsCard", String(state.laptops));
-        setText("lblPhoneSell", Math.round(1450 * (1 + b / 100)).toLocaleString("en-US"));
-        setText("lblLaptopSell", Math.round(2950 * (1 + b / 100)).toLocaleString("en-US"));
-
-        setText("lblOwnedShopsCount", String(state.shopsCount));
-        setText("lblOwnedPlantsCount", String(state.plantsCount));
-        setText("lblOwnedCorpsCount", String(state.corpsCount));
-        setText("lblShopsOwned", String(state.shopsCount));
-        setText("lblPlantsOwned", String(state.plantsCount));
-        setText("lblCorpsOwned", String(state.corpsCount));
-        setText("lblAssetsBonus", `${state.assetsBonus}%`);
-
-        setText("lblMiningLvl", String(state.miningLevel));
-        setText("lblMiningLevelBonus", `${(state.miningLevel * 2.5).toFixed(1)}%`);
-        setText("lblAccelBonus", `${totalAccelerationPct()}%`);
-        setText("lblMiningCost", miningUpgradeCost().toLocaleString("en-US"));
-
-        setText("lblFlagship", String(state.flagship));
-        setText("lblAi", String(state.ai));
-        setText("lblSmart", String(state.smartHome));
-
-        setText("lblVipStatus", state.isVip
-          ? `الحالة: VIP ذهبية (+${totalAccelerationPct()}% تسريع)`
-          :
+        const levelMult
