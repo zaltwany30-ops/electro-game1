@@ -1,17 +1,6 @@
-function normalizeAmount(raw) {
-  if (raw === null || raw === undefined) return NaN;
-  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
-  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
-  let cleaned = String(raw).trim();
-  for (let i = 0; i < 10; i++) {
-    cleaned = cleaned.replaceAll(arabicDigits[i], String(i));
-    cleaned = cleaned.replaceAll(persianDigits[i], String(i));
-  }
-  cleaned = cleaned.replace(/[^0-9.]/g, "");
-  return Number(cleaned);
-}
+document.getElementById("btnSendReq").addEventListener("click", async (event) => {
+  event.preventDefault();
 
-document.getElementById("btnSendReq").addEventListener("click", async () => {
   const type = document.getElementById("selReqType").value;
   const method = document.getElementById("selReqMethod").value;
   const rawAmt = document.getElementById("inpReqAmount").value;
@@ -39,15 +28,16 @@ document.getElementById("btnSendReq").addEventListener("click", async () => {
     status: "pending"
   };
 
+  reqs.unshift(newItem);
+  localStorage.setItem("et_reqs_v3", JSON.stringify(reqs));
+  renderRequestsView(window.latestCloudRequests || reqs);
+
   if (window.currentAuthUid && typeof window.createCloudRequest === "function") {
-    const ok = await window.createCloudRequest(newItem);
-    if (!ok) return;
-  } else {
-    reqs.unshift(newItem);
+    await window.createCloudRequest(newItem);
   }
 
   document.getElementById("inpReqAmount").value = "";
   document.getElementById("inpReqRef").value = "";
-  toast("✅ تم إرسال الطلب بنجاح");
+  toast("✅ تم إرسال الطلب وعرضه في اللعبة");
   render();
 });
