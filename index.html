@@ -1002,8 +1002,8 @@
         }
       }
 
-      let state = sanitizeState(safeJsonRead("et_v5_state", {}));
-      let reqs = safeJsonRead("et_v5_reqs", []);
+      let state = sanitizeState(safeJsonRead("et_v6_state", {}));
+      let reqs = safeJsonRead("et_v6_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
       let lastRequestAt = 0;
 
@@ -1263,8 +1263,8 @@
       function saveAndRender() {
         renderUIOnly();
         try {
-          localStorage.setItem("et_v5_state", JSON.stringify(state));
-          localStorage.setItem("et_v5_reqs", JSON.stringify(reqs));
+          localStorage.setItem("et_v6_state", JSON.stringify(state));
+          localStorage.setItem("et_v6_reqs", JSON.stringify(reqs));
         } catch (e) {}
 
         if (typeof window.syncUserStateToFirestore === "function") {
@@ -1283,7 +1283,7 @@
         }
         state = merged;
         try {
-          localStorage.setItem("et_v5_state", JSON.stringify(state));
+          localStorage.setItem("et_v6_state", JSON.stringify(state));
         } catch (e) {}
         renderUIOnly();
       };
@@ -1308,7 +1308,7 @@
           if (typeof window.triggerGoogleSignIn === "function") {
             window.triggerGoogleSignIn();
           } else {
-            toast("جارٍ تحميل خدمة Google... تأكد من اتصال الإنترنت أو أعد التحميل");
+            toast("جارٍ تجهيز خدمة دخول Google...");
           }
           return;
         }
@@ -1892,4 +1892,27 @@
             const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
             window.latestCloudRequests = items;
             window.setCloudRequestsView?.(items);
-          } catch (e
+          } catch (e) {}
+
+          if (isAdmin) {
+            document.getElementById("sec-admin")?.classList.remove("hidden");
+          }
+        } else {
+          window.currentAuthUid = null;
+          window.currentAuthEmail = null;
+          window.isCurrentUserAdmin = false;
+          window.latestCloudRequests = null;
+          lastSyncedHash = "";
+          if (lblUser) lblUser.textContent = "زائر";
+          if (lblUidWrap) lblUidWrap.classList.add("hidden");
+          if (btnGoogle) btnGoogle.classList.remove("hidden");
+          if (btnLogout) btnLogout.classList.add("hidden");
+          const admStatus = document.getElementById("lblAdminStatus");
+          if (admStatus) admStatus.textContent = "يتطلب دخول zaltwany30@gmail.com";
+          window.setCloudRequestsView?.();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
