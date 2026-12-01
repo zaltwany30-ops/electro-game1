@@ -18,6 +18,7 @@
       --accent: #d97706;
       --green: #15803d;
       --red: #dc2626;
+      --blue: #1d4ed8;
     }
 
     * { box-sizing: border-box; }
@@ -35,7 +36,7 @@
     .hidden { display: none !important; }
 
     .wrap {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 0 14px;
     }
@@ -151,6 +152,12 @@
       color: #fef3c7;
     }
 
+    .btn-corp {
+      background: var(--blue);
+      border-color: #1e3a8a;
+      color: #eff6ff;
+    }
+
     .btn-light {
       background: var(--card-bg);
       color: #451a03;
@@ -230,31 +237,21 @@
       color: #422006;
     }
 
-    .cartoon-stage {
+    .street-stage {
       position: relative;
       width: 100%;
-      height: 210px;
-      background: linear-gradient(180deg, #bae6fd 0%, #fef08a 65%, #fde68a 100%);
+      height: 230px;
+      background: linear-gradient(180deg, #bae6fd 0%, #fef08a 64%, #fde68a 100%);
       overflow: hidden;
     }
 
-    .cartoon-svg {
+    .street-svg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
       pointer-events: none;
-    }
-
-    .truck-move {
-      animation: streetRun 14s linear infinite;
-      will-change: transform;
-    }
-
-    @keyframes streetRun {
-      0% { transform: translateX(1140px); }
-      100% { transform: translateX(-220px); }
     }
 
     .stage-hud {
@@ -269,7 +266,7 @@
     }
 
     .city-pill {
-      background: #fffdf0;
+      background: rgba(255, 253, 240, 0.96);
       border: 1.5px solid var(--border);
       border-radius: 999px;
       padding: 5px 14px;
@@ -395,36 +392,69 @@
     </section>
 
     <section class="hero-card">
-      <div class="cartoon-stage">
-        <svg class="cartoon-svg" viewBox="0 0 1120 210" preserveAspectRatio="none" aria-hidden="true">
-          <circle cx="120" cy="42" r="20" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
-          <rect x="80" y="76" width="76" height="84" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
-          <rect x="435" y="64" width="110" height="96" rx="10" fill="#fbbf24" stroke="#78350f" stroke-width="3" />
-          <polygon points="429,64 490,38 551,64" fill="#dc2626" stroke="#78350f" stroke-width="3" />
-          <rect x="840" y="88" width="124" height="72" rx="8" fill="#d97706" stroke="#451a03" stroke-width="3" />
-          <rect x="920" y="46" width="22" height="44" rx="4" fill="#78350f" stroke="#451a03" stroke-width="3" />
+      <div class="street-stage">
+        <svg id="streetSceneSvg" class="street-svg" viewBox="0 0 1120 230" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="115" cy="40" r="20" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
 
-          <rect x="0" y="158" width="1120" height="16" fill="#fde68a" stroke="#b45309" stroke-width="2" />
-          <circle cx="320" cy="148" r="4.5" fill="#78350f" />
-          <rect x="316" y="153" width="8" height="10" rx="2" fill="#2563eb" />
-          <circle cx="690" cy="148" r="4.5" fill="#78350f" />
-          <rect x="686" y="153" width="8" height="10" rx="2" fill="#15803d" />
+          <!-- Shop Building -->
+          <rect x="70" y="76" width="84" height="92" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
+          <rect x="84" y="92" width="16" height="14" rx="2" fill="#fef9c3" />
+          <rect x="106" y="92" width="16" height="14" rx="2" fill="#fef9c3" />
+          <rect x="128" y="92" width="16" height="14" rx="2" fill="#fef9c3" />
 
-          <rect x="0" y="174" width="1120" height="36" fill="#334155" stroke="#451a03" stroke-width="3" />
-          <line x1="0" y1="192" x2="1120" y2="192" stroke="#facc15" stroke-width="3" stroke-dasharray="24 20" />
+          <!-- Company Tower -->
+          <rect x="425" y="54" width="118" height="114" rx="9" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3" />
+          <rect x="442" y="70" width="20" height="15" rx="2" fill="#dbeafe" />
+          <rect x="472" y="70" width="20" height="15" rx="2" fill="#dbeafe" />
+          <rect x="502" y="70" width="20" height="15" rx="2" fill="#dbeafe" />
+          <rect x="442" y="94" width="20" height="15" rx="2" fill="#dbeafe" />
+          <rect x="472" y="94" width="20" height="15" rx="2" fill="#dbeafe" />
+          <rect x="502" y="94" width="20" height="15" rx="2" fill="#dbeafe" />
 
-          <g class="truck-move">
-            <rect x="0" y="146" width="86" height="34" rx="6" fill="#fef08a" stroke="#451a03" stroke-width="2.5" />
-            <text x="43" y="167" text-anchor="middle" font-size="11" font-weight="900" fill="#451a03">IQ ⚡</text>
-            <path d="M88 154 L112 154 L118 165 L118 180 L88 180 Z" fill="#f59e0b" stroke="#451a03" stroke-width="2.5" />
-            <circle cx="24" cy="182" r="8.5" fill="#1e293b" stroke="#facc15" stroke-width="2" />
-            <circle cx="100" cy="182" r="8.5" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+          <!-- Factory Plant -->
+          <rect x="830" y="88" width="136" height="80" rx="8" fill="#d97706" stroke="#451a03" stroke-width="3" />
+          <rect x="920" y="42" width="24" height="48" rx="4" fill="#78350f" stroke="#451a03" stroke-width="3" />
+
+          <!-- Sidewalk & Pedestrians -->
+          <rect x="0" y="168" width="1120" height="20" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+
+          <g id="pedGroup1" transform="translate(240, 155)">
+            <circle cx="0" cy="0" r="4.5" fill="#78350f" />
+            <rect x="-4" y="5" width="8" height="10" rx="2" fill="#2563eb" />
+          </g>
+          <g id="pedGroup2" transform="translate(620, 155)">
+            <circle cx="0" cy="0" r="4.5" fill="#78350f" />
+            <rect x="-4" y="5" width="8" height="10" rx="2" fill="#dc2626" />
+          </g>
+          <g id="pedGroup3" transform="translate(940, 155)">
+            <circle cx="0" cy="0" r="4.5" fill="#78350f" />
+            <rect x="-4" y="5" width="8" height="10" rx="2" fill="#15803d" />
+          </g>
+
+          <!-- Road -->
+          <rect x="0" y="188" width="1120" height="42" fill="#334155" stroke="#451a03" stroke-width="3" />
+          <line x1="0" y1="209" x2="1120" y2="209" stroke="#facc15" stroke-width="3.5" stroke-dasharray="24 20" />
+
+          <!-- Moving Truck -->
+          <g id="vehTruck" transform="translate(860, 162)">
+            <rect x="0" y="0" width="88" height="32" rx="6" fill="#fef08a" stroke="#451a03" stroke-width="2.5" />
+            <text x="44" y="20" text-anchor="middle" font-size="11" font-weight="900" fill="#451a03">IQ ⚡</text>
+            <path d="M90 8 L114 8 L120 18 L120 32 L90 32 Z" fill="#f59e0b" stroke="#451a03" stroke-width="2.5" />
+            <circle cx="24" cy="34" r="8" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+            <circle cx="102" cy="34" r="8" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+          </g>
+
+          <!-- Moving Sedan -->
+          <g id="vehCar" transform="translate(340, 173)">
+            <path d="M6 14 L18 3 L48 3 L58 14 L66 14 L66 24 L2 24 L2 14 Z" fill="#ef4444" stroke="#451a03" stroke-width="2.2" />
+            <circle cx="16" cy="25" r="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.8" />
+            <circle cx="52" cy="25" r="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.8" />
           </g>
         </svg>
 
         <div class="stage-hud">
           <span class="city-pill">
-            🏙️ شارع بغداد التجاري • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span>
+            🏙️ شارع بغداد التجاري • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span> • الشركات: <span id="lblOwnedCorpsCount">0</span>
           </span>
           <div class="row-gap">
             <button id="btnDaily" type="button" class="btn-act">🎁 مكافأة اليوم (+1,500)</button>
@@ -436,7 +466,7 @@
 
     <nav class="tabs-nav" aria-label="أقسام اللعبة">
       <button data-tab="factory" type="button" class="tab-switch btn-act tab-btn-item">🏭 المصنع</button>
-      <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏬 المحلات والمصانع</button>
+      <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏢 المحلات والمصانع والشركات</button>
       <button data-tab="trade" type="button" class="tab-switch btn-act btn-light tab-btn-item">🌐 استيراد وتصدير</button>
       <button data-tab="mining" type="button" class="tab-switch btn-act btn-light tab-btn-item">⛏️ التعدين (20 يوم)</button>
       <button data-tab="devices" type="button" class="tab-switch btn-act btn-light tab-btn-item">🚀 الأجهزة</button>
@@ -490,13 +520,13 @@
     <section id="sec-assets" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🏬 شراء وإدارة المحلات والمصانع</h2>
-          <div class="section-desc">المحلات ترفع عائد البيع المباشر، والمصانع تمنح رقائق فورية ونسب إنتاج إضافية.</div>
+          <h2 class="section-title">🏢 شراء وإدارة المحلات والمصانع والشركات</h2>
+          <div class="section-desc">المحلات ترفع عائد البيع، والمصانع تزيد الإنتاج والرقائق، والشركات تمنح دفعات رقائق ونسب أرباح إضافية.</div>
         </div>
-        <span class="stat-chip highlight">عائد المحلات والمصانع: +<span id="lblAssetsBonus">0%</span></span>
+        <span class="stat-chip highlight">عائد المحلات والمصانع والشركات: +<span id="lblAssetsBonus">0%</span></span>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
           <button data-asset="shop_kiosk" data-kind="shop" data-cost="4500" data-bonus="6" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
@@ -510,10 +540,20 @@
         <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
           <button data-asset="plant_chips" data-kind="plant" data-cost="7500" data-bonus="8" data-chips="4" data-name="مصنع رقائق دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
-            🔌 مصنع رقائق دقيق • 7,500 د.ع (+4 رقائق فورية و+8% إنتاج)
+            🔌 مصنع رقائق دقيق • 7,500 د.ع (+4 رقائق و+8% إنتاج)
           </button>
           <button data-asset="plant_smart" data-kind="plant" data-cost="22000" data-bonus="18" data-chips="10" data-name="مجمع صناعات إلكترونية" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
-            🏗️ مجمع صناعات إلكترونية • 22,000 د.ع (+10 رقائق فورية و+18% إنتاج)
+            🏗️ مجمع صناعات إلكترونية • 22,000 د.ع (+10 رقائق و+18% إنتاج)
+          </button>
+        </div>
+
+        <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
+          <button data-asset="corp_dist" data-kind="corp" data-cost="18000" data-bonus="12" data-chips="6" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn-act btn-corp" style="text-align:right;">
+            📦 شركة توزيع إلكترونيات • 18,000 د.ع (+6 رقائق و+12% أرباح)
+          </button>
+          <button data-asset="corp_tech" data-kind="corp" data-cost="38000" data-bonus="24" data-chips="15" data-name="شركة تقنية إقليمية" type="button" class="btn-asset btn-act btn-green" style="text-align:right;">
+            🌐 شركة تقنية إقليمية • 38,000 د.ع (+15 رقائق و+24% أرباح)
           </button>
         </div>
       </div>
@@ -742,8 +782,12 @@
         factoryLevel: 1, miningLevel: 1, decorBonus: 0,
         ownedDecor: { lights: false, windows: false, robot: false },
         ownedAddons: { turbo: false, hyper: false },
-        ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
-        shopsCount: 0, plantsCount: 0, assetsBonus: 0,
+        ownedAssets: {
+          shop_kiosk: false, shop_mall: false,
+          plant_chips: false, plant_smart: false,
+          corp_dist: false, corp_tech: false
+        },
+        shopsCount: 0, plantsCount: 0, corpsCount: 0, assetsBonus: 0,
         tradeLicenseUntil: 0, accelBonus: 0, isVip: false,
         vipMultiplier: 1, lastDaily: "", subActive: null
       };
@@ -767,12 +811,17 @@
         m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
         m.shopsCount = Math.max(0, Math.floor(Number(m.shopsCount) || 0));
         m.plantsCount = Math.max(0, Math.floor(Number(m.plantsCount) || 0));
+        m.corpsCount = Math.max(0, Math.floor(Number(m.corpsCount) || 0));
         m.tradeLicenseUntil = Math.max(0, Number(m.tradeLicenseUntil) || 0);
         m.accelBonus = Math.max(0, Number(m.accelBonus) || 0);
         m.vipMultiplier = Math.max(1, Number(m.vipMultiplier) || 1);
         m.ownedDecor = Object.assign({ lights: false, windows: false, robot: false }, m.ownedDecor || {});
         m.ownedAddons = Object.assign({ turbo: false, hyper: false }, m.ownedAddons || {});
-        m.ownedAssets = Object.assign({ shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false }, m.ownedAssets || {});
+        m.ownedAssets = Object.assign({
+          shop_kiosk: false, shop_mall: false,
+          plant_chips: false, plant_smart: false,
+          corp_dist: false, corp_tech: false
+        }, m.ownedAssets || {});
         if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) {
           m.subActive = null;
         }
@@ -788,14 +837,14 @@
         }
       }
 
-      let state = sanitizeState(safeJsonRead("et_lite_state_v1", {}));
-      let reqs = safeJsonRead("et_lite_reqs_v1", []);
+      let state = sanitizeState(safeJsonRead("et_corp_state_v1", {}));
+      let reqs = safeJsonRead("et_corp_reqs_v1", []);
       if (!Array.isArray(reqs)) reqs = [];
 
       const tickerLines = [
         "حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)",
         "نور من البصرة فعّلت إجازة الاستيراد والتصدير لـ 14 يومًا",
-        "علي من أربيل ارتقى بمستوى التعدين (+2.5% زيادة جديدة)",
+        "علي من أربيل أسس شركة توزيع إلكترونيات (+12% أرباح)",
         "مصطفى من النجف صدّر شحنة إلكترونيات عبر خط التوزيع"
       ];
       let tickerIdx = 0;
@@ -922,7 +971,7 @@
           setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
         }
         tickerIdx += 1;
-        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + list.length) % 12)));
+        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + state.corpsCount + list.length) % 12)));
       }
 
       function updateSubscriptionUI() {
@@ -984,8 +1033,10 @@
 
         setText("lblOwnedShopsCount", String(state.shopsCount));
         setText("lblOwnedPlantsCount", String(state.plantsCount));
+        setText("lblOwnedCorpsCount", String(state.corpsCount));
         setText("lblShopsOwned", String(state.shopsCount));
         setText("lblPlantsOwned", String(state.plantsCount));
+        setText("lblCorpsOwned", String(state.corpsCount));
         setText("lblAssetsBonus", `${state.assetsBonus}%`);
 
         setText("lblMiningLvl", String(state.miningLevel));
@@ -1046,8 +1097,8 @@
       function saveAndRender() {
         renderUIOnly();
         try {
-          localStorage.setItem("et_lite_state_v1", JSON.stringify(state));
-          localStorage.setItem("et_lite_reqs_v1", JSON.stringify(reqs));
+          localStorage.setItem("et_corp_state_v1", JSON.stringify(state));
+          localStorage.setItem("et_corp_reqs_v1", JSON.stringify(reqs));
         } catch (e) {}
 
         if (typeof window.syncUserStateToFirestore === "function") {
@@ -1062,7 +1113,7 @@
         if (!remoteData) return;
         state = sanitizeState(Object.assign({}, state, remoteData));
         try {
-          localStorage.setItem("et_lite_state_v1", JSON.stringify(state));
+          localStorage.setItem("et_corp_state_v1", JSON.stringify(state));
         } catch (e) {}
         renderUIOnly();
       };
@@ -1079,6 +1130,53 @@
             : "tab-switch btn-act btn-light tab-btn-item";
         });
       }
+
+      // Smooth street motion with frame throttling
+      const vehTruck = document.getElementById("vehTruck");
+      const vehCar = document.getElementById("vehCar");
+      const ped1 = document.getElementById("pedGroup1");
+      const ped2 = document.getElementById("pedGroup2");
+      const ped3 = document.getElementById("pedGroup3");
+
+      let truckX = 860;
+      let carX = 340;
+      let p1X = 240;
+      let p2X = 620;
+      let p3X = 940;
+      let lastFrame = 0;
+
+      function stepStreet(now) {
+        if (document.hidden) {
+          lastFrame = now;
+          requestAnimationFrame(stepStreet);
+          return;
+        }
+        const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+        lastFrame = now;
+
+        const speedBoost = 1 + Math.min(0.8, (state.shopsCount + state.plantsCount + state.corpsCount) * 0.1);
+        truckX -= 78 * speedBoost * dt;
+        carX -= 115 * speedBoost * dt;
+        p1X -= 22 * dt;
+        p2X += 18 * dt;
+        p3X -= 24 * dt;
+
+        if (truckX < -150) truckX = 1140;
+        if (carX < -100) carX = 1160;
+        if (p1X < -30) p1X = 1130;
+        if (p2X > 1130) p2X = -30;
+        if (p3X < -30) p3X = 1140;
+
+        const bob = Math.sin(now * 0.008) * 1.5;
+        if (vehTruck) vehTruck.setAttribute("transform", `translate(${truckX.toFixed(1)}, 162)`);
+        if (vehCar) vehCar.setAttribute("transform", `translate(${carX.toFixed(1)}, 173)`);
+        if (ped1) ped1.setAttribute("transform", `translate(${p1X.toFixed(1)}, ${(155 + bob).toFixed(1)})`);
+        if (ped2) ped2.setAttribute("transform", `translate(${p2X.toFixed(1)}, ${(155 - bob).toFixed(1)})`);
+        if (ped3) ped3.setAttribute("transform", `translate(${p3X.toFixed(1)}, ${(155 + bob).toFixed(1)})`);
+
+        requestAnimationFrame(stepStreet);
+      }
+      requestAnimationFrame(stepStreet);
 
       document.addEventListener("click", async function (e) {
         const target = e.target.closest("button");
@@ -1191,7 +1289,8 @@
           state.chips += Number(target.dataset.chips) || 0;
           if (kind === "shop") state.shopsCount += 1;
           if (kind === "plant") state.plantsCount += 1;
-          gainXp(50);
+          if (kind === "corp") state.corpsCount += 1;
+          gainXp(55);
           toast("🏢 تم امتلاك " + target.dataset.name);
           saveAndRender();
           return;
@@ -1399,7 +1498,7 @@
       });
 
       setInterval(() => {
-        if (state.subActive) updateSubscriptionUI();
+        if (!document.hidden && state.subActive) updateSubscriptionUI();
       }, 2000);
 
       renderUIOnly();
@@ -1477,10 +1576,15 @@
           assetsBonus: Number(s.assetsBonus) || 0,
           shopsCount: Number(s.shopsCount) || 0,
           plantsCount: Number(s.plantsCount) || 0,
+          corpsCount: Number(s.corpsCount) || 0,
           tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
           ownedDecor: s.ownedDecor || { lights: false, windows: false, robot: false },
           ownedAddons: s.ownedAddons || { turbo: false, hyper: false },
-          ownedAssets: s.ownedAssets || { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
+          ownedAssets: s.ownedAssets || {
+            shop_kiosk: false, shop_mall: false,
+            plant_chips: false, plant_smart: false,
+            corp_dist: false, corp_tech: false
+          },
           accelBonus: Number(s.accelBonus) || 0,
           isVip: Boolean(s.isVip),
           vipMultiplier: Number(s.vipMultiplier) || 1,
@@ -1570,10 +1674,14 @@
                 balance: 5000, real: 0, xp: 0, level: 1, chips: 10, energy: 100,
                 phones: 2, laptops: 1, flagship: 0, ai: 0, smartHome: 0,
                 factoryLevel: 1, miningLevel: 1, decorBonus: 0, assetsBonus: 0,
-                shopsCount: 0, plantsCount: 0, tradeLicenseUntil: 0,
+                shopsCount: 0, plantsCount: 0, corpsCount: 0, tradeLicenseUntil: 0,
                 ownedDecor: { lights: false, windows: false, robot: false },
                 ownedAddons: { turbo: false, hyper: false },
-                ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false },
+                ownedAssets: {
+                  shop_kiosk: false, shop_mall: false,
+                  plant_chips: false, plant_smart: false,
+                  corp_dist: false, corp_tech: false
+                },
                 accelBonus: 0, isVip: false, vipMultiplier: 1, lastDaily: "", subActive: null
               });
             } else {
