@@ -136,7 +136,7 @@
     }
 
     .btn-act:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
@@ -402,13 +402,8 @@
       background: #1e293b;
     }
 
-    .anim-ped-l {
-      animation: streetLeft 18s linear infinite;
-    }
-
-    .anim-ped-r {
-      animation: streetRight 21s linear infinite;
-    }
+    .anim-ped-l { animation: streetLeft 18s linear infinite; }
+    .anim-ped-r { animation: streetRight 21s linear infinite; }
 
     .car-base {
       position: absolute;
@@ -478,6 +473,7 @@
       font-weight: 900;
     }
 
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 
@@ -549,7 +545,7 @@
         </div>
 
         <div class="row-gap">
-          <div class="stat-chip">رصيد اللعب: <span id="lblBalance">5,000 د.ع</span></div>
+          <div class="stat-chip">أموال اللعب: <span id="lblBalance">5,000 د.ع</span></div>
           <div class="stat-chip highlight">الرصيد الفعلي: <span id="lblReal" style="color:#9f1239;">0 د.ع</span></div>
           <div class="stat-chip highlight">المستوى: <span id="lblLevel">م1 (+2.5%)</span></div>
         </div>
@@ -564,7 +560,7 @@
 
       <div class="sub-strip">
         <span>⭐ الخبرة: <span id="lblXp">0 / 100</span></span>
-        <span>🔌 الرقائق: <span id="lblChips">10</span></span>
+        <span>🔌 الرقائق: <span id="lblChips">10</span> (قيمة الرقيقة: 200 د.ع)</span>
         <span>⚡ الطاقة: <span id="lblEnergy">100%</span></span>
         <span>📜 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge" style="color:#be123c;">غير مفعّلة</span></span>
       </div>
@@ -632,7 +628,8 @@
       <button data-tab="devices" type="button" class="tab-switch btn-act btn-light tab-btn-item">🚀 الأجهزة</button>
       <button data-tab="decor" type="button" class="tab-switch btn-act btn-light tab-btn-item">✨ الزينة</button>
       <button data-tab="vip" type="button" class="tab-switch btn-act btn-light tab-btn-item">👑 VIP والتسريع</button>
-      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 البنك</button>
+      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 البنك والتحويل</button>
+      <button data-tab="guide" type="button" class="tab-switch btn-act btn-light tab-btn-item">📖 طريقة اللعب والمزايا</button>
     </nav>
 
     <section id="sec-factory" class="sec-box section-card">
@@ -641,7 +638,7 @@
           <h2 class="section-title">
             🏭 خط الإنتاج الرئيسي (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
           </h2>
-          <div class="section-desc">اشترِ الرقائق، صنّع الهواتف والحواسيب، وبِعها بربح متزايد مع المستوى والترقيات.</div>
+          <div class="section-desc">جميع عمليات الشراء والتصنيع والبيع والترقية تتم عبر <strong>أموال اللعب</strong>.</div>
         </div>
         <button id="btnUpgradeFactory" type="button" class="btn-act btn-admin">
           ⬆️ ترقية خط الإنتاج (<span id="lblFactoryCost">2,500</span> د.ع)
@@ -650,11 +647,12 @@
 
       <div class="grid-3">
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px;">🔌 الرقائق</div>
+          <div style="font-weight:900; font-size:14px;">🔌 الرقائق (200 د.ع / رقيقة)</div>
           <div style="font-size:12px; font-weight:800; color:#78350f; margin-top:4px;">المخزون الحالي: <span id="lblChipsCard">10</span></div>
-          <button id="btnBuyChips" type="button" class="btn-act" style="width:100%; margin-top:12px;">
-            شراء 5 رقائق (1,000 د.ع)
-          </button>
+          <div class="btn-pair">
+            <button id="btnBuyChips" type="button" class="btn-act">شراء 5 رقائق (1,000 د.ع)</button>
+            <button id="btnConvertChipsToPlay" type="button" class="btn-act btn-light">بيع 5 رقائق (+1,000 لعب)</button>
+          </div>
         </div>
 
         <div class="item-panel">
@@ -680,7 +678,7 @@
     <section id="sec-assets" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🏢 شراء وإدارة المحلات والمصانع والشركات</h2>
+          <h2 class="section-title">🏢 شراء وإدارة المحلات والمصانع والشركات (بأموال اللعب)</h2>
           <div class="section-desc">المحلات ترفع عائد البيع، والمصانع تزيد الإنتاج والرقائق، والشركات تمنح دفعات رقائق ونسب أرباح إضافية.</div>
         </div>
         <span class="stat-chip highlight">عائد المحلات والمصانع والشركات: +<span id="lblAssetsBonus">0%</span></span>
@@ -690,30 +688,30 @@
         <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
           <button data-asset="shop_kiosk" data-kind="shop" data-cost="4500" data-bonus="6" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
-            🏪 محل إلكترونيات محلي • 4,500 د.ع (+6% مبيعات)
+            🏪 محل إلكترونيات محلي • 4,500 أموال لعب (+6% مبيعات)
           </button>
           <button data-asset="shop_mall" data-kind="shop" data-cost="14000" data-bonus="14" data-name="معرض أجهزة متكامل" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
-            🏬 معرض أجهزة متكامل • 14,000 د.ع (+14% مبيعات)
+            🏬 معرض أجهزة متكامل • 14,000 أموال لعب (+14% مبيعات)
           </button>
         </div>
 
         <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
           <button data-asset="plant_chips" data-kind="plant" data-cost="7500" data-bonus="8" data-chips="4" data-name="مصنع رقائق دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
-            🔌 مصنع رقائق دقيق • 7,500 د.ع (+4 رقائق و+8% إنتاج)
+            🔌 مصنع رقائق دقيق • 7,500 أموال لعب (+4 رقائق و+8% إنتاج)
           </button>
           <button data-asset="plant_smart" data-kind="plant" data-cost="22000" data-bonus="18" data-chips="10" data-name="مجمع صناعات إلكترونية" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
-            🏗️ مجمع صناعات إلكترونية • 22,000 د.ع (+10 رقائق و+18% إنتاج)
+            🏗️ مجمع صناعات إلكترونية • 22,000 أموال لعب (+10 رقائق و+18% إنتاج)
           </button>
         </div>
 
         <div class="item-panel" style="display:flex; flex-direction:column; gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
           <button data-asset="corp_dist" data-kind="corp" data-cost="18000" data-bonus="12" data-chips="6" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn-act btn-corp" style="text-align:right;">
-            📦 شركة توزيع إلكترونيات • 18,000 د.ع (+6 رقائق و+12% أرباح)
+            📦 شركة توزيع إلكترونيات • 18,000 أموال لعب (+6 رقائق و+12% أرباح)
           </button>
           <button data-asset="corp_tech" data-kind="corp" data-cost="38000" data-bonus="24" data-chips="15" data-name="شركة تقنية إقليمية" type="button" class="btn-asset btn-act btn-green" style="text-align:right;">
-            🌐 شركة تقنية إقليمية • 38,000 د.ع (+15 رقائق و+24% أرباح)
+            🌐 شركة تقنية إقليمية • 38,000 أموال لعب (+15 رقائق و+24% أرباح)
           </button>
         </div>
       </div>
@@ -722,8 +720,8 @@
     <section id="sec-trade" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🌐 إجازة الاستيراد والتصدير</h2>
-          <div class="section-desc">فعّل الإجازة لفتح شحنات استيراد الرقائق وتصدير الهواتف بعائد إضافي.</div>
+          <h2 class="section-title">🌐 إجازة الاستيراد والتصدير (بأموال اللعب)</h2>
+          <div class="section-desc">فعّل الإجازة من أموال اللعب لفتح استيراد الرقائق وتصدير الهواتف بعائد إضافي.</div>
         </div>
         <span id="lblLicenseExpiry" class="stat-chip highlight">الحالة: غير مفعّلة</span>
       </div>
@@ -731,17 +729,17 @@
       <div class="grid-3">
         <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">📜 إجازة تجارية (14 يومًا)</div>
-          <div class="section-desc" style="margin-bottom:10px;">رسوم الإصدار: 3,000 من الرصيد الفعلي</div>
+          <div class="section-desc" style="margin-bottom:10px;">رسوم الإصدار: 3,000 من أموال اللعب</div>
           <button id="btnBuyLicense" type="button" class="btn-act" style="width:100%;">
-            تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)
+            تفعيل إجازة الاستيراد والتصدير (3,000 أموال لعب)
           </button>
         </div>
 
         <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">📥 استيراد رقائق (12 رقيقة)</div>
-          <div class="section-desc" style="margin-bottom:10px;">التكلفة: 1,800 د.ع (يتطلب إجازة سارية)</div>
+          <div class="section-desc" style="margin-bottom:10px;">التكلفة: 1,800 أموال لعب (يتطلب إجازة سارية)</div>
           <button id="btnImportChips" type="button" class="btn-act btn-admin" style="width:100%;">
-            استيراد 12 رقيقة (-1,800 د.ع)
+            استيراد 12 رقيقة (-1,800 أموال لعب)
           </button>
         </div>
 
@@ -780,7 +778,7 @@
           <div id="barSubProgress" class="progress-bar"></div>
         </div>
         <div class="row-between">
-          <span class="section-desc">يُصرف العائد التراكمي عند اكتمال 20 يومًا.</span>
+          <span class="section-desc">يُصرف العائد التراكمي إلى أموال اللعب عند اكتمال 20 يومًا.</span>
           <button id="btnClaimMatured" type="button" disabled class="btn-act btn-green">
             💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
           </button>
@@ -789,24 +787,24 @@
 
       <div class="grid-3">
         <div class="item-panel">
-          <div style="font-weight:900; font-size:13px;">🥉 باقة 10,000 د.ع (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 12,500 د.ع</div>
+          <div style="font-weight:900; font-size:13px;">🥉 باقة 10,000 أموال لعب (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 12,500 أموال لعب</div>
           <button data-plan="10k" data-principal="10000" data-base-return="12500" type="button" class="btn-sub-plan btn-act" style="width:100%;">
             بدء اشتراك 20 يوم (10,000 د.ع)
           </button>
         </div>
 
         <div class="item-panel">
-          <div style="font-weight:900; font-size:13px;">🥈 باقة 100,000 د.ع (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 130,000 د.ع</div>
+          <div style="font-weight:900; font-size:13px;">🥈 باقة 100,000 أموال لعب (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 130,000 أموال لعب</div>
           <button data-plan="100k" data-principal="100000" data-base-return="130000" type="button" class="btn-sub-plan btn-act btn-admin" style="width:100%;">
             بدء اشتراك 20 يوم (100,000 د.ع)
           </button>
         </div>
 
         <div class="item-panel">
-          <div style="font-weight:900; font-size:13px;">🥇 باقة 1,000,000 د.ع (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 1,350,000 د.ع</div>
+          <div style="font-weight:900; font-size:13px;">🥇 باقة 1,000,000 أموال لعب (20 يوم)</div>
+          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">عائد أساسي: 1,350,000 أموال لعب</div>
           <button data-plan="1m" data-principal="1000000" data-base-return="1350000" type="button" class="btn-sub-plan btn-act btn-green" style="width:100%;">
             بدء اشتراك 20 يوم (1,000,000 د.ع)
           </button>
@@ -817,7 +815,7 @@
     <section id="sec-devices" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🚀 الأجهزة المتقدمة</h2>
+          <h2 class="section-title">🚀 الأجهزة المتقدمة (بأموال اللعب)</h2>
           <div class="section-desc">تُفتح حسب المستوى وتمنح هوامش بيع أعلى.</div>
         </div>
       </div>
@@ -849,19 +847,19 @@
     <section id="sec-decor" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">✨ الزينة (زيادة دائمة في الأرباح)</h2>
+          <h2 class="section-title">✨ الزينة (زيادة دائمة في الأرباح بأموال اللعب)</h2>
           <div class="section-desc">ترقيات بصرية وعملية تزيد نسبة العائد باستمرار.</div>
         </div>
       </div>
       <div class="grid-3">
         <button id="btnDecLights" data-key="lights" data-cost="2000" data-pct="10" type="button" class="btn-decor btn-act">
-          💡 إضاءة (+10%) • 2,000 د.ع
+          💡 إضاءة (+10%) • 2,000 أموال لعب
         </button>
         <button id="btnDecWindows" data-key="windows" data-cost="5000" data-pct="15" type="button" class="btn-decor btn-act btn-admin">
-          🪟 واجهات (+15%) • 5,000 د.ع
+          🪟 واجهات (+15%) • 5,000 أموال لعب
         </button>
         <button id="btnDecRobot" data-key="robot" data-cost="10000" data-pct="20" type="button" class="btn-decor btn-act btn-green">
-          🤖 روبوت (+20%) • 10,000 د.ع
+          🤖 روبوت (+20%) • 10,000 أموال لعب
         </button>
       </div>
     </section>
@@ -869,23 +867,23 @@
     <section id="sec-vip" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">👑 باقات VIP وإضافات التسريع</h2>
-          <div class="section-desc">تسرّع دورة التعدين وتزيد المكافآت.</div>
+          <h2 class="section-title">👑 باقات VIP وإضافات التسريع (بأموال اللعب)</h2>
+          <div class="section-desc">تُشترى بأموال اللعب لتسريع دورة التعدين وزيادة المكافآت.</div>
         </div>
         <span id="lblVipStatus" class="stat-chip highlight">الحالة: تسريع 0%</span>
       </div>
       <div class="grid-4">
         <button id="btnAccelTurbo" data-addon="turbo" data-cost="3500" data-accel="15" type="button" class="btn-accel btn-act">
-          ⚡ معزّز التسريع (+15%) • 3,500 فعلي
+          ⚡ معزّز التسريع (+15%) • 3,500 أموال لعب
         </button>
         <button id="btnAccelHyper" data-addon="hyper" data-cost="7500" data-accel="30" type="button" class="btn-accel btn-act btn-admin">
-          🚀 توربو التعدين (+30%) • 7,500 فعلي
+          🚀 توربو التعدين (+30%) • 7,500 أموال لعب
         </button>
         <button data-vip="silver" data-cost="4500" type="button" class="btn-vip btn-act">
-          💎 مسرّع VIP فضي (+20%) • 4,500 فعلي
+          💎 مسرّع VIP فضي (+20%) • 4,500 أموال لعب
         </button>
         <button data-vip="gold" data-cost="12000" type="button" class="btn-vip btn-act btn-green">
-          👑 عضوية VIP ذهبية (+50%) • 12,000 فعلي
+          👑 عضوية VIP ذهبية (+50%) • 12,000 أموال لعب
         </button>
       </div>
     </section>
@@ -893,46 +891,125 @@
     <section id="sec-bank" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">💳 البنك الآمن (زين كاش • آسيا حوالة • ماستر الرافدين)</h2>
-          <div class="section-desc">رقم التحويل المعتمد: <strong>07700000000</strong> • حد الإيداع/السحب: 5,000 إلى 1,000,000 د.ع</div>
+          <h2 class="section-title">💳 البنك وتحويل الرقائق والأموال الحقيقية</h2>
+          <div class="section-desc">رقم التحويل المعتمد للإيداع: <strong>07700000000</strong> • كل 1 رقيقة = <strong>200 د.ع</strong> • حد السحب: <strong>10,000</strong> إلى <strong>500,000 د.ع</strong></div>
         </div>
       </div>
-      <div class="grid-4" style="margin-bottom:12px;">
-        <select id="selReqType">
-          <option value="deposit">📥 إيداع</option>
-          <option value="withdraw">⚡ سحب</option>
-        </select>
-        <select id="selReqMethod">
-          <option value="ZainCash">زين كاش</option>
-          <option value="AsiaHawala">آسيا حوالة</option>
-          <option value="MasterRafidain">ماستر الرافدين</option>
-        </select>
-        <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ (5,000 إلى 1,000,000)" />
-        <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" />
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔄 1. تحويل الرصيد الفعلي إلى رقائق وأموال لعب</div>
+          <div class="section-desc" style="margin-bottom:8px;">
+            بعد إيداع الأموال الحقيقية واعتمادها في <strong>الرصيد الفعلي</strong>، حوّلها إلى <strong>رقائق</strong> أو <strong>أموال لعب</strong> للبدء باللعب:
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input id="inpRealToChips" type="text" inputmode="numeric" placeholder="المبلغ الفعلي للتحويل (مثال: 5,000)" />
+            <div class="stat-chip highlight" style="display:flex; align-items:center; justify-content:center;">
+              الناتج: <span id="lblPreviewRealToChips" style="margin-right:4px;">0 رقيقة</span>
+            </div>
+          </div>
+          <div class="btn-pair">
+            <button id="btnRealToChips" type="button" class="btn-act btn-corp">تحويل الرصيد الفعلي إلى رقائق 🔌</button>
+            <button id="btnRealToPlay" type="button" class="btn-act">تحويل الرصيد الفعلي إلى أموال لعب 💰</button>
+          </div>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">💸 2. تحويل الرقائق إلى رصيد فعلي للسحب</div>
+          <div class="section-desc" style="margin-bottom:8px;">
+            متاح عند امتلاك رقائق بقيمة <strong>10,000 د.ع كحد أدنى</strong> إلى <strong>500,000 د.ع كحد أقصى</strong> (رصيدك الحالي من الرقائق يساوي: <strong id="lblChipsIqValue">2,000 د.ع</strong>).
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input id="inpChipsToReal" type="text" inputmode="numeric" placeholder="عدد الرقائق (50 إلى 2,500 رقيقة)" />
+            <div class="stat-chip highlight" style="display:flex; align-items:center; justify-content:center;">
+              القيمة الفعلية: <span id="lblPreviewChipsToReal" style="margin-right:4px;">0 د.ع</span>
+            </div>
+          </div>
+          <button id="btnChipsToReal" type="button" disabled class="btn-act btn-green" style="width:100%;">
+            🔒 تحويل الرقائق إلى رصيد فعلي للسحب (10,000 - 500,000 د.ع)
+          </button>
+        </div>
       </div>
-      <button id="btnSendReq" type="button" class="btn-act btn-green">إرسال الطلب الآمن ✅</button>
-      <div id="boxReqList" style="margin-top:12px; font-size:12px;"></div>
+
+      <div class="item-panel">
+        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 3. إرسال طلب إيداع أو سحب مالي</div>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <select id="selReqType">
+            <option value="deposit">📥 إيداع أموال حقيقية (5,000 - 1,000,000 د.ع)</option>
+            <option value="withdraw">⚡ سحب أموال حقيقية (10,000 - 500,000 د.ع)</option>
+          </select>
+          <select id="selReqMethod">
+            <option value="ZainCash">زين كاش</option>
+            <option value="AsiaHawala">آسيا حوالة</option>
+            <option value="MasterRafidain">ماستر الرافدين</option>
+          </select>
+          <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ بالدينار العراقي" />
+          <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" />
+        </div>
+        <button id="btnSendReq" type="button" class="btn-act btn-green">إرسال الطلب الآمن ✅</button>
+        <div id="boxReqList" style="margin-top:12px; font-size:12px;"></div>
+      </div>
+    </section>
+
+    <section id="sec-guide" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">📖 طريقة اللعب ومزايا الاشتراكات والمشتريات</h2>
+          <div class="section-desc">دورة المال والربح داخل ElectroTycoon IQ خطوة بخطوة.</div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔄 1. دورة الإيداع والتحويل واللعب</div>
+          <div class="section-desc" style="line-height:1.7;">
+            • يُودع المشترك أموالاً حقيقية عبر <strong>البنك</strong> فتُضاف إلى <strong>الرصيد الفعلي</strong> بعد اعتماد الإدارة.<br/>
+            • يحوّل الرصيد الفعلي إلى <strong>رقائق</strong> أو <strong>أموال لعب</strong>، وتتحكم أموال اللعب بكل عمليات الشراء والتصنيع والبيع.<br/>
+            • عندما تصل قيمة رقائق الأرباح إلى <strong>10,000 - 500,000 د.ع</strong>، يُفعّل زر تحويل الرقائق إلى رصيد فعلي للسحب.
+          </div>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">⛏️ 2. مزايا اشتراك التعدين (20 يوم)</div>
+          <div class="section-desc" style="line-height:1.7;">
+            • استثمار بأموال اللعب لمدة <strong>20 يومًا</strong> يمنح عائداً مضموناً يتضاعف مع <strong>مستوى التعدين (+2.5%)</strong> وإضافات التسريع.<br/>
+            • يمكنك أيضاً تحويل أرباح اللعب إلى رقائق من قسم المصنع أو المتجر استعداداً للسحب.
+          </div>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🏢 3. المحلات والمصانع والشركات والإجازة</div>
+          <div class="section-desc" style="line-height:1.7;">
+            • <strong>المحلات والمصانع والشركات:</strong> تُشترى بأموال اللعب وتزيد نسبة الربح والرقائق.<br/>
+            • <strong>إجازة الاستيراد والتصدير:</strong> تفتح استيراد الرقائق بسعر مخفض وتصدير الهواتف بعائد +15% إضافي.
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="sec-admin" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🛡️ الإدارة والمراجعة المالية</h2>
-          <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">يتطلب دخول حساب الإدارة</div>
+          <h2 class="section-title">🛡️ لوحة الإدارة الحصرية (بيع الرقائق ومراجعة الإيداع والسحب)</h2>
+          <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
         </div>
         <div class="row-gap">
-          <button id="btnAdminResetBalance" type="button" class="btn-act btn-google">🧹 تصفير رصيد اللعب (0)</button>
+          <button id="btnAdminResetBalance" type="button" class="btn-act btn-google">🧹 تصفير أموال اللعب (0)</button>
           <button id="btnAdminBoostMining" type="button" class="btn-act">⚡ تسريع التعدين (+50%)</button>
           <button id="btnSimMature" type="button" class="btn-act btn-admin">⏱️ اكتمال الـ 20 يوم</button>
         </div>
       </div>
 
       <div class="item-panel" style="margin-bottom:12px;">
-        <div style="font-weight:900; font-size:13px; margin-bottom:8px;">🎯 تحكم مباشر بحساب مستخدم عبر UID</div>
-        <div class="grid-3">
-          <input id="inpAdminTargetUid" type="text" placeholder="أدخل UID المستخدم المستهدف" />
-          <button id="btnAdminResetUserReal" type="button" class="btn-act btn-google">تصفير الرصيد الفعلي للمستخدم</button>
-          <button id="btnAdminRefreshReqs" type="button" class="btn-act btn-light">🔄 تحديث قائمة الطلبات</button>
+        <div style="font-weight:900; font-size:13px; margin-bottom:8px;">💎 بيع وشحن رقائق للمشتركين مقابل أموال حقيقية (حصرياً للإدارة)</div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <input id="inpAdminTargetUid" type="text" placeholder="أدخل UID المشترك (أو اتركه لحسابك الحالي)" />
+          <input id="inpAdminSellChipsAmount" type="text" inputmode="numeric" placeholder="المبلغ الفعلي المدفوع (مثال: 10,000 د.ع)" />
+          <button id="btnAdminSellChipsForReal" type="button" class="btn-act btn-green">✅ اعتماد الإيداع وتحويل الرقائق وإضافة الرصيد الفعلي</button>
+        </div>
+        <div class="btn-pair">
+          <button id="btnAdminResetUserReal" type="button" class="btn-act btn-google">🧹 تصفير الرصيد الفعلي للمستخدم</button>
+          <button id="btnAdminRefreshReqs" type="button" class="btn-act btn-light">🔄 تحديث قائمة طلبات الإيداع والسحب</button>
         </div>
       </div>
 
@@ -948,13 +1025,15 @@
       window.__etCoreBooted = true;
 
       const ADMIN_EMAIL = "zaltwany30@gmail.com";
+      const CHIP_IQ_RATE = 200; // كل 1 رقيقة = 200 دينار عراقي
       const SUB_DURATION_MS = 20 * 24 * 60 * 60 * 1000;
       const LICENSE_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
       const LEVEL_STEP_RATE = 0.025;
-      const MIN_REQUEST = 5000;
-      const MAX_SINGLE_REQUEST = 1000000;
-      const DAILY_WITHDRAW_LIMIT = 500000;
-      const REQUEST_COOLDOWN_MS = 15000;
+      const MIN_DEPOSIT = 5000;
+      const MAX_DEPOSIT = 1000000;
+      const MIN_WITHDRAW_CONVERT = 10000;
+      const MAX_WITHDRAW_CONVERT = 500000;
+      const REQUEST_COOLDOWN_MS = 10000;
 
       const initState = {
         balance: 5000, real: 0, xp: 0, level: 1,
@@ -1026,17 +1105,17 @@
         } catch (e) {}
       }
 
-      let state = sanitizeState(safeRead("et_root_v1_state", {}));
-      let reqs = safeRead("et_root_v1_reqs", []);
+      let state = sanitizeState(safeRead("et_econ_v1_state", {}));
+      let reqs = safeRead("et_econ_v1_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_root_v1_session", null);
+      let localSession = safeRead("et_econ_v1_session", null);
       let lastRequestAt = 0;
 
       const tickerLines = [
-        "حيدر من بغداد اشترى معرض أجهزة متكامل (+14% مبيعات)",
-        "نور من البصرة فعّلت إجازة الاستيراد والتصدير لـ 14 يومًا",
+        "حيدر من بغداد حوّل أرباح الرقائق إلى 25,000 د.ع وسحبها بنجاح",
+        "نور من البصرة فعّلت إجازة الاستيراد والتصدير بأموال اللعب",
         "علي من أربيل أسس شركة توزيع إلكترونيات (+12% أرباح)",
-        "مصطفى من النجف صدّر شحنة إلكترونيات عبر خط التوزيع"
+        "مصطفى من النجف صدّر شحنة هواتف وحوّل أرباحه إلى رقائق"
       ];
       let tickerIdx = 0;
 
@@ -1051,7 +1130,7 @@
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
       }
       window.showToastMsg = toast;
 
@@ -1118,6 +1197,37 @@
         return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
       }
 
+      function updateConversionControls() {
+        const realVal = normalizeAmount(document.getElementById("inpRealToChips")?.value);
+        const outChips = Number.isFinite(realVal) && realVal >= CHIP_IQ_RATE ? Math.floor(realVal / CHIP_IQ_RATE) : 0;
+        setText("lblPreviewRealToChips", outChips.toLocaleString("en-US") + " رقيقة");
+
+        const totalChipsIq = state.chips * CHIP_IQ_RATE;
+        setText("lblChipsIqValue", fmt(totalChipsIq));
+
+        const rawChips = normalizeAmount(document.getElementById("inpChipsToReal")?.value);
+        const chosenChips = Number.isFinite(rawChips) && rawChips > 0 ? Math.floor(rawChips) : state.chips;
+        const iqValue = chosenChips * CHIP_IQ_RATE;
+        setText("lblPreviewChipsToReal", fmt(iqValue));
+
+        const btnChipsToReal = document.getElementById("btnChipsToReal");
+        if (btnChipsToReal) {
+          const canConvert =
+            state.chips >= Math.ceil(MIN_WITHDRAW_CONVERT / CHIP_IQ_RATE) &&
+            chosenChips >= 1 &&
+            chosenChips <= state.chips &&
+            iqValue >= MIN_WITHDRAW_CONVERT &&
+            iqValue <= MAX_WITHDRAW_CONVERT;
+
+          btnChipsToReal.disabled = !canConvert;
+          if (canConvert) {
+            btnChipsToReal.textContent = `💸 تحويل ${chosenChips.toLocaleString("en-US")} رقيقة إلى ${fmt(iqValue)} رصيد فعلي للسحب`;
+          } else {
+            btnChipsToReal.textContent = `🔒 تحويل الرقائق إلى رصيد فعلي للسحب (10,000 - 500,000 د.ع)`;
+          }
+        }
+      }
+
       function syncSessionHeader() {
         const activeUser = window.__firebaseUser || localSession;
         const lblUser = document.getElementById("lblUser");
@@ -1143,8 +1253,8 @@
           if (btnLogout) btnLogout.classList.remove("hidden");
           if (admStatus) {
             admStatus.textContent = isAdmin
-              ? "مفعل لحساب الإدارة: " + (email || activeUser.uid)
-              : "حساب نشط (" + (email || activeUser.uid) + ")";
+              ? "مفعل حصرياً لحساب الإدارة: " + (email || activeUser.uid)
+              : "حساب مشترك (" + (email || activeUser.uid) + ") — بيع الرقائق واعتماد السحب حصري للإدارة";
           }
           if (isAdmin) {
             document.getElementById("sec-admin")?.classList.remove("hidden");
@@ -1158,7 +1268,7 @@
           if (btnGoogle) btnGoogle.classList.remove("hidden");
           if (btnQuickAccount) btnQuickAccount.classList.remove("hidden");
           if (btnLogout) btnLogout.classList.add("hidden");
-          if (admStatus) admStatus.textContent = "فعّل حساب الإدارة أو الدخول السريع";
+          if (admStatus) admStatus.textContent = "حصرياً لحساب الإدارة zaltwany30@gmail.com";
         }
       }
 
@@ -1295,11 +1405,11 @@
           const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / 86400000));
           setText("lblLicenseBadge", `سارية (${daysLeft}ي)`);
           setText("lblLicenseExpiry", `الحالة: سارية (${daysLeft} يوم متبقي)`);
-          setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (3,000 فعلي)");
+          setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (3,000 أموال لعب)");
         } else {
           setText("lblLicenseBadge", "غير مفعّلة");
           setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
-          setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (3,000 فعلي)");
+          setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (3,000 أموال لعب)");
         }
 
         document.querySelectorAll(".btn-decor").forEach(btn => {
@@ -1327,6 +1437,7 @@
           hyperBtn.textContent = "✅ توربو التعدين مفعل (+30%)";
         }
 
+        updateConversionControls();
         updateSubscriptionUI();
         renderRequests();
       }
@@ -1334,8 +1445,8 @@
       let syncTimer = null;
       function saveAndRender() {
         renderUIOnly();
-        safeWrite("et_root_v1_state", state);
-        safeWrite("et_root_v1_reqs", reqs);
+        safeWrite("et_econ_v1_state", state);
+        safeWrite("et_econ_v1_reqs", reqs);
 
         if (typeof window.syncUserStateToFirestore === "function") {
           clearTimeout(syncTimer);
@@ -1352,7 +1463,7 @@
           merged.real = Math.max(0, Number(remoteData.real));
         }
         state = merged;
-        safeWrite("et_root_v1_state", state);
+        safeWrite("et_econ_v1_state", state);
         renderUIOnly();
       };
 
@@ -1380,7 +1491,7 @@
           displayName: isAdmin ? "مدير النظام" : (clean || "مستثمر"),
           isAdmin
         };
-        safeWrite("et_root_v1_session", localSession);
+        safeWrite("et_econ_v1_session", localSession);
         renderUIOnly();
         toast(isAdmin ? "🛡️ تم تفعيل حساب الإدارة" : "✅ تم تسجيل الدخول إلى الحساب");
       }
@@ -1404,7 +1515,7 @@
 
         if (target.id === "btnLogout") {
           localSession = null;
-          safeWrite("et_root_v1_session", null);
+          safeWrite("et_econ_v1_session", null);
           window.__firebaseUser = null;
           window.__firebaseIsAdmin = false;
           if (typeof window.triggerLogout === "function") {
@@ -1425,10 +1536,99 @@
           return;
         }
 
+        // تحويل الرصيد الفعلي -> رقائق (متاح للمشترك من رصيده الفعلي المودع)
+        if (target.id === "btnRealToChips") {
+          const amount = normalizeAmount(document.getElementById("inpRealToChips")?.value);
+          if (!Number.isFinite(amount) || amount < CHIP_IQ_RATE) {
+            return toast("أدخل مبلغًا صحيحًا من الرصيد الفعلي (200 د.ع على الأقل)");
+          }
+          if (state.real < amount) {
+            return toast("الرصيد الفعلي غير كافٍ للتحويل");
+          }
+          const chipsToAdd = Math.floor(amount / CHIP_IQ_RATE);
+          const costUsed = chipsToAdd * CHIP_IQ_RATE;
+          state.real -= costUsed;
+          state.chips += chipsToAdd;
+          document.getElementById("inpRealToChips").value = "";
+          toast(`🔌 تم تحويل ${fmt(costUsed)} من الرصيد الفعلي إلى ${chipsToAdd} رقيقة`);
+          saveAndRender();
+          return;
+        }
+
+        // تحويل الرصيد الفعلي -> أموال لعب
+        if (target.id === "btnRealToPlay") {
+          const amount = normalizeAmount(document.getElementById("inpRealToChips")?.value);
+          if (!Number.isFinite(amount) || amount < 1000) {
+            return toast("أدخل مبلغًا لا يقل عن 1,000 د.ع من الرصيد الفعلي");
+          }
+          if (state.real < amount) {
+            return toast("الرصيد الفعلي غير كافٍ للتحويل");
+          }
+          state.real -= amount;
+          state.balance += amount;
+          document.getElementById("inpRealToChips").value = "";
+          toast(`💰 تم تحويل ${fmt(amount)} إلى أموال اللعب`);
+          saveAndRender();
+          return;
+        }
+
+        // تحويل الرقائق -> رصيد فعلي للسحب (10,000 إلى 500,000 د.ع فقط)
+        if (target.id === "btnChipsToReal") {
+          const rawChips = normalizeAmount(document.getElementById("inpChipsToReal")?.value);
+          const chosenChips = Number.isFinite(rawChips) && rawChips > 0 ? Math.floor(rawChips) : state.chips;
+          const iqValue = chosenChips * CHIP_IQ_RATE;
+
+          if (chosenChips < 1 || chosenChips > state.chips) {
+            return toast("عدد الرقائق المدخل يتجاوز رصيدك الحالي من الرقائق");
+          }
+          if (iqValue < MIN_WITHDRAW_CONVERT || iqValue > MAX_WITHDRAW_CONVERT) {
+            return toast("التحويل للسحب متاح فقط بين 10,000 و 500,000 د.ع");
+          }
+          state.chips -= chosenChips;
+          state.real += iqValue;
+          document.getElementById("inpChipsToReal").value = "";
+          toast(`✅ تم تحويل ${chosenChips} رقيقة إلى ${fmt(iqValue)} في الرصيد الفعلي للسحب`);
+          saveAndRender();
+          return;
+        }
+
+        // بيع 5 رقائق مقابل 1,000 أموال لعب داخل المصنع
+        if (target.id === "btnConvertChipsToPlay") {
+          if (state.chips < 5) return toast("تحتاج 5 رقائق على الأقل للتحويل إلى أموال لعب");
+          state.chips -= 5;
+          state.balance += 1000;
+          toast("💰 تم تحويل 5 رقائق إلى 1,000 أموال لعب");
+          saveAndRender();
+          return;
+        }
+
+        // الإدارة حصرياً: بيع رقائق للمشتركين وإضافة قيمتها إلى الرصيد الفعلي
+        if (target.id === "btnAdminSellChipsForReal") {
+          if (!window.isCurrentUserAdmin) {
+            return toast("هذا الخيار حصري لحساب الإدارة zaltwany30@gmail.com");
+          }
+          const amount = normalizeAmount(document.getElementById("inpAdminSellChipsAmount")?.value);
+          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
+          if (!Number.isFinite(amount) || amount < MIN_DEPOSIT || amount > MAX_DEPOSIT) {
+            return toast("أدخل مبلغ إيداع صحيح بين 5,000 و 1,000,000 د.ع");
+          }
+          const chipsSold = Math.floor(amount / CHIP_IQ_RATE);
+          if (targetUid && window.__firebaseUser && typeof window.adminSellChipsToUser === "function") {
+            window.adminSellChipsToUser(targetUid, amount, chipsSold);
+          } else {
+            state.real += amount;
+            state.chips += chipsSold;
+            toast(`🛡️ تم اعتماد الإيداع (${fmt(amount)}) وشحن ${chipsSold} رقيقة وتحديث الرصيد الفعلي`);
+            saveAndRender();
+          }
+          document.getElementById("inpAdminSellChipsAmount").value = "";
+          return;
+        }
+
         if (target.id === "btnAdminResetBalance") {
           if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
           state.balance = 0;
-          toast("🧹 تم تصفير رصيد اللعب إلى 0 د.ع");
+          toast("🧹 تم تصفير أموال اللعب إلى 0 د.ع");
           saveAndRender();
           return;
         }
@@ -1481,7 +1681,7 @@
 
         if (target.id === "btnEnergy") {
           if (state.energy >= 100) return toast("الطاقة 100% بالفعل");
-          if (state.balance < 300) return toast("تحتاج 300 د.ع");
+          if (state.balance < 300) return toast("تحتاج 300 أموال لعب");
           state.balance -= 300;
           state.energy = 100;
           toast("⚡ تم شحن الطاقة 100%");
@@ -1490,16 +1690,16 @@
         }
 
         if (target.id === "btnBuyChips") {
-          if (state.balance < 1000) return toast("الرصيد غير كافٍ (1,000 د.ع)");
+          if (state.balance < 1000) return toast("أموال اللعب غير كافية (1,000 د.ع)");
           state.balance -= 1000;
           state.chips += 5;
-          toast("🔌 تم شراء 5 رقائق");
+          toast("🔌 تم شراء 5 رقائق بأموال اللعب");
           saveAndRender();
           return;
         }
 
         if (target.id === "btnCraftPhone") {
-          if (state.balance < 1000 || state.chips < 2 || state.energy < 5) return toast("تحتاج 1,000 د.ع + 2 رقيقة + 5% طاقة");
+          if (state.balance < 1000 || state.chips < 2 || state.energy < 5) return toast("تحتاج 1,000 أموال لعب + 2 رقيقة + 5% طاقة");
           state.balance -= 1000; state.chips -= 2; state.energy -= 5; state.phones += 1;
           gainXp(15); toast("📱 تم تصنيع هاتف"); saveAndRender();
           return;
@@ -1509,12 +1709,12 @@
           if (state.phones < 1) return toast("لا توجد هواتف للبيع");
           const gain = Math.round(1450 * (1 + totalBonus() / 100));
           state.phones -= 1; state.balance += gain;
-          toast("💰 تم بيع هاتف +" + fmt(gain)); saveAndRender();
+          toast("💰 تم بيع هاتف +" + fmt(gain) + " أموال لعب"); saveAndRender();
           return;
         }
 
         if (target.id === "btnCraftLaptop") {
-          if (state.balance < 2000 || state.chips < 4 || state.energy < 10) return toast("تحتاج 2,000 د.ع + 4 رقائق + 10% طاقة");
+          if (state.balance < 2000 || state.chips < 4 || state.energy < 10) return toast("تحتاج 2,000 أموال لعب + 4 رقائق + 10% طاقة");
           state.balance -= 2000; state.chips -= 4; state.energy -= 10; state.laptops += 1;
           gainXp(35); toast("💻 تم تصنيع حاسوب"); saveAndRender();
           return;
@@ -1524,13 +1724,13 @@
           if (state.laptops < 1) return toast("لا توجد حواسيب للبيع");
           const gain = Math.round(2950 * (1 + totalBonus() / 100));
           state.laptops -= 1; state.balance += gain;
-          toast("💰 تم بيع حاسوب +" + fmt(gain)); saveAndRender();
+          toast("💰 تم بيع حاسوب +" + fmt(gain) + " أموال لعب"); saveAndRender();
           return;
         }
 
         if (target.id === "btnUpgradeFactory") {
           const cost = state.factoryLevel * 2500;
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+          if (state.balance < cost) return toast("أموال اللعب غير كافية");
           state.balance -= cost; state.factoryLevel += 1;
           gainXp(50); toast("⬆️ تمت ترقية خط الإنتاج"); saveAndRender();
           return;
@@ -1541,7 +1741,7 @@
           const kind = target.dataset.kind;
           const cost = Number(target.dataset.cost);
           if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+          if (state.balance < cost) return toast("أموال اللعب غير كافية");
           state.balance -= cost;
           state.ownedAssets[key] = true;
           state.assetsBonus = Number((state.assetsBonus + (Number(target.dataset.bonus) || 0)).toFixed(1));
@@ -1550,24 +1750,25 @@
           if (kind === "plant") state.plantsCount += 1;
           if (kind === "corp") state.corpsCount += 1;
           gainXp(55);
-          toast("🏢 تم امتلاك " + target.dataset.name);
+          toast("🏢 تم امتلاك " + target.dataset.name + " بأموال اللعب");
           saveAndRender();
           return;
         }
 
+        // إجازة الاستيراد والتصدير تعمل بأموال اللعب
         if (target.id === "btnBuyLicense") {
-          if (state.real < 3000) return toast("تحتاج 3,000 د.ع من الرصيد الفعلي");
-          state.real -= 3000;
+          if (state.balance < 3000) return toast("تحتاج 3,000 د.ع من أموال اللعب");
+          state.balance -= 3000;
           state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + LICENSE_DURATION_MS;
           gainXp(45);
-          toast("📜 تم تفعيل إجازة الاستيراد والتصدير");
+          toast("📜 تم تفعيل إجازة الاستيراد والتصدير بأموال اللعب");
           saveAndRender();
           return;
         }
 
         if (target.id === "btnImportChips") {
           if (!hasActiveLicense()) return toast("يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
-          if (state.balance < 1800) return toast("تحتاج 1,800 د.ع");
+          if (state.balance < 1800) return toast("تحتاج 1,800 أموال لعب");
           state.balance -= 1800;
           state.chips += 12;
           gainXp(25);
@@ -1590,7 +1791,7 @@
 
         if (target.id === "btnUpgradeMining") {
           const cost = miningUpgradeCost();
-          if (state.balance < cost) return toast("رصيد اللعب غير كافٍ");
+          if (state.balance < cost) return toast("أموال اللعب غير كافية");
           state.balance -= cost;
           state.miningLevel += 1;
           gainXp(60);
@@ -1603,7 +1804,7 @@
           if (state.subActive) return toast("يوجد اشتراك 20 يوم نشط بالفعل");
           const p = Number(target.dataset.principal);
           const bReturn = Number(target.dataset.baseReturn);
-          if (state.balance < p) return toast("رصيد اللعب غير كافٍ");
+          if (state.balance < p) return toast("أموال اللعب غير كافية");
           const now = Date.now();
           state.balance -= p;
           state.subActive = {
@@ -1634,12 +1835,13 @@
           return;
         }
 
+        // إضافات التسريع وVIP بأموال اللعب
         if (target.classList.contains("btn-accel")) {
           const cost = Number(target.dataset.cost);
           const pct = Number(target.dataset.accel);
           if (state.ownedAddons[target.dataset.addon]) return toast("الإضافة مفعلة مسبقًا");
-          if (state.real < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع من الرصيد الفعلي");
-          state.real -= cost;
+          if (state.balance < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع من أموال اللعب");
+          state.balance -= cost;
           state.ownedAddons[target.dataset.addon] = true;
           state.accelBonus = Number((state.accelBonus + pct).toFixed(1));
           toast("🚀 تم تفعيل التسريع +" + pct + "%");
@@ -1649,8 +1851,8 @@
 
         if (target.classList.contains("btn-vip")) {
           const cost = Number(target.dataset.cost);
-          if (state.real < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع في الرصيد الفعلي");
-          state.real -= cost;
+          if (state.balance < cost) return toast("تحتاج " + cost.toLocaleString("en-US") + " د.ع من أموال اللعب");
+          state.balance -= cost;
           if (target.dataset.vip === "gold") {
             state.isVip = true;
             state.vipMultiplier = Math.max(state.vipMultiplier, 1.5);
@@ -1670,7 +1872,7 @@
           const reqL = Number(target.dataset.lvl);
           if (state.level < reqL) return toast("يتطلب المستوى " + reqL);
           if (act === "buy") {
-            if (state.balance < buyC) return toast("الرصيد غير كافٍ");
+            if (state.balance < buyC) return toast("أموال اللعب غير كافية");
             state.balance -= buyC; state[key] += 1;
             toast("تم الشراء"); saveAndRender();
           } else {
@@ -1686,7 +1888,7 @@
           const k = target.dataset.key;
           if (state.ownedDecor[k]) return;
           const cost = Number(target.dataset.cost);
-          if (state.balance < cost) return toast("الرصيد غير كافٍ");
+          if (state.balance < cost) return toast("أموال اللعب غير كافية");
           state.balance -= cost;
           state.ownedDecor[k] = true;
           state.decorBonus += Number(target.dataset.pct) || 0;
@@ -1704,11 +1906,21 @@
           const amount = normalizeAmount(document.getElementById("inpReqAmount").value);
           const ref = document.getElementById("inpReqRef").value.trim();
 
-          if (!Number.isFinite(amount) || amount < MIN_REQUEST || amount > MAX_SINGLE_REQUEST) {
-            return toast("أدخل مبلغًا صحيحًا بين 5,000 و 1,000,000 د.ع");
+          if (type === "deposit") {
+            if (!Number.isFinite(amount) || amount < MIN_DEPOSIT || amount > MAX_DEPOSIT) {
+              return toast("مبلغ الإيداع يجب أن يكون بين 5,000 و 1,000,000 د.ع");
+            }
+          } else {
+            if (!Number.isFinite(amount) || amount < MIN_WITHDRAW_CONVERT || amount > MAX_WITHDRAW_CONVERT) {
+              return toast("مبلغ السحب يجب أن يكون بين 10,000 و 500,000 د.ع");
+            }
+            if (state.real < amount) {
+              return toast("حوّل الرقائق أولاً إلى الرصيد الفعلي لإتمام السحب");
+            }
           }
+
           if (!ref || ref.length < 6 || !/^[A-Za-z0-9_-]{6,40}$/.test(ref)) {
-            return toast("أدخل رقم إشعار صحيح (6 إلى 40 حرف/رقم)");
+            return toast("أدخل رقم إشعار أو محفظة صحيح (6 إلى 40 حرف/رقم)");
           }
 
           const uid = window.currentAuthUid || "guest";
@@ -1718,14 +1930,6 @@
           }
           if (all.some(r => String(r.ref || "").trim().toLowerCase() === ref.toLowerCase())) {
             return toast("رقم الإشعار مستخدم مسبقًا ولا يمكن تكراره");
-          }
-          if (type === "withdraw") {
-            if (amount > DAILY_WITHDRAW_LIMIT) {
-              return toast("يتجاوز الحد الأقصى للسحب 500,000 د.ع");
-            }
-            if (state.real < amount) {
-              return toast("الرصيد الفعلي غير كافٍ لإتمام السحب");
-            }
           }
 
           lastRequestAt = Date.now();
@@ -1763,6 +1967,7 @@
             if (act === "approved") {
               if (reqType === "deposit") {
                 state.real += safeAmount;
+                state.chips += Math.floor(safeAmount / CHIP_IQ_RATE);
               } else if (reqType === "withdraw") {
                 if (state.real < safeAmount) return toast("الرصيد الفعلي غير كافٍ للسحب");
                 state.real = Math.max(0, state.real - safeAmount);
@@ -1787,6 +1992,12 @@
       document.addEventListener("click", function (e) {
         const target = e.target && e.target.closest ? e.target.closest("button") : null;
         if (target) handleButtonAction(target);
+      });
+
+      document.addEventListener("input", function (e) {
+        if (e.target && (e.target.id === "inpRealToChips" || e.target.id === "inpChipsToReal")) {
+          updateConversionControls();
+        }
       });
 
       setInterval(() => {
@@ -1820,6 +2031,7 @@
       };
 
       const ADMIN_EMAIL = "zaltwany30@gmail.com";
+      const CHIP_IQ_RATE = 200;
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
@@ -1939,6 +2151,33 @@
         } catch (err) {}
       };
 
+      window.adminSellChipsToUser = async function (targetUid, amount, chipsSold) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
+        try {
+          const userRef = doc(db, "users", targetUid);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("المستخدم غير موجود في Firestore");
+            const data = snap.data();
+            const nextReal = Math.max(0, Number(data.real) || 0) + Number(amount);
+            const nextChips = Math.max(0, Number(data.chips) || 0) + Number(chipsSold);
+            tx.update(userRef, {
+              real: nextReal,
+              chips: nextChips,
+              updatedByAdmin: user.email,
+              updatedAt: serverTimestamp()
+            });
+            if (window.currentAuthUid === targetUid) {
+              window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
+            }
+          });
+          window.showToastMsg?.(`🛡️ تم شحن ${chipsSold} رقيقة وإضافة ${Number(amount).toLocaleString("en-US")} د.ع للرصيد الفعلي`);
+        } catch (err) {
+          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر الشحن"));
+        }
+      };
+
       window.adminResetUserRealBalance = async function (targetUid) {
         const user = auth.currentUser;
         if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
@@ -1981,13 +2220,17 @@
               const userSnap = await tx.get(userRef);
               if (userSnap.exists()) {
                 const curReal = Math.max(0, Number(userSnap.data().real) || 0);
+                const curChips = Math.max(0, Number(userSnap.data().chips) || 0);
                 if (reqData.type === "withdraw" && curReal < safeAmount) {
-                  throw new Error("الرصيد الفعلي غير كافٍ");
+                  throw new Error("الرصيد الفعلي غير كافٍ للسحب");
                 }
                 const nextReal = reqData.type === "deposit"
                   ? curReal + safeAmount
                   : Math.max(0, curReal - safeAmount);
-                tx.update(userRef, { real: nextReal });
+                const nextChips = reqData.type === "deposit"
+                  ? curChips + Math.floor(safeAmount / CHIP_IQ_RATE)
+                  : curChips;
+                tx.update(userRef, { real: nextReal, chips: nextChips });
               }
             }
 
@@ -1997,7 +2240,7 @@
               reviewedAt: serverTimestamp()
             });
           });
-          window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب" : "❌ تم رفض الطلب");
+          window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب وتحديث الرصيد والرقائق" : "❌ تم رفض الطلب");
           await window.refreshCloudRequests?.();
         } catch (err) {
           window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التحديث"));
