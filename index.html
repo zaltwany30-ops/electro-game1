@@ -242,7 +242,7 @@
     .street-canvas {
       position: relative;
       width: 100%;
-      height: 250px;
+      height: 240px;
       background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 54%, #e5e7eb 54%, #e5e7eb 63%, #475569 63%, #334155 100%);
       overflow: hidden;
     }
@@ -327,7 +327,7 @@
 
     .road-stripe-y {
       position: absolute;
-      top: 192px;
+      top: 186px;
       left: 0;
       right: 0;
       height: 4px;
@@ -345,8 +345,8 @@
       pointer-events: none;
     }
 
-    .anim-car-r1 { top: 172px; background: #facc15; animation: streetRight 7.5s linear infinite; }
-    .anim-car-l1 { top: 205px; background: #ef4444; animation: streetLeft 6.2s linear infinite; }
+    .anim-car-r1 { top: 166px; background: #facc15; animation: streetRight 7.5s linear infinite; }
+    .anim-car-l1 { top: 198px; background: #ef4444; animation: streetLeft 6.2s linear infinite; }
 
     .tabs-nav {
       display: grid;
@@ -364,8 +364,9 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
 
     .btn-pair {
       display: grid;
@@ -451,7 +452,7 @@
       <div class="sub-strip">
         <span>📊 تقدم المستوى: <span id="lblOpsProgress">0 / 10</span> (بيع أو تصنيع 10 أجهزة يرفع المستوى +1%)</span>
         <span>💎 قيمة الرقائق: <span id="lblChipsIqTop">30,000 د.ع</span> (1 رقيقة = 3,000 د.ع)</span>
-        <span>📜 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge" style="color:#be123c;">غير مفعّلة</span></span>
+        <span>🏦 التخزين الشهري: <span id="lblVaultStatusTop" style="color:#78350f;">متاح (30 يوم • 1%)</span></span>
       </div>
     </div>
   </header>
@@ -459,8 +460,8 @@
   <main class="wrap">
     <section class="ticker-bar">
       <div class="row-between">
-        <strong style="font-size:12px; color:#451a03;">🟢 نشاط السوق والعدادات المباشرة:</strong>
-        <span id="lblLiveTicker" class="ticker-pill">حيدر من بغداد أتمّ بيع هاتف بعد 24 ساعة وربح 4 رقائق</span>
+        <strong style="font-size:12px; color:#451a03;">🟢 نشاط السوق والتخزين الشهري المباشر:</strong>
+        <span id="lblLiveTicker" class="ticker-pill">حيدر من بغداد أودع USDT عبر شبكة TRC20 وبدأ تخزيناً شهرياً بفائدة 1%</span>
       </div>
     </section>
 
@@ -496,17 +497,18 @@
     </section>
 
     <nav class="tabs-nav" aria-label="أقسام اللعبة">
-      <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 التجارة السريعة (العدادات)</button>
+      <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 التجارة السريعة</button>
       <button data-tab="factory" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏭 التصنيع (6 - 20 يوم)</button>
+      <button data-tab="vault" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏦 التخزين الشهري (1%)</button>
       <button data-tab="levels" type="button" class="tab-switch btn-act btn-light tab-btn-item">⬆️ شراء المستويات</button>
       <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏢 المحلات والمصانع</button>
       <button data-tab="trade" type="button" class="tab-switch btn-act btn-light tab-btn-item">🌐 استيراد وتصدير</button>
       <button data-tab="mining" type="button" class="tab-switch btn-act btn-light tab-btn-item">⛏️ التعدين (20 يوم)</button>
-      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 البنك والتحويل</button>
-      <button data-tab="guide" type="button" class="tab-switch btn-act btn-light tab-btn-item">📖 نظام العمل والمدد</button>
+      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 البنك و USDT</button>
+      <button data-tab="guide" type="button" class="tab-switch btn-act btn-light tab-btn-item">📖 نظام العمل</button>
     </nav>
 
-    <!-- 1. قسم التجارة السريعة: شراء وبيع بوقت محدد بالعداد -->
+    <!-- 1. قسم التجارة السريعة -->
     <section id="sec-market" class="sec-box section-card">
       <div class="section-head">
         <div>
@@ -517,11 +519,10 @@
       </div>
 
       <div class="grid-3">
-        <!-- الهاتف -->
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">📱 قسم الهواتف الذكية</div>
-            <div class="section-desc">الشراء: <strong>3 رقائق</strong> • المدة: <strong>1 يوم (24 ساعة)</strong> • البيع الأساسي: <strong>4 رقائق</strong></div>
+            <div class="section-desc">الشراء: <strong>3 رقائق</strong> • المدة: <strong>1 يوم</strong> • البيع الأساسي: <strong>4 رقائق</strong></div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
               حجم المخزون قيد البيع: <strong id="lblMktPhoneStock">0</strong> | العائد عند الانتهاء: <strong id="lblMktPhonePayout" style="color:#15803d;">4 رقائق</strong>
             </div>
@@ -536,7 +537,6 @@
           </div>
         </div>
 
-        <!-- الحاسوب -->
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">💻 قسم الحواسيب</div>
@@ -555,7 +555,6 @@
           </div>
         </div>
 
-        <!-- الشاشات -->
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">🖥️ قسم الشاشات</div>
@@ -576,22 +575,21 @@
       </div>
     </section>
 
-    <!-- 2. قسم التصنيع المستقل لكل منتج -->
+    <!-- 2. قسم التصنيع المستقل -->
     <section id="sec-factory" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
           <h2 class="section-title">🏭 قسم التصنيع المستقل (عداد إنتاج خاص لكل جهاز)</h2>
-          <div class="section-desc">التصنيع يمنح هوامش ربح أعلى بمدة أطول؛ يُحصر التصنيع والبيع بانتهاء وقت العداد، ويزداد العائد +1% لكل مستوى.</div>
+          <div class="section-desc">يُحصر التصنيع والبيع بانتهاء وقت العداد، ويزداد العائد +1% لكل مستوى.</div>
         </div>
         <span class="stat-chip highlight">إجمالي العمليات المنجزة للمستوى: <span id="lblTotalOps">0</span></span>
       </div>
 
       <div class="grid-3">
-        <!-- تصنيع هاتف -->
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">📱 خط تصنيع الهواتف</div>
-            <div class="section-desc">تكلفة التصنيع: <strong>3 رقائق</strong> • المدة: <strong>6 أيام</strong> • البيع: <strong>6 رقائق</strong></div>
+            <div class="section-desc">التكلفة: <strong>3 رقائق</strong> • المدة: <strong>6 أيام</strong> • البيع: <strong>6 رقائق</strong></div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
               المخزون قيد التصنيع: <strong id="lblFacPhoneStock">0</strong> | سعر البيع: <strong id="lblFacPhonePayout" style="color:#15803d;">6 رقائق</strong>
             </div>
@@ -606,11 +604,10 @@
           </div>
         </div>
 
-        <!-- تصنيع حاسوب -->
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">💻 خط تصنيع الحواسيب</div>
-            <div class="section-desc">تكلفة التصنيع: <strong>5 رقائق</strong> • المدة: <strong>10 أيام</strong> • البيع: <strong>15 رقيقة</strong></div>
+            <div class="section-desc">التكلفة: <strong>5 رقائق</strong> • المدة: <strong>10 أيام</strong> • البيع: <strong>15 رقيقة</strong></div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
               المخزون قيد التصنيع: <strong id="lblFacLaptopStock">0</strong> | سعر البيع: <strong id="lblFacLaptopPayout" style="color:#15803d;">15 رقيقة</strong>
             </div>
@@ -625,11 +622,10 @@
           </div>
         </div>
 
-        <!-- تصنيع شاشة -->
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">🖥️ خط تصنيع الشاشات</div>
-            <div class="section-desc">تكلفة التصنيع: <strong>10 رقائق</strong> • المدة: <strong>20 يوم</strong> • البيع: <strong>25 رقيقة</strong></div>
+            <div class="section-desc">التكلفة: <strong>10 رقائق</strong> • المدة: <strong>20 يوم</strong> • البيع: <strong>25 رقيقة</strong></div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
               المخزون قيد التصنيع: <strong id="lblFacScreenStock">0</strong> | سعر البيع: <strong id="lblFacScreenPayout" style="color:#15803d;">25 رقيقة</strong>
             </div>
@@ -646,12 +642,95 @@
       </div>
     </section>
 
-    <!-- 3. قسم المستويات وشراء المستويات (50,000 إلى 500,000 د.ع) -->
+    <!-- 3. قسم التخزين الشهري (30 يوم • فائدة 1% • من 100,000 إلى 500,000 د.ع) -->
+    <section id="sec-vault" class="sec-box hidden section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🏦 التخزين الشهري (مدة 30 يوم • فائدة 1% • من 100,000 إلى 500,000 د.ع)</h2>
+          <div class="section-desc">
+            يبدأ العداد فوراً عند الضغط على زر التخزين، ولا يمكن السحب أو الاستلام قبل إكمال كامل مدة الشهر (30 يوماً). بعد الاكتمال يُضاف الأصل + فائدة <strong>1%</strong> إلى رصيد الرقائق للتحويل والسحب.
+          </div>
+        </div>
+        <span class="stat-chip highlight">فائدة التخزين الشهري: <strong>1%</strong> (30 يوم)</span>
+      </div>
+
+      <div class="item-panel" style="margin-bottom:14px;">
+        <div class="row-between" style="font-size:12px; font-weight:900;">
+          <span>حالة التخزين: <span id="lblVaultStatus" style="color:#be123c;">لا يوجد تخزين نشط</span></span>
+          <span>المبلغ المخزن: <span id="lblVaultPrincipal">0 د.ع (0 رقيقة)</span></span>
+          <span>الوقت المتبقي: <span id="lblVaultRemaining">30 يوم 00:00:00</span></span>
+          <span>المستحق بعد الشهر (+1%): <span id="lblVaultPayout" style="color:#166534;">0 رقيقة (0 د.ع)</span></span>
+        </div>
+        <div class="progress-rail">
+          <div id="barVaultProgress" class="progress-bar"></div>
+        </div>
+        <div class="row-between">
+          <span class="section-desc">🔒 السحب مقفل بالكامل طوال فترة الـ 30 يوماً حتى انتهاء العداد.</span>
+          <button id="btnClaimVault" type="button" disabled class="btn-act btn-green">
+            🔒 السحب مقفل حتى انتهاء الشهر (30 يوم)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-5">
+        <div class="item-panel">
+          <div>
+            <div style="font-weight:900; font-size:13px;">💵 تخزين 100,000 د.ع</div>
+            <div class="section-desc">التكلفة: <strong>34 رقيقة</strong> • المدة: <strong>30 يوم</strong> • الفائدة: <strong>1%</strong></div>
+          </div>
+          <button data-vault-iq="100000" data-vault-chips="34" type="button" class="btn-vault-start btn-act" style="width:100%; margin-top:10px;">
+            تخزين 100,000 (1%)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div>
+            <div style="font-weight:900; font-size:13px;">💵 تخزين 200,000 د.ع</div>
+            <div class="section-desc">التكلفة: <strong>67 رقيقة</strong> • المدة: <strong>30 يوم</strong> • الفائدة: <strong>1%</strong></div>
+          </div>
+          <button data-vault-iq="200000" data-vault-chips="67" type="button" class="btn-vault-start btn-act btn-corp" style="width:100%; margin-top:10px;">
+            تخزين 200,000 (1%)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div>
+            <div style="font-weight:900; font-size:13px;">💵 تخزين 300,000 د.ع</div>
+            <div class="section-desc">التكلفة: <strong>100 رقيقة</strong> • المدة: <strong>30 يوم</strong> • الفائدة: <strong>1%</strong></div>
+          </div>
+          <button data-vault-iq="300000" data-vault-chips="100" type="button" class="btn-vault-start btn-act btn-admin" style="width:100%; margin-top:10px;">
+            تخزين 300,000 (1%)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div>
+            <div style="font-weight:900; font-size:13px;">💵 تخزين 400,000 د.ع</div>
+            <div class="section-desc">التكلفة: <strong>134 رقيقة</strong> • المدة: <strong>30 يوم</strong> • الفائدة: <strong>1%</strong></div>
+          </div>
+          <button data-vault-iq="400000" data-vault-chips="134" type="button" class="btn-vault-start btn-act" style="width:100%; margin-top:10px;">
+            تخزين 400,000 (1%)
+          </button>
+        </div>
+
+        <div class="item-panel">
+          <div>
+            <div style="font-weight:900; font-size:13px;">💵 تخزين 500,000 د.ع</div>
+            <div class="section-desc">التكلفة: <strong>167 رقيقة</strong> • المدة: <strong>30 يوم</strong> • الفائدة: <strong>1%</strong></div>
+          </div>
+          <button data-vault-iq="500000" data-vault-chips="167" type="button" class="btn-vault-start btn-act btn-green" style="width:100%; margin-top:10px;">
+            تخزين 500,000 (1%)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. قسم المستويات وشراء المستويات -->
     <section id="sec-levels" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
           <h2 class="section-title">⬆️ نظام المستويات (+1% زيادة أرباح لكل مستوى)</h2>
-          <div class="section-desc">يرتفع مستواك تلقائياً كل 10 عمليات (بيع أو تصنيع)، أو يمكنك شراء مستويات إضافية مباشرة من 50,000 د.ع إلى 500,000 د.ع.</div>
+          <div class="section-desc">يرتفع مستواك تلقائياً كل 10 عمليات (بيع أو تصنيع)، أو يمكنك شراء مستويات إضافية مباشرة من 50,000 إلى 500,000 د.ع.</div>
         </div>
         <span class="stat-chip highlight">المستوى الحالي: <span id="lblLevelCard">1</span> (+<span id="lblLevelBonusCard">0%</span>)</span>
       </div>
@@ -659,7 +738,7 @@
       <div class="grid-3">
         <div class="item-panel">
           <div style="font-weight:900; font-size:14px;">🥉 ترقية +1 مستوى (50,000 د.ع)</div>
-          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>17 رقيقة</strong> (ما يعادل 50,000 د.ع) • ترفع الأرباح +1% فوراً</div>
+          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>17 رقيقة</strong> • ترفع الأرباح +1% فوراً</div>
           <button data-lvls="1" data-cost="17" type="button" class="btn-buy-level btn-act" style="width:100%;">
             شراء +1 مستوى (17 رقيقة)
           </button>
@@ -667,7 +746,7 @@
 
         <div class="item-panel">
           <div style="font-weight:900; font-size:14px;">🥈 ترقية +4 مستويات (200,000 د.ع)</div>
-          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>67 رقيقة</strong> (ما يعادل 200,000 د.ع) • ترفع الأرباح +4% فوراً</div>
+          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>67 رقيقة</strong> • ترفع الأرباح +4% فوراً</div>
           <button data-lvls="4" data-cost="67" type="button" class="btn-buy-level btn-act btn-admin" style="width:100%;">
             شراء +4 مستويات (67 رقيقة)
           </button>
@@ -675,7 +754,7 @@
 
         <div class="item-panel">
           <div style="font-weight:900; font-size:14px;">🥇 ترقية +10 مستويات (500,000 د.ع)</div>
-          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>166 رقيقة</strong> (ما يعادل 500,000 د.ع) • ترفع الأرباح +10% فوراً</div>
+          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>166 رقيقة</strong> • ترفع الأرباح +10% فوراً</div>
           <button data-lvls="10" data-cost="166" type="button" class="btn-buy-level btn-act btn-green" style="width:100%;">
             شراء +10 مستويات (166 رقيقة)
           </button>
@@ -683,12 +762,12 @@
       </div>
     </section>
 
-    <!-- 4. قسم المحلات والمصانع والشركات -->
+    <!-- 5. قسم المحلات والمصانع والشركات -->
     <section id="sec-assets" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🏢 المحلات والمصانع والشركات (بالرقائق وعائد دوري)</h2>
-          <div class="section-desc">امتلك الأصول التجارية لزيادة نسبة أرباحك في جميع الأقسام (+1% لكل مستوى أيضاً).</div>
+          <h2 class="section-title">🏢 المحلات والمصانع والشركات (بالرقائق)</h2>
+          <div class="section-desc">امتلك الأصول التجارية لزيادة نسبة أرباحك في جميع الأقسام.</div>
         </div>
         <span class="stat-chip highlight">عائد الأصول الإضافي: +<span id="lblAssetsBonus">0%</span></span>
       </div>
@@ -726,12 +805,12 @@
       </div>
     </section>
 
-    <!-- 5. قسم الاستيراد والتصدير بوقت عداد -->
+    <!-- 6. قسم الاستيراد والتصدير -->
     <section id="sec-trade" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
           <h2 class="section-title">🌐 إجازة الاستيراد والتصدير (مع عداد الشحن)</h2>
-          <div class="section-desc">فعّل الإجازة لبدء شحنات الاستيراد والتصدير بعداد زمني مستقل وعائد مضمون.</div>
+          <div class="section-desc">فعّل الإجازة لبدء شحنات الاستيراد والتصدير بعداد زمني مستقل.</div>
         </div>
         <span id="lblLicenseExpiry" class="stat-chip highlight">الحالة: غير مفعّلة</span>
       </div>
@@ -779,7 +858,7 @@
       </div>
     </section>
 
-    <!-- 6. قسم التعدين 20 يوم بفائدة 2% -->
+    <!-- 7. قسم التعدين 20 يوم -->
     <section id="sec-mining" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
@@ -847,12 +926,14 @@
       </div>
     </section>
 
-    <!-- 7. قسم البنك والتحويل -->
+    <!-- 8. قسم البنك والتحويل و USDT (BEP20 / TRC20) -->
     <section id="sec-bank" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">💳 البنك وتحويل الرقائق والسحب</h2>
-          <div class="section-desc">رقم التحويل للإيداع: <strong>07700000000</strong> • كل 1 رقيقة = <strong>3,000 د.ع</strong> • حد السحب: <strong>10,000</strong> إلى <strong>500,000 د.ع</strong> (4 إلى 166 رقيقة)</div>
+          <h2 class="section-title">💳 البنك والتحويل والإيداع والسحب (زين كاش / حوالة / USDT BEP20 & TRC20)</h2>
+          <div class="section-desc">
+            كل 1 رقيقة = <strong>3,000 د.ع</strong> • حد السحب: <strong>10,000</strong> إلى <strong>500,000 د.ع</strong> • عنوان الشبكة المحدد: <strong id="lblNetworkWallet">0x71C9A84B2E5F1093D4C8A27B6E9104F28B3C55E1 (BEP20)</strong>
+          </div>
         </div>
       </div>
 
@@ -860,7 +941,7 @@
         <div class="item-panel">
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔄 1. تحويل من الرصيد الفعلي إلى الرقائق (في رصيد اللعبة)</div>
           <div class="section-desc" style="margin-bottom:8px;">
-            حوّل من <strong>الرصيد الفعلي</strong> إلى <strong>الرقائق</strong> (كل <strong>3,000 د.ع = 1 رقيقة</strong>) للعب في جميع الأقسام:
+            حوّل من <strong>الرصيد الفعلي</strong> إلى <strong>الرقائق</strong> (كل <strong>3,000 د.ع = 1 رقيقة</strong>):
           </div>
           <div class="grid-2" style="margin-bottom:8px;">
             <input id="inpRealToChips" type="text" inputmode="numeric" placeholder="المبلغ الفعلي للتحويل (مثال: 12,000)" />
@@ -891,59 +972,60 @@
       </div>
 
       <div class="item-panel">
-        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 3. إرسال طلب إيداع أو سحب مالي</div>
+        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 3. إرسال طلب إيداع أو سحب مالي (يشمل USDT BEP20 و TRC20)</div>
         <div class="grid-4" style="margin-bottom:10px;">
           <select id="selReqType">
-            <option value="deposit">📥 إيداع أموال حقيقية (10,000 - 1,000,000 د.ع)</option>
-            <option value="withdraw">⚡ سحب أموال حقيقية (10,000 - 500,000 د.ع)</option>
+            <option value="deposit">📥 إيداع أموال / USDT (10,000 - 1,000,000 د.ع)</option>
+            <option value="withdraw">⚡ سحب أموال / USDT (10,000 - 500,000 د.ع)</option>
           </select>
           <select id="selReqMethod">
-            <option value="ZainCash">زين كاش</option>
+            <option value="USDT_BEP20">₮ USDT (شبكة BEP20)</option>
+            <option value="USDT_TRC20">₮ USDT (شبكة TRC20)</option>
+            <option value="ZainCash">زين كاش (07700000000)</option>
             <option value="AsiaHawala">آسيا حوالة</option>
             <option value="MasterRafidain">ماستر الرافدين</option>
           </select>
           <input id="inpReqAmount" type="text" inputmode="numeric" placeholder="المبلغ بالدينار العراقي" />
-          <input id="inpReqRef" type="text" placeholder="رقم الإشعار أو المحفظة" />
+          <input id="inpReqRef" type="text" placeholder="TxHash / عنوان المحفظة / رقم الإشعار" />
         </div>
         <button id="btnSendReq" type="button" class="btn-act btn-green">إرسال الطلب الآمن ✅</button>
         <div id="boxReqList" style="margin-top:12px; font-size:12px;"></div>
       </div>
     </section>
 
-    <!-- 8. قسم شرح نظام العمل -->
+    <!-- 9. قسم نظام العمل -->
     <section id="sec-guide" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">📖 نظام العمل والمدد الزمنية لكل قسم</h2>
-          <div class="section-desc">جدول الأسعار والمدد الزمنية ونسبة الزيادة حسب المستوى (+1% لكل مستوى).</div>
+          <h2 class="section-title">📖 ملخص نظام العمل والمدد والتخزين الشهري و USDT</h2>
+          <div class="section-desc">كل العدادات تحسب بالوقت الحقيقي وتمنع الاستلام أو السحب قبل اكتمال المدة.</div>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">📱 1. التجارة السريعة (بيع بوقت محدد)</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🏦 التخزين الشهري (30 يوم • 1%)</div>
           <div class="section-desc" style="line-height:1.8;">
-            • <strong>هاتف:</strong> شراء 3 رقائق ← بيع 4 رقائق بعد <strong>1 يوم</strong>.<br/>
-            • <strong>حاسوب:</strong> شراء 5 رقائق ← بيع 7 رقائق بعد <strong>3 أيام</strong>.<br/>
-            • <strong>شاشة:</strong> شراء 10 رقائق ← بيع 12 رقيقة بعد <strong>7 أيام</strong>.
+            • متاح من <strong>100,000</strong> إلى <strong>500,000 د.ع</strong>.<br/>
+            • فائدة <strong>1%</strong> لمدة <strong>30 يوماً</strong> تبدأ فور الضغط على زر التخزين.<br/>
+            • السحب مقفل تماماً حتى انتهاء الشهر.
           </div>
         </div>
 
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🏭 2. التصنيع المستقل لكل منتج</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">₮ الإيداع والسحب عبر USDT</div>
           <div class="section-desc" style="line-height:1.8;">
-            • <strong>تصنيع هاتف:</strong> 3 رقائق ← <strong>6 أيام</strong> ← بيع بـ <strong>6 رقائق</strong>.<br/>
-            • <strong>تصنيع حاسوب:</strong> 5 رقائق ← <strong>10 أيام</strong> ← بيع بـ <strong>15 رقيقة</strong>.<br/>
-            • <strong>تصنيع شاشة:</strong> 10 رقائق ← <strong>20 يوم</strong> ← بيع بـ <strong>25 رقيقة</strong>.
+            • يدعم شبكتي <strong>BEP20</strong> و <strong>TRC20</strong>.<br/>
+            • اختر الشبكة في قسم البنك وأدخل قيمة المبلغ ورقم العملية أو عنوان المحفظة.
           </div>
         </div>
 
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">⬆️ 3. المستويات والأرباح</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">⬆️ التجارة والتصنيع والمستويات</div>
           <div class="section-desc" style="line-height:1.8;">
-            • كل <strong>10 عمليات (بيع أو تصنيع)</strong> ترفع مستواك تلقائياً.<br/>
-            • كل مستوى إضافي يمنح <strong>+1% زيادة</strong> على جميع المبيعات والإنتاج.<br/>
-            • شراء المستويات مباشرة متاح من <strong>50,000</strong> إلى <strong>500,000 د.ع</strong>.
+            • التجارة: هاتف (1 يوم)، حاسوب (3 أيام)، شاشة (7 أيام).<br/>
+            • التصنيع: هاتف (6 أيام)، حاسوب (10 أيام)، شاشة (20 يوم).<br/>
+            • كل 10 عمليات ترفع المستوى (+1% زيادة لكل مستوى).
           </div>
         </div>
       </div>
@@ -957,7 +1039,8 @@
           <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
         </div>
         <div class="row-gap">
-          <button id="btnAdminCompleteTimers" type="button" class="btn-act btn-corp">⏩ إنهاء عدادات البيع والتصنيع والشحن</button>
+          <button id="btnAdminCompleteTimers" type="button" class="btn-act btn-corp">⏩ إنهاء عدادات البيع والتصنيع</button>
+          <button id="btnAdminCompleteVault" type="button" class="btn-act btn-green">🏦 إنهاء عداد التخزين الشهري (30 يوم)</button>
           <button id="btnSimMature" type="button" class="btn-act btn-admin">⏱️ اكتمال تعدين 20 يوم</button>
           <button id="btnAdminResetChips" type="button" class="btn-act btn-google">🧹 تصفير الرقائق (0)</button>
         </div>
@@ -991,6 +1074,8 @@
       const CHIP_IQ_RATE = 3000;
       const DAY_MS = 24 * 60 * 60 * 1000;
       const SUB_DURATION_MS = 20 * DAY_MS;
+      const VAULT_DURATION_MS = 30 * DAY_MS; // التخزين الشهري: 30 يوم
+      const VAULT_INTEREST_RATE = 0.01; // فائدة 1% للتخزين الشهري
       const LICENSE_DURATION_MS = 14 * DAY_MS;
       const MINING_BASE_INTEREST = 0.02;
       const MIN_MINING_IQ = 10000;
@@ -1001,7 +1086,14 @@
       const MAX_WITHDRAW_IQ = 500000;
       const REQUEST_COOLDOWN_MS = 10000;
 
-      // إعدادات العدادات لكل قسم (المدة بالمللي ثانية، التكلفة بالرقائق، العائد الأساسي بالرقائق)
+      const WALLET_ADDRESSES = {
+        USDT_BEP20: "0x71C9A84B2E5F1093D4C8A27B6E9104F28B3C55E1 (BEP20)",
+        USDT_TRC20: "TY8kP4mN9vR2xL7wQ3zB6jH5cF1dE8aG2K (TRC20)",
+        ZainCash: "07700000000 (زين كاش)",
+        AsiaHawala: "07700000000 (آسيا حوالة)",
+        MasterRafidain: "بطاقة الرافدين المعتمدة"
+      };
+
       const SLOT_CONFIG = {
         mktPhone:    { buyCost: 3,  baseSell: 4,  durationMs: 1 * DAY_MS,  label: "هاتف (تجارة)" },
         mktLaptop:   { buyCost: 5,  baseSell: 7,  durationMs: 3 * DAY_MS,  label: "حاسوب (تجارة)" },
@@ -1016,7 +1108,7 @@
       const initState = {
         real: 0,
         level: 1,
-        opsCount: 0, // كل 10 عمليات بيع أو تصنيع ترفع المستوى
+        opsCount: 0,
         chips: 10,
         ownedAssets: {
           shop_kiosk: false, shop_mall: false,
@@ -1027,15 +1119,11 @@
         tradeLicenseUntil: 0,
         lastDaily: "",
         subActive: null,
+        monthlyVault: null, // { iqAmount, principalChips, startAt, endAt }
         timers: {
-          mktPhone: null,
-          mktLaptop: null,
-          mktScreen: null,
-          facPhone: null,
-          facLaptop: null,
-          facScreen: null,
-          tradeImport: null,
-          tradeExport: null
+          mktPhone: null, mktLaptop: null, mktScreen: null,
+          facPhone: null, facLaptop: null, facScreen: null,
+          tradeImport: null, tradeExport: null
         }
       };
 
@@ -1063,6 +1151,9 @@
         if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) {
           m.subActive = null;
         }
+        if (!m.monthlyVault || typeof m.monthlyVault !== "object" || !(Number(m.monthlyVault.endAt) > Number(m.monthlyVault.startAt))) {
+          m.monthlyVault = null;
+        }
         return m;
       }
 
@@ -1083,16 +1174,16 @@
         } catch (e) {}
       }
 
-      let state = sanitizeState(safeRead("et_chips_v5_state", {}));
-      let reqs = safeRead("et_chips_v5_reqs", []);
+      let state = sanitizeState(safeRead("et_chips_v6_state", {}));
+      let reqs = safeRead("et_chips_v6_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_chips_v5_session", null);
+      let localSession = safeRead("et_chips_v6_session", null);
       let lastRequestAt = 0;
 
       const tickerLines = [
-        "حيدر من بغداد أتمّ بيع هاتف بعد 24 ساعة وربح 4 رقائق",
-        "نور من البصرة أكملت تصنيع شاشة (20 يوم) وباعتها بـ 25 رقيقة",
-        "علي من أربيل رفع مستواه إلى م5 وحصل على +4% أرباح إضافية",
+        "حيدر من بغداد أودع USDT عبر شبكة TRC20 وبدأ تخزيناً شهرياً بفائدة 1%",
+        "نور من البصرة حوّلت رصيدها عبر شبكة BEP20 وأكملت دورة تصنيع",
+        "علي من أربيل أودع 300,000 د.ع في التخزين الشهري (30 يوم • 1%)",
         "مصطفى من النجف حوّل 50 رقيقة إلى 150,000 د.ع وسحبها بنجاح"
       ];
       let tickerIdx = 0;
@@ -1144,7 +1235,6 @@
         return Number(state.tradeLicenseUntil) > Date.now();
       }
 
-      // زيادة 1% لكل مستوى فوق المستوى 1 + عائد الأصول
       function levelBonusPct() {
         return Math.max(0, state.level - 1) * 1;
       }
@@ -1160,7 +1250,6 @@
         return Math.max(cfg.baseSell, Math.round(cfg.baseSell * mult));
       }
 
-      // كل 10 عمليات (بيع أو تصنيع) ترفع المستوى تلقائياً
       function recordCompletedOperation() {
         state.opsCount += 1;
         const expectedLevelFromOps = 1 + Math.floor(state.opsCount / 10);
@@ -1176,6 +1265,61 @@
         const lvlRate = Math.max(0, (Number(sub.levelAtStart) || state.level) - 1) * 0.01;
         const totalRate = MINING_BASE_INTEREST + lvlRate;
         return Math.max(principalChips + 1, Math.ceil(principalChips * (1 + totalRate)));
+      }
+
+      // حساب عائد التخزين الشهري: أصل الرقائق + فائدة 1% بعد 30 يوماً
+      function computeVaultPayoutChips(vault) {
+        if (!vault) return 0;
+        const principalChips = Math.max(1, Number(vault.principalChips) || 0);
+        return Math.max(principalChips + 1, Math.ceil(principalChips * (1 + VAULT_INTEREST_RATE)));
+      }
+
+      function updateVaultUI() {
+        const v = state.monthlyVault;
+        const claimBtn = document.getElementById("btnClaimVault");
+        const barEl = document.getElementById("barVaultProgress");
+        if (!claimBtn || !barEl) return;
+
+        if (!v) {
+          setText("lblVaultStatus", "لا يوجد تخزين نشط");
+          setText("lblVaultPrincipal", "0 د.ع (0 رقيقة)");
+          setText("lblVaultRemaining", "30 يوم 00:00:00");
+          setText("lblVaultPayout", "0 رقيقة (0 د.ع)");
+          setText("lblVaultStatusTop", "متاح (30 يوم • 1%)");
+          barEl.style.width = "0%";
+          claimBtn.disabled = true;
+          setText("btnClaimVault", "🔒 السحب مقفل حتى انتهاء الشهر (30 يوم)");
+          return;
+        }
+
+        const now = Date.now();
+        const totalMs = Math.max(1, Number(v.endAt) - Number(v.startAt));
+        const elapsedMs = Math.max(0, now - Number(v.startAt));
+        const remMs = Math.max(0, Number(v.endAt) - now);
+        const pct = Math.min(100, (elapsedMs / totalMs) * 100);
+        const payoutChips = computeVaultPayoutChips(v);
+
+        setText("lblVaultPrincipal", `${fmtIq(v.iqAmount)} (${fmtChips(v.principalChips)})`);
+        setText("lblVaultRemaining", fmtDuration(remMs));
+        setText("lblVaultPayout", `${fmtChips(payoutChips)} (${fmtIq(payoutChips * CHIP_IQ_RATE)})`);
+        barEl.style.width = pct.toFixed(1) + "%";
+
+        if (remMs <= 0) {
+          setText("lblVaultStatus", "مكتمل — السحب متاح الآن");
+          setText("lblVaultStatusTop", "مكتمل (+1%)");
+          claimBtn.disabled = false;
+          setText("btnClaimVault", `💰 استلام التخزين +1% (${fmtChips(payoutChips)})`);
+        } else {
+          setText("lblVaultStatus", "مقفل طوال فترة التخزين الشهري (1%)");
+          setText("lblVaultStatusTop", `نشط (${fmtDuration(remMs)})`);
+          claimBtn.disabled = true;
+          setText("btnClaimVault", `🔒 مقفل — متبقي ${fmtDuration(remMs)}`);
+        }
+      }
+
+      function updateWalletAddressHint() {
+        const method = document.getElementById("selReqMethod")?.value || "USDT_BEP20";
+        setText("lblNetworkWallet", WALLET_ADDRESSES[method] || WALLET_ADDRESSES.USDT_BEP20);
       }
 
       function getReqsList() {
@@ -1227,1065 +1371,4 @@
           { key: "mktPhone",    stockId: "lblMktPhoneStock",    payId: "lblMktPhonePayout",    tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (مدة 1 يوم)",   claimPrefix: "استلام البيع" },
           { key: "mktLaptop",   stockId: "lblMktLaptopStock",   payId: "lblMktLaptopPayout",   tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (مدة 3 أيام)",  claimPrefix: "استلام البيع" },
           { key: "mktScreen",   stockId: "lblMktScreenStock",   payId: "lblMktScreenPayout",   tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (مدة 7 أيام)",  claimPrefix: "استلام البيع" },
-          { key: "facPhone",    stockId: "lblFacPhoneStock",    payId: "lblFacPhonePayout",    tmrId: "tmrFacPhone",    barId: "barFacPhone",    buyId: "btnStartFacPhone",  claimId: "btnClaimFacPhone",    idleTxt: "خط الإنتاج متاح (مدة 6 أيام)",            claimPrefix: "بيع المنتج" },
-          { key: "facLaptop",   stockId: "lblFacLaptopStock",   payId: "lblFacLaptopPayout",   tmrId: "tmrFacLaptop",   barId: "barFacLaptop",   buyId: "btnStartFacLaptop", claimId: "btnClaimFacLaptop",   idleTxt: "خط الإنتاج متاح (مدة 10 أيام)",           claimPrefix: "بيع المنتج" },
-          { key: "facScreen",   stockId: "lblFacScreenStock",   payId: "lblFacScreenPayout",   tmrId: "tmrFacScreen",   barId: "barFacScreen",   buyId: "btnStartFacScreen", claimId: "btnClaimFacScreen",   idleTxt: "خط الإنتاج متاح (مدة 20 يوم)",            claimPrefix: "بيع المنتج" },
-          { key: "tradeImport", stockId: null,                  payId: null,                   tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد (2 يوم)",         claimPrefix: "استلام" },
-          { key: "tradeExport", stockId: null,                  payId: null,                   tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للتصدير (4 أيام)",          claimPrefix: "استلام" }
-        ];
-
-        mappings.forEach(m => {
-          const cfg = SLOT_CONFIG[m.key];
-          const active = state.timers[m.key];
-          const payout = computeSlotPayout(m.key);
-          if (m.stockId) setText(m.stockId, active ? "1" : "0");
-          if (m.payId) setText(m.payId, fmtChips(payout));
-
-          const tmrEl = document.getElementById(m.tmrId);
-          const barEl = document.getElementById(m.barId);
-          const buyBtn = document.getElementById(m.buyId);
-          const claimBtn = document.getElementById(m.claimId);
-
-          if (!tmrEl || !barEl || !buyBtn || !claimBtn) return;
-
-          if (!active) {
-            tmrEl.className = "timer-box idle";
-            tmrEl.textContent = m.idleTxt;
-            barEl.style.width = "0%";
-            buyBtn.disabled = false;
-            claimBtn.disabled = true;
-            claimBtn.textContent = `${m.claimPrefix} (+${payout} رقائق)`;
-          } else {
-            const totalMs = Math.max(1, Number(active.endAt) - Number(active.startAt));
-            const elapsedMs = Math.max(0, now - Number(active.startAt));
-            const remMs = Math.max(0, Number(active.endAt) - now);
-            const pct = Math.min(100, (elapsedMs / totalMs) * 100);
-            barEl.style.width = pct.toFixed(1) + "%";
-            buyBtn.disabled = true;
-
-            if (remMs <= 0) {
-              tmrEl.className = "timer-box ready";
-              tmrEl.textContent = "✅ انتهى الوقت — جاهز للبيع والاستلام!";
-              claimBtn.disabled = false;
-              claimBtn.textContent = `💰 ${m.claimPrefix} (+${payout} رقائق)`;
-            } else {
-              tmrEl.className = "timer-box";
-              tmrEl.textContent = `⏳ المتبقي: ${fmtDuration(remMs)}`;
-              claimBtn.disabled = true;
-              claimBtn.textContent = `🔒 مقفل (${fmtDuration(remMs)})`;
-            }
-          }
-        });
-      }
-
-      function updateCustomMiningPreview() {
-        const rawIq = normalizeAmount(document.getElementById("inpCustomMiningIq")?.value);
-        if (!Number.isFinite(rawIq) || rawIq < MIN_MINING_IQ) {
-          setText("lblCustomMiningCost", "0 رقيقة");
-          setText("lblCustomMiningReturn", "0 د.ع");
-          return;
-        }
-        const cappedIq = Math.min(MAX_MINING_IQ, rawIq);
-        const neededChips = Math.max(4, Math.ceil(cappedIq / CHIP_IQ_RATE));
-        const estPayoutChips = computeSubPayout({ principal: neededChips, levelAtStart: state.level });
-        setText("lblCustomMiningCost", fmtChips(neededChips));
-        setText("lblCustomMiningReturn", `${fmtChips(estPayoutChips)} (${fmtIq(estPayoutChips * CHIP_IQ_RATE)})`);
-      }
-
-      function updateConversionControls() {
-        const realVal = normalizeAmount(document.getElementById("inpRealToChips")?.value);
-        const outChips = Number.isFinite(realVal) && realVal >= CHIP_IQ_RATE ? Math.floor(realVal / CHIP_IQ_RATE) : 0;
-        setText("lblPreviewRealToChips", fmtChips(outChips));
-
-        const totalChipsIq = state.chips * CHIP_IQ_RATE;
-        setText("lblChipsIqValue", fmtIq(totalChipsIq));
-        setText("lblChipsIqTop", fmtIq(totalChipsIq));
-
-        const rawChips = normalizeAmount(document.getElementById("inpChipsToReal")?.value);
-        const chosenChips = Number.isFinite(rawChips) && rawChips > 0 ? Math.floor(rawChips) : state.chips;
-        const iqValue = chosenChips * CHIP_IQ_RATE;
-        setText("lblPreviewChipsToReal", fmtIq(iqValue));
-
-        const btnChipsToReal = document.getElementById("btnChipsToReal");
-        if (btnChipsToReal) {
-          const minChipsReq = Math.ceil(MIN_WITHDRAW_IQ / CHIP_IQ_RATE);
-          const canConvert =
-            state.chips >= minChipsReq &&
-            chosenChips >= 1 &&
-            chosenChips <= state.chips &&
-            iqValue >= MIN_WITHDRAW_IQ &&
-            iqValue <= MAX_WITHDRAW_IQ;
-
-          btnChipsToReal.disabled = !canConvert;
-          if (canConvert) {
-            btnChipsToReal.textContent = `💸 تحويل ${chosenChips.toLocaleString("en-US")} رقيقة إلى ${fmtIq(iqValue)} للسحب`;
-          } else {
-            btnChipsToReal.textContent = `🔒 تحويل الرقائق للسحب (10,000 - 500,000 د.ع)`;
-          }
-        }
-      }
-
-      function syncSessionHeader() {
-        const activeUser = window.__firebaseUser || localSession;
-        const lblUser = document.getElementById("lblUser");
-        const lblUidWrap = document.getElementById("lblUidWrap");
-        const lblUid = document.getElementById("lblUid");
-        const btnGoogle = document.getElementById("btnGoogle");
-        const btnQuickAccount = document.getElementById("btnQuickAccount");
-        const btnLogout = document.getElementById("btnLogout");
-        const admStatus = document.getElementById("lblAdminStatus");
-
-        if (activeUser) {
-          const email = activeUser.email || "";
-          const isAdmin = Boolean(window.__firebaseIsAdmin || localSession?.isAdmin || email === ADMIN_EMAIL);
-          window.currentAuthUid = activeUser.uid;
-          window.currentAuthEmail = email;
-          window.isCurrentUserAdmin = isAdmin;
-
-          if (lblUser) lblUser.textContent = (activeUser.displayName || email || "حساب نشط") + (isAdmin ? " (إدارة)" : "");
-          if (lblUid) lblUid.textContent = activeUser.uid;
-          if (lblUidWrap) lblUidWrap.classList.remove("hidden");
-          if (btnGoogle) btnGoogle.classList.add("hidden");
-          if (btnQuickAccount) btnQuickAccount.classList.add("hidden");
-          if (btnLogout) btnLogout.classList.remove("hidden");
-          if (admStatus) {
-            admStatus.textContent = isAdmin
-              ? "مفعل حصرياً لحساب الإدارة: " + (email || activeUser.uid)
-              : "حساب مشترك (" + (email || activeUser.uid) + ")";
-          }
-          if (isAdmin) {
-            document.getElementById("sec-admin")?.classList.remove("hidden");
-          }
-        } else {
-          window.currentAuthUid = null;
-          window.currentAuthEmail = null;
-          window.isCurrentUserAdmin = Boolean(window.__firebaseIsAdmin);
-          if (lblUser) lblUser.textContent = "زائر";
-          if (lblUidWrap) lblUidWrap.classList.add("hidden");
-          if (btnGoogle) btnGoogle.classList.remove("hidden");
-          if (btnQuickAccount) btnQuickAccount.classList.remove("hidden");
-          if (btnLogout) btnLogout.classList.add("hidden");
-          if (admStatus) admStatus.textContent = "حصرياً لحساب الإدارة zaltwany30@gmail.com";
-        }
-      }
-
-      window.refreshSessionHeader = syncSessionHeader;
-
-      function renderRequests() {
-        const list = getReqsList();
-        const reqBox = document.getElementById("boxReqList");
-        const admBox = document.getElementById("boxAdminList");
-        const canAdmin = Boolean(window.isCurrentUserAdmin);
-
-        if (reqBox) {
-          reqBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; flex-direction:row; justify-content:space-between; gap:8px;">
-                <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${Number(r.amount).toLocaleString("en-US")} د.ع [${r.ref || "-"}]</span>
-                <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات حالياً.</div>";
-        }
-
-        if (admBox) {
-          admBox.innerHTML = list.length
-            ? list.map((r, idx) => `<div class="item-panel" style="margin-bottom:8px; padding:10px; flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${Number(r.amount).toLocaleString("en-US")} د.ع — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
-                ${r.status === "pending" && canAdmin
-                  ? `<div class="row-gap">
-                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول آمن</button>
-                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
-                    </div>`
-                  : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات للمراجعة.</div>";
-        }
-      }
-
-      window.setCloudRequestsView = function () {
-        renderRequests();
-        updateLiveFeed();
-      };
-
-      function updateLiveFeed() {
-        const list = getReqsList();
-        if (list.length > 0 && tickerIdx % 2 === 0) {
-          const item = list[Math.floor(tickerIdx / 2) % list.length];
-          setText("lblLiveTicker", `${item.type === "deposit" ? "إيداع" : "سحب"} (${Number(item.amount || 0).toLocaleString("en-US")} د.ع) عبر ${item.method || "البنك"} — ${item.status || "pending"}`);
-        } else {
-          setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
-        }
-        tickerIdx += 1;
-        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + state.corpsCount + list.length) % 12)));
-      }
-
-      function updateSubscriptionUI() {
-        const sub = state.subActive;
-        const claimBtn = document.getElementById("btnClaimMatured");
-        const barEl = document.getElementById("barSubProgress");
-        if (!claimBtn || !barEl) return;
-
-        if (!sub) {
-          setText("lblSubStatus", "لا يوجد اشتراك نشط");
-          setText("lblSubRemaining", "20 يوم 00:00:00");
-          setText("lblSubPayout", "0 رقيقة (0 د.ع)");
-          barEl.style.width = "0%";
-          claimBtn.disabled = true;
-          return;
-        }
-
-        const now = Date.now();
-        const eff = Math.min(SUB_DURATION_MS, Math.max(0, now - Number(sub.startAt)));
-        const ratio = Math.min(1, eff / SUB_DURATION_MS);
-        const rem = Math.max(0, SUB_DURATION_MS - eff);
-
-        const payoutChips = computeSubPayout(sub);
-        setText("lblSubPayout", `${fmtChips(payoutChips)} (${fmtIq(payoutChips * CHIP_IQ_RATE)})`);
-        barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-        setText("lblSubRemaining", fmtDuration(rem));
-
-        if (ratio >= 1) {
-          setText("lblSubStatus", "مكتمل — جاهز للاستلام والسحب");
-          claimBtn.disabled = false;
-          setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmtChips(payoutChips)})`);
-        } else {
-          setText("lblSubStatus", "قيد التشغيل (فائدة 2% / 20 يوم)");
-          claimBtn.disabled = true;
-          setText("btnClaimMatured", "🔒 مقفل حتى اكتمال 20 يوم");
-        }
-      }
-
-      function renderUIOnly() {
-        syncSessionHeader();
-        const lvlPct = levelBonusPct();
-        const totPct = totalBonusPct();
-
-        setText("lblChips", fmtChips(state.chips));
-        setText("lblReal", fmtIq(state.real));
-        setText("lblLevel", `م${state.level} (+${lvlPct}% زيادة مستوى)`);
-        setText("lblOpsProgress", `${state.opsCount % 10} / 10`);
-        setText("lblTotalOps", String(state.opsCount));
-        setText("lblLvlBonusPct", `${totPct}%`);
-        setText("lblLevelCard", String(state.level));
-        setText("lblLevelBonusCard", `${lvlPct}%`);
-        setText("lblMiningLvlBonus", `${lvlPct}%`);
-
-        setText("lblOwnedShopsCount", String(state.shopsCount));
-        setText("lblOwnedPlantsCount", String(state.plantsCount));
-        setText("lblOwnedCorpsCount", String(state.corpsCount));
-        setText("lblShopsOwned", String(state.shopsCount));
-        setText("lblPlantsOwned", String(state.plantsCount));
-        setText("lblCorpsOwned", String(state.corpsCount));
-        setText("lblAssetsBonus", `${state.assetsBonus}%`);
-
-        const licActive = hasActiveLicense();
-        if (licActive) {
-          const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / DAY_MS));
-          setText("lblLicenseBadge", `سارية (${daysLeft}ي)`);
-          setText("lblLicenseExpiry", `الحالة: سارية (${daysLeft} يوم متبقي)`);
-          setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (4 رقائق)");
-        } else {
-          setText("lblLicenseBadge", "غير مفعّلة");
-          setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
-          setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (4 رقائق)");
-        }
-
-        document.querySelectorAll(".btn-asset").forEach(btn => {
-          if (state.ownedAssets[btn.dataset.asset]) {
-            btn.disabled = true;
-            btn.textContent = "✅ مملوك: " + btn.dataset.name;
-          }
-        });
-
-        updateAllSlotTimersUI();
-        updateCustomMiningPreview();
-        updateConversionControls();
-        updateSubscriptionUI();
-        renderRequests();
-      }
-
-      let syncTimer = null;
-      function saveAndRender(forceImmediateSync) {
-        renderUIOnly();
-        safeWrite("et_chips_v5_state", state);
-        safeWrite("et_chips_v5_reqs", reqs);
-
-        if (typeof window.syncUserStateToFirestore === "function") {
-          clearTimeout(syncTimer);
-          if (forceImmediateSync) {
-            window.syncUserStateToFirestore(state, true);
-          } else {
-            syncTimer = setTimeout(() => {
-              window.syncUserStateToFirestore(state, false);
-            }, 900);
-          }
-        }
-      }
-
-      window.applyRemoteUserState = function (remoteData) {
-        if (!remoteData) return;
-        const merged = sanitizeState(Object.assign({}, state, remoteData));
-        if (window.currentAuthUid) {
-          if (typeof remoteData.real === "number") merged.real = Math.max(0, Number(remoteData.real));
-          if (typeof remoteData.chips === "number") merged.chips = Math.max(0, Math.floor(Number(remoteData.chips)));
-        }
-        state = merged;
-        safeWrite("et_chips_v5_state", state);
-        renderUIOnly();
-      };
-
-      function switchTab(tab) {
-        const target = document.getElementById("sec-" + tab);
-        if (!target) return;
-        document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
-        target.classList.remove("hidden");
-        document.querySelectorAll(".tab-switch").forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.className = active
-            ? "tab-switch btn-act tab-btn-item"
-            : "tab-switch btn-act btn-light tab-btn-item";
-        });
-      }
-
-      function activateQuickAccount() {
-        const entered = window.prompt("أدخل بريد الحساب أو اسم المستثمر (لصلاحية الإدارة أدخل zaltwany30@gmail.com):", localSession?.email || ADMIN_EMAIL);
-        if (entered === null) return;
-        const clean = entered.trim();
-        const isAdmin = clean.toLowerCase() === ADMIN_EMAIL;
-        localSession = {
-          uid: isAdmin ? "admin_baghdad_01" : ("user_" + (clean || "investor").replace(/[^a-zA-Z0-9]/g, "_").slice(0, 16)),
-          email: clean || "investor@electrotycoon.iq",
-          displayName: isAdmin ? "مدير النظام" : (clean || "مستثمر"),
-          isAdmin
-        };
-        safeWrite("et_chips_v5_session", localSession);
-        renderUIOnly();
-        toast(isAdmin ? "🛡️ تم تفعيل حساب الإدارة" : "✅ تم تسجيل الدخول إلى الحساب");
-      }
-
-      function startMiningCycle(planName, neededChips) {
-        if (state.subActive) return toast("يوجد اشتراك 20 يوم نشط بالفعل");
-        const iqVal = neededChips * CHIP_IQ_RATE;
-        if (iqVal < MIN_MINING_IQ || iqVal > MAX_MINING_IQ) {
-          return toast("مبلغ التعدين يجب أن يكون بين 10,000 و 500,000 د.ع");
-        }
-        if (state.chips < neededChips) {
-          return toast(`تحتاج ${fmtChips(neededChips)} (${fmtIq(iqVal)})`);
-        }
-        const now = Date.now();
-        state.chips -= neededChips;
-        state.subActive = {
-          plan: planName,
-          principal: neededChips,
-          levelAtStart: state.level,
-          startAt: now,
-          endAt: now + SUB_DURATION_MS
-        };
-        toast(`⏳ بدأ التعدين (${fmtChips(neededChips)}) بفائدة 2% لمدة 20 يومًا`);
-        saveAndRender(true);
-      }
-
-      async function handleButtonAction(target) {
-        if (!target) return;
-
-        if (target.id === "btnGoogle") {
-          if (typeof window.triggerGoogleSignIn === "function") {
-            window.triggerGoogleSignIn();
-          } else {
-            activateQuickAccount();
-          }
-          return;
-        }
-
-        if (target.id === "btnQuickAccount") {
-          activateQuickAccount();
-          return;
-        }
-
-        if (target.id === "btnLogout") {
-          localSession = null;
-          safeWrite("et_chips_v5_session", null);
-          window.__firebaseUser = null;
-          window.__firebaseIsAdmin = false;
-          if (typeof window.triggerLogout === "function") {
-            window.triggerLogout();
-          }
-          renderUIOnly();
-          toast("تم تسجيل الخروج");
-          return;
-        }
-
-        if (target.classList.contains("tab-switch") && target.dataset.tab) {
-          switchTab(target.dataset.tab);
-          return;
-        }
-
-        if (target.id === "btnAdmin") {
-          document.getElementById("sec-admin")?.classList.toggle("hidden");
-          return;
-        }
-
-        // أزرار التجارة السريعة (شراء وبيع محدود بالعداد)
-        if (target.id === "btnBuyMktPhone") return startTimerSlot("mktPhone");
-        if (target.id === "btnClaimMktPhone") return claimTimerSlot("mktPhone");
-        if (target.id === "btnBuyMktLaptop") return startTimerSlot("mktLaptop");
-        if (target.id === "btnClaimMktLaptop") return claimTimerSlot("mktLaptop");
-        if (target.id === "btnBuyMktScreen") return startTimerSlot("mktScreen");
-        if (target.id === "btnClaimMktScreen") return claimTimerSlot("mktScreen");
-
-        // أزرار التصنيع المستقل لكل منتج
-        if (target.id === "btnStartFacPhone") return startTimerSlot("facPhone");
-        if (target.id === "btnClaimFacPhone") return claimTimerSlot("facPhone");
-        if (target.id === "btnStartFacLaptop") return startTimerSlot("facLaptop");
-        if (target.id === "btnClaimFacLaptop") return claimTimerSlot("facLaptop");
-        if (target.id === "btnStartFacScreen") return startTimerSlot("facScreen");
-        if (target.id === "btnClaimFacScreen") return claimTimerSlot("facScreen");
-
-        // أزرار الاستيراد والتصدير بوقت عداد
-        if (target.id === "btnStartTradeImport") return startTimerSlot("tradeImport");
-        if (target.id === "btnClaimTradeImport") return claimTimerSlot("tradeImport");
-        if (target.id === "btnStartTradeExport") return startTimerSlot("tradeExport");
-        if (target.id === "btnClaimTradeExport") return claimTimerSlot("tradeExport");
-
-        // شراء المستويات (من 50,000 إلى 500,000 د.ع)
-        if (target.classList.contains("btn-buy-level")) {
-          const lvls = Number(target.dataset.lvls) || 1;
-          const cost = Number(target.dataset.cost) || 17;
-          if (state.chips < cost) {
-            return toast(`تحتاج ${fmtChips(cost)} لشراء هذه الترقية`);
-          }
-          state.chips -= cost;
-          state.level += lvls;
-          toast(`🎉 تمت ترقية مستواك +${lvls} إلى م${state.level} (+${levelBonusPct()}% أرباح)`);
-          saveAndRender(true);
-          return;
-        }
-
-        // تحويل الرصيد الفعلي -> رقائق
-        if (target.id === "btnRealToChips") {
-          const amount = normalizeAmount(document.getElementById("inpRealToChips")?.value);
-          if (!Number.isFinite(amount) || amount < CHIP_IQ_RATE) {
-            return toast("أدخل مبلغًا صحيحًا من الرصيد الفعلي (3,000 د.ع على الأقل)");
-          }
-          if (state.real < amount) {
-            return toast("الرصيد الفعلي غير كافٍ للتحويل");
-          }
-          const chipsToAdd = Math.floor(amount / CHIP_IQ_RATE);
-          const costUsed = chipsToAdd * CHIP_IQ_RATE;
-
-          if (window.__firebaseUser && typeof window.cloudConvertRealToChips === "function") {
-            const ok = await window.cloudConvertRealToChips(costUsed, chipsToAdd);
-            if (!ok) return;
-          } else {
-            state.real -= costUsed;
-            state.chips += chipsToAdd;
-          }
-
-          document.getElementById("inpRealToChips").value = "";
-          toast(`🔌 وصلت ${fmtChips(chipsToAdd)} إلى رصيد اللعبة`);
-          saveAndRender(true);
-          return;
-        }
-
-        // تحويل الرقائق -> رصيد فعلي للسحب
-        if (target.id === "btnChipsToReal") {
-          const rawChips = normalizeAmount(document.getElementById("inpChipsToReal")?.value);
-          const chosenChips = Number.isFinite(rawChips) && rawChips > 0 ? Math.floor(rawChips) : state.chips;
-          const iqValue = chosenChips * CHIP_IQ_RATE;
-
-          if (chosenChips < 1 || chosenChips > state.chips) {
-            return toast("عدد الرقائق المدخل يتجاوز رصيدك الحالي من الرقائق");
-          }
-          if (iqValue < MIN_WITHDRAW_IQ || iqValue > MAX_WITHDRAW_IQ) {
-            return toast("التحويل للسحب متاح فقط بين 10,000 و 500,000 د.ع");
-          }
-
-          if (window.__firebaseUser && typeof window.cloudConvertChipsToReal === "function") {
-            const ok = await window.cloudConvertChipsToReal(chosenChips, iqValue);
-            if (!ok) return;
-          } else {
-            state.chips -= chosenChips;
-            state.real += iqValue;
-          }
-
-          document.getElementById("inpChipsToReal").value = "";
-          toast(`✅ تم تحويل ${fmtChips(chosenChips)} إلى ${fmtIq(iqValue)} في الرصيد الفعلي للسحب`);
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnAdminCompleteTimers") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          const past = Date.now() - 1000;
-          Object.keys(state.timers).forEach(k => {
-            if (state.timers[k]) state.timers[k].endAt = past;
-          });
-          toast("⏩ تم إنهاء جميع عدادات البيع والتصنيع والشحن");
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnAdminSellChipsForReal") {
-          if (!window.isCurrentUserAdmin) return toast("حصري لحساب الإدارة");
-          const amount = normalizeAmount(document.getElementById("inpAdminSellChipsAmount")?.value);
-          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
-          if (!Number.isFinite(amount) || amount < MIN_DEPOSIT || amount > MAX_DEPOSIT) {
-            return toast("أدخل مبلغ إيداع صحيح بين 10,000 و 1,000,000 د.ع");
-          }
-          const chipsSold = Math.floor(amount / CHIP_IQ_RATE);
-          if (targetUid && window.__firebaseUser && typeof window.adminSellChipsToUser === "function") {
-            await window.adminSellChipsToUser(targetUid, amount, chipsSold);
-          } else {
-            state.real += amount;
-            state.chips += chipsSold;
-            toast(`🛡️ تم إضافة ${fmtIq(amount)} للرصيد الفعلي وشحن ${fmtChips(chipsSold)}`);
-            saveAndRender(true);
-          }
-          document.getElementById("inpAdminSellChipsAmount").value = "";
-          return;
-        }
-
-        if (target.id === "btnAdminResetChips") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          state.chips = 0;
-          toast("🧹 تم تصفير رصيد الرقائق إلى 0");
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnAdminResetUserReal") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
-          if (!targetUid) return toast("أدخل UID المستخدم المستهدف أولًا");
-          if (typeof window.adminResetUserRealBalance === "function") {
-            await window.adminResetUserRealBalance(targetUid);
-          } else {
-            state.real = 0;
-            toast("🧹 تم تصفير الرصيد الفعلي");
-            saveAndRender(true);
-          }
-          return;
-        }
-
-        if (target.id === "btnAdminRefreshReqs") {
-          if (typeof window.refreshCloudRequests === "function") {
-            await window.refreshCloudRequests();
-          }
-          renderRequests();
-          toast("🔄 تم تحديث قائمة الطلبات");
-          return;
-        }
-
-        if (target.id === "btnDaily") {
-          const today = new Date().toDateString();
-          if (state.lastDaily === today) return toast("تم استلام مكافأة اليوم بالفعل");
-          state.chips += 2;
-          state.lastDaily = today;
-          toast("🎁 تم استلام +2 رقيقة مكافأة اليوم!");
-          saveAndRender();
-          return;
-        }
-
-        if (target.classList.contains("btn-asset")) {
-          const key = target.dataset.asset;
-          const kind = target.dataset.kind;
-          const cost = Number(target.dataset.cost);
-          if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
-          if (state.chips < cost) return toast(`تحتاج ${fmtChips(cost)}`);
-          state.chips -= cost;
-          state.ownedAssets[key] = true;
-          state.assetsBonus = Number((state.assetsBonus + (Number(target.dataset.bonus) || 0)).toFixed(1));
-          state.chips += Number(target.dataset.chips) || 0;
-          if (kind === "shop") state.shopsCount += 1;
-          if (kind === "plant") state.plantsCount += 1;
-          if (kind === "corp") state.corpsCount += 1;
-          toast("🏢 تم امتلاك " + target.dataset.name);
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnBuyLicense") {
-          if (state.chips < 4) return toast("تحتاج 4 رقائق");
-          state.chips -= 4;
-          state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + LICENSE_DURATION_MS;
-          toast("📜 تم تفعيل إجازة الاستيراد والتصدير");
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnStartCustomMining") {
-          const rawIq = normalizeAmount(document.getElementById("inpCustomMiningIq")?.value);
-          if (!Number.isFinite(rawIq) || rawIq < MIN_MINING_IQ || rawIq > MAX_MINING_IQ) {
-            return toast("أدخل مبلغ تعدين بين 10,000 و 500,000 د.ع");
-          }
-          const neededChips = Math.max(4, Math.ceil(rawIq / CHIP_IQ_RATE));
-          if (neededChips * CHIP_IQ_RATE > MAX_MINING_IQ) {
-            return toast("الحد الأقصى للتعدين هو 166 رقيقة (498,000 د.ع)");
-          }
-          document.getElementById("inpCustomMiningIq").value = "";
-          startMiningCycle("custom_" + neededChips + "c", neededChips);
-          return;
-        }
-
-        if (target.classList.contains("btn-sub-plan")) {
-          startMiningCycle(target.dataset.plan, Number(target.dataset.chips));
-          return;
-        }
-
-        if (target.id === "btnClaimMatured") {
-          const sub = state.subActive;
-          if (!sub) return;
-          if (Date.now() < Number(sub.endAt)) return toast("🔒 مقفل حتى اكتمال 20 يوم");
-          const payout = computeSubPayout(sub);
-          state.chips += payout;
-          state.subActive = null;
-          toast("🎉 اكتمل التعدين! تم استلام +" + fmtChips(payout));
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnSendReq") {
-          if (Date.now() - lastRequestAt < REQUEST_COOLDOWN_MS) {
-            return toast("انتظر بضع ثوانٍ قبل إرسال طلب جديد");
-          }
-          const type = document.getElementById("selReqType").value;
-          const method = document.getElementById("selReqMethod").value;
-          const amount = normalizeAmount(document.getElementById("inpReqAmount").value);
-          const ref = document.getElementById("inpReqRef").value.trim();
-
-          if (type === "deposit") {
-            if (!Number.isFinite(amount) || amount < MIN_DEPOSIT || amount > MAX_DEPOSIT) {
-              return toast("مبلغ الإيداع يجب أن يكون بين 10,000 و 1,000,000 د.ع");
-            }
-          } else {
-            if (!Number.isFinite(amount) || amount < MIN_WITHDRAW_IQ || amount > MAX_WITHDRAW_IQ) {
-              return toast("مبلغ السحب يجب أن يكون بين 10,000 و 500,000 د.ع");
-            }
-            if (state.real < amount) {
-              return toast("حوّل الرقائق أولاً عبر زر التحويل للسحب إلى الرصيد الفعلي");
-            }
-          }
-
-          if (!ref || ref.length < 6 || !/^[A-Za-z0-9_-]{6,40}$/.test(ref)) {
-            return toast("أدخل رقم إشعار أو محفظة صحيح (6 إلى 40 حرف/رقم)");
-          }
-
-          const uid = window.currentAuthUid || "guest";
-          const all = getReqsList();
-          if (all.some(r => r.status === "pending" && (window.currentAuthUid ? r.uid === uid : r.uid === "guest"))) {
-            return toast("لديك طلب معلق بالفعل؛ انتظر مراجعته أولًا");
-          }
-          if (all.some(r => String(r.ref || "").trim().toLowerCase() === ref.toLowerCase())) {
-            return toast("رقم الإشعار مستخدم مسبقًا ولا يمكن تكراره");
-          }
-
-          lastRequestAt = Date.now();
-          const item = {
-            id: "R" + Date.now(),
-            uid,
-            email: window.currentAuthEmail || "زائر",
-            type, method, amount, ref, status: "pending"
-          };
-          reqs.unshift(item);
-          renderRequests();
-
-          if (window.__firebaseUser && typeof window.createCloudRequest === "function") {
-            await window.createCloudRequest(item);
-          }
-
-          document.getElementById("inpReqAmount").value = "";
-          document.getElementById("inpReqRef").value = "";
-          toast("✅ تم إرسال الطلب للمراجعة");
-          saveAndRender();
-          return;
-        }
-
-        if (target.dataset.act && target.closest("#boxAdminList")) {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          const act = target.dataset.act;
-          const docId = target.dataset.docid;
-          const reqIdx = Number(target.dataset.reqidx);
-          const safeAmount = Math.max(0, Number(target.dataset.amount) || 0);
-          const reqType = target.dataset.type;
-
-          if (docId && window.__firebaseUser && typeof window.adminResolveCloudRequest === "function") {
-            await window.adminResolveCloudRequest(docId, target.dataset.uid, reqType, safeAmount, act);
-          } else if (Number.isInteger(reqIdx) && reqs[reqIdx]) {
-            if (act === "approved") {
-              if (reqType === "deposit") {
-                state.real += safeAmount;
-                state.chips += Math.floor(safeAmount / CHIP_IQ_RATE);
-              } else if (reqType === "withdraw") {
-                if (state.real < safeAmount) return toast("الرصيد الفعلي غير كافٍ للسحب");
-                state.real = Math.max(0, state.real - safeAmount);
-              }
-            }
-            reqs[reqIdx].status = act;
-            toast(act === "approved" ? "✅ تم اعتماد الطلب" : "❌ تم رفض الطلب");
-            saveAndRender(true);
-          }
-          return;
-        }
-
-        if (target.id === "btnSimMature") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          if (!state.subActive) return toast("لا يوجد اشتراك نشط");
-          state.subActive.endAt = Date.now() - 1000;
-          toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم");
-          saveAndRender(true);
-        }
-      }
-
-      document.addEventListener("click", function (e) {
-        const target = e.target && e.target.closest ? e.target.closest("button") : null;
-        if (target) handleButtonAction(target);
-      });
-
-      document.addEventListener("input", function (e) {
-        if (!e.target) return;
-        if (e.target.id === "inpRealToChips" || e.target.id === "inpChipsToReal") {
-          updateConversionControls();
-        }
-        if (e.target.id === "inpCustomMiningIq") {
-          updateCustomMiningPreview();
-        }
-      });
-
-      setInterval(() => {
-        if (!document.hidden) {
-          updateAllSlotTimersUI();
-          if (state.subActive) updateSubscriptionUI();
-        }
-      }, 1000);
-
-      renderUIOnly();
-      updateLiveFeed();
-    })();
-  </script>
-
-  <script type="module">
-    try {
-      const [
-        { initializeApp },
-        { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged },
-        { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, getDocs, serverTimestamp, runTransaction }
-      ] = await Promise.all([
-        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-      ]);
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-        authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-        projectId: "electrotycoon-5a3ab",
-        storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
-        messagingSenderId: "956953704141",
-        appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
-      };
-
-      const ADMIN_EMAIL = "zaltwany30@gmail.com";
-      const CHIP_IQ_RATE = 3000;
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-
-      let lastSyncedHash = "";
-
-      getRedirectResult(auth).catch(() => {});
-
-      window.triggerGoogleSignIn = async function () {
-        try {
-          await signInWithPopup(auth, provider);
-        } catch (err) {
-          const code = err && err.code ? err.code : "";
-          if (
-            code === "auth/popup-blocked" ||
-            code === "auth/popup-closed-by-user" ||
-            code === "auth/cancelled-popup-request"
-          ) {
-            try {
-              await signInWithRedirect(auth, provider);
-              return;
-            } catch (e2) {}
-          }
-          window.showToastMsg?.("تعذر فتح Google؛ استخدم (دخول حساب سريع).");
-        }
-      };
-
-      window.triggerLogout = async function () {
-        try {
-          await signOut(auth);
-        } catch (e) {}
-      };
-
-      window.cloudConvertRealToChips = async function (costUsed, chipsToAdd) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        const userRef = doc(db, "users", user.uid);
-        try {
-          let nextReal = 0;
-          let nextChips = 0;
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
-            const curReal = Math.max(0, Number(snap.data().real) || 0);
-            const curChips = Math.max(0, Math.floor(Number(snap.data().chips) || 0));
-            if (curReal < costUsed) throw new Error("الرصيد الفعلي غير كافٍ");
-            nextReal = curReal - costUsed;
-            nextChips = curChips + chipsToAdd;
-            tx.update(userRef, { real: nextReal, chips: nextChips });
-          });
-          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
-          return true;
-        } catch (err) {
-          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
-          return false;
-        }
-      };
-
-      window.cloudConvertChipsToReal = async function (chosenChips, iqValue) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        const userRef = doc(db, "users", user.uid);
-        try {
-          let nextReal = 0;
-          let nextChips = 0;
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
-            const curReal = Math.max(0, Number(snap.data().real) || 0);
-            const curChips = Math.max(0, Math.floor(Number(snap.data().chips) || 0));
-            if (curChips < chosenChips) throw new Error("رصيد الرقائق غير كافٍ");
-            nextChips = curChips - chosenChips;
-            nextReal = curReal + iqValue;
-            tx.update(userRef, { real: nextReal, chips: nextChips });
-          });
-          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
-          return true;
-        } catch (err) {
-          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
-          return false;
-        }
-      };
-
-      window.syncUserStateToFirestore = async function (s, forceSync) {
-        const user = auth.currentUser;
-        if (!user || !s) return;
-        const userRef = doc(db, "users", user.uid);
-        try {
-          const snap = await getDoc(userRef);
-          const authoritativeReal = snap.exists() ? Math.max(0, Number(snap.data().real) || 0) : Math.max(0, Number(s.real) || 0);
-          const payload = {
-            email: user.email || "",
-            real: authoritativeReal,
-            level: Math.max(1, Number(s.level) || 1),
-            opsCount: Math.max(0, Number(s.opsCount) || 0),
-            chips: Math.max(0, Math.floor(Number(s.chips) || 0)),
-            assetsBonus: Number(s.assetsBonus) || 0,
-            shopsCount: Number(s.shopsCount) || 0,
-            plantsCount: Number(s.plantsCount) || 0,
-            corpsCount: Number(s.corpsCount) || 0,
-            tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
-            ownedAssets: s.ownedAssets || {},
-            lastDaily: s.lastDaily || "",
-            subActive: s.subActive || null,
-            timers: s.timers || {}
-          };
-          const nextHash = JSON.stringify(payload);
-          if (!forceSync && nextHash === lastSyncedHash) return;
-          lastSyncedHash = nextHash;
-          await setDoc(userRef, payload, { merge: true });
-          window.applyRemoteUserState?.({ real: authoritativeReal });
-        } catch (e) {}
-      };
-
-      window.createCloudRequest = async function (item) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        try {
-          await addDoc(collection(db, "requests"), {
-            uid: user.uid,
-            email: user.email || "",
-            type: item.type,
-            method: item.method,
-            amount: Number(item.amount),
-            ref: item.ref,
-            status: "pending",
-            createdAt: serverTimestamp()
-          });
-          return true;
-        } catch (err) {
-          return false;
-        }
-      };
-
-      window.refreshCloudRequests = async function () {
-        const user = auth.currentUser;
-        if (!user) return;
-        try {
-          const isAdmin = user.email === ADMIN_EMAIL;
-          const q = isAdmin
-            ? query(collection(db, "requests"))
-            : query(collection(db, "requests"), where("uid", "==", user.uid));
-          const qSnap = await getDocs(q);
-          const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
-          window.latestCloudRequests = items;
-          window.setCloudRequestsView?.(items);
-        } catch (err) {}
-      };
-
-      window.adminSellChipsToUser = async function (targetUid, amount, chipsSold) {
-        const user = auth.currentUser;
-        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
-        try {
-          let updatedReal = 0;
-          let updatedChips = 0;
-          const userRef = doc(db, "users", targetUid);
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("المستخدم غير موجود في Firestore");
-            const data = snap.data();
-            updatedReal = Math.max(0, Number(data.real) || 0) + Number(amount);
-            updatedChips = Math.max(0, Math.floor(Number(data.chips) || 0)) + Number(chipsSold);
-            tx.update(userRef, {
-              real: updatedReal,
-              chips: updatedChips,
-              updatedByAdmin: user.email,
-              updatedAt: serverTimestamp()
-            });
-          });
-          if (window.currentAuthUid === targetUid) {
-            window.applyRemoteUserState?.({ real: updatedReal, chips: updatedChips });
-          }
-          window.showToastMsg?.(`🛡️ تم إضافة ${Number(amount).toLocaleString("en-US")} د.ع للرصيد الفعلي وشحن ${chipsSold} رقيقة`);
-        } catch (err) {
-          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر الشحن"));
-        }
-      };
-
-      window.adminResetUserRealBalance = async function (targetUid) {
-        const user = auth.currentUser;
-        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
-        try {
-          const userRef = doc(db, "users", targetUid);
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("المستخدم غير موجود");
-            tx.update(userRef, {
-              real: 0,
-              updatedByAdmin: user.email,
-              updatedAt: serverTimestamp()
-            });
-          });
-          if (window.currentAuthUid === targetUid) {
-            window.applyRemoteUserState?.({ real: 0 });
-          }
-          window.showToastMsg?.("🧹 تم تصفير الرصيد الفعلي للمستخدم");
-        } catch (err) {
-          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التصفير"));
-        }
-      };
-
-      window.adminResolveCloudRequest = async function (docId, uid, type, amount, act) {
-        const user = auth.currentUser;
-        if (!user || user.email !== ADMIN_EMAIL || !docId) return;
-        try {
-          let resolvedTargetUid = uid;
-          let resolvedReal = null;
-          let resolvedChips = null;
-
-          const reqRef = doc(db, "requests", docId);
-          await runTransaction(db, async (tx) => {
-            const reqSnap = await tx.get(reqRef);
-            if (!reqSnap.exists()) throw new Error("الطلب غير موجود");
-            const reqData = reqSnap.data();
-            if (reqData.status !== "pending") throw new Error("تمت معالجة الطلب مسبقًا");
-
-            const safeAmount = Math.max(0, Number(reqData.amount) || Number(amount) || 0);
-            resolvedTargetUid = reqData.uid || uid;
-
-            if (act === "approved" && resolvedTargetUid) {
-              const userRef = doc(db, "users", resolvedTargetUid);
-              const userSnap = await tx.get(userRef);
-              if (userSnap.exists()) {
-                const curReal = Math.max(0, Number(userSnap.data().real) || 0);
-                const curChips = Math.max(0, Math.floor(Number(userSnap.data().chips) || 0));
-                if (reqData.type === "withdraw" && curReal < safeAmount) {
-                  throw new Error("الرصيد الفعلي غير كافٍ للسحب");
-                }
-                resolvedReal = reqData.type === "deposit"
-                  ? curReal + safeAmount
-                  : Math.max(0, curReal - safeAmount);
-                resolvedChips = reqData.type === "deposit"
-                  ? curChips + Math.floor(safeAmount / CHIP_IQ_RATE)
-                  : curChips;
-                tx.update(userRef, { real: resolvedReal, chips: resolvedChips });
-              }
-            }
-
-            tx.update(reqRef, {
-              status: act,
-              reviewedBy: user.email,
-              reviewedAt: serverTimestamp()
-            });
-          });
-
-          if (resolvedTargetUid && window.currentAuthUid === resolvedTargetUid && resolvedReal !== null) {
-            window.applyRemoteUserState?.({ real: resolvedReal, chips: resolvedChips });
-          }
-
-          window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب وتحديث الرصيد والرقائق" : "❌ تم رفض الطلب");
-          await window.refreshCloudRequests?.();
-        } catch (err) {
-          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التحديث"));
-        }
-      };
-
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          const isAdmin = user.email === ADMIN_EMAIL;
-          window.__firebaseUser = {
-            uid: user.uid,
-            email: user.email || "",
-            displayName: user.displayName || user.email || ""
-          };
-          window.__firebaseIsAdmin = isAdmin;
-          window.refreshSessionHeader?.();
-
-          const userRef = doc(db, "users", user.uid);
-          try {
-            const snap = await getDoc(userRef);
-            if (!snap.exists()) {
-              await setDoc(userRef, {
-                email: user.email || "",
-                real: 0, level: 1, opsCount: 0, chips: 10,
-                assetsBonus: 0, shopsCount: 0, plantsCount: 0, corpsCount: 0,
-                tradeLicenseUntil: 0, ownedAssets: {}, lastDaily: "", subActive: null,
-                timers: {
-                  mktPhone: null, mktLaptop: null, mktScreen: null,
-                  facPhone: null, facLaptop: null, facScreen: null,
-                  tradeImport: null, tradeExport: null
-                }
-              });
-            } else {
-              lastSyncedHash = JSON.stringify(snap.data());
-              window.applyRemoteUserState?.(snap.data());
-            }
-          } catch (e) {}
-
-          await window.refreshCloudRequests?.();
-        } else {
-          window.__firebaseUser = null;
-          window.__firebaseIsAdmin = false;
-          window.latestCloudRequests = null;
-          lastSyncedHash = "";
-          window.refreshSessionHeader?.();
-          window.setCloudRequestsView?.();
-        }
-      });
-    } catch (e) {}
-  </script>
-</body>
-</html>
+          { key: "facPhone",    stockId: "lblFacPhoneStock",    payId: "lblFacPhonePayout",    tmrId: "
