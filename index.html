@@ -496,7 +496,7 @@
     </section>
 
     <nav class="tabs-nav" aria-label="أقسام اللعبة">
-      <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 التجارة السريعة</button>
+      <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 الشراء والبيع</button>
       <button data-tab="factory" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏭 التصنيع (6 - 20 يوم)</button>
       <button data-tab="levels" type="button" class="tab-switch btn-act btn-light tab-btn-item">⬆️ شراء المستويات</button>
       <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏢 المحلات والمصانع</button>
@@ -506,12 +506,12 @@
       <button data-tab="guide" type="button" class="tab-switch btn-act btn-light tab-btn-item">📖 نظام العمل</button>
     </nav>
 
-    <!-- 1. قسم التجارة السريعة -->
+    <!-- 1. قسم الشراء والبيع (الهواتف 10 رقائق / 10 أيام / 1% • الحاسوب 20 رقيقة / 10 أيام / 1.5% • الشاشات 30 رقيقة / 10 أيام / 2%) -->
     <section id="sec-market" class="sec-box section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">📱 قسم التجارة السريعة (الشراء والبيع بالعداد الزمني)</h2>
-          <div class="section-desc">اشترِ الجهاز ليبدأ عداد البيع بالوقت الحقيقي؛ لا يمكن الشراء مجدداً أو استلام الأرباح إلا عند انتهاء العداد (+1% زيادة أرباح لكل مستوى).</div>
+          <h2 class="section-title">📱 قسم الشراء والبيع (عداد زمني لمدة 10 أيام وفائدة نقدية بالدينار العراقي)</h2>
+          <div class="section-desc">اشترِ الجهاز ليبدأ العداد لمدة 10 أيام؛ يُضاف العائد إلى الرقائق ويُضاف مبلغ الفائدة بالدينار العراقي مباشرة إلى رصيدك الفعلي عند الاستلام.</div>
         </div>
         <span class="stat-chip highlight">علاوة المستوى الحالية: +<span id="lblLvlBonusPct">0%</span></span>
       </div>
@@ -520,17 +520,19 @@
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">📱 قسم الهواتف الذكية</div>
-            <div class="section-desc">الشراء: <strong>3 رقائق</strong> • المدة: <strong>1 يوم</strong> • البيع الأساسي: <strong>4 رقائق</strong></div>
+            <div class="section-desc">
+              الشراء: <strong>10 رقائق</strong> (30,000 د.ع) • المدة: <strong>10 أيام</strong> • الفائدة: <strong>1% (300 د.ع)</strong>
+            </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              حجم المخزون قيد البيع: <strong id="lblMktPhoneStock">0</strong> | العائد عند الانتهاء: <strong id="lblMktPhonePayout" style="color:#15803d;">4 رقائق</strong>
+              المخزون: <strong id="lblMktPhoneStock">0</strong> | العائد: <strong id="lblMktPhonePayout" style="color:#15803d;">10 رقائق + 300 د.ع فائدة</strong>
             </div>
           </div>
           <div>
-            <div id="tmrMktPhone" class="timer-box idle">الحالة: متاح للشراء والبيع (مدة 1 يوم)</div>
+            <div id="tmrMktPhone" class="timer-box idle">الحالة: متاح للشراء والبيع (مدة 10 أيام • فائدة 300 د.ع)</div>
             <div class="progress-rail"><div id="barMktPhone" class="progress-bar"></div></div>
             <div class="btn-pair">
-              <button id="btnBuyMktPhone" type="button" class="btn-act btn-corp">شراء هاتف (3 رقائق)</button>
-              <button id="btnClaimMktPhone" type="button" disabled class="btn-act btn-green">استلام البيع (+4 رقائق)</button>
+              <button id="btnBuyMktPhone" type="button" class="btn-act btn-corp">شراء هاتف (10 رقائق • 300 د.ع)</button>
+              <button id="btnClaimMktPhone" type="button" disabled class="btn-act btn-green">استلام البيع (10 رقائق + 300 د.ع)</button>
             </div>
           </div>
         </div>
@@ -538,17 +540,19 @@
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">💻 قسم الحواسيب</div>
-            <div class="section-desc">الشراء: <strong>5 رقائق</strong> • المدة: <strong>3 أيام</strong> • البيع الأساسي: <strong>7 رقائق</strong></div>
+            <div class="section-desc">
+              الشراء: <strong>20 رقيقة</strong> (60,000 د.ع) • المدة: <strong>10 أيام</strong> • الفائدة: <strong>1.5% (900 د.ع)</strong>
+            </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              حجم المخزون قيد البيع: <strong id="lblMktLaptopStock">0</strong> | العائد عند الانتهاء: <strong id="lblMktLaptopPayout" style="color:#15803d;">7 رقائق</strong>
+              المخزون: <strong id="lblMktLaptopStock">0</strong> | العائد: <strong id="lblMktLaptopPayout" style="color:#15803d;">20 رقيقة + 900 د.ع فائدة</strong>
             </div>
           </div>
           <div>
-            <div id="tmrMktLaptop" class="timer-box idle">الحالة: متاح للشراء والبيع (مدة 3 أيام)</div>
+            <div id="tmrMktLaptop" class="timer-box idle">الحالة: متاح للشراء والبيع (مدة 10 أيام • فائدة 900 د.ع)</div>
             <div class="progress-rail"><div id="barMktLaptop" class="progress-bar"></div></div>
             <div class="btn-pair">
-              <button id="btnBuyMktLaptop" type="button" class="btn-act btn-corp">شراء حاسوب (5 رقائق)</button>
-              <button id="btnClaimMktLaptop" type="button" disabled class="btn-act btn-green">استلام البيع (+7 رقائق)</button>
+              <button id="btnBuyMktLaptop" type="button" class="btn-act btn-corp">شراء حاسوب (20 رقيقة • 900 د.ع)</button>
+              <button id="btnClaimMktLaptop" type="button" disabled class="btn-act btn-green">استلام البيع (20 رقيقة + 900 د.ع)</button>
             </div>
           </div>
         </div>
@@ -556,17 +560,19 @@
         <div class="item-panel">
           <div>
             <div style="font-weight:900; font-size:14px;">🖥️ قسم الشاشات</div>
-            <div class="section-desc">الشراء: <strong>10 رقائق</strong> • المدة: <strong>7 أيام</strong> • البيع الأساسي: <strong>12 رقيقة</strong></div>
+            <div class="section-desc">
+              الشراء: <strong>30 رقيقة</strong> (90,000 د.ع) • المدة: <strong>10 أيام</strong> • الفائدة: <strong>2% (1,800 د.ع)</strong>
+            </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              حجم المخزون قيد البيع: <strong id="lblMktScreenStock">0</strong> | العائد عند الانتهاء: <strong id="lblMktScreenPayout" style="color:#15803d;">12 رقيقة</strong>
+              المخزون: <strong id="lblMktScreenStock">0</strong> | العائد: <strong id="lblMktScreenPayout" style="color:#15803d;">30 رقيقة + 1,800 د.ع فائدة</strong>
             </div>
           </div>
           <div>
-            <div id="tmrMktScreen" class="timer-box idle">الحالة: متاح للشراء والبيع (مدة 7 أيام)</div>
+            <div id="tmrMktScreen" class="timer-box idle">الحالة: متاح للشراء والبيع (مدة 10 أيام • فائدة 1,800 د.ع)</div>
             <div class="progress-rail"><div id="barMktScreen" class="progress-bar"></div></div>
             <div class="btn-pair">
-              <button id="btnBuyMktScreen" type="button" class="btn-act btn-corp">شراء شاشة (10 رقائق)</button>
-              <button id="btnClaimMktScreen" type="button" disabled class="btn-act btn-green">استلام البيع (+12 رقيقة)</button>
+              <button id="btnBuyMktScreen" type="button" class="btn-act btn-corp">شراء شاشة (30 رقيقة • 1,800 د.ع)</button>
+              <button id="btnClaimMktScreen" type="button" disabled class="btn-act btn-green">استلام البيع (30 رقيقة + 1,800 د.ع)</button>
             </div>
           </div>
         </div>
@@ -724,8 +730,10 @@
     <section id="sec-trade" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🌐 إجازة الاستيراد والتصدير (مع عداد الشحن)</h2>
-          <div class="section-desc">فعّل الإجازة لبدء شحنات الاستيراد والتصدير بعداد زمني مستقل.</div>
+          <h2 class="section-title">🌐 الاستيراد والتصدير والشحن الدولي (إجازة سنة واحدة لتسريع العمل)</h2>
+          <div class="section-desc">
+            إجازة التسريع السنوية (<strong>50 رقيقة = 150,000 د.ع</strong> لمدة <strong>365 يوم</strong>) تقلّص مدة الشحنات للنصف وتسريع العمليات.
+          </div>
         </div>
         <span id="lblLicenseExpiry" class="stat-chip highlight">الحالة: غير مفعّلة</span>
       </div>
@@ -733,40 +741,46 @@
       <div class="grid-3">
         <div class="item-panel">
           <div>
-            <div style="font-weight:900; font-size:13px;">📜 إجازة تجارية (14 يومًا)</div>
-            <div class="section-desc" style="margin-bottom:10px;">رسوم الإصدار: 4 رقائق</div>
+            <div style="font-weight:900; font-size:13px;">📜 إجازة تسريع الاستيراد والتصدير (سنة كاملة)</div>
+            <div class="section-desc" style="margin-bottom:10px;">
+              التكلفة: <strong>50 رقيقة</strong> (<strong>150,000 د.ع</strong>) • المدة: <strong>سنة واحدة (365 يوم)</strong> لتسريع العمل
+            </div>
           </div>
           <button id="btnBuyLicense" type="button" class="btn-act" style="width:100%;">
-            تفعيل إجازة الاستيراد والتصدير (4 رقائق)
+            إجازة تسريع سنة كاملة (50 رقيقة • 150,000 د.ع)
           </button>
         </div>
 
         <div class="item-panel">
           <div>
-            <div style="font-weight:900; font-size:13px;">📥 شحنة استيراد رقائق (مدة 2 يوم)</div>
-            <div class="section-desc">التكلفة: <strong>4 رقائق</strong> ← العائد بعد 2 يوم: <strong>6 رقائق</strong></div>
+            <div style="font-weight:900; font-size:13px;">📥 شحنة استيراد وتصدير (10 رقائق • 7 أيام • فائدة 1%)</div>
+            <div class="section-desc">
+              التكلفة: <strong>10 رقائق</strong> (30,000 د.ع) • المدة: <strong>7 أيام</strong> • الفائدة: <strong>1% (300 د.ع)</strong>
+            </div>
           </div>
           <div>
-            <div id="tmrTradeImport" class="timer-box idle">الحالة: جاهز للاستيراد (2 يوم)</div>
+            <div id="tmrTradeImport" class="timer-box idle">الحالة: جاهز للاستيراد (7 أيام • فائدة 300 د.ع)</div>
             <div class="progress-rail"><div id="barTradeImport" class="progress-bar"></div></div>
             <div class="btn-pair">
-              <button id="btnStartTradeImport" type="button" class="btn-act btn-admin">بدء استيراد (4 رقائق)</button>
-              <button id="btnClaimTradeImport" type="button" disabled class="btn-act btn-green">استلام (+6 رقائق)</button>
+              <button id="btnStartTradeImport" type="button" class="btn-act btn-admin">بدء شحنة (10 رقائق • 300 د.ع)</button>
+              <button id="btnClaimTradeImport" type="button" disabled class="btn-act btn-green">استلام (10 رقائق + 300 د.ع)</button>
             </div>
           </div>
         </div>
 
         <div class="item-panel">
           <div>
-            <div style="font-weight:900; font-size:13px;">📤 شحنة تصدير دولية (مدة 4 أيام)</div>
-            <div class="section-desc">التكلفة: <strong>8 رقائق</strong> ← العائد بعد 4 أيام: <strong>12 رقيقة</strong></div>
+            <div style="font-weight:900; font-size:13px;">🌍 الشحنة الدولية (20 رقيقة • فائدة 2%)</div>
+            <div class="section-desc">
+              التكلفة: <strong>20 رقيقة</strong> (60,000 د.ع) • المدة: <strong>7 أيام</strong> • الفائدة: <strong>2% (1,200 د.ع)</strong>
+            </div>
           </div>
           <div>
-            <div id="tmrTradeExport" class="timer-box idle">الحالة: جاهز للتصدير (4 أيام)</div>
+            <div id="tmrTradeExport" class="timer-box idle">الحالة: جاهز للشحن الدولي (فائدة 1,200 د.ع)</div>
             <div class="progress-rail"><div id="barTradeExport" class="progress-bar"></div></div>
             <div class="btn-pair">
-              <button id="btnStartTradeExport" type="button" class="btn-act btn-corp">بدء تصدير (8 رقائق)</button>
-              <button id="btnClaimTradeExport" type="button" disabled class="btn-act btn-green">استلام (+12 رقيقة)</button>
+              <button id="btnStartTradeExport" type="button" class="btn-act btn-corp">بدء دولي (20 رقيقة • 1,200 د.ع)</button>
+              <button id="btnClaimTradeExport" type="button" disabled class="btn-act btn-green">استلام (20 رقيقة + 1,200 د.ع)</button>
             </div>
           </div>
         </div>
@@ -912,34 +926,35 @@
     <section id="sec-guide" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">📖 ملخص نظام العمل والمدد و USDT</h2>
-          <div class="section-desc">كل العدادات تحسب بالوقت الحقيقي وتمنع الاستلام أو السحب قبل اكتمال المدة.</div>
+          <h2 class="section-title">📖 ملخص نظام العمل والفوائد بالدينار العراقي و USDT</h2>
+          <div class="section-desc">1 رقيقة = 3,000 د.ع • الفوائد تُحسب وتُعرض بالدينار العراقي أمام الرقائق.</div>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">📱 الشراء والبيع (10 أيام)</div>
+          <div class="section-desc" style="line-height:1.8;">
+            • الهواتف: <strong>10 رقائق</strong> • 10 أيام • فائدة <strong>1% (300 د.ع)</strong>.<br/>
+            • الحاسوب: <strong>20 رقيقة</strong> • 10 أيام • فائدة <strong>1.5% (900 د.ع)</strong>.<br/>
+            • الشاشات: <strong>30 رقيقة</strong> • 10 أيام • فائدة <strong>2% (1,800 د.ع)</strong>.
+          </div>
+        </div>
+
+        <div class="item-panel">
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🌐 الاستيراد والتصدير والإجازة</div>
+          <div class="section-desc" style="line-height:1.8;">
+            • استيراد/تصدير: <strong>10 رقائق</strong> • 7 أيام • فائدة <strong>1% (300 د.ع)</strong>.<br/>
+            • الدولي: <strong>20 رقيقة</strong> • فائدة <strong>2% (1,200 د.ع)</strong>.<br/>
+            • إجازة التسريع: <strong>50 رقيقة (150,000 د.ع)</strong> للسنة الواحدة.
+          </div>
+        </div>
+
+        <div class="item-panel">
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">₮ الإيداع والسحب عبر USDT</div>
           <div class="section-desc" style="line-height:1.8;">
             • يدعم شبكتي <strong>BEP20</strong> و <strong>TRC20</strong>.<br/>
             • اختر الشبكة في قسم البنك وأدخل قيمة المبلغ ورقم العملية أو عنوان المحفظة.
-          </div>
-        </div>
-
-        <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">⛏️ التعدين (20 يوم)</div>
-          <div class="section-desc" style="line-height:1.8;">
-            • متاح من <strong>10,000</strong> إلى <strong>500,000 د.ع</strong> بفائدة أساسية <strong>2%</strong> كل 20 يوماً.<br/>
-            • يُضاف العائد إلى رصيد الرقائق بعد اكتمال المدة.
-          </div>
-        </div>
-
-        <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">⬆️ التجارة والتصنيع والمستويات</div>
-          <div class="section-desc" style="line-height:1.8;">
-            • التجارة: هاتف (1 يوم)، حاسوب (3 أيام)، شاشة (7 أيام).<br/>
-            • التصنيع: هاتف (6 أيام)، حاسوب (10 أيام)، شاشة (20 يوم).<br/>
-            • كل 10 عمليات ترفع المستوى (+1% زيادة لكل مستوى).
           </div>
         </div>
       </div>
@@ -987,7 +1002,8 @@
       const CHIP_IQ_RATE = 3000;
       const DAY_MS = 24 * 60 * 60 * 1000;
       const SUB_DURATION_MS = 20 * DAY_MS;
-      const LICENSE_DURATION_MS = 14 * DAY_MS;
+      const YEAR_LICENSE_MS = 365 * DAY_MS; // إجازة الاستيراد والتصدير للسنة الواحدة (50 رقيقة)
+      const LICENSE_COST_CHIPS = 50;
       const MINING_BASE_INTEREST = 0.02;
       const MIN_MINING_IQ = 10000;
       const MAX_MINING_IQ = 500000;
@@ -1005,15 +1021,16 @@
         MasterRafidain: "بطاقة الرافدين المعتمدة"
       };
 
+      // إعدادات الشراء والبيع والاستيراد والتصدير مع الفائدة بالدينار العراقي
       const SLOT_CONFIG = {
-        mktPhone:    { buyCost: 3,  baseSell: 4,  durationMs: 1 * DAY_MS,  label: "هاتف (تجارة)" },
-        mktLaptop:   { buyCost: 5,  baseSell: 7,  durationMs: 3 * DAY_MS,  label: "حاسوب (تجارة)" },
-        mktScreen:   { buyCost: 10, baseSell: 12, durationMs: 7 * DAY_MS,  label: "شاشة (تجارة)" },
-        facPhone:    { buyCost: 3,  baseSell: 6,  durationMs: 6 * DAY_MS,  label: "تصنيع هاتف" },
-        facLaptop:   { buyCost: 5,  baseSell: 15, durationMs: 10 * DAY_MS, label: "تصنيع حاسوب" },
-        facScreen:   { buyCost: 10, baseSell: 25, durationMs: 20 * DAY_MS, label: "تصنيع شاشة" },
-        tradeImport: { buyCost: 4,  baseSell: 6,  durationMs: 2 * DAY_MS,  label: "استيراد رقائق", needsLicense: true },
-        tradeExport: { buyCost: 8,  baseSell: 12, durationMs: 4 * DAY_MS,  label: "تصدير أجهزة", needsLicense: true }
+        mktPhone:    { buyCost: 10, baseSell: 10, interestRate: 0.01,  durationMs: 10 * DAY_MS, label: "هواتف ذكية" },
+        mktLaptop:   { buyCost: 20, baseSell: 20, interestRate: 0.015, durationMs: 10 * DAY_MS, label: "حواسيب" },
+        mktScreen:   { buyCost: 30, baseSell: 30, interestRate: 0.02,  durationMs: 10 * DAY_MS, label: "شاشات" },
+        facPhone:    { buyCost: 3,  baseSell: 6,  interestRate: 0,     durationMs: 6 * DAY_MS,  label: "تصنيع هاتف" },
+        facLaptop:   { buyCost: 5,  baseSell: 15, interestRate: 0,     durationMs: 10 * DAY_MS, label: "تصنيع حاسوب" },
+        facScreen:   { buyCost: 10, baseSell: 25, interestRate: 0,     durationMs: 20 * DAY_MS, label: "تصنيع شاشة" },
+        tradeImport: { buyCost: 10, baseSell: 10, interestRate: 0.01,  durationMs: 7 * DAY_MS,  label: "استيراد وتصدير", needsLicense: true },
+        tradeExport: { buyCost: 20, baseSell: 20, interestRate: 0.02,  durationMs: 7 * DAY_MS,  label: "شحنة دولية", needsLicense: true }
       };
 
       const initState = {
@@ -1088,10 +1105,10 @@
       let lastRequestAt = 0;
 
       const tickerLines = [
-        "حيدر من بغداد أودع USDT عبر شبكة TRC20 وأتم عملية بيع بنجاح",
-        "نور من البصرة حوّلت رصيدها عبر شبكة BEP20 وأكملت دورة تصنيع",
-        "علي من أربيل أتم دورة تعدين 20 يوم واستلم أرباحه",
-        "مصطفى من النجف حوّل 50 رقيقة إلى 150,000 د.ع وسحبها بنجاح"
+        "حيدر من بغداد أودع USDT عبر شبكة TRC20 وأتم بيع الهواتف (10 رقائق • فائدة 300 د.ع)",
+        "نور من البصرة حوّلت رصيدها عبر شبكة BEP20 وأتمت بيع الحواسيب (20 رقيقة • فائدة 900 د.ع)",
+        "علي من أربيل فعّل إجازة التسريع السنوية (50 رقيقة) لشحنات الاستيراد والتصدير",
+        "مصطفى من النجف أتم شحنة دولية (20 رقيقة • فائدة 1,200 د.ع) وسحب أرباحه"
       ];
       let tickerIdx = 0;
 
@@ -1142,6 +1159,15 @@
         return Number(state.tradeLicenseUntil) > Date.now();
       }
 
+      function getEffectiveDurationMs(slotKey) {
+        const cfg = SLOT_CONFIG[slotKey];
+        if (!cfg) return DAY_MS;
+        if (cfg.needsLicense && hasActiveLicense()) {
+          return Math.max(DAY_MS, Math.round(cfg.durationMs * 0.5));
+        }
+        return cfg.durationMs;
+      }
+
       function levelBonusPct() {
         return Math.max(0, state.level - 1) * 1;
       }
@@ -1150,11 +1176,29 @@
         return levelBonusPct() + (Number(state.assetsBonus) || 0);
       }
 
-      function computeSlotPayout(slotKey) {
+      function computeSlotPayoutChips(slotKey) {
         const cfg = SLOT_CONFIG[slotKey];
         if (!cfg) return 0;
+        if (cfg.interestRate > 0) return cfg.buyCost;
         const mult = 1 + (totalBonusPct() / 100);
         return Math.max(cfg.baseSell, Math.round(cfg.baseSell * mult));
+      }
+
+      function computeSlotInterestIq(slotKey) {
+        const cfg = SLOT_CONFIG[slotKey];
+        if (!cfg || !cfg.interestRate) return 0;
+        const principalIq = cfg.buyCost * CHIP_IQ_RATE;
+        const bonusMult = 1 + (totalBonusPct() / 100);
+        return Math.round(principalIq * cfg.interestRate * bonusMult);
+      }
+
+      function formatSlotReturnLabel(slotKey) {
+        const chips = computeSlotPayoutChips(slotKey);
+        const interestIq = computeSlotInterestIq(slotKey);
+        if (interestIq > 0) {
+          return `${chips} رقيقة (${interestIq.toLocaleString("en-US")} د.ع فائدة)`;
+        }
+        return `${chips} رقيقة`;
       }
 
       function recordCompletedOperation() {
@@ -1186,9 +1230,6 @@
       function startTimerSlot(slotKey) {
         const cfg = SLOT_CONFIG[slotKey];
         if (!cfg) return;
-        if (cfg.needsLicense && !hasActiveLicense()) {
-          return toast("يلزم تفعيل إجازة الاستيراد والتصدير أولًا");
-        }
         const active = state.timers[slotKey];
         if (active && Number(active.endAt) > 0) {
           return toast("يوجد عداد نشط في هذا القسم بالفعل؛ انتظر انتهاء الوقت واستلم الأرباح أولاً");
@@ -1196,14 +1237,16 @@
         if (state.chips < cfg.buyCost) {
           return toast(`تحتاج ${fmtChips(cfg.buyCost)}`);
         }
+        const durMs = getEffectiveDurationMs(slotKey);
         const now = Date.now();
         state.chips -= cfg.buyCost;
         state.timers[slotKey] = {
           stock: 1,
           startAt: now,
-          endAt: now + cfg.durationMs
+          endAt: now + durMs
         };
-        toast(`⏳ بدأ عداد ${cfg.label} (${fmtDuration(cfg.durationMs)})`);
+        const intIq = computeSlotInterestIq(slotKey);
+        toast(`⏳ بدأ عداد ${cfg.label} (${fmtDuration(durMs)})${intIq > 0 ? ` • الفائدة: ${fmtIq(intIq)}` : ""}`);
         saveAndRender(true);
       }
 
@@ -1214,33 +1257,39 @@
         if (Date.now() < Number(active.endAt)) {
           return toast("🔒 لا يمكن البيع أو الاستلام قبل انتهاء وقت العداد");
         }
-        const gain = computeSlotPayout(slotKey);
-        state.chips += gain;
+        const gainChips = computeSlotPayoutChips(slotKey);
+        const gainIq = computeSlotInterestIq(slotKey);
+        state.chips += gainChips;
+        if (gainIq > 0) state.real += gainIq;
         state.timers[slotKey] = null;
         recordCompletedOperation();
-        toast(`✅ اكتمل الوقت! تم بيع ${cfg.label} وإضافة +${fmtChips(gain)} إلى رصيد اللعبة`);
+        toast(
+          gainIq > 0
+            ? `✅ اكتمل الوقت! تم استلام ${fmtChips(gainChips)} وفائدة ${fmtIq(gainIq)}`
+            : `✅ اكتمل الوقت! تم استلام +${fmtChips(gainChips)}`
+        );
         saveAndRender(true);
       }
 
       function updateAllSlotTimersUI() {
         const now = Date.now();
         const mappings = [
-          { key: "mktPhone",    stockId: "lblMktPhoneStock",    payId: "lblMktPhonePayout",    tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (مدة 1 يوم)",   claimPrefix: "استلام البيع" },
-          { key: "mktLaptop",   stockId: "lblMktLaptopStock",   payId: "lblMktLaptopPayout",   tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (مدة 3 أيام)",  claimPrefix: "استلام البيع" },
-          { key: "mktScreen",   stockId: "lblMktScreenStock",   payId: "lblMktScreenPayout",   tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (مدة 7 أيام)",  claimPrefix: "استلام البيع" },
-          { key: "facPhone",    stockId: "lblFacPhoneStock",    payId: "lblFacPhonePayout",    tmrId: "tmrFacPhone",    barId: "barFacPhone",    buyId: "btnStartFacPhone",  claimId: "btnClaimFacPhone",    idleTxt: "خط الإنتاج متاح (مدة 6 أيام)",            claimPrefix: "بيع المنتج" },
-          { key: "facLaptop",   stockId: "lblFacLaptopStock",   payId: "lblFacLaptopPayout",   tmrId: "tmrFacLaptop",   barId: "barFacLaptop",   buyId: "btnStartFacLaptop", claimId: "btnClaimFacLaptop",   idleTxt: "خط الإنتاج متاح (مدة 10 أيام)",           claimPrefix: "بيع المنتج" },
-          { key: "facScreen",   stockId: "lblFacScreenStock",   payId: "lblFacScreenPayout",   tmrId: "tmrFacScreen",   barId: "barFacScreen",   buyId: "btnStartFacScreen", claimId: "btnClaimFacScreen",   idleTxt: "خط الإنتاج متاح (مدة 20 يوم)",            claimPrefix: "بيع المنتج" },
-          { key: "tradeImport", stockId: null,                  payId: null,                   tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد (2 يوم)",         claimPrefix: "استلام" },
-          { key: "tradeExport", stockId: null,                  payId: null,                   tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للتصدير (4 أيام)",          claimPrefix: "استلام" }
+          { key: "mktPhone",    stockId: "lblMktPhoneStock",    payId: "lblMktPhonePayout",    tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (10 أيام • 300 د.ع فائدة)",     claimPrefix: "استلام البيع" },
+          { key: "mktLaptop",   stockId: "lblMktLaptopStock",   payId: "lblMktLaptopPayout",   tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (10 أيام • 900 د.ع فائدة)",     claimPrefix: "استلام البيع" },
+          { key: "mktScreen",   stockId: "lblMktScreenStock",   payId: "lblMktScreenPayout",   tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (10 أيام • 1,800 د.ع فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "facPhone",    stockId: "lblFacPhoneStock",    payId: "lblFacPhonePayout",    tmrId: "tmrFacPhone",    barId: "barFacPhone",    buyId: "btnStartFacPhone",  claimId: "btnClaimFacPhone",    idleTxt: "خط الإنتاج متاح (مدة 6 أيام)",                              claimPrefix: "بيع المنتج" },
+          { key: "facLaptop",   stockId: "lblFacLaptopStock",   payId: "lblFacLaptopPayout",   tmrId: "tmrFacLaptop",   barId: "barFacLaptop",   buyId: "btnStartFacLaptop", claimId: "btnClaimFacLaptop",   idleTxt: "خط الإنتاج متاح (مدة 10 أيام)",                             claimPrefix: "بيع المنتج" },
+          { key: "facScreen",   stockId: "lblFacScreenStock",   payId: "lblFacScreenPayout",   tmrId: "tmrFacScreen",   barId: "barFacScreen",   buyId: "btnStartFacScreen", claimId: "btnClaimFacScreen",   idleTxt: "خط الإنتاج متاح (مدة 20 يوم)",                              claimPrefix: "بيع المنتج" },
+          { key: "tradeImport", stockId: null,                  payId: null,                   tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10 رقائق • 300 د.ع فائدة)", claimPrefix: "استلام" },
+          { key: "tradeExport", stockId: null,                  payId: null,                   tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20 رقيقة • 1,200 د.ع فائدة)",  claimPrefix: "استلام" }
         ];
 
         mappings.forEach(m => {
           const cfg = SLOT_CONFIG[m.key];
           const active = state.timers[m.key];
-          const payout = computeSlotPayout(m.key);
+          const returnLabel = formatSlotReturnLabel(m.key);
           if (m.stockId) setText(m.stockId, active ? "1" : "0");
-          if (m.payId) setText(m.payId, fmtChips(payout));
+          if (m.payId) setText(m.payId, returnLabel);
 
           const tmrEl = document.getElementById(m.tmrId);
           const barEl = document.getElementById(m.barId);
@@ -1255,7 +1304,7 @@
             barEl.style.width = "0%";
             buyBtn.disabled = false;
             claimBtn.disabled = true;
-            claimBtn.textContent = `${m.claimPrefix} (+${payout} رقائق)`;
+            claimBtn.textContent = `${m.claimPrefix} (${returnLabel})`;
           } else {
             const totalMs = Math.max(1, Number(active.endAt) - Number(active.startAt));
             const elapsedMs = Math.max(0, now - Number(active.startAt));
@@ -1268,7 +1317,7 @@
               tmrEl.className = "timer-box ready";
               tmrEl.textContent = "✅ انتهى الوقت — جاهز للبيع والاستلام!";
               claimBtn.disabled = false;
-              claimBtn.textContent = `💰 ${m.claimPrefix} (+${payout} رقائق)`;
+              claimBtn.textContent = `💰 ${m.claimPrefix} (${returnLabel})`;
             } else {
               tmrEl.className = "timer-box";
               tmrEl.textContent = `⏳ المتبقي: ${fmtDuration(remMs)}`;
@@ -1467,13 +1516,13 @@
         const licActive = hasActiveLicense();
         if (licActive) {
           const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / DAY_MS));
-          setText("lblLicenseBadge", `سارية (${daysLeft}ي)`);
-          setText("lblLicenseExpiry", `الحالة: سارية (${daysLeft} يوم متبقي)`);
-          setText("btnBuyLicense", "تجديد إجازة الاستيراد والتصدير (4 رقائق)");
+          setText("lblLicenseBadge", `مفعّلة (${daysLeft} يوم)`);
+          setText("lblLicenseExpiry", `الحالة: سارية لتسريع العمل (${daysLeft} يوم متبقي)`);
+          setText("btnBuyLicense", `تجديد إجازة التسريع السنوية (${LICENSE_COST_CHIPS} رقيقة • 150,000 د.ع)`);
         } else {
           setText("lblLicenseBadge", "غير مفعّلة");
           setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
-          setText("btnBuyLicense", "تفعيل إجازة الاستيراد والتصدير (4 رقائق)");
+          setText("btnBuyLicense", `إجازة تسريع سنة كاملة (${LICENSE_COST_CHIPS} رقيقة • 150,000 د.ع)`);
         }
 
         document.querySelectorAll(".btn-asset").forEach(btn => {
@@ -1785,11 +1834,13 @@
         }
 
         if (target.id === "btnBuyLicense") {
-          if (state.chips < 4) return toast("تحتاج 4 رقائق");
-          state.chips -= 4;
-          state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + LICENSE_DURATION_MS;
-          toast("📜 تم تفعيل إجازة الاستيراد والتصدير");
-          saveAndRender();
+          if (state.chips < LICENSE_COST_CHIPS) {
+            return toast(`تحتاج ${fmtChips(LICENSE_COST_CHIPS)} (${fmtIq(LICENSE_COST_CHIPS * CHIP_IQ_RATE)})`);
+          }
+          state.chips -= LICENSE_COST_CHIPS;
+          state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + YEAR_LICENSE_MS;
+          toast("📜 تم تفعيل إجازة تسريع الاستيراد والتصدير لمدة سنة واحدة!");
+          saveAndRender(true);
           return;
         }
 
