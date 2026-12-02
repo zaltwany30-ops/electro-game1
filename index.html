@@ -545,7 +545,7 @@
         </div>
 
         <div class="row-gap">
-          <div class="stat-chip highlight">رصيد اللعب (رقائق): <span id="lblChips">50 رقيقة</span></div>
+          <div class="stat-chip highlight">رصيد اللعبة (رقائق): <span id="lblChips">50 رقيقة</span></div>
           <div class="stat-chip">الرصيد الفعلي: <span id="lblReal" style="color:#9f1239;">0 د.ع</span></div>
           <div class="stat-chip highlight">المستوى: <span id="lblLevel">م1 (+2.5%)</span></div>
         </div>
@@ -638,10 +638,10 @@
           <h2 class="section-title">
             🏭 خط الإنتاج الرئيسي (مستوى <span id="lblFactoryLvl">1</span> • مكافأة +<span id="lblBonus">2.5%</span>)
           </h2>
-          <div class="section-desc">جميع عمليات الشراء والتصنيع والبيع والترقية تتم بالرقائق ضمن رصيد اللعب، وتزداد تكلفة التطوير تدريجياً حسب المستوى.</div>
+          <div class="section-desc">تدرّج الترقية 1.25x لكل مستوى مع زيادة العائد تدريجياً حسب المستوى والترقيات.</div>
         </div>
         <button id="btnUpgradeFactory" type="button" class="btn-act btn-admin">
-          ⬆️ ترقية خط الإنتاج (<span id="lblFactoryCost">12</span> رقيقة)
+          ⬆️ ترقية خط الإنتاج (<span id="lblFactoryCost">10</span> رقيقة)
         </button>
       </div>
 
@@ -678,7 +678,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">🏢 شراء وإدارة المحلات والمصانع والشركات (بالرقائق)</h2>
-          <div class="section-desc">أسعار ميسّرة للجمع: المحلات ترفع عائد الرقائق، والمصانع تزيد الإنتاج والرقائق، والشركات تمنح دفعات رقائق ونسب أرباح إضافية.</div>
+          <div class="section-desc">المحلات ترفع عائد الرقائق، والمصانع تزيد الإنتاج والرقائق، والشركات تمنح دفعات رقائق ونسب أرباح إضافية.</div>
         </div>
         <span class="stat-chip highlight">عائد المحلات والمصانع والشركات: +<span id="lblAssetsBonus">0%</span></span>
       </div>
@@ -755,7 +755,7 @@
     <section id="sec-mining" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">⛏️ اشتراك التعدين (20 يوم • بالرقائق وتدرّج حسب المستوى)</h2>
+          <h2 class="section-title">⛏️ اشتراك التعدين (20 يوم • تدرّج 1.30x لكل مستوى)</h2>
           <div class="section-desc">
             مستوى التعدين: <span id="lblMiningLvl">1</span> |
             نسبة الارتقاء: <span id="lblMiningLevelBonus">2.5%</span> |
@@ -763,7 +763,7 @@
           </div>
         </div>
         <button id="btnUpgradeMining" type="button" class="btn-act">
-          ⬆️ ارتقاء مستوى التعدين +2.5% (<span id="lblMiningCost">25</span> رقيقة)
+          ⬆️ ارتقاء مستوى التعدين +2.5% (<span id="lblMiningCost">20</span> رقيقة)
         </button>
       </div>
 
@@ -897,9 +897,9 @@
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔄 1. تحويل من الرصيد الفعلي إلى الرقائق (للعب والسحب)</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔄 1. تحويل من الرصيد الفعلي إلى الرقائق (في رصيد اللعبة)</div>
           <div class="section-desc" style="margin-bottom:8px;">
-            بعد اعتماد الإيداع في <strong>الرصيد الفعلي</strong>، حوّله إلى <strong>رقائق</strong> لتبدأ اللعب على جميع الأقسام وتجمع الأرباح:
+            حوّل من <strong>الرصيد الفعلي</strong> إلى <strong>الرقائق</strong> في رصيد اللعبة فوراً (وتُحدَّث في السحابة تلقائياً عند تسجيل الدخول):
           </div>
           <div class="grid-2" style="margin-bottom:8px;">
             <input id="inpRealToChips" type="text" inputmode="numeric" placeholder="المبلغ الفعلي للتحويل (مثال: 10,000)" />
@@ -970,7 +970,7 @@
         <div class="item-panel">
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">📈 2. التدرّج والأسعار المقبولة للجمع</div>
           <div class="section-desc" style="line-height:1.7;">
-            • تبدأ المشتريات بأسعار ميسّرة لجمع الرقائق بسرعة، ثم ترتفع تكلفة التطوير تدريجياً مع كل مستوى.<br/>
+            • تبدأ المشتريات بأسعار ميسّرة لجمع الرقائق بسرعة، ثم ترتفع تكلفة التطوير تدريجياً مع كل مستوى (1.25x للمصنع و1.30x للتعدين).<br/>
             • رفع المستوى يزيد المكافأة الأساسية ويفتح أجهزة متقدمة بهوامش ربح أعلى.
           </div>
         </div>
@@ -1102,10 +1102,10 @@
         } catch (e) {}
       }
 
-      let state = sanitizeState(safeRead("et_chips_v2_state", {}));
-      let reqs = safeRead("et_chips_v2_reqs", []);
+      let state = sanitizeState(safeRead("et_chips_v3_state", {}));
+      let reqs = safeRead("et_chips_v3_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_chips_v2_session", null);
+      let localSession = safeRead("et_chips_v3_session", null);
       let lastRequestAt = 0;
 
       const tickerLines = [
@@ -1167,12 +1167,13 @@
         return Number(((Number(state.accelBonus) || 0) + (((Number(state.vipMultiplier) || 1) - 1) * 100)).toFixed(1));
       }
 
+      // نسب التدرّج الجديدة بين المستويات
       function factoryUpgradeCost() {
-        return Math.round(12 * Math.pow(1.35, state.factoryLevel - 1));
+        return Math.max(10, Math.round(10 * Math.pow(1.25, state.factoryLevel - 1)));
       }
 
       function miningUpgradeCost() {
-        return Math.round(25 * Math.pow(1.4, state.miningLevel - 1));
+        return Math.max(20, Math.round(20 * Math.pow(1.30, state.miningLevel - 1)));
       }
 
       function phoneSellChips() {
@@ -1457,27 +1458,32 @@
       }
 
       let syncTimer = null;
-      function saveAndRender() {
+      function saveAndRender(forceImmediateSync) {
         renderUIOnly();
-        safeWrite("et_chips_v2_state", state);
-        safeWrite("et_chips_v2_reqs", reqs);
+        safeWrite("et_chips_v3_state", state);
+        safeWrite("et_chips_v3_reqs", reqs);
 
         if (typeof window.syncUserStateToFirestore === "function") {
           clearTimeout(syncTimer);
-          syncTimer = setTimeout(() => {
-            window.syncUserStateToFirestore(state);
-          }, 900);
+          if (forceImmediateSync) {
+            window.syncUserStateToFirestore(state, true);
+          } else {
+            syncTimer = setTimeout(() => {
+              window.syncUserStateToFirestore(state, false);
+            }, 900);
+          }
         }
       }
 
       window.applyRemoteUserState = function (remoteData) {
         if (!remoteData) return;
         const merged = sanitizeState(Object.assign({}, state, remoteData));
-        if (window.currentAuthUid && typeof remoteData.real === "number") {
-          merged.real = Math.max(0, Number(remoteData.real));
+        if (window.currentAuthUid) {
+          if (typeof remoteData.real === "number") merged.real = Math.max(0, Number(remoteData.real));
+          if (typeof remoteData.chips === "number") merged.chips = Math.max(0, Math.floor(Number(remoteData.chips)));
         }
         state = merged;
-        safeWrite("et_chips_v2_state", state);
+        safeWrite("et_chips_v3_state", state);
         renderUIOnly();
       };
 
@@ -1505,12 +1511,12 @@
           displayName: isAdmin ? "مدير النظام" : (clean || "مستثمر"),
           isAdmin
         };
-        safeWrite("et_chips_v2_session", localSession);
+        safeWrite("et_chips_v3_session", localSession);
         renderUIOnly();
         toast(isAdmin ? "🛡️ تم تفعيل حساب الإدارة" : "✅ تم تسجيل الدخول إلى الحساب");
       }
 
-      function handleButtonAction(target) {
+      async function handleButtonAction(target) {
         if (!target) return;
 
         if (target.id === "btnGoogle") {
@@ -1529,7 +1535,7 @@
 
         if (target.id === "btnLogout") {
           localSession = null;
-          safeWrite("et_chips_v2_session", null);
+          safeWrite("et_chips_v3_session", null);
           window.__firebaseUser = null;
           window.__firebaseIsAdmin = false;
           if (typeof window.triggerLogout === "function") {
@@ -1550,7 +1556,7 @@
           return;
         }
 
-        // تحويل الرصيد الفعلي -> رقائق (للعب والسحب على جميع الأقسام)
+        // تحويل الرصيد الفعلي -> رقائق (في رصيد اللعبة) مع مزامنة فورية
         if (target.id === "btnRealToChips") {
           const amount = normalizeAmount(document.getElementById("inpRealToChips")?.value);
           if (!Number.isFinite(amount) || amount < CHIP_IQ_RATE) {
@@ -1561,11 +1567,18 @@
           }
           const chipsToAdd = Math.floor(amount / CHIP_IQ_RATE);
           const costUsed = chipsToAdd * CHIP_IQ_RATE;
-          state.real -= costUsed;
-          state.chips += chipsToAdd;
+
+          if (window.__firebaseUser && typeof window.cloudConvertRealToChips === "function") {
+            const ok = await window.cloudConvertRealToChips(costUsed, chipsToAdd);
+            if (!ok) return;
+          } else {
+            state.real -= costUsed;
+            state.chips += chipsToAdd;
+          }
+
           document.getElementById("inpRealToChips").value = "";
-          toast(`🔌 تم تحويل ${fmtIq(costUsed)} إلى ${fmtChips(chipsToAdd)} للعب والسحب`);
-          saveAndRender();
+          toast(`🔌 وصلت ${fmtChips(chipsToAdd)} إلى رصيد اللعبة (تم خصم ${fmtIq(costUsed)} من الرصيد الفعلي)`);
+          saveAndRender(true);
           return;
         }
 
@@ -1581,15 +1594,22 @@
           if (iqValue < MIN_WITHDRAW_IQ || iqValue > MAX_WITHDRAW_IQ) {
             return toast("التحويل للسحب متاح فقط بين 10,000 و 500,000 د.ع");
           }
-          state.chips -= chosenChips;
-          state.real += iqValue;
+
+          if (window.__firebaseUser && typeof window.cloudConvertChipsToReal === "function") {
+            const ok = await window.cloudConvertChipsToReal(chosenChips, iqValue);
+            if (!ok) return;
+          } else {
+            state.chips -= chosenChips;
+            state.real += iqValue;
+          }
+
           document.getElementById("inpChipsToReal").value = "";
-          toast(`✅ تم تحويل ${fmtChips(chosenChips)} إلى ${fmtIq(iqValue)} جاهز للسحب`);
-          saveAndRender();
+          toast(`✅ تم تحويل ${fmtChips(chosenChips)} إلى ${fmtIq(iqValue)} في الرصيد الفعلي للسحب`);
+          saveAndRender(true);
           return;
         }
 
-        // الإدارة حصرياً: بيع رقائق مقابل أموال حقيقية وتثبيت الرصيد الفعلي للإدارة
+        // الإدارة حصرياً: بيع رقائق للمشتركين مقابل أموال حقيقية وتحديث الرصيد الفعلي
         if (target.id === "btnAdminSellChipsForReal") {
           if (!window.isCurrentUserAdmin) {
             return toast("هذا الخيار حصري لحساب الإدارة zaltwany30@gmail.com");
@@ -1601,12 +1621,12 @@
           }
           const chipsSold = Math.floor(amount / CHIP_IQ_RATE);
           if (targetUid && window.__firebaseUser && typeof window.adminSellChipsToUser === "function") {
-            window.adminSellChipsToUser(targetUid, amount, chipsSold);
+            await window.adminSellChipsToUser(targetUid, amount, chipsSold);
           } else {
             state.real += amount;
             state.chips += chipsSold;
-            toast(`🛡️ تم بيع ${fmtChips(chipsSold)} وتحديث الرصيد الفعلي للإدارة بـ ${fmtIq(amount)}`);
-            saveAndRender();
+            toast(`🛡️ تم إضافة ${fmtIq(amount)} للرصيد الفعلي وشحن ${fmtChips(chipsSold)}`);
+            saveAndRender(true);
           }
           document.getElementById("inpAdminSellChipsAmount").value = "";
           return;
@@ -1616,7 +1636,7 @@
           if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
           state.chips = 0;
           toast("🧹 تم تصفير رصيد الرقائق إلى 0");
-          saveAndRender();
+          saveAndRender(true);
           return;
         }
 
@@ -1627,7 +1647,7 @@
             state.subActive.accelPctAtStart = totalAccelerationPct();
           }
           toast("⚡ تم تسريع التعدين +50%");
-          saveAndRender();
+          saveAndRender(true);
           return;
         }
 
@@ -1636,18 +1656,18 @@
           const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
           if (!targetUid) return toast("أدخل UID المستخدم المستهدف أولًا");
           if (typeof window.adminResetUserRealBalance === "function") {
-            window.adminResetUserRealBalance(targetUid);
+            await window.adminResetUserRealBalance(targetUid);
           } else {
             state.real = 0;
             toast("🧹 تم تصفير الرصيد الفعلي");
-            saveAndRender();
+            saveAndRender(true);
           }
           return;
         }
 
         if (target.id === "btnAdminRefreshReqs") {
           if (typeof window.refreshCloudRequests === "function") {
-            window.refreshCloudRequests();
+            await window.refreshCloudRequests();
           }
           renderRequests();
           toast("🔄 تم تحديث قائمة الطلبات");
@@ -1677,10 +1697,15 @@
 
         if (target.id === "btnBuyChipsPack") {
           if (state.real < 2000) return toast("تحتاج 2,000 د.ع من الرصيد الفعلي لحزمة +10 رقائق");
-          state.real -= 2000;
-          state.chips += 10;
-          toast("🔌 تمت إضافة +10 رقائق إلى رصيد اللعب");
-          saveAndRender();
+          if (window.__firebaseUser && typeof window.cloudConvertRealToChips === "function") {
+            const ok = await window.cloudConvertRealToChips(2000, 10);
+            if (!ok) return;
+          } else {
+            state.real -= 2000;
+            state.chips += 10;
+          }
+          toast("🔌 تمت إضافة +10 رقائق إلى رصيد اللعبة");
+          saveAndRender(true);
           return;
         }
 
@@ -1926,7 +1951,7 @@
           renderRequests();
 
           if (window.__firebaseUser && typeof window.createCloudRequest === "function") {
-            window.createCloudRequest(item);
+            await window.createCloudRequest(item);
           }
 
           document.getElementById("inpReqAmount").value = "";
@@ -1945,7 +1970,7 @@
           const reqType = target.dataset.type;
 
           if (docId && window.__firebaseUser && typeof window.adminResolveCloudRequest === "function") {
-            window.adminResolveCloudRequest(docId, target.dataset.uid, reqType, safeAmount, act);
+            await window.adminResolveCloudRequest(docId, target.dataset.uid, reqType, safeAmount, act);
           } else if (Number.isInteger(reqIdx) && reqs[reqIdx]) {
             if (act === "approved") {
               if (reqType === "deposit") {
@@ -1958,7 +1983,7 @@
             }
             reqs[reqIdx].status = act;
             toast(act === "approved" ? "✅ تم اعتماد الطلب" : "❌ تم رفض الطلب");
-            saveAndRender();
+            saveAndRender(true);
           }
           return;
         }
@@ -1968,7 +1993,7 @@
           if (!state.subActive) return toast("لا يوجد اشتراك نشط");
           state.subActive.startAt = Date.now() - SUB_DURATION_MS - 1000;
           toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم");
-          saveAndRender();
+          saveAndRender(true);
         }
       }
 
@@ -2050,19 +2075,71 @@
         } catch (e) {}
       };
 
-      window.syncUserStateToFirestore = async function (s) {
+      window.cloudConvertRealToChips = async function (costUsed, chipsToAdd) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        const userRef = doc(db, "users", user.uid);
+        try {
+          let nextReal = 0;
+          let nextChips = 0;
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
+            const curReal = Math.max(0, Number(snap.data().real) || 0);
+            const curChips = Math.max(0, Math.floor(Number(snap.data().chips) || 0));
+            if (curReal < costUsed) throw new Error("الرصيد الفعلي غير كافٍ");
+            nextReal = curReal - costUsed;
+            nextChips = curChips + chipsToAdd;
+            tx.update(userRef, { real: nextReal, chips: nextChips });
+          });
+          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
+          return true;
+        } catch (err) {
+          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
+          return false;
+        }
+      };
+
+      window.cloudConvertChipsToReal = async function (chosenChips, iqValue) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        const userRef = doc(db, "users", user.uid);
+        try {
+          let nextReal = 0;
+          let nextChips = 0;
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
+            const curReal = Math.max(0, Number(snap.data().real) || 0);
+            const curChips = Math.max(0, Math.floor(Number(snap.data().chips) || 0));
+            if (curChips < chosenChips) throw new Error("رصيد الرقائق غير كافٍ");
+            nextChips = curChips - chosenChips;
+            nextReal = curReal + iqValue;
+            tx.update(userRef, { real: nextReal, chips: nextChips });
+          });
+          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
+          return true;
+        } catch (err) {
+          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
+          return false;
+        }
+      };
+
+      window.syncUserStateToFirestore = async function (s, forceSync) {
         const user = auth.currentUser;
         if (!user || !s) return;
         const userRef = doc(db, "users", user.uid);
         try {
           const snap = await getDoc(userRef);
-          const authoritativeReal = snap.exists() ? Math.max(0, Number(snap.data().real) || 0) : 0;
+          const authoritativeReal = snap.exists() ? Math.max(0, Number(snap.data().real) || 0) : Math.max(0, Number(s.real) || 0);
+          const authoritativeChips = snap.exists() ? Math.max(0, Math.floor(Number(snap.data().chips) || 0)) : Math.max(0, Math.floor(Number(s.chips) || 0));
+
           const payload = {
             email: user.email || "",
             real: authoritativeReal,
             xp: Math.max(0, Number(s.xp) || 0),
             level: Math.max(1, Number(s.level) || 1),
-            chips: Math.max(0, Number(s.chips) || 0),
+            chips: authoritativeChips,
             energy: Math.min(100, Math.max(0, Number(s.energy) || 0)),
             phones: Math.max(0, Number(s.phones) || 0),
             laptops: Math.max(0, Number(s.laptops) || 0),
@@ -2091,10 +2168,10 @@
             subActive: s.subActive || null
           };
           const nextHash = JSON.stringify(payload);
-          if (nextHash === lastSyncedHash) return;
+          if (!forceSync && nextHash === lastSyncedHash) return;
           lastSyncedHash = nextHash;
           await setDoc(userRef, payload, { merge: true });
-          window.applyRemoteUserState?.({ real: authoritativeReal });
+          window.applyRemoteUserState?.({ real: authoritativeReal, chips: authoritativeChips });
         } catch (e) {}
       };
 
@@ -2137,24 +2214,26 @@
         const user = auth.currentUser;
         if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
         try {
+          let updatedReal = 0;
+          let updatedChips = 0;
           const userRef = doc(db, "users", targetUid);
           await runTransaction(db, async (tx) => {
             const snap = await tx.get(userRef);
             if (!snap.exists()) throw new Error("المستخدم غير موجود في Firestore");
             const data = snap.data();
-            const nextReal = Math.max(0, Number(data.real) || 0) + Number(amount);
-            const nextChips = Math.max(0, Number(data.chips) || 0) + Number(chipsSold);
+            updatedReal = Math.max(0, Number(data.real) || 0) + Number(amount);
+            updatedChips = Math.max(0, Math.floor(Number(data.chips) || 0)) + Number(chipsSold);
             tx.update(userRef, {
-              real: nextReal,
-              chips: nextChips,
+              real: updatedReal,
+              chips: updatedChips,
               updatedByAdmin: user.email,
               updatedAt: serverTimestamp()
             });
-            if (window.currentAuthUid === targetUid) {
-              window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
-            }
           });
-          window.showToastMsg?.(`🛡️ تم شحن ${chipsSold} رقيقة وتحديث الرصيد الفعلي بـ ${Number(amount).toLocaleString("en-US")} د.ع`);
+          if (window.currentAuthUid === targetUid) {
+            window.applyRemoteUserState?.({ real: updatedReal, chips: updatedChips });
+          }
+          window.showToastMsg?.(`🛡️ تم إضافة ${Number(amount).toLocaleString("en-US")} د.ع للرصيد الفعلي وشحن ${chipsSold} رقيقة`);
         } catch (err) {
           window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر الشحن"));
         }
@@ -2187,6 +2266,10 @@
         const user = auth.currentUser;
         if (!user || user.email !== ADMIN_EMAIL || !docId) return;
         try {
+          let resolvedTargetUid = uid;
+          let resolvedReal = null;
+          let resolvedChips = null;
+
           const reqRef = doc(db, "requests", docId);
           await runTransaction(db, async (tx) => {
             const reqSnap = await tx.get(reqRef);
@@ -2195,24 +2278,24 @@
             if (reqData.status !== "pending") throw new Error("تمت معالجة الطلب مسبقًا");
 
             const safeAmount = Math.max(0, Number(reqData.amount) || Number(amount) || 0);
-            const targetUid = reqData.uid || uid;
+            resolvedTargetUid = reqData.uid || uid;
 
-            if (act === "approved" && targetUid) {
-              const userRef = doc(db, "users", targetUid);
+            if (act === "approved" && resolvedTargetUid) {
+              const userRef = doc(db, "users", resolvedTargetUid);
               const userSnap = await tx.get(userRef);
               if (userSnap.exists()) {
                 const curReal = Math.max(0, Number(userSnap.data().real) || 0);
-                const curChips = Math.max(0, Number(userSnap.data().chips) || 0);
+                const curChips = Math.max(0, Math.floor(Number(userSnap.data().chips) || 0));
                 if (reqData.type === "withdraw" && curReal < safeAmount) {
                   throw new Error("الرصيد الفعلي غير كافٍ للسحب");
                 }
-                const nextReal = reqData.type === "deposit"
+                resolvedReal = reqData.type === "deposit"
                   ? curReal + safeAmount
                   : Math.max(0, curReal - safeAmount);
-                const nextChips = reqData.type === "deposit"
+                resolvedChips = reqData.type === "deposit"
                   ? curChips + Math.floor(safeAmount / CHIP_IQ_RATE)
                   : curChips;
-                tx.update(userRef, { real: nextReal, chips: nextChips });
+                tx.update(userRef, { real: resolvedReal, chips: resolvedChips });
               }
             }
 
@@ -2222,6 +2305,11 @@
               reviewedAt: serverTimestamp()
             });
           });
+
+          if (resolvedTargetUid && window.currentAuthUid === resolvedTargetUid && resolvedReal !== null) {
+            window.applyRemoteUserState?.({ real: resolvedReal, chips: resolvedChips });
+          }
+
           window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب وتحديث الرصيد والرقائق" : "❌ تم رفض الطلب");
           await window.refreshCloudRequests?.();
         } catch (err) {
