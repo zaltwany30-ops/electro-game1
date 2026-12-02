@@ -2041,4 +2041,236 @@
             if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
             const curReal = Math.max(0, Number(snap.data().real) || 0);
             const curChips = Math.max(0, Math.floor(Number(snap.data().chips) || 0));
-            if (curChips
+            if (curChips < chosenChips) throw new Error("رصيد الرقائق غير كافٍ");
+            nextChips = curChips - chosenChips;
+            nextReal = curReal + iqValue;
+            tx.update(userRef, { real: nextReal, chips: nextChips });
+          });
+          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
+          return true;
+        } catch (err) {
+          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
+          return false;
+        }
+      };
+
+      window.syncUserStateToFirestore = async function (s, forceSync) {
+        const user = auth.currentUser;
+        if (!user || !s) return;
+        const userRef = doc(db, "users", user.uid);
+        try {
+          const snap = await getDoc(userRef);
+          const authoritativeReal = snap.exists() ? Math.max(0, Number(snap.data().real) || 0) : Math.max(0, Number(s.real) || 0);
+          const payload = {
+            email: user.email || "",
+            real: authoritativeReal,
+            level: Math.max(1, Number(s.level) || 1),
+            opsCount: Math.max(0, Number(s.opsCount) || 0),
+            chips: Math.max(0, Math.floor(Number(s.chips) || 0)),
+            assetsBonus: Number(s.assetsBonus) || 0,
+            shopsCount: Number(s.shopsCount) || 0,
+            plantsCount: Number(s.plantsCount) || 0,
+            corpsCount: Number(s.corpsCount) || 0,
+            tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
+            ownedAssets: s.ownedAssets || {},
+            lastDaily: s.lastDaily || "",
+            subActive: s.subActive || null,
+            timers: s.timers || {}
+          };
+          const nextHash = JSON.stringify(payload);
+          if (!forceSync && nextHash === lastSyncedHash) return;
+          lastSyncedHash = nextHash;
+          await setDoc(userRef, payload, { merge: true });
+          window.applyRemoteUserState?.({ real: authoritativeReal });
+        } catch (e) {}
+      };
+
+      window.createCloudRequest = async function (item) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        try {
+          await addDoc(collection(db, "requests"), {
+            uid: user.uid,
+            email: user.email || "",
+            type: item.type,
+            method: item.method,
+            amount: Number(item.amount),
+            ref: item.ref,
+            status: "pending",
+            createdAt: serverTimestamp()
+          });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      };
+
+      window.refreshCloudRequests = async function () {
+        const user = auth.currentUser;
+        if (!user) return;
+        try {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          const q = isAdmin
+            ? query(collection(db, "requests"))
+            : query(collection(db, "requests"), where("uid", "==", user.uid));
+          const qSnap = await getDocs(q);
+          const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
+          window.latestCloudRequests = items;
+          window.setCloudRequestsView?.(items);
+        } catch (err) {}
+      };
+
+      window.adminSellChipsToUser = async function (targetUid, amount, chipsSold) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
+        try {
+          let updatedReal = 0;
+          let updatedChips = 0;
+          const userRef = doc(db, "users", targetUid);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("المستخدم غير موجود في Firestore");
+            const data = snap.data();
+            updatedReal = Math.max(0, Number(data.real) || 0) + Number(amount);
+            updatedChips = Math.max(0, Math.floor(Number(data.chips) || 0)) + Number(chipsSold);
+            tx.update(userRef, {
+              real: updatedReal,
+              chips: updatedChips,
+              updatedByAdmin: user.email,
+              updatedAt: serverTimestamp()
+            });
+          });
+          if (window.currentAuthUid === targetUid) {
+            window.applyRemoteUserState?.({ real: updatedReal, chips: updatedChips });
+          }
+          window.showToastMsg?.(`🛡️ تم إضافة ${Number(amount).toLocaleString("en-US")} د.ع للرصيد الفعلي وشحن ${chipsSold} رقيقة`);
+        } catch (err) {
+          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر الشحن"));
+        }
+      };
+
+      window.adminResetUserRealBalance = async function (targetUid) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
+        try {
+          const userRef = doc(db, "users", targetUid);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("المستخدم غير موجود");
+            tx.update(userRef, {
+              real: 0,
+              updatedByAdmin: user.email,
+              updatedAt: serverTimestamp()
+            });
+          });
+          if (window.currentAuthUid === targetUid) {
+            window.applyRemoteUserState?.({ real: 0 });
+          }
+          window.showToastMsg?.("🧹 تم تصفير الرصيد الفعلي للمستخدم");
+        } catch (err) {
+          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التصفير"));
+        }
+      };
+
+      window.adminResolveCloudRequest = async function (docId, uid, type, amount, act) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL || !docId) return;
+        try {
+          let resolvedTargetUid = uid;
+          let resolvedReal = null;
+          let resolvedChips = null;
+
+          const reqRef = doc(db, "requests", docId);
+          await runTransaction(db, async (tx) => {
+            const reqSnap = await tx.get(reqRef);
+            if (!reqSnap.exists()) throw new Error("الطلب غير موجود");
+            const reqData = reqSnap.data();
+            if (reqData.status !== "pending") throw new Error("تمت معالجة الطلب مسبقًا");
+
+            const safeAmount = Math.max(0, Number(reqData.amount) || Number(amount) || 0);
+            resolvedTargetUid = reqData.uid || uid;
+
+            if (act === "approved" && resolvedTargetUid) {
+              const userRef = doc(db, "users", resolvedTargetUid);
+              const userSnap = await tx.get(userRef);
+              if (userSnap.exists()) {
+                const curReal = Math.max(0, Number(userSnap.data().real) || 0);
+                const curChips = Math.max(0, Math.floor(Number(userSnap.data().chips) || 0));
+                if (reqData.type === "withdraw" && curReal < safeAmount) {
+                  throw new Error("الرصيد الفعلي غير كافٍ للسحب");
+                }
+                resolvedReal = reqData.type === "deposit"
+                  ? curReal + safeAmount
+                  : Math.max(0, curReal - safeAmount);
+                resolvedChips = reqData.type === "deposit"
+                  ? curChips + Math.floor(safeAmount / CHIP_IQ_RATE)
+                  : curChips;
+                tx.update(userRef, { real: resolvedReal, chips: resolvedChips });
+              }
+            }
+
+            tx.update(reqRef, {
+              status: act,
+              reviewedBy: user.email,
+              reviewedAt: serverTimestamp()
+            });
+          });
+
+          if (resolvedTargetUid && window.currentAuthUid === resolvedTargetUid && resolvedReal !== null) {
+            window.applyRemoteUserState?.({ real: resolvedReal, chips: resolvedChips });
+          }
+
+          window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب وتحديث الرصيد والرقائق" : "❌ تم رفض الطلب");
+          await window.refreshCloudRequests?.();
+        } catch (err) {
+          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التحديث"));
+        }
+      };
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          window.__firebaseUser = {
+            uid: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || user.email || ""
+          };
+          window.__firebaseIsAdmin = isAdmin;
+          window.refreshSessionHeader?.();
+
+          const userRef = doc(db, "users", user.uid);
+          try {
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) {
+              await setDoc(userRef, {
+                email: user.email || "",
+                real: 0, level: 1, opsCount: 0, chips: 10,
+                assetsBonus: 0, shopsCount: 0, plantsCount: 0, corpsCount: 0,
+                tradeLicenseUntil: 0, ownedAssets: {}, lastDaily: "",
+                subActive: null,
+                timers: {
+                  mktPhone: null, mktLaptop: null, mktScreen: null,
+                  facPhone: null, facLaptop: null, facScreen: null,
+                  tradeImport: null, tradeExport: null
+                }
+              });
+            } else {
+              lastSyncedHash = JSON.stringify(snap.data());
+              window.applyRemoteUserState?.(snap.data());
+            }
+          } catch (e) {}
+
+          await window.refreshCloudRequests?.();
+        } else {
+          window.__firebaseUser = null;
+          window.__firebaseIsAdmin = false;
+          window.latestCloudRequests = null;
+          lastSyncedHash = "";
+          window.refreshSessionHeader?.();
+          window.setCloudRequestsView?.();
+        }
+      });
+    } catch (e) {}
+  </script>
+</body>
+</html>
