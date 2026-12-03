@@ -413,6 +413,93 @@
       margin-top: 8px;
     }
 
+    /* عجلة الحظ الملوّنة والمتناسقة مع اللعبة */
+    .wheel-stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      align-items: center;
+    }
+
+    .wheel-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #fffbeb 0%, #fef08a 75%, #fde047 100%);
+      border: 2.5px solid #b45309;
+      border-radius: 20px;
+      padding: 20px 14px;
+      position: relative;
+    }
+
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 28px solid #dc2626;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+      margin-bottom: -6px;
+      z-index: 10;
+    }
+
+    .wheel-outer-ring {
+      width: 288px;
+      height: 288px;
+      border-radius: 50%;
+      padding: 8px;
+      background: linear-gradient(135deg, #f59e0b 0%, #b45309 50%, #facc15 100%);
+      border: 3px solid #451a03;
+      box-shadow: 0 8px 20px rgba(69, 26, 3, 0.2);
+      position: relative;
+    }
+
+    #fortuneWheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+      transition: transform 4.2s cubic-bezier(0.14, 0.82, 0.18, 1);
+    }
+
+    .wheel-center-cap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #451a03;
+      color: #fde047;
+      border: 3px solid #fde047;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .slice-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slice-pill {
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.5px solid #451a03;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     #toastBox {
       position: fixed;
       bottom: 16px;
@@ -460,8 +547,8 @@
       </div>
 
       <div class="sub-strip">
-        <span>📊 تقدم المستوى: <span id="lblOpsProgress">0 / 10</span> (بيع أو تصنيع 10 أجهزة يرفع المستوى +1%)</span>
-        <span>💼 المحافظ المرتبطة: <span id="lblLinkedWalletsCount">0</span></span>
+        <span>📊 تقدم المستوى: <span id="lblOpsProgress">0 / 10</span> (بيع أو إتمام 10 عمليات يرفع المستوى +1%)</span>
+        <span>🎡 محاولات العجلة اليوم: <span id="lblSpinLeftTop">10 / 10</span></span>
         <span>🌐 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge" style="color:#78350f;">غير مفعّلة</span></span>
       </div>
     </div>
@@ -471,7 +558,7 @@
     <section class="ticker-bar">
       <div class="row-between">
         <strong style="font-size:12px; color:#451a03;">🟢 نشاط السوق المباشر ($):</strong>
-        <span id="lblLiveTicker" class="ticker-pill">حيدر من بغداد أودع عبر زين كاش وأتم بيع الهواتف (10$ • فائدة 0.30$)</span>
+        <span id="lblLiveTicker" class="ticker-pill">حيدر من بغداد أودع عبر زين كاش وأتم بيع الهواتف (10.00$ • فائدة +0.30$)</span>
       </div>
     </section>
 
@@ -508,7 +595,7 @@
 
     <nav class="tabs-nav" aria-label="أقسام اللعبة">
       <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 الشراء والبيع</button>
-      <button data-tab="factory" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏭 التصنيع (6 - 20 يوم)</button>
+      <button data-tab="wheel" type="button" class="tab-switch btn-act btn-light tab-btn-item">🎡 عجلة الحظ (1.00$)</button>
       <button data-tab="levels" type="button" class="tab-switch btn-act btn-light tab-btn-item">⬆️ شراء المستويات</button>
       <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏢 المحلات والمصانع</button>
       <button data-tab="trade" type="button" class="tab-switch btn-act btn-light tab-btn-item">🌐 استيراد وتصدير</button>
@@ -590,69 +677,66 @@
       </div>
     </section>
 
-    <!-- 2. قسم التصنيع المستقل بالدولار -->
-    <section id="sec-factory" class="sec-box hidden section-card">
+    <!-- 2. قسم عجلة الحظ (بديل التصنيع المستقل) -->
+    <section id="sec-wheel" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🏭 قسم التصنيع المستقل بالدولار (عداد إنتاج خاص لكل جهاز)</h2>
-          <div class="section-desc">يُحصر التصنيع والبيع بانتهاء وقت العداد، ويزداد العائد +1% لكل مستوى.</div>
+          <h2 class="section-title">🎡 عجلة الحظ للمشاركة في ربح اللاعبين (1.00$ لكل لفة • 10 محاولات يومياً)</h2>
+          <div class="section-desc">
+            يُخصم <strong>1.00$</strong> من رصيد اللعبة لكل لفة ويُحوّل مباشرة إلى <strong>رصيد الإدارة</strong> • بحد أقصى <strong>10 محاولات يومياً</strong> للمتسابق الواحد.
+          </div>
         </div>
-        <span class="stat-chip highlight">إجمالي العمليات المنجزة للمستوى: <span id="lblTotalOps">0</span></span>
+        <div class="row-gap">
+          <span class="stat-chip highlight">المتبقي اليوم: <strong id="lblWheelAttempts">10 / 10</strong></span>
+          <span class="stat-chip">رصيد الإدارة ($): <strong id="lblAdminPoolWheel" style="color:#15803d;">0.00$</strong></span>
+        </div>
       </div>
 
-      <div class="grid-3">
-        <div class="item-panel">
-          <div>
-            <div style="font-weight:900; font-size:14px;">📱 خط تصنيع الهواتف</div>
-            <div class="section-desc">التكلفة: <strong>3.00$</strong> • المدة: <strong>6 أيام</strong> • البيع: <strong>6.00$</strong></div>
-            <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون قيد التصنيع: <strong id="lblFacPhoneStock">0</strong> | سعر البيع: <strong id="lblFacPhonePayout" style="color:#15803d;">6.00$</strong>
-            </div>
+      <div class="wheel-stage">
+        <div class="wheel-showcase">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div class="wheel-outer-ring">
+            <canvas id="fortuneWheelCanvas" width="272" height="272"></canvas>
+            <div class="wheel-center-cap">1.00$</div>
           </div>
-          <div>
-            <div id="tmrFacPhone" class="timer-box idle">خط الإنتاج متاح (مدة 6 أيام)</div>
-            <div class="progress-rail"><div id="barFacPhone" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnStartFacPhone" type="button" class="btn-act">بدء تصنيع (3.00$)</button>
-              <button id="btnClaimFacPhone" type="button" disabled class="btn-act btn-green">بيع المنتج (+6.00$)</button>
-            </div>
+
+          <div id="lblWheelResultBox" class="timer-box idle" style="width:100%; max-width:340px; margin-top:14px;">
+            جاهز للدوران — الجوائز: 2.00$، حظ أوفر، 3.00$، أعد المحاولة، 4.00$، 0.05$، حظ أوفر، 5.00$
           </div>
+
+          <button id="btnSpinWheel" type="button" class="btn-act btn-green" style="width:100%; max-width:340px; padding:11px 16px; font-size:13px;">
+            🎡 تدوير العجلة مقابل 1.00$ (متبقي 10/10)
+          </button>
         </div>
 
-        <div class="item-panel">
+        <div class="item-panel" style="gap:12px;">
           <div>
-            <div style="font-weight:900; font-size:14px;">💻 خط تصنيع الحواسيب</div>
-            <div class="section-desc">التكلفة: <strong>5.00$</strong> • المدة: <strong>10 أيام</strong> • البيع: <strong>15.00$</strong></div>
-            <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون قيد التصنيع: <strong id="lblFacLaptopStock">0</strong> | سعر البيع: <strong id="lblFacLaptopPayout" style="color:#15803d;">15.00$</strong>
+            <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🏆 توزيع قطاعات العجلة بالدولار ($)</div>
+            <div class="section-desc">
+              كل لفة تدعم صندوق الأرباح وتُضاف قيمتها (<strong>1.00$</strong>) فوراً إلى رصيد الإدارة.
+            </div>
+            <div class="slice-pill-grid">
+              <div class="slice-pill" style="background:#fef08a;"><span>💵 جائزة 2.00$</span><strong>+2.00$</strong></div>
+              <div class="slice-pill" style="background:#fecaca;"><span>🍀 حظ أوفر</span><strong>0.00$</strong></div>
+              <div class="slice-pill" style="background:#bbf7d0;"><span>💵 جائزة 3.00$</span><strong>+3.00$</strong></div>
+              <div class="slice-pill" style="background:#bae6fd;"><span>🔄 أعد المحاولة</span><strong>لفة إضافية</strong></div>
+              <div class="slice-pill" style="background:#fed7aa;"><span>💵 جائزة 4.00$</span><strong>+4.00$</strong></div>
+              <div class="slice-pill" style="background:#e9d5ff;"><span>🪙 5 سنت</span><strong>+0.05$</strong></div>
+              <div class="slice-pill" style="background:#fecaca;"><span>🍀 حظ أوفر</span><strong>0.00$</strong></div>
+              <div class="slice-pill" style="background:#fde047;"><span>👑 جائزة 5.00$</span><strong>+5.00$</strong></div>
             </div>
           </div>
-          <div>
-            <div id="tmrFacLaptop" class="timer-box idle">خط الإنتاج متاح (مدة 10 أيام)</div>
-            <div class="progress-rail"><div id="barFacLaptop" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnStartFacLaptop" type="button" class="btn-act">بدء تصنيع (5.00$)</button>
-              <button id="btnClaimFacLaptop" type="button" disabled class="btn-act btn-green">بيع المنتج (+15.00$)</button>
-            </div>
-          </div>
-        </div>
 
-        <div class="item-panel">
-          <div>
-            <div style="font-weight:900; font-size:14px;">🖥️ خط تصنيع الشاشات</div>
-            <div class="section-desc">التكلفة: <strong>10.00$</strong> • المدة: <strong>20 يوم</strong> • البيع: <strong>25.00$</strong></div>
-            <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون قيد التصنيع: <strong id="lblFacScreenStock">0</strong> | سعر البيع: <strong id="lblFacScreenPayout" style="color:#15803d;">25.00$</strong>
+          <div class="wallet-badge">
+            <div>📌 <strong>قواعد المشاركة اليومية:</strong></div>
+            <div style="margin-top:4px; line-height:1.7;">
+              • سعر اللفة الواحدة: <strong>1.00$</strong> يُخصم من رصيد اللعبة ويُضاف لرصيد الإدارة.<br/>
+              • الحد اليومي للمتسابق: <strong>10 لفات يومياً</strong> (تُجدد يومياً).<br/>
+              • عند ظهور <strong>"أعد المحاولة"</strong> يُتاح لك التدوير مجدداً بدون استهلاك محاولة إضافية.
             </div>
           </div>
-          <div>
-            <div id="tmrFacScreen" class="timer-box idle">خط الإنتاج متاح (مدة 20 يوم)</div>
-            <div class="progress-rail"><div id="barFacScreen" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnStartFacScreen" type="button" class="btn-act">بدء تصنيع (10.00$)</button>
-              <button id="btnClaimFacScreen" type="button" disabled class="btn-act btn-green">بيع المنتج (+25.00$)</button>
-            </div>
-          </div>
+
+          <div id="boxWheelHistory" style="font-size:12px;"></div>
         </div>
       </div>
     </section>
@@ -662,7 +746,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">⬆️ نظام المستويات بالدولار (+1% زيادة أرباح لكل مستوى)</h2>
-          <div class="section-desc">يرتفع مستواك تلقائياً كل 10 عمليات (بيع أو تصنيع)، أو يمكنك شراء مستويات إضافية مباشرة بالدولار.</div>
+          <div class="section-desc">يرتفع مستواك تلقائياً كل 10 عمليات، أو يمكنك شراء مستويات إضافية مباشرة بالدولار.</div>
         </div>
         <span class="stat-chip highlight">المستوى الحالي: <span id="lblLevelCard">1</span> (+<span id="lblLevelBonusCard">0%</span>)</span>
       </div>
@@ -717,11 +801,11 @@
 
         <div class="item-panel" style="gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
-          <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع رقائق دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
-            🔌 مصنع رقائق دقيق • 10.00$ (+2.00$ و+5% إنتاج)
+          <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع إلكترونيات دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
+            🔌 مصنع إلكترونيات دقيق • 10.00$ (+2.00$ و+5% أرباح)
           </button>
-          <button data-asset="plant_smart" data-kind="plant" data-cost="22" data-bonus="10" data-chips="4" data-name="مجمع صناعات إلكترونية" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
-            🏗️ مجمع صناعات إلكترونية • 22.00$ (+4.00$ و+10% إنتاج)
+          <button data-asset="plant_smart" data-kind="plant" data-cost="22" data-bonus="10" data-chips="4" data-name="مجمع صناعات تقنية" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
+            🏗️ مجمع صناعات تقنية • 22.00$ (+4.00$ و+10% أرباح)
           </button>
         </div>
 
@@ -877,7 +961,6 @@
         </div>
       </div>
 
-      <!-- ربط المحافظ العراقية والمحافظ الرقمية -->
       <div class="item-panel" style="margin-bottom:14px;">
         <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🔗 ربط المحافظ العراقية والمحافظ الرقمية</div>
         <div class="grid-3" style="margin-bottom:8px;">
@@ -958,7 +1041,7 @@
     <section id="sec-guide" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">📖 ملخص نظام العمل والفوائد بالدولار ($) والمحافظ المرتبطة</h2>
+          <h2 class="section-title">📖 ملخص نظام العمل والفوائد بالدولار ($) وعجلة الحظ والمحافظ</h2>
           <div class="section-desc">العملة المعتمدة: الدولار الأمريكي ($) • الفوائد تُحسب وتُضاف بالدولار على جميع الأقسام.</div>
         </div>
       </div>
@@ -974,11 +1057,11 @@
         </div>
 
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🌐 الاستيراد والتصدير والإجازة</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🎡 عجلة الحظ اليومية</div>
           <div class="section-desc" style="line-height:1.8;">
-            • استيراد وتصدير: <strong>10.00$</strong> • 7 أيام • فائدة <strong>4% (+0.40$)</strong>.<br/>
-            • الدولي: <strong>20.00$</strong> • 7 أيام • فائدة <strong>5% (+1.00$)</strong>.<br/>
-            • إجازة التسريع: <strong>50.00$</strong> للسنة الواحدة (365 يوماً).
+            • سعر اللفة: <strong>1.00$</strong> يُضاف مباشرة لرصيد الإدارة.<br/>
+            • الحد الأقصى: <strong>10 محاولات يومياً</strong> للمتسابق الواحد.<br/>
+            • الجوائز: <strong>2.00$</strong>، <strong>حظ أوفر</strong>، <strong>3.00$</strong>، <strong>أعد المحاولة</strong>، <strong>4.00$</strong>، <strong>0.05$</strong>، <strong>حظ أوفر</strong>، <strong>5.00$</strong>.
           </div>
         </div>
 
@@ -1000,7 +1083,7 @@
           <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
         </div>
         <div class="row-gap">
-          <button id="btnAdminCompleteTimers" type="button" class="btn-act btn-corp">⏩ إنهاء عدادات البيع والتصنيع</button>
+          <button id="btnAdminCompleteTimers" type="button" class="btn-act btn-corp">⏩ إنهاء عدادات البيع والشحن</button>
           <button id="btnSimMature" type="button" class="btn-act btn-admin">⏱️ اكتمال تعدين 20 يوم</button>
           <button id="btnAdminResetChips" type="button" class="btn-act btn-google">🧹 تصفير رصيد اللعبة (0.00$)</button>
         </div>
@@ -1044,6 +1127,21 @@
       const MAX_WITHDRAW_USD = 500;
       const REQUEST_COOLDOWN_MS = 10000;
 
+      const SPIN_COST_USD = 1;
+      const MAX_DAILY_SPINS = 10;
+
+      // قطاعات عجلة الحظ بالترتيب المطلوب
+      const WHEEL_SLICES = [
+        { id: "win_2",    label: "2.00$",       short: "2.00$",  rewardUsd: 2,    retry: false, color: "#facc15", textColor: "#451a03" },
+        { id: "lose_1",   label: "حظ أوفر",     short: "حظ أوفر", rewardUsd: 0,    retry: false, color: "#ef4444", textColor: "#ffffff" },
+        { id: "win_3",    label: "3.00$",       short: "3.00$",  rewardUsd: 3,    retry: false, color: "#22c55e", textColor: "#ffffff" },
+        { id: "retry",    label: "أعد المحاولة", short: "إعادة",  rewardUsd: 0,    retry: true,  color: "#38bdf8", textColor: "#0f172a" },
+        { id: "win_4",    label: "4.00$",       short: "4.00$",  rewardUsd: 4,    retry: false, color: "#f97316", textColor: "#ffffff" },
+        { id: "win_005",  label: "0.05$",       short: "0.05$",  rewardUsd: 0.05, retry: false, color: "#a855f7", textColor: "#ffffff" },
+        { id: "lose_2",   label: "حظ أوفر",     short: "حظ أوفر", rewardUsd: 0,    retry: false, color: "#e11d48", textColor: "#ffffff" },
+        { id: "win_5",    label: "5.00$",       short: "5.00$",  rewardUsd: 5,    retry: false, color: "#eab308", textColor: "#291d00" }
+      ];
+
       const WALLET_PROVIDERS = {
         ZainCash: { label: "زين كاش (ZainCash العراق)", defaultAddr: "07700000000 (زين كاش)" },
         SuperQi: { label: "سوبر كي / كي كارد (SuperQi)", defaultAddr: "محفظة سوبر كي العراقية" },
@@ -1052,23 +1150,29 @@
         USDT_TRC20: { label: "محفظة رقمية USDT (TRC20)", defaultAddr: "TY8kP4mN9vR2xL7wQ3zB6jH5cF1dE8aG2K (USDT TRC20)" }
       };
 
-      // إعدادات جميع الأقسام بالدولار ($)
       const SLOT_CONFIG = {
-        mktPhone:    { buyCost: 10, baseSell: 10, interestRate: 0.03,  durationMs: 5 * DAY_MS,  label: "هواتف ذكية" },
-        mktLaptop:   { buyCost: 20, baseSell: 20, interestRate: 0.035, durationMs: 5 * DAY_MS,  label: "حواسيب" },
-        mktScreen:   { buyCost: 30, baseSell: 30, interestRate: 0.05,  durationMs: 5 * DAY_MS,  label: "شاشات" },
-        facPhone:    { buyCost: 3,  baseSell: 6,  interestRate: 0,     durationMs: 6 * DAY_MS,  label: "تصنيع هاتف" },
-        facLaptop:   { buyCost: 5,  baseSell: 15, interestRate: 0,     durationMs: 10 * DAY_MS, label: "تصنيع حاسوب" },
-        facScreen:   { buyCost: 10, baseSell: 25, interestRate: 0,     durationMs: 20 * DAY_MS, label: "تصنيع شاشة" },
-        tradeImport: { buyCost: 10, baseSell: 10, interestRate: 0.04,  durationMs: 7 * DAY_MS,  label: "استيراد وتصدير", needsLicense: true },
-        tradeExport: { buyCost: 20, baseSell: 20, interestRate: 0.05,  durationMs: 7 * DAY_MS,  label: "شحنة دولية", needsLicense: true }
+        mktPhone:    { buyCost: 10, baseSell: 10, interestRate: 0.03,  durationMs: 5 * DAY_MS, label: "هواتف ذكية" },
+        mktLaptop:   { buyCost: 20, baseSell: 20, interestRate: 0.035, durationMs: 5 * DAY_MS, label: "حواسيب" },
+        mktScreen:   { buyCost: 30, baseSell: 30, interestRate: 0.05,  durationMs: 5 * DAY_MS, label: "شاشات" },
+        tradeImport: { buyCost: 10, baseSell: 10, interestRate: 0.04,  durationMs: 7 * DAY_MS, label: "استيراد وتصدير", needsLicense: true },
+        tradeExport: { buyCost: 20, baseSell: 20, interestRate: 0.05,  durationMs: 7 * DAY_MS, label: "شحنة دولية", needsLicense: true }
       };
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
 
       const initState = {
         real: 0,
+        adminPoolUsd: 0,
         level: 1,
         opsCount: 0,
-        chips: 10, // رصيد اللعبة بالدولار ($)
+        chips: 10,
+        spinDayKey: getTodayKey(),
+        spinsUsedToday: 0,
+        wheelRotationDeg: 0,
+        wheelHistory: [],
         linkedWallets: {},
         ownedAssets: {
           shop_kiosk: false, shop_mall: false,
@@ -1081,7 +1185,6 @@
         subActive: null,
         timers: {
           mktPhone: null, mktLaptop: null, mktScreen: null,
-          facPhone: null, facLaptop: null, facScreen: null,
           tradeImport: null, tradeExport: null
         }
       };
@@ -1089,9 +1192,21 @@
       function sanitizeState(raw) {
         const m = Object.assign({}, initState, raw || {});
         m.real = Math.max(0, Number.isFinite(Number(m.real)) ? Number(m.real) : 0);
+        m.adminPoolUsd = Math.max(0, Number.isFinite(Number(m.adminPoolUsd)) ? Number(m.adminPoolUsd) : 0);
         m.level = Math.max(1, Math.floor(Number(m.level) || 1));
         m.opsCount = Math.max(0, Math.floor(Number(m.opsCount) || 0));
         m.chips = Math.max(0, Number.isFinite(Number(m.chips)) ? Number(m.chips) : 10);
+
+        const todayKey = getTodayKey();
+        if (m.spinDayKey !== todayKey) {
+          m.spinDayKey = todayKey;
+          m.spinsUsedToday = 0;
+        } else {
+          m.spinsUsedToday = Math.max(0, Math.min(MAX_DAILY_SPINS, Math.floor(Number(m.spinsUsedToday) || 0)));
+        }
+        m.wheelRotationDeg = Number(m.wheelRotationDeg) || 0;
+        m.wheelHistory = Array.isArray(m.wheelHistory) ? m.wheelHistory.slice(0, 6) : [];
+
         m.linkedWallets = (raw && typeof raw.linkedWallets === "object" && raw.linkedWallets) ? Object.assign({}, raw.linkedWallets) : {};
         m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
         m.shopsCount = Math.max(0, Math.floor(Number(m.shopsCount) || 0));
@@ -1105,7 +1220,6 @@
         }, m.ownedAssets || {});
         m.timers = Object.assign({
           mktPhone: null, mktLaptop: null, mktScreen: null,
-          facPhone: null, facLaptop: null, facScreen: null,
           tradeImport: null, tradeExport: null
         }, m.timers || {});
         if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) {
@@ -1131,15 +1245,16 @@
         } catch (e) {}
       }
 
-      let state = sanitizeState(safeRead("et_usd_v8_state", {}));
-      let reqs = safeRead("et_usd_v8_reqs", []);
+      let state = sanitizeState(safeRead("et_usd_v9_state", {}));
+      let reqs = safeRead("et_usd_v9_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_usd_v8_session", null);
+      let localSession = safeRead("et_usd_v9_session", null);
       let lastRequestAt = 0;
+      let isWheelSpinning = false;
 
       const tickerLines = [
         "حيدر من بغداد أودع عبر زين كاش وأتم بيع الهواتف (10.00$ • فائدة +0.30$)",
-        "نور من البصرة أودعت عبر USDT BEP20 وأتمت بيع الحواسيب (20.00$ • فائدة +0.70$)",
+        "نور من البصرة دوّرت عجلة الحظ مقابل 1.00$ وربحت 4.00$",
         "علي من أربيل فعّل إجازة التسريع السنوية (50.00$) لشحنات الاستيراد والتصدير",
         "مصطفى من النجف أتم شحنة دولية (20.00$ • فائدة +1.00$) وسحب عبر سوبر كي"
       ];
@@ -1156,7 +1271,7 @@
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
       }
       window.showToastMsg = toast;
 
@@ -1209,9 +1324,7 @@
       function computeSlotPayoutUsd(slotKey) {
         const cfg = SLOT_CONFIG[slotKey];
         if (!cfg) return 0;
-        if (cfg.interestRate > 0) return cfg.buyCost;
-        const mult = 1 + (totalBonusPct() / 100);
-        return Number(Math.max(cfg.baseSell, cfg.baseSell * mult).toFixed(2));
+        return cfg.buyCost;
       }
 
       function computeSlotInterestUsd(slotKey) {
@@ -1247,6 +1360,160 @@
         return Number((principalUsd * (1 + totalRate)).toFixed(2));
       }
 
+      function drawFortuneWheel() {
+        const canvas = document.getElementById("fortuneWheelCanvas");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(cx, cy) - 3;
+        const count = WHEEL_SLICES.length;
+        const arc = (Math.PI * 2) / count;
+
+        ctx.clearRect(0, 0, w, h);
+
+        WHEEL_SLICES.forEach((slice, idx) => {
+          const startAngle = -Math.PI / 2 + idx * arc;
+          const endAngle = startAngle + arc;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = slice.color;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#451a03";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startAngle + arc / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = slice.textColor;
+          ctx.font = "900 12px Cairo, Tahoma, sans-serif";
+          ctx.fillText(slice.short, radius - 14, 0);
+          ctx.restore();
+        });
+      }
+
+      function updateWheelUI() {
+        const todayKey = getTodayKey();
+        if (state.spinDayKey !== todayKey) {
+          state.spinDayKey = todayKey;
+          state.spinsUsedToday = 0;
+        }
+        const remaining = Math.max(0, MAX_DAILY_SPINS - state.spinsUsedToday);
+        setText("lblSpinLeftTop", `${remaining} / ${MAX_DAILY_SPINS}`);
+        setText("lblWheelAttempts", `${remaining} / ${MAX_DAILY_SPINS}`);
+        setText("lblAdminPoolWheel", fmtUsd(state.adminPoolUsd));
+
+        const wheelEl = document.getElementById("fortuneWheelCanvas");
+        if (wheelEl) {
+          wheelEl.style.transform = `rotate(${state.wheelRotationDeg}deg)`;
+        }
+
+        const btnSpin = document.getElementById("btnSpinWheel");
+        if (btnSpin) {
+          btnSpin.disabled = isWheelSpinning || remaining <= 0 || state.chips < SPIN_COST_USD;
+          if (remaining <= 0) {
+            btnSpin.textContent = "⛔ انتهت محاولاتك اليومية (10 / 10)";
+          } else if (state.chips < SPIN_COST_USD) {
+            btnSpin.textContent = "رصيد اللعبة أقل من 1.00$";
+          } else {
+            btnSpin.textContent = `🎡 تدوير العجلة مقابل 1.00$ (متبقي ${remaining}/${MAX_DAILY_SPINS})`;
+          }
+        }
+
+        const histBox = document.getElementById("boxWheelHistory");
+        if (histBox) {
+          histBox.innerHTML = state.wheelHistory.length
+            ? state.wheelHistory.map(h => `<div class="wallet-badge" style="display:flex; justify-content:space-between; margin-top:6px;">
+                <span>${h.label}</span>
+                <strong style="color:#15803d;">${h.outcomeText}</strong>
+              </div>`).join("")
+            : "<div style='color:#92400e;'>لم يتم تنفيذ لفات اليوم بعد.</div>";
+        }
+      }
+
+      async function spinFortuneWheel() {
+        if (isWheelSpinning) return;
+        const todayKey = getTodayKey();
+        if (state.spinDayKey !== todayKey) {
+          state.spinDayKey = todayKey;
+          state.spinsUsedToday = 0;
+        }
+        if (state.spinsUsedToday >= MAX_DAILY_SPINS) {
+          return toast("الحد الأقصى 10 محاولات يومياً للمتسابق الواحد");
+        }
+        if (state.chips < SPIN_COST_USD) {
+          return toast("تحتاج 1.00$ في رصيد اللعبة لتدوير العجلة");
+        }
+
+        isWheelSpinning = true;
+        state.chips = Number((state.chips - SPIN_COST_USD).toFixed(2));
+        state.spinsUsedToday += 1;
+        state.adminPoolUsd = Number((state.adminPoolUsd + SPIN_COST_USD).toFixed(2));
+
+        // اختيار قطاع عشوائي
+        const sliceIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
+        const chosenSlice = WHEEL_SLICES[sliceIdx];
+        const count = WHEEL_SLICES.length;
+        const degPerSlice = 360 / count;
+        const centerAngle = sliceIdx * degPerSlice + degPerSlice / 2;
+        const targetMod = (360 - (centerAngle % 360)) % 360;
+        const currentMod = ((state.wheelRotationDeg % 360) + 360) % 360;
+        const deltaMod = (targetMod - currentMod + 360) % 360;
+        const extraSpins = 5 * 360;
+        state.wheelRotationDeg = state.wheelRotationDeg + extraSpins + deltaMod;
+
+        const resBox = document.getElementById("lblWheelResultBox");
+        if (resBox) {
+          resBox.className = "timer-box";
+          resBox.textContent = "🎡 جاري دوران العجلة... تم تحويل 1.00$ لرصيد الإدارة";
+        }
+
+        if (window.__firebaseUser && typeof window.cloudRecordWheelSpinToAdmin === "function") {
+          window.cloudRecordWheelSpinToAdmin(SPIN_COST_USD).catch(() => {});
+        }
+
+        saveAndRender(true);
+
+        setTimeout(() => {
+          let outcomeText = "حظ أوفر (0.00$)";
+          if (chosenSlice.retry) {
+            // إعادة محاولة دون إنقاص المحاولات المتبقية
+            state.spinsUsedToday = Math.max(0, state.spinsUsedToday - 1);
+            outcomeText = "🔄 أعد المحاولة (محاولة مجانية)";
+            toast("🔄 أعد المحاولة! يمكنك التدوير مجدداً بدون خصم محاولة");
+          } else if (chosenSlice.rewardUsd > 0) {
+            state.chips = Number((state.chips + chosenSlice.rewardUsd).toFixed(2));
+            outcomeText = `+${fmtUsd(chosenSlice.rewardUsd)} إلى رصيد اللعبة`;
+            recordCompletedOperation();
+            toast(`🎉 مبروك! ربحت ${fmtUsd(chosenSlice.rewardUsd)} من عجلة الحظ`);
+          } else {
+            toast("🍀 حظ أوفر في اللفة القادمة");
+          }
+
+          state.wheelHistory.unshift({
+            label: chosenSlice.label,
+            outcomeText
+          });
+          state.wheelHistory = state.wheelHistory.slice(0, 6);
+
+          if (resBox) {
+            resBox.className = chosenSlice.rewardUsd > 0 || chosenSlice.retry ? "timer-box ready" : "timer-box idle";
+            resBox.textContent = `النتيجة: ${chosenSlice.label} — ${outcomeText}`;
+          }
+
+          isWheelSpinning = false;
+          saveAndRender(true);
+        }, 4250);
+      }
+
       function updateWalletAddressHint() {
         const method = document.getElementById("selReqMethod")?.value || "ZainCash";
         const linked = state.linkedWallets && state.linkedWallets[method];
@@ -1259,9 +1526,8 @@
 
       function renderLinkedWallets() {
         const box = document.getElementById("boxLinkedWallets");
-        const keys = Object.keys(state.linkedWallets || {});
-        setText("lblLinkedWalletsCount", String(keys.length));
         if (!box) return;
+        const keys = Object.keys(state.linkedWallets || {});
         if (!keys.length) {
           box.innerHTML = "<div style='color:#92400e;'>لم يتم ربط أي محفظة عراقية أو رقمية بعد.</div>";
           return;
@@ -1329,14 +1595,11 @@
       function updateAllSlotTimersUI() {
         const now = Date.now();
         const mappings = [
-          { key: "mktPhone",    stockId: "lblMktPhoneStock",    payId: "lblMktPhonePayout",    tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
-          { key: "mktLaptop",   stockId: "lblMktLaptopStock",   payId: "lblMktLaptopPayout",   tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "mktScreen",   stockId: "lblMktScreenStock",   payId: "lblMktScreenPayout",   tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "facPhone",    stockId: "lblFacPhoneStock",    payId: "lblFacPhonePayout",    tmrId: "tmrFacPhone",    barId: "barFacPhone",    buyId: "btnStartFacPhone",  claimId: "btnClaimFacPhone",    idleTxt: "خط الإنتاج متاح (مدة 6 أيام)",                             claimPrefix: "بيع المنتج" },
-          { key: "facLaptop",   stockId: "lblFacLaptopStock",   payId: "lblFacLaptopPayout",   tmrId: "tmrFacLaptop",   barId: "barFacLaptop",   buyId: "btnStartFacLaptop", claimId: "btnClaimFacLaptop",   idleTxt: "خط الإنتاج متاح (مدة 10 أيام)",                            claimPrefix: "بيع المنتج" },
-          { key: "facScreen",   stockId: "lblFacScreenStock",   payId: "lblFacScreenPayout",   tmrId: "tmrFacScreen",   barId: "barFacScreen",   buyId: "btnStartFacScreen", claimId: "btnClaimFacScreen",   idleTxt: "خط الإنتاج متاح (مدة 20 يوم)",                             claimPrefix: "بيع المنتج" },
-          { key: "tradeImport", stockId: null,                  payId: null,                   tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
-          { key: "tradeExport", stockId: null,                  payId: null,                   tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
+          { key: "mktPhone",    stockId: "lblMktPhoneStock",  payId: "lblMktPhonePayout",  tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
+          { key: "mktLaptop",   stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "mktScreen",   stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "tradeImport", stockId: null,                payId: null,                 tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
+          { key: "tradeExport", stockId: null,                payId: null,                 tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
         ];
 
         mappings.forEach(m => {
@@ -1548,7 +1811,6 @@
         setText("lblReal", fmtUsd(state.real));
         setText("lblLevel", `م${state.level} (+${lvlPct}% زيادة مستوى)`);
         setText("lblOpsProgress", `${state.opsCount % 10} / 10`);
-        setText("lblTotalOps", String(state.opsCount));
         setText("lblLvlBonusPct", `${totPct}%`);
         setText("lblLevelCard", String(state.level));
         setText("lblLevelBonusCard", `${lvlPct}%`);
@@ -1583,6 +1845,7 @@
 
         renderLinkedWallets();
         updateWalletAddressHint();
+        updateWheelUI();
         updateAllSlotTimersUI();
         updateConversionControls();
         updateSubscriptionUI();
@@ -1592,8 +1855,8 @@
       let syncTimer = null;
       function saveAndRender(forceImmediateSync) {
         renderUIOnly();
-        safeWrite("et_usd_v8_state", state);
-        safeWrite("et_usd_v8_reqs", reqs);
+        safeWrite("et_usd_v9_state", state);
+        safeWrite("et_usd_v9_reqs", reqs);
 
         if (typeof window.syncUserStateToFirestore === "function") {
           clearTimeout(syncTimer);
@@ -1615,7 +1878,7 @@
           if (typeof remoteData.chips === "number") merged.chips = Math.max(0, Number(remoteData.chips));
         }
         state = merged;
-        safeWrite("et_usd_v8_state", state);
+        safeWrite("et_usd_v9_state", state);
         renderUIOnly();
       };
 
@@ -1630,6 +1893,9 @@
             ? "tab-switch btn-act tab-btn-item"
             : "tab-switch btn-act btn-light tab-btn-item";
         });
+        if (tab === "wheel") {
+          drawFortuneWheel();
+        }
       }
 
       function activateQuickAccount() {
@@ -1643,7 +1909,7 @@
           displayName: isAdmin ? "مدير النظام" : (clean || "مستثمر"),
           isAdmin
         };
-        safeWrite("et_usd_v8_session", localSession);
+        safeWrite("et_usd_v9_session", localSession);
         renderUIOnly();
         toast(isAdmin ? "🛡️ تم تفعيل حساب الإدارة" : "✅ تم تسجيل الدخول إلى الحساب");
       }
@@ -1688,7 +1954,7 @@
 
         if (target.id === "btnLogout") {
           localSession = null;
-          safeWrite("et_usd_v8_session", null);
+          safeWrite("et_usd_v9_session", null);
           window.__firebaseUser = null;
           window.__firebaseIsAdmin = false;
           if (typeof window.triggerLogout === "function") {
@@ -1709,19 +1975,14 @@
           return;
         }
 
+        if (target.id === "btnSpinWheel") return spinFortuneWheel();
+
         if (target.id === "btnBuyMktPhone") return startTimerSlot("mktPhone");
         if (target.id === "btnClaimMktPhone") return claimTimerSlot("mktPhone");
         if (target.id === "btnBuyMktLaptop") return startTimerSlot("mktLaptop");
         if (target.id === "btnClaimMktLaptop") return claimTimerSlot("mktLaptop");
         if (target.id === "btnBuyMktScreen") return startTimerSlot("mktScreen");
         if (target.id === "btnClaimMktScreen") return claimTimerSlot("mktScreen");
-
-        if (target.id === "btnStartFacPhone") return startTimerSlot("facPhone");
-        if (target.id === "btnClaimFacPhone") return claimTimerSlot("facPhone");
-        if (target.id === "btnStartFacLaptop") return startTimerSlot("facLaptop");
-        if (target.id === "btnClaimFacLaptop") return claimTimerSlot("facLaptop");
-        if (target.id === "btnStartFacScreen") return startTimerSlot("facScreen");
-        if (target.id === "btnClaimFacScreen") return claimTimerSlot("facScreen");
 
         if (target.id === "btnStartTradeImport") return startTimerSlot("tradeImport");
         if (target.id === "btnClaimTradeImport") return claimTimerSlot("tradeImport");
@@ -1810,7 +2071,7 @@
           Object.keys(state.timers).forEach(k => {
             if (state.timers[k]) state.timers[k].endAt = past;
           });
-          toast("⏩ تم إنهاء جميع عدادات البيع والتصنيع والشحن");
+          toast("⏩ تم إنهاء جميع عدادات البيع والشحن");
           saveAndRender(true);
           return;
         }
@@ -2050,6 +2311,7 @@
         }
       }, 1000);
 
+      drawFortuneWheel();
       renderUIOnly();
       updateLiveFeed();
     })();
@@ -2060,7 +2322,7 @@
       const [
         { initializeApp },
         { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged },
-        { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, getDocs, serverTimestamp, runTransaction }
+        { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, getDocs, serverTimestamp, runTransaction, increment }
       ] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
@@ -2110,6 +2372,26 @@
         try {
           await signOut(auth);
         } catch (e) {}
+      };
+
+      window.cloudRecordWheelSpinToAdmin = async function (spinFeeUsd) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        try {
+          const adminQuery = query(collection(db, "users"), where("email", "==", ADMIN_EMAIL));
+          const snap = await getDocs(adminQuery);
+          if (!snap.empty) {
+            const adminDoc = snap.docs[0];
+            await setDoc(doc(db, "users", adminDoc.id), {
+              real: increment(Number(spinFeeUsd) || 1),
+              adminPoolUsd: increment(Number(spinFeeUsd) || 1),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
       };
 
       window.cloudConvertRealToChips = async function (costUsed, chipsToAdd) {
@@ -2172,9 +2454,13 @@
           const payload = {
             email: user.email || "",
             real: authoritativeReal,
+            adminPoolUsd: Number(s.adminPoolUsd) || 0,
             level: Math.max(1, Number(s.level) || 1),
             opsCount: Math.max(0, Number(s.opsCount) || 0),
             chips: Math.max(0, Number(s.chips) || 0),
+            spinDayKey: s.spinDayKey || "",
+            spinsUsedToday: Number(s.spinsUsedToday) || 0,
+            wheelHistory: Array.isArray(s.wheelHistory) ? s.wheelHistory : [],
             linkedWallets: s.linkedWallets || {},
             assetsBonus: Number(s.assetsBonus) || 0,
             shopsCount: Number(s.shopsCount) || 0,
@@ -2353,14 +2639,14 @@
             if (!snap.exists()) {
               await setDoc(userRef, {
                 email: user.email || "",
-                real: 0, level: 1, opsCount: 0, chips: 10,
+                real: 0, adminPoolUsd: 0, level: 1, opsCount: 0, chips: 10,
+                spinsUsedToday: 0, wheelHistory: [],
                 linkedWallets: {},
                 assetsBonus: 0, shopsCount: 0, plantsCount: 0, corpsCount: 0,
                 tradeLicenseUntil: 0, ownedAssets: {}, lastDaily: "",
                 subActive: null,
                 timers: {
                   mktPhone: null, mktLaptop: null, mktScreen: null,
-                  facPhone: null, facLaptop: null, facScreen: null,
                   tradeImport: null, tradeExport: null
                 }
               });
