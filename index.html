@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon USD — Real City Commerce 🏙️</title>
+  <title>ElectroTycoon USD — Animated Real City 🏙️</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -183,14 +183,54 @@
       justify-content: space-between;
     }
 
-    .real-venue-thumb {
+    /* حاوية الصورة المتحركة الواقعية داخل البطاقات */
+    .anim-photo-frame {
+      position: relative;
       width: 100%;
-      height: 118px;
-      object-fit: cover;
+      height: 124px;
       border-radius: 12px;
       border: 1.5px solid #94a3b8;
       margin-bottom: 10px;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    .real-venue-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
+      transform-origin: center center;
+      animation: kenBurnsCard 16s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .item-panel:nth-child(2) .real-venue-thumb {
+      animation-delay: -5s;
+      animation-direction: alternate-reverse;
+    }
+
+    .item-panel:nth-child(3) .real-venue-thumb {
+      animation-delay: -9s;
+    }
+
+    .photo-motion-badge {
+      position: absolute;
+      bottom: 7px;
+      right: 7px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .photo-motion-badge.active-deal {
+      background: rgba(21, 128, 61, 0.88);
+      color: #dcfce7;
     }
 
     .section-head {
@@ -260,24 +300,56 @@
       color: #0f172a;
     }
 
-    /* مشهد مدينة حقيقية واقعية */
+    /* مشهد مدينة حقيقية بصورة متحركة */
     .street-canvas {
       position: relative;
       width: 100%;
-      height: 270px;
-      background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.22) 45%, rgba(15, 23, 42, 0.72) 100%),
-        url("https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg");
-      background-size: cover;
-      background-position: center 58%;
+      height: 275px;
       overflow: hidden;
+      background: #0f172a;
     }
 
-    .street-canvas.scene-electronics {
-      background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.2) 45%, rgba(15, 23, 42, 0.72) 100%),
-        url("https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=");
+    .street-photo-layer {
+      position: absolute;
+      inset: -12px;
+      background-size: cover;
+      background-position: center 55%;
+      animation: kenBurnsCity 22s ease-in-out infinite alternate;
+      will-change: transform;
+      transition: opacity 0.65s ease;
+    }
+
+    #layerAvenuePhoto {
+      background-image: url("https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg");
+      opacity: 1;
+    }
+
+    #layerElectronicsPhoto {
+      background-image: url("https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=");
       background-position: center 45%;
+      opacity: 0;
+    }
+
+    .street-canvas.scene-electronics #layerAvenuePhoto {
+      opacity: 0;
+    }
+
+    .street-canvas.scene-electronics #layerElectronicsPhoto {
+      opacity: 1;
+    }
+
+    .street-light-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.62) 0%,
+        rgba(15, 23, 42, 0.16) 46%,
+        rgba(15, 23, 42, 0.78) 100%
+      );
+      animation: cityLightingPulse 9s ease-in-out infinite alternate;
     }
 
     .stage-hud {
@@ -309,7 +381,7 @@
       bottom: 0;
       z-index: 15;
       padding: 10px 14px;
-      background: linear-gradient(0deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0) 100%);
+      background: linear-gradient(0deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0) 100%);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -342,6 +414,50 @@
       background: #facc15;
       color: #0f172a;
       border-color: #facc15;
+    }
+
+    @keyframes kenBurnsCity {
+      0% {
+        transform: scale(1.02) translate3d(-1.5%, -1%, 0);
+      }
+      50% {
+        transform: scale(1.09) translate3d(1.2%, 0.8%, 0);
+      }
+      100% {
+        transform: scale(1.05) translate3d(-0.8%, 1.2%, 0);
+      }
+    }
+
+    @keyframes kenBurnsCard {
+      0% {
+        transform: scale(1.02) translate3d(-1.2%, -0.8%, 0);
+      }
+      100% {
+        transform: scale(1.1) translate3d(1.4%, 1%, 0);
+      }
+    }
+
+    @keyframes cityLightingPulse {
+      0% {
+        opacity: 0.92;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    body.motion-paused .street-photo-layer,
+    body.motion-paused .real-venue-thumb,
+    body.motion-paused .street-light-vignette {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .street-photo-layer,
+      .real-venue-thumb,
+      .street-light-vignette {
+        animation: none !important;
+      }
     }
 
     .tabs-nav {
@@ -518,7 +634,7 @@
         <div class="brand-box">
           <div class="brand-emblem">🏙️</div>
           <div>
-            <div class="brand-title">ElectroTycoon USD • شارع الأعمال الواقعي</div>
+            <div class="brand-title">ElectroTycoon USD • شارع الأعمال الواقعي المتحرك</div>
             <div class="brand-meta">
               المستخدم: <span id="lblUser" style="color:#be123c;">زائر</span> •
               الحالة: <span id="lblAccountStatus" style="color:#15803d;">نشط وغير مجمّد</span> •
@@ -561,22 +677,27 @@
 
     <section class="hero-card">
       <div id="cityRealCanvas" class="street-canvas">
+        <div id="layerAvenuePhoto" class="street-photo-layer"></div>
+        <div id="layerElectronicsPhoto" class="street-photo-layer"></div>
+        <div class="street-light-vignette"></div>
+
         <div class="stage-hud">
           <span class="city-pill">
-            🏙️ المشهد الواقعي للشارع التجاري • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span> • الشركات: <span id="lblOwnedCorpsCount">0</span>
+            🏙️ المشهد الواقعي المتحرك للشارع التجاري • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span> • الشركات: <span id="lblOwnedCorpsCount">0</span>
           </span>
           <div class="row-gap">
-            <div class="scene-switcher" role="group" aria-label="تبديل منظر المدينة الواقعي">
+            <div class="scene-switcher" role="group" aria-label="تبديل منظر المدينة الواقعي المتحرك">
               <button data-scene="avenue" type="button" class="scene-chip active">🚶 شارع المشاة والمحلات</button>
               <button data-scene="electronics" type="button" class="scene-chip">🏬 مجمع الإلكترونيات</button>
             </div>
+            <button id="btnToggleMotion" type="button" class="btn-act btn-light">⏸️ إيقاف حركة الصور</button>
             <button id="btnDaily" type="button" class="btn-act btn-green">🎁 مكافأة اليوم (+2.00$)</button>
           </div>
         </div>
 
         <div class="city-overlay-strip">
-          <span>📍 متاجر إلكترونيات ومراكز بيع حقيقية في قلب المدينة مع حركة متسوقين مباشرة</span>
-          <span id="lblCitySceneCaption">منظر فوتوغرافي واقعي لشارع تجاري ومحال مفتوحة</span>
+          <span>📍 حركة كاميرا بطيئة واقعية داخل الشارع التجاري ومراكز البيع</span>
+          <span id="lblCitySceneCaption">منظر فوتوغرافي متحرك لشارع تجاري ومحال مفتوحة</span>
         </div>
       </div>
     </section>
@@ -605,7 +726,10 @@
       <div class="grid-3">
         <div class="item-panel">
           <div>
-            <img class="real-venue-thumb" src="https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=" alt="واجهة شارع ومحلات الهواتف والأجهزة الإلكترونية" />
+            <div class="anim-photo-frame">
+              <img class="real-venue-thumb" src="https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=" alt="واجهة شارع ومحلات الهواتف والأجهزة الإلكترونية" />
+              <span id="badgeMktPhone" class="photo-motion-badge">🎬 مشهد حي • 5 أيام</span>
+            </div>
             <div style="font-weight:900; font-size:14px;">📱 محل الهواتف الذكية</div>
             <div class="section-desc">
               الشراء: <strong>10.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3% (+0.30$)</strong>
@@ -626,7 +750,10 @@
 
         <div class="item-panel">
           <div>
-            <img class="real-venue-thumb" src="https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg" alt="متاجر الشارع التجاري وحركة المتسوقين" />
+            <div class="anim-photo-frame">
+              <img class="real-venue-thumb" src="https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg" alt="متاجر الشارع التجاري وحركة المتسوقين" />
+              <span id="badgeMktLaptop" class="photo-motion-badge">🎬 مشهد حي • 5 أيام</span>
+            </div>
             <div style="font-weight:900; font-size:14px;">💻 معرض الحواسيب</div>
             <div class="section-desc">
               الشراء: <strong>20.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3.5% (+0.70$)</strong>
@@ -647,7 +774,10 @@
 
         <div class="item-panel">
           <div>
-            <img class="real-venue-thumb" src="https://ak-d.tripcdn.com/images/1mi06424x98dk6qpf23A0.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E" alt="سوق ومحال حقيقية في المدينة" />
+            <div class="anim-photo-frame">
+              <img class="real-venue-thumb" src="https://ak-d.tripcdn.com/images/1mi06424x98dk6qpf23A0.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E" alt="سوق ومحال حقيقية في المدينة" />
+              <span id="badgeMktScreen" class="photo-motion-badge">🎬 مشهد حي • 5 أيام</span>
+            </div>
             <div style="font-weight:900; font-size:14px;">🖥️ مركز عرض الشاشات</div>
             <div class="section-desc">
               الشراء: <strong>30.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>5% (+1.50$)</strong>
@@ -786,7 +916,10 @@
 
       <div class="grid-3">
         <div class="item-panel" style="gap:9px;">
-          <img class="real-venue-thumb" src="https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg" alt="محلات تجارية واقعية في شارع نشط" />
+          <div class="anim-photo-frame">
+            <img class="real-venue-thumb" src="https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg" alt="محلات تجارية واقعية في شارع نشط" />
+            <span class="photo-motion-badge">🎬 محلات الشارع</span>
+          </div>
           <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
           <button data-asset="shop_kiosk" data-kind="shop" data-cost="6" data-bonus="3" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
             🏪 محل إلكترونيات محلي • 6.00$ (+3% أرباح)
@@ -797,7 +930,10 @@
         </div>
 
         <div class="item-panel" style="gap:9px;">
-          <img class="real-venue-thumb" src="https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=" alt="مجمعات ومصانع إلكترونيات في مدينة حديثة" />
+          <div class="anim-photo-frame">
+            <img class="real-venue-thumb" src="https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=" alt="مجمعات ومصانع إلكترونيات في مدينة حديثة" />
+            <span class="photo-motion-badge">🎬 مجمعات صناعية</span>
+          </div>
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
           <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع إلكترونيات دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
             🔌 مصنع إلكترونيات دقيق • 10.00$ (+2.00$ و+5% أرباح)
@@ -808,7 +944,10 @@
         </div>
 
         <div class="item-panel" style="gap:9px;">
-          <img class="real-venue-thumb" src="https://ak-d.tripcdn.com/images/1mi06424x98dk6qpf23A0.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E" alt="شركات ومراكز تجارية واقعية" />
+          <div class="anim-photo-frame">
+            <img class="real-venue-thumb" src="https://ak-d.tripcdn.com/images/1mi06424x98dk6qpf23A0.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E" alt="شركات ومراكز تجارية واقعية" />
+            <span class="photo-motion-badge">🎬 مراكز شركات</span>
+          </div>
           <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
           <button data-asset="corp_dist" data-kind="corp" data-cost="18" data-bonus="8" data-chips="3" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn-act btn-corp" style="text-align:right;">
             📦 شركة توزيع إلكترونيات • 18.00$ (+3.00$ و+8% أرباح)
@@ -1229,6 +1368,17 @@
       let lastRequestAt = 0;
       let isWheelSpinning = false;
       let wheelSpinWatchdog = null;
+      let isPhotoMotionPaused = false;
+
+      function togglePhotoMotion() {
+        isPhotoMotionPaused = !isPhotoMotionPaused;
+        document.body.classList.toggle("motion-paused", isPhotoMotionPaused);
+        const btn = document.getElementById("btnToggleMotion");
+        if (btn) {
+          btn.textContent = isPhotoMotionPaused ? "▶️ تشغيل حركة الصور" : "⏸️ إيقاف حركة الصور";
+        }
+        toast(isPhotoMotionPaused ? "⏸️ تم إيقاف حركة الصور مؤقتاً" : "▶️ تم تشغيل حركة الصور الواقعية");
+      }
 
       function setCityScene(sceneKey) {
         const canvasEl = document.getElementById("cityRealCanvas");
@@ -1241,10 +1391,10 @@
 
         if (sceneKey === "electronics") {
           canvasEl.classList.add("scene-electronics");
-          if (capEl) capEl.textContent = "منظر فوتوغرافي واقعي لمجمع ومحال الإلكترونيات في المدينة";
+          if (capEl) capEl.textContent = "منظر فوتوغرافي متحرك لمجمع ومحال الإلكترونيات في المدينة";
         } else {
           canvasEl.classList.remove("scene-electronics");
-          if (capEl) capEl.textContent = "منظر فوتوغرافي واقعي لشارع تجاري ومحال مفتوحة";
+          if (capEl) capEl.textContent = "منظر فوتوغرافي متحرك لشارع تجاري ومحال مفتوحة";
         }
       }
 
@@ -1630,11 +1780,11 @@
       function updateAllSlotTimersUI() {
         const now = Date.now();
         const mappings = [
-          { key: "mktPhone",    stockId: "lblMktPhoneStock",  payId: "lblMktPhonePayout",  tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
-          { key: "mktLaptop",   stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "mktScreen",   stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "tradeImport", stockId: null,                payId: null,                 tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
-          { key: "tradeExport", stockId: null,                payId: null,                 tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
+          { key: "mktPhone",    badgeId: "badgeMktPhone",  stockId: "lblMktPhoneStock",  payId: "lblMktPhonePayout",  tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
+          { key: "mktLaptop",   badgeId: "badgeMktLaptop", stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "mktScreen",   badgeId: "badgeMktScreen", stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "tradeImport", badgeId: null,             stockId: null,                payId: null,                 tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
+          { key: "tradeExport", badgeId: null,             stockId: null,                payId: null,                 tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
         ];
 
         mappings.forEach(m => {
@@ -1643,6 +1793,7 @@
           if (m.stockId) setText(m.stockId, active ? "1" : "0");
           if (m.payId) setText(m.payId, returnLabel);
 
+          const badgeEl = m.badgeId ? document.getElementById(m.badgeId) : null;
           const tmrEl = document.getElementById(m.tmrId);
           const barEl = document.getElementById(m.barId);
           const buyBtn = document.getElementById(m.buyId);
@@ -1651,6 +1802,10 @@
           if (!tmrEl || !barEl || !buyBtn || !claimBtn) return;
 
           if (!active) {
+            if (badgeEl) {
+              badgeEl.className = "photo-motion-badge";
+              badgeEl.textContent = "🎬 مشهد حي • 5 أيام";
+            }
             tmrEl.className = "timer-box idle";
             tmrEl.textContent = m.idleTxt;
             barEl.style.width = "0%";
@@ -1666,11 +1821,19 @@
             buyBtn.disabled = true;
 
             if (remMs <= 0) {
+              if (badgeEl) {
+                badgeEl.className = "photo-motion-badge active-deal";
+                badgeEl.textContent = "✅ جاهز للاستلام";
+              }
               tmrEl.className = "timer-box ready";
               tmrEl.textContent = "✅ انتهى الوقت — جاهز للبيع والاستلام!";
               claimBtn.disabled = false;
               claimBtn.textContent = `💰 ${m.claimPrefix} (${returnLabel})`;
             } else {
+              if (badgeEl) {
+                badgeEl.className = "photo-motion-badge active-deal";
+                badgeEl.textContent = "⏳ عداد نشط";
+              }
               tmrEl.className = "timer-box";
               tmrEl.textContent = `⏳ المتبقي: ${fmtDuration(remMs)}`;
               claimBtn.disabled = true;
@@ -1951,6 +2114,11 @@
 
       async function handleButtonAction(target) {
         if (!target) return;
+
+        if (target.id === "btnToggleMotion") {
+          togglePhotoMotion();
+          return;
+        }
 
         if (target.classList.contains("scene-chip") && target.dataset.scene) {
           setCityScene(target.dataset.scene);
