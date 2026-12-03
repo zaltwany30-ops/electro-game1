@@ -413,7 +413,6 @@
       margin-top: 8px;
     }
 
-    /* عجلة الحظ الملوّنة والمتناسقة مع اللعبة */
     .wheel-stage {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -539,7 +538,7 @@
         </div>
 
         <div class="row-gap">
-          <button id="btnGoogle" type="button" class="btn-act btn-google">🔴 دخول جوجل</button>
+          <button id="btnGoogle" type="button" class="btn-act btn-google">🔴 ربط / دخول جوجل</button>
           <button id="btnQuickAccount" type="button" class="btn-act btn-corp">👤 دخول حساب سريع</button>
           <button id="btnLogout" type="button" class="btn-act btn-light hidden">خروج</button>
           <button id="btnAdmin" type="button" class="btn-act btn-admin">🛡️ الإدارة</button>
@@ -1136,24 +1135,207 @@
 
       // ترتيب الخانات: بين كل رقم/سنت وآخر توجد (حظ أوفر) و(كرر المحاولة) بالتناوب
       const WHEEL_SLICES = [
-        { id: "w_2",      label: "2.00$",        short: "2.00$",       rewardUsd: 2,    retry: false, color: "#facc15", textColor: "#451a03" },
-        { id: "w_luck1",  label: "حظ أوفر",      short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#ef4444", textColor: "#ffffff" },
-        { id: "w_3",      label: "3.00$",        short: "3.00$",       rewardUsd: 3,    retry: false, color: "#22c55e", textColor: "#ffffff" },
-        { id: "w_rep1",   label: "كرر المحاولة", short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#38bdf8", textColor: "#0f172a" },
-        { id: "w_4",      label: "4.00$",        short: "4.00$",       rewardUsd: 4,    retry: false, color: "#f97316", textColor: "#ffffff" },
-        { id: "w_luck2",  label: "حظ أوفر",      short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#e11d48", textColor: "#ffffff" },
-        { id: "w_5",      label: "5.00$",        short: "5.00$",       rewardUsd: 5,    retry: false, color: "#eab308", textColor: "#291d00" },
-        { id: "w_rep2",   label: "كرر المحاولة", short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#0ea5e9", textColor: "#ffffff" },
-        { id: "w_002",    label: "2 سنت (0.02$)", short: "2 سنت",       rewardUsd: 0.02, retry: false, color: "#a855f7", textColor: "#ffffff" },
-        { id: "w_luck3",  label: "حظ أوفر",      short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#dc2626", textColor: "#ffffff" },
-        { id: "w_004",    label: "4 سنت (0.04$)", short: "4 سنت",       rewardUsd: 0.04, retry: false, color: "#8b5cf6", textColor: "#ffffff" },
-        { id: "w_rep3",   label: "كرر المحاولة", short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#60a5fa", textColor: "#0f172a" },
-        { id: "w_001",    label: "1 سنت (0.01$)", short: "1 سنت",       rewardUsd: 0.01, retry: false, color: "#14b8a6", textColor: "#ffffff" },
-        { id: "w_luck4",  label: "حظ أوفر",      short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#f43f5e", textColor: "#ffffff" },
-        { id: "w_010",    label: "10 سنت (0.10$)",short: "10 سنت",      rewardUsd: 0.10, retry: false, color: "#10b981", textColor: "#ffffff" },
-        { id: "w_rep4",   label: "كرر المحاولة", short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#3b82f6", textColor: "#ffffff" },
-        { id: "w_070",    label: "70 سنت (0.70$)",short: "70 سنت",      rewardUsd: 0.70, retry: false, color: "#d97706", textColor: "#ffffff" },
-        { id: "w_luck5",  label: "حظ أوفر",      short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#b91c1c", textColor: "#ffffff" },
-        { id: "w_030",    label: "30 سنت (0.30$)",short: "30 سنت",      rewardUsd: 0.30, retry: false, color: "#16a34a", textColor: "#ffffff" },
-        { id: "w_rep5",   label: "كرر المحاولة", short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#2563eb", textColor: "#ffffff" },
-        { id: "w_003",
+        { id: "w_2",      label: "2.00$",         short: "2.00$",       rewardUsd: 2,    retry: false, color: "#facc15", textColor: "#451a03" },
+        { id: "w_luck1",  label: "حظ أوفر",       short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#ef4444", textColor: "#ffffff" },
+        { id: "w_3",      label: "3.00$",         short: "3.00$",       rewardUsd: 3,    retry: false, color: "#22c55e", textColor: "#ffffff" },
+        { id: "w_rep1",   label: "كرر المحاولة",  short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#38bdf8", textColor: "#0f172a" },
+        { id: "w_4",      label: "4.00$",         short: "4.00$",       rewardUsd: 4,    retry: false, color: "#f97316", textColor: "#ffffff" },
+        { id: "w_luck2",  label: "حظ أوفر",       short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#e11d48", textColor: "#ffffff" },
+        { id: "w_5",      label: "5.00$",         short: "5.00$",       rewardUsd: 5,    retry: false, color: "#eab308", textColor: "#291d00" },
+        { id: "w_rep2",   label: "كرر المحاولة",  short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#0ea5e9", textColor: "#ffffff" },
+        { id: "w_002",    label: "2 سنت (0.02$)",  short: "2 سنت",       rewardUsd: 0.02, retry: false, color: "#a855f7", textColor: "#ffffff" },
+        { id: "w_luck3",  label: "حظ أوفر",       short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#dc2626", textColor: "#ffffff" },
+        { id: "w_004",    label: "4 سنت (0.04$)",  short: "4 سنت",       rewardUsd: 0.04, retry: false, color: "#8b5cf6", textColor: "#ffffff" },
+        { id: "w_rep3",   label: "كرر المحاولة",  short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#60a5fa", textColor: "#0f172a" },
+        { id: "w_001",    label: "1 سنت (0.01$)",  short: "1 سنت",       rewardUsd: 0.01, retry: false, color: "#14b8a6", textColor: "#ffffff" },
+        { id: "w_luck4",  label: "حظ أوفر",       short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#f43f5e", textColor: "#ffffff" },
+        { id: "w_010",    label: "10 سنت (0.10$)", short: "10 سنت",      rewardUsd: 0.10, retry: false, color: "#10b981", textColor: "#ffffff" },
+        { id: "w_rep4",   label: "كرر المحاولة",  short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#3b82f6", textColor: "#ffffff" },
+        { id: "w_070",    label: "70 سنت (0.70$)", short: "70 سنت",      rewardUsd: 0.70, retry: false, color: "#d97706", textColor: "#ffffff" },
+        { id: "w_luck5",  label: "حظ أوفر",       short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#b91c1c", textColor: "#ffffff" },
+        { id: "w_030",    label: "30 سنت (0.30$)", short: "30 سنت",      rewardUsd: 0.30, retry: false, color: "#16a34a", textColor: "#ffffff" },
+        { id: "w_rep5",   label: "كرر المحاولة",  short: "كرر المحاولة", rewardUsd: 0,    retry: true,  color: "#2563eb", textColor: "#ffffff" },
+        { id: "w_003",    label: "3 سنت (0.03$)",  short: "3 سنت",       rewardUsd: 0.03, retry: false, color: "#9333ea", textColor: "#ffffff" },
+        { id: "w_luck6",  label: "حظ أوفر",       short: "حظ أوفر",     rewardUsd: 0,    retry: false, color: "#e11d48", textColor: "#ffffff" }
+      ];
+
+      const WALLET_PROVIDERS = {
+        ZainCash: { label: "زين كاش (ZainCash العراق)", defaultAddr: "07700000000 (زين كاش)" },
+        SuperQi: { label: "سوبر كي / كي كارد (SuperQi)", defaultAddr: "محفظة سوبر كي العراقية" },
+        AsiaHawala: { label: "آسيا حوالة (AsiaHawala)", defaultAddr: "07700000000 (آسيا حوالة)" },
+        USDT_BEP20: { label: "محفظة رقمية USDT (BEP20)", defaultAddr: "0x71C9A84B2E5F1093D4C8A27B6E9104F28B3C55E1 (USDT BEP20)" },
+        USDT_TRC20: { label: "محفظة رقمية USDT (TRC20)", defaultAddr: "TY8kP4mN9vR2xL7wQ3zB6jH5cF1dE8aG2K (USDT TRC20)" }
+      };
+
+      const SLOT_CONFIG = {
+        mktPhone:    { buyCost: 10, baseSell: 10, interestRate: 0.03,  durationMs: 5 * DAY_MS, label: "هواتف ذكية" },
+        mktLaptop:   { buyCost: 20, baseSell: 20, interestRate: 0.035, durationMs: 5 * DAY_MS, label: "حواسيب" },
+        mktScreen:   { buyCost: 30, baseSell: 30, interestRate: 0.05,  durationMs: 5 * DAY_MS, label: "شاشات" },
+        tradeImport: { buyCost: 10, baseSell: 10, interestRate: 0.04,  durationMs: 7 * DAY_MS, label: "استيراد وتصدير", needsLicense: true },
+        tradeExport: { buyCost: 20, baseSell: 20, interestRate: 0.05,  durationMs: 7 * DAY_MS, label: "شحنة دولية", needsLicense: true }
+      };
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      const initState = {
+        real: 0,
+        adminPoolUsd: 0,
+        level: 1,
+        opsCount: 0,
+        chips: 10,
+        spinDayKey: getTodayKey(),
+        spinsUsedToday: 0,
+        wheelRotationDeg: 0,
+        wheelHistory: [],
+        linkedWallets: {},
+        ownedAssets: {
+          shop_kiosk: false, shop_mall: false,
+          plant_chips: false, plant_smart: false,
+          corp_dist: false, corp_tech: false
+        },
+        shopsCount: 0, plantsCount: 0, corpsCount: 0, assetsBonus: 0,
+        tradeLicenseUntil: 0,
+        lastDaily: "",
+        subActive: null,
+        timers: {
+          mktPhone: null, mktLaptop: null, mktScreen: null,
+          tradeImport: null, tradeExport: null
+        }
+      };
+
+      function sanitizeState(raw) {
+        const m = Object.assign({}, initState, raw || {});
+        m.real = Math.max(0, Number.isFinite(Number(m.real)) ? Number(m.real) : 0);
+        m.adminPoolUsd = Math.max(0, Number.isFinite(Number(m.adminPoolUsd)) ? Number(m.adminPoolUsd) : 0);
+        m.level = Math.max(1, Math.floor(Number(m.level) || 1));
+        m.opsCount = Math.max(0, Math.floor(Number(m.opsCount) || 0));
+        m.chips = Math.max(0, Number.isFinite(Number(m.chips)) ? Number(m.chips) : 10);
+
+        const todayKey = getTodayKey();
+        if (m.spinDayKey !== todayKey) {
+          m.spinDayKey = todayKey;
+          m.spinsUsedToday = 0;
+        } else {
+          m.spinsUsedToday = Math.max(0, Math.min(MAX_DAILY_SPINS, Math.floor(Number(m.spinsUsedToday) || 0)));
+        }
+        m.wheelRotationDeg = Number(m.wheelRotationDeg) || 0;
+        m.wheelHistory = Array.isArray(m.wheelHistory) ? m.wheelHistory.slice(0, 6) : [];
+
+        m.linkedWallets = (raw && typeof raw.linkedWallets === "object" && raw.linkedWallets) ? Object.assign({}, raw.linkedWallets) : {};
+        m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
+        m.shopsCount = Math.max(0, Math.floor(Number(m.shopsCount) || 0));
+        m.plantsCount = Math.max(0, Math.floor(Number(m.plantsCount) || 0));
+        m.corpsCount = Math.max(0, Math.floor(Number(m.corpsCount) || 0));
+        m.tradeLicenseUntil = Math.max(0, Number(m.tradeLicenseUntil) || 0);
+        m.ownedAssets = Object.assign({
+          shop_kiosk: false, shop_mall: false,
+          plant_chips: false, plant_smart: false,
+          corp_dist: false, corp_tech: false
+        }, m.ownedAssets || {});
+        m.timers = Object.assign({
+          mktPhone: null, mktLaptop: null, mktScreen: null,
+          tradeImport: null, tradeExport: null
+        }, m.timers || {});
+        if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) {
+          m.subActive = null;
+        }
+        return m;
+      }
+
+      function safeRead(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          if (!val) return fallback;
+          const parsed = JSON.parse(val);
+          return parsed !== null ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      let state = sanitizeState(safeRead("et_usd_v11_state", {}));
+      let reqs = safeRead("et_usd_v11_reqs", []);
+      if (!Array.isArray(reqs)) reqs = [];
+      let localSession = safeRead("et_usd_v11_session", null);
+      let lastRequestAt = 0;
+      let isWheelSpinning = false;
+
+      const tickerLines = [
+        "حيدر من بغداد أودع عبر زين كاش وأتم بيع الهواتف (10.00$ • فائدة +0.30$)",
+        "نور من البصرة دوّرت عجلة الحظ مقابل 1.00$ وربحت 4.00$",
+        "علي من أربيل فعّل إجازة التسريع السنوية (50.00$) لشحنات الاستيراد والتصدير",
+        "مصطفى من النجف أتم شحنة دولية (20.00$ • فائدة +1.00$) وسحب عبر سوبر كي"
+      ];
+      let tickerIdx = 0;
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el && el.textContent !== val) el.textContent = val;
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toastBox");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+      }
+      window.showToastMsg = toast;
+
+      function fmtUsd(n) {
+        const val = Number(n) || 0;
+        return val.toFixed(2) + "$";
+      }
+
+      function fmtDuration(ms) {
+        const rem = Math.max(0, ms);
+        const d = Math.floor(rem / DAY_MS);
+        const h = Math.floor((rem % DAY_MS) / 3600000);
+        const m = Math.floor((rem % 3600000) / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        const p2 = x => String(x).padStart(2, "0");
+        return `${d} يوم ${p2(h)}:${p2(m)}:${p2(s)}`;
+      }
+
+      function normalizeAmount(raw) {
+        const ar = "٠١٢٣٤٥٦٧٨٩";
+        const fa = "۰۱۲۳۴۵۶٧٨٩";
+        let s = String(raw || "").trim();
+        for (let i = 0; i < 10; i++) {
+          s = s.split(ar[i]).join(String(i)).split(fa[i]).join(String(i));
+        }
+        return Number(s.replace(/[^0-9.]/g, ""));
+      }
+
+      function hasActiveLicense() {
+        return Number(state.tradeLicenseUntil) > Date.now();
+      }
+
+      function getEffectiveDurationMs(slotKey) {
+        const cfg = SLOT_CONFIG[slotKey];
+        if (!cfg) return DAY_MS;
+        if (cfg.needsLicense && hasActiveLicense()) {
+          return Math.max(DAY_MS, Math.round(cfg.durationMs * 0.5));
+        }
+        return cfg.durationMs;
+      }
+
+      function levelBonusPct() {
+        return Math.max(0, state.level - 1) * 1;
+      }
+
+      function totalBonusPct() {
+        return levelBonusPct() + (Number(state.assetsBonus) || 0);
+      }
+
+      function computeSlotPayoutUsd(slotKey)
