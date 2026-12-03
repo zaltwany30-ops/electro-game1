@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon USD — Animated Real City 🏙️</title>
+  <title>ElectroTycoon 3D — مدينة التجارة والأوقات الأربعة</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-top: #f8fafc;
-      --bg-bot: #e2e8f0;
-      --card-bg: #ffffff;
-      --panel-bg: #f1f5f9;
+      --bg-top: #eef4ff;
+      --bg-bot: #dbeafe;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --panel-bg: #f8fafc;
       --border: #cbd5e1;
-      --border-dark: #1e293b;
+      --border-dark: #0f172a;
       --ink: #0f172a;
       --muted: #475569;
       --accent: #0f172a;
       --green: #15803d;
       --red: #dc2626;
       --blue: #1d4ed8;
+      --amber: #d97706;
     }
 
     * { box-sizing: border-box; }
@@ -26,17 +27,44 @@
     body {
       font-family: 'Cairo', Tahoma, Arial, sans-serif;
       margin: 0;
-      padding: 0 0 64px 0;
+      padding: 0 0 72px 0;
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
       color: var(--ink);
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.8s ease;
+    }
+
+    body.phase-dawn {
+      --bg-top: #fce7f3;
+      --bg-bot: #e0e7ff;
+    }
+
+    body.phase-day {
+      --bg-top: #e0f2fe;
+      --bg-bot: #e2e8f0;
+    }
+
+    body.phase-sunset {
+      --bg-top: #ffedd5;
+      --bg-bot: #fde68a;
+    }
+
+    body.phase-night {
+      --bg-top: #0b1120;
+      --bg-bot: #1e293b;
+      --card-bg: rgba(15, 23, 42, 0.9);
+      --panel-bg: rgba(30, 41, 59, 0.88);
+      --border: #334155;
+      --border-dark: #38bdf8;
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
     }
 
     .hidden { display: none !important; }
 
     .wrap {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 0 14px;
     }
@@ -44,11 +72,12 @@
     .top-header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+      z-index: 50;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
       border-bottom: 2px solid var(--border);
       padding: 10px 0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
 
     .row-between {
@@ -73,21 +102,21 @@
     }
 
     .brand-emblem {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #0f172a;
-      border: 2px solid #334155;
-      color: #f8fafc;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0f172a);
+      border: 2px solid #93c5fd;
+      color: #ffffff;
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 21px;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
     }
 
     .brand-title {
       font-weight: 900;
       font-size: 17px;
-      color: #0f172a;
     }
 
     .brand-meta {
@@ -103,11 +132,10 @@
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 900;
-      color: #0f172a;
     }
 
     .stat-chip.highlight {
-      background: #fef9c3;
+      background: #fef08a;
       border-color: #eab308;
       color: #451a03;
     }
@@ -118,30 +146,42 @@
       color: #14532d;
     }
 
+    .stat-chip.phase-chip {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #1e1b4b;
+    }
+
     .sub-strip {
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px dashed #cbd5e1;
+      border-top: 1px dashed var(--border);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
       font-weight: 800;
-      color: #334155;
+      color: var(--muted);
     }
 
     .btn-act {
       cursor: pointer;
       user-select: none;
       border: 2px solid var(--border-dark);
-      background: var(--accent);
+      background: #0f172a;
       color: #f8fafc;
       border-radius: 12px;
       padding: 7px 13px;
       font-family: inherit;
       font-weight: 900;
       font-size: 12px;
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .btn-act:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
     }
 
     .btn-act:disabled {
@@ -152,16 +192,158 @@
     .btn-google { background: var(--red); border-color: #7f1d1d; color: #ffffff; }
     .btn-admin { background: #334155; border-color: #0f172a; color: #f8fafc; }
     .btn-corp { background: var(--blue); border-color: #1e3a8a; color: #eff6ff; }
-    .btn-light { background: var(--panel-bg); color: #0f172a; border-color: var(--border); }
+    .btn-light { background: var(--panel-bg); color: var(--ink); border-color: var(--border); }
     .btn-green { background: var(--green); border-color: #14532d; color: #f0fdf4; }
 
-    .hero-card {
-      margin-top: 14px;
+    .ticker-bar {
+      margin-top: 12px;
+      margin-bottom: 12px;
       background: var(--card-bg);
-      border: 2.5px solid #0f172a;
-      border-radius: 22px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    .ticker-pill {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    /* بطاقة المدينة ثلاثية الأبعاد التفاعلية */
+    .city-3d-shell {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-dark);
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .city-3d-toolbar {
+      padding: 10px 14px;
+      background: var(--panel-bg);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phase-btn {
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .phase-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .city-3d-viewport {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .city-3d-viewport:active {
+      cursor: grabbing;
+    }
+
+    #city3dCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .city-3d-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-3d-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-badge {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .cam-controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .cam-btn {
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+
+    /* شريط التنقل السريع + زر عرض الكل */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn-item {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
     }
 
     .section-card {
@@ -170,67 +352,17 @@
       border-radius: 20px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
     }
 
     .item-panel {
       background: var(--panel-bg);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-    }
-
-    /* حاوية الصورة المتحركة الواقعية داخل البطاقات */
-    .anim-photo-frame {
-      position: relative;
-      width: 100%;
-      height: 124px;
-      border-radius: 12px;
-      border: 1.5px solid #94a3b8;
-      margin-bottom: 10px;
-      overflow: hidden;
-      background: #0f172a;
-    }
-
-    .real-venue-thumb {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transform-origin: center center;
-      animation: kenBurnsCard 16s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-
-    .item-panel:nth-child(2) .real-venue-thumb {
-      animation-delay: -5s;
-      animation-direction: alternate-reverse;
-    }
-
-    .item-panel:nth-child(3) .real-venue-thumb {
-      animation-delay: -9s;
-    }
-
-    .photo-motion-badge {
-      position: absolute;
-      bottom: 7px;
-      right: 7px;
-      z-index: 3;
-      background: rgba(15, 23, 42, 0.78);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-
-    .photo-motion-badge.active-deal {
-      background: rgba(21, 128, 61, 0.88);
-      color: #dcfce7;
     }
 
     .section-head {
@@ -241,14 +373,13 @@
       gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 1.5px solid #e2e8f0;
+      border-bottom: 1.5px solid var(--border);
     }
 
     .section-title {
       margin: 0;
       font-size: 16px;
       font-weight: 900;
-      color: #0f172a;
     }
 
     .section-desc {
@@ -276,207 +407,12 @@
     }
 
     .timer-box.idle {
-      background: #e2e8f0;
-      color: #0f172a;
-      border: 1px dashed #64748b;
+      background: rgba(148, 163, 184, 0.22);
+      color: var(--ink);
+      border: 1px dashed var(--muted);
     }
 
-    .ticker-bar {
-      margin-top: 12px;
-      margin-bottom: 12px;
-      background: var(--card-bg);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 14px;
-    }
-
-    .ticker-pill {
-      background: #f1f5f9;
-      border: 1.5px solid #94a3b8;
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 12px;
-      font-weight: 900;
-      color: #0f172a;
-    }
-
-    /* مشهد مدينة حقيقية بصورة متحركة */
-    .street-canvas {
-      position: relative;
-      width: 100%;
-      height: 275px;
-      overflow: hidden;
-      background: #0f172a;
-    }
-
-    .street-photo-layer {
-      position: absolute;
-      inset: -12px;
-      background-size: cover;
-      background-position: center 55%;
-      animation: kenBurnsCity 22s ease-in-out infinite alternate;
-      will-change: transform;
-      transition: opacity 0.65s ease;
-    }
-
-    #layerAvenuePhoto {
-      background-image: url("https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg");
-      opacity: 1;
-    }
-
-    #layerElectronicsPhoto {
-      background-image: url("https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=");
-      background-position: center 45%;
-      opacity: 0;
-    }
-
-    .street-canvas.scene-electronics #layerAvenuePhoto {
-      opacity: 0;
-    }
-
-    .street-canvas.scene-electronics #layerElectronicsPhoto {
-      opacity: 1;
-    }
-
-    .street-light-vignette {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-      background: linear-gradient(
-        180deg,
-        rgba(15, 23, 42, 0.62) 0%,
-        rgba(15, 23, 42, 0.16) 46%,
-        rgba(15, 23, 42, 0.78) 100%
-      );
-      animation: cityLightingPulse 9s ease-in-out infinite alternate;
-    }
-
-    .stage-hud {
-      position: relative;
-      z-index: 20;
-      padding: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .city-pill {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(6px);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 900;
-      color: #f8fafc;
-    }
-
-    .city-overlay-strip {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 15;
-      padding: 10px 14px;
-      background: linear-gradient(0deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0) 100%);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .scene-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .scene-chip {
-      cursor: pointer;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      background: rgba(15, 23, 42, 0.72);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .scene-chip.active {
-      background: #facc15;
-      color: #0f172a;
-      border-color: #facc15;
-    }
-
-    @keyframes kenBurnsCity {
-      0% {
-        transform: scale(1.02) translate3d(-1.5%, -1%, 0);
-      }
-      50% {
-        transform: scale(1.09) translate3d(1.2%, 0.8%, 0);
-      }
-      100% {
-        transform: scale(1.05) translate3d(-0.8%, 1.2%, 0);
-      }
-    }
-
-    @keyframes kenBurnsCard {
-      0% {
-        transform: scale(1.02) translate3d(-1.2%, -0.8%, 0);
-      }
-      100% {
-        transform: scale(1.1) translate3d(1.4%, 1%, 0);
-      }
-    }
-
-    @keyframes cityLightingPulse {
-      0% {
-        opacity: 0.92;
-      }
-      100% {
-        opacity: 1;
-      }
-    }
-
-    body.motion-paused .street-photo-layer,
-    body.motion-paused .real-venue-thumb,
-    body.motion-paused .street-light-vignette {
-      animation-play-state: paused;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .street-photo-layer,
-      .real-venue-thumb,
-      .street-light-vignette {
-        animation: none !important;
-      }
-    }
-
-    .tabs-nav {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn-item {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 14px;
-      font-size: 12px;
-      font-weight: 900;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 
     .btn-pair {
@@ -489,8 +425,8 @@
     .progress-rail {
       width: 100%;
       height: 11px;
-      background: #e2e8f0;
-      border: 1px solid #94a3b8;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
       margin: 6px 0;
@@ -499,7 +435,8 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: #15803d;
+      background: #16a34a;
+      transition: width 0.35s ease;
     }
 
     input, select {
@@ -515,13 +452,12 @@
     }
 
     .wallet-badge {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
-      color: #0f172a;
       margin-top: 8px;
     }
 
@@ -537,8 +473,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #f8fafc;
-      border: 2px solid #94a3b8;
+      background: var(--panel-bg);
+      border: 2px solid var(--border);
       border-radius: 20px;
       padding: 20px 14px;
       position: relative;
@@ -556,8 +492,8 @@
     }
 
     .wheel-outer-ring {
-      width: 340px;
-      height: 340px;
+      width: 336px;
+      height: 336px;
       border-radius: 50%;
       padding: 9px;
       background: linear-gradient(135deg, #334155 0%, #0f172a 50%, #475569 100%);
@@ -579,8 +515,8 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       background: #0f172a;
       color: #facc15;
@@ -598,6 +534,7 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 7px;
       margin-top: 10px;
+      color: #0f172a;
     }
 
     .slice-pill {
@@ -627,24 +564,27 @@
     }
   </style>
 </head>
-<body>
+<body class="phase-day">
   <header class="top-header">
     <div class="wrap">
       <div class="row-between">
         <div class="brand-box">
           <div class="brand-emblem">🏙️</div>
           <div>
-            <div class="brand-title">ElectroTycoon USD • شارع الأعمال الواقعي المتحرك</div>
+            <div class="brand-title">ElectroTycoon 3D • مدينة التجارة والأوقات الأربعة</div>
             <div class="brand-meta">
               المستخدم: <span id="lblUser" style="color:#be123c;">زائر</span> •
               الحالة: <span id="lblAccountStatus" style="color:#15803d;">نشط وغير مجمّد</span> •
-              النشطون في المدينة: <span id="lblOnlineCount" style="color:#166534;">14</span>
+              النشطون: <span id="lblOnlineCount" style="color:#166534;">14</span>
               <span id="lblUidWrap" class="hidden"> • UID: <span id="lblUid"></span></span>
             </div>
           </div>
         </div>
 
         <div class="row-gap">
+          <div class="stat-chip phase-chip">
+            <span id="lblDayPhaseIcon">☀️</span> <span id="lblDayPhaseName">النهار</span> • <span id="lblCityClock">08:01</span>
+          </div>
           <div class="stat-chip highlight">رصيد اللعبة ($): <span id="lblChips">10.00$</span></div>
           <div class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <span id="lblAdminWheelProfitTop">0.00$</span></div>
           <div class="stat-chip highlight">المستوى: <span id="lblLevel">م1 (+0% زيادة مستوى)</span></div>
@@ -662,7 +602,7 @@
       <div class="sub-strip">
         <span>📊 تقدم المستوى: <span id="lblOpsProgress">0 / 10</span> (بيع أو إتمام 10 عمليات يرفع المستوى +1%)</span>
         <span>🎡 محاولات العجلة اليوم: <span id="lblSpinLeftTop">10 / 10</span></span>
-        <span>🌐 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge" style="color:#334155;">غير مفعّلة</span></span>
+        <span>🌐 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge">غير مفعّلة</span></span>
       </div>
     </div>
   </header>
@@ -670,38 +610,51 @@
   <main class="wrap">
     <section class="ticker-bar">
       <div class="row-between">
-        <strong style="font-size:12px; color:#0f172a;">🟢 حركة الشارع والأسواق المباشرة ($):</strong>
-        <span id="lblLiveTicker" class="ticker-pill">حركة نشطة للمتسوقين والمحال في الشارع التجاري • إيداع عبر زين كاش وبيع الهواتف (10.00$ • فائدة +0.30$)</span>
+        <strong style="font-size:12px;">🟢 حركة المدينة والأسواق المباشرة ($):</strong>
+        <span id="lblLiveTicker" class="ticker-pill">حركة متناسقة في المدينة ثلاثية الأبعاد • بيع الهواتف (10.00$ • فائدة +0.30$)</span>
       </div>
     </section>
 
-    <section class="hero-card">
-      <div id="cityRealCanvas" class="street-canvas">
-        <div id="layerAvenuePhoto" class="street-photo-layer"></div>
-        <div id="layerElectronicsPhoto" class="street-photo-layer"></div>
-        <div class="street-light-vignette"></div>
+    <!-- مشهد المدينة ثلاثية الأبعاد بالأوقات الأربعة -->
+    <section class="city-3d-shell">
+      <div class="city-3d-toolbar">
+        <div class="row-gap">
+          <span style="font-size:12px; font-weight:900;">🕒 توقيت المدينة:</span>
+          <button data-phase="dawn" type="button" class="phase-btn">🌅 الفجر</button>
+          <button data-phase="day" type="button" class="phase-btn active">☀️ النهار</button>
+          <button data-phase="sunset" type="button" class="phase-btn">🌇 الغروب</button>
+          <button data-phase="night" type="button" class="phase-btn">🌙 الليل</button>
+          <button id="btnAutoCycle" type="button" class="phase-btn active">🔄 دورة تلقائية</button>
+        </div>
 
-        <div class="stage-hud">
-          <span class="city-pill">
-            🏙️ المشهد الواقعي المتحرك للشارع التجاري • المحلات: <span id="lblOwnedShopsCount">0</span> • المصانع: <span id="lblOwnedPlantsCount">0</span> • الشركات: <span id="lblOwnedCorpsCount">0</span>
+        <div class="row-gap">
+          <button id="btnToggleAllSections" type="button" class="btn-act btn-corp">🗂️ عرض كل الأقسام معاً</button>
+          <button id="btnDaily" type="button" class="btn-act btn-green">🎁 مكافأة اليوم (+2.00$)</button>
+        </div>
+      </div>
+
+      <div id="city3dViewport" class="city-3d-viewport" title="اسحب لتحريك الكاميرا أو استخدم عجلة الفأرة للتكبير والتصغير">
+        <canvas id="city3dCanvas"></canvas>
+
+        <div class="city-3d-hud-top">
+          <span class="hud-badge">
+            🏙️ المحلات: <strong id="lblOwnedShopsCount">0</strong> • المصانع: <strong id="lblOwnedPlantsCount">0</strong> • الشركات: <strong id="lblOwnedCorpsCount">0</strong>
           </span>
-          <div class="row-gap">
-            <div class="scene-switcher" role="group" aria-label="تبديل منظر المدينة الواقعي المتحرك">
-              <button data-scene="avenue" type="button" class="scene-chip active">🚶 شارع المشاة والمحلات</button>
-              <button data-scene="electronics" type="button" class="scene-chip">🏬 مجمع الإلكترونيات</button>
-            </div>
-            <button id="btnToggleMotion" type="button" class="btn-act btn-light">⏸️ إيقاف حركة الصور</button>
-            <button id="btnDaily" type="button" class="btn-act btn-green">🎁 مكافأة اليوم (+2.00$)</button>
+          <span class="hud-badge" id="lblPhaseActivityNote">☀️ ذروة حركة المتسوقين والشاحنات في الشوارع التجارية</span>
+        </div>
+
+        <div class="city-3d-hud-bottom">
+          <span class="hud-badge">🖱️ اسحب لتحريك العرض • تكبير: <strong id="lblZoomPct">100%</strong></span>
+          <div class="cam-controls">
+            <button id="btnZoomIn" type="button" class="cam-btn" title="تكبير">+</button>
+            <button id="btnZoomOut" type="button" class="cam-btn" title="تصغير">−</button>
+            <button id="btnResetCam" type="button" class="cam-btn" title="إعادة ضبط العرض">↺</button>
           </div>
         </div>
-
-        <div class="city-overlay-strip">
-          <span>📍 حركة كاميرا بطيئة واقعية داخل الشارع التجاري ومراكز البيع</span>
-          <span id="lblCitySceneCaption">منظر فوتوغرافي متحرك لشارع تجاري ومحال مفتوحة</span>
-        </div>
       </div>
     </section>
 
+    <!-- شريط الأقسام -->
     <nav class="tabs-nav" aria-label="أقسام اللعبة">
       <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 الشراء والبيع</button>
       <button data-tab="wheel" type="button" class="tab-switch btn-act btn-light tab-btn-item">🎡 عجلة الحظ (1.00$)</button>
@@ -717,8 +670,8 @@
     <section id="sec-market" class="sec-box section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">📱 قسم الشراء والبيع في المحلات الواقعية (عداد زمني لمدة 5 أيام وفائدة بالدولار $)</h2>
-          <div class="section-desc">اشترِ الجهاز من المحل ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيد اللعبة عند الاستلام.</div>
+          <h2 class="section-title">📱 قسم الشراء والبيع في المحلات (عداد زمني لمدة 5 أيام وفائدة بالدولار $)</h2>
+          <div class="section-desc">اشترِ الجهاز ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيد اللعبة عند الاستلام.</div>
         </div>
         <span class="stat-chip highlight">علاوة المستوى الحالية: +<span id="lblLvlBonusPct">0%</span></span>
       </div>
@@ -726,16 +679,12 @@
       <div class="grid-3">
         <div class="item-panel">
           <div>
-            <div class="anim-photo-frame">
-              <img class="real-venue-thumb" src="https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=" alt="واجهة شارع ومحلات الهواتف والأجهزة الإلكترونية" />
-              <span id="badgeMktPhone" class="photo-motion-badge">🎬 مشهد حي • 5 أيام</span>
-            </div>
-            <div style="font-weight:900; font-size:14px;">📱 محل الهواتف الذكية</div>
+            <div style="font-weight:900; font-size:14px;">📱 الهواتف الذكية</div>
             <div class="section-desc">
               الشراء: <strong>10.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3% (+0.30$)</strong>
             </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون: <strong id="lblMktPhoneStock">0</strong> | العائد: <strong id="lblMktPhonePayout" style="color:#15803d;">10.00$ (+0.30$ فائدة)</strong>
+              المخزون: <strong id="lblMktPhoneStock">0</strong> | العائد: <strong id="lblMktPhonePayout" style="color:#16a34a;">10.00$ (+0.30$ فائدة)</strong>
             </div>
           </div>
           <div>
@@ -750,16 +699,12 @@
 
         <div class="item-panel">
           <div>
-            <div class="anim-photo-frame">
-              <img class="real-venue-thumb" src="https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg" alt="متاجر الشارع التجاري وحركة المتسوقين" />
-              <span id="badgeMktLaptop" class="photo-motion-badge">🎬 مشهد حي • 5 أيام</span>
-            </div>
-            <div style="font-weight:900; font-size:14px;">💻 معرض الحواسيب</div>
+            <div style="font-weight:900; font-size:14px;">💻 الحواسيب</div>
             <div class="section-desc">
               الشراء: <strong>20.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3.5% (+0.70$)</strong>
             </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون: <strong id="lblMktLaptopStock">0</strong> | العائد: <strong id="lblMktLaptopPayout" style="color:#15803d;">20.00$ (+0.70$ فائدة)</strong>
+              المخزون: <strong id="lblMktLaptopStock">0</strong> | العائد: <strong id="lblMktLaptopPayout" style="color:#16a34a;">20.00$ (+0.70$ فائدة)</strong>
             </div>
           </div>
           <div>
@@ -774,16 +719,12 @@
 
         <div class="item-panel">
           <div>
-            <div class="anim-photo-frame">
-              <img class="real-venue-thumb" src="https://ak-d.tripcdn.com/images/1mi06424x98dk6qpf23A0.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E" alt="سوق ومحال حقيقية في المدينة" />
-              <span id="badgeMktScreen" class="photo-motion-badge">🎬 مشهد حي • 5 أيام</span>
-            </div>
-            <div style="font-weight:900; font-size:14px;">🖥️ مركز عرض الشاشات</div>
+            <div style="font-weight:900; font-size:14px;">🖥️ الشاشات</div>
             <div class="section-desc">
               الشراء: <strong>30.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>5% (+1.50$)</strong>
             </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون: <strong id="lblMktScreenStock">0</strong> | العائد: <strong id="lblMktScreenPayout" style="color:#15803d;">30.00$ (+1.50$ فائدة)</strong>
+              المخزون: <strong id="lblMktScreenStock">0</strong> | العائد: <strong id="lblMktScreenPayout" style="color:#16a34a;">30.00$ (+1.50$ فائدة)</strong>
             </div>
           </div>
           <div>
@@ -817,7 +758,7 @@
         <div class="wheel-showcase">
           <div class="wheel-pointer" aria-hidden="true"></div>
           <div class="wheel-outer-ring">
-            <canvas id="fortuneWheelCanvas" width="322" height="322"></canvas>
+            <canvas id="fortuneWheelCanvas" width="318" height="318"></canvas>
             <div class="wheel-center-cap">1.00$</div>
           </div>
 
@@ -908,18 +849,14 @@
     <section id="sec-assets" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🏢 المحلات والمصانع والشركات في المدينة (بالدولار $)</h2>
-          <div class="section-desc">امتلك الأصول التجارية في الشوارع والمجمعات لزيادة نسبة أرباحك في جميع الأقسام.</div>
+          <h2 class="section-title">🏢 المحلات والمصانع والشركات في المدينة 3D (بالدولار $)</h2>
+          <div class="section-desc">امتلك الأصول التجارية في المدينة لزيادة نسبة أرباحك وتوسيع معالم المدينة ثلاثية الأبعاد.</div>
         </div>
         <span class="stat-chip highlight">عائد الأصول الإضافي: +<span id="lblAssetsBonus">0%</span></span>
       </div>
 
       <div class="grid-3">
         <div class="item-panel" style="gap:9px;">
-          <div class="anim-photo-frame">
-            <img class="real-venue-thumb" src="https://www.planninggeek.co.uk/wp-content/uploads/2026/12/oxford-street-appeals-shopping.jpg" alt="محلات تجارية واقعية في شارع نشط" />
-            <span class="photo-motion-badge">🎬 محلات الشارع</span>
-          </div>
           <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
           <button data-asset="shop_kiosk" data-kind="shop" data-cost="6" data-bonus="3" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
             🏪 محل إلكترونيات محلي • 6.00$ (+3% أرباح)
@@ -930,10 +867,6 @@
         </div>
 
         <div class="item-panel" style="gap:9px;">
-          <div class="anim-photo-frame">
-            <img class="real-venue-thumb" src="https://media.istockphoto.com/id/906641822/photo/view-of-huaqiang-north-road-with-electronics-stores-shenzhen.jpg?s=612x612&w=0&k=20&c=hGGRk9Jz9ARCk5BAL14vnhxU1h2urxaaOkiOg-uPJLU=" alt="مجمعات ومصانع إلكترونيات في مدينة حديثة" />
-            <span class="photo-motion-badge">🎬 مجمعات صناعية</span>
-          </div>
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
           <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع إلكترونيات دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
             🔌 مصنع إلكترونيات دقيق • 10.00$ (+2.00$ و+5% أرباح)
@@ -944,10 +877,6 @@
         </div>
 
         <div class="item-panel" style="gap:9px;">
-          <div class="anim-photo-frame">
-            <img class="real-venue-thumb" src="https://ak-d.tripcdn.com/images/1mi06424x98dk6qpf23A0.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E" alt="شركات ومراكز تجارية واقعية" />
-            <span class="photo-motion-badge">🎬 مراكز شركات</span>
-          </div>
           <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
           <button data-asset="corp_dist" data-kind="corp" data-cost="18" data-bonus="8" data-chips="3" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn-act btn-corp" style="text-align:right;">
             📦 شركة توزيع إلكترونيات • 18.00$ (+3.00$ و+8% أرباح)
@@ -1035,7 +964,7 @@
         <div class="row-between" style="font-size:12px; font-weight:900;">
           <span>الحالة: <span id="lblSubStatus" style="color:#be123c;">لا يوجد اشتراك نشط</span></span>
           <span>المتبقي: <span id="lblSubRemaining">20 يوم 00:00:00</span></span>
-          <span>العائد عند الانتهاء: <span id="lblSubPayout" style="color:#166534;">0.00$</span></span>
+          <span>العائد عند الانتهاء: <span id="lblSubPayout" style="color:#16a34a;">0.00$</span></span>
         </div>
         <div class="progress-rail">
           <div id="barSubProgress" class="progress-bar"></div>
@@ -1064,7 +993,7 @@
       <div class="grid-3">
         <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">🥉 باقة 10.00$ (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
+          <div style="font-size:11px; font-weight:800; color:#16a34a; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
           <button data-plan="10usd" data-usd="10" type="button" class="btn-sub-plan btn-act" style="width:100%;">
             بدء اشتراك 20 يوم (10.00$)
           </button>
@@ -1072,7 +1001,7 @@
 
         <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">🥈 باقة 100.00$ (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
+          <div style="font-size:11px; font-weight:800; color:#16a34a; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
           <button data-plan="100usd" data-usd="100" type="button" class="btn-sub-plan btn-act btn-admin" style="width:100%;">
             بدء اشتراك 20 يوم (100.00$)
           </button>
@@ -1080,7 +1009,7 @@
 
         <div class="item-panel">
           <div style="font-weight:900; font-size:13px;">🥇 باقة 500.00$ (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#166534; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
+          <div style="font-size:11px; font-weight:800; color:#16a34a; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
           <button data-plan="500usd" data-usd="500" type="button" class="btn-sub-plan btn-act btn-green" style="width:100%;">
             بدء اشتراك 20 يوم (500.00$)
           </button>
@@ -1368,34 +1297,410 @@
       let lastRequestAt = 0;
       let isWheelSpinning = false;
       let wheelSpinWatchdog = null;
-      let isPhotoMotionPaused = false;
+      let allSectionsExpanded = false;
 
-      function togglePhotoMotion() {
-        isPhotoMotionPaused = !isPhotoMotionPaused;
-        document.body.classList.toggle("motion-paused", isPhotoMotionPaused);
-        const btn = document.getElementById("btnToggleMotion");
-        if (btn) {
-          btn.textContent = isPhotoMotionPaused ? "▶️ تشغيل حركة الصور" : "⏸️ إيقاف حركة الصور";
+      // نظام الأوقات الأربعة: الفجر، النهار، الغروب، الليل
+      const PHASES = {
+        dawn: {
+          id: "dawn",
+          name: "الفجر",
+          icon: "🌅",
+          skyTop: "#312e81",
+          skyMid: "#f472b6",
+          skyBot: "#fde68a",
+          groundTop: "#64748b",
+          groundBot: "#475569",
+          buildingLight: 0.45,
+          streetLamp: 0.55,
+          trafficSpeed: 0.72,
+          pedestrianSpeed: 0.65,
+          starAlpha: 0.25,
+          note: "🌅 إشراقة الفجر: هدوء نسبي وحركة مبكرة للمركبات والمشاة"
+        },
+        day: {
+          id: "day",
+          name: "النهار",
+          icon: "☀️",
+          skyTop: "#0284c7",
+          skyMid: "#7dd3fc",
+          skyBot: "#f0f9ff",
+          groundTop: "#94a3b8",
+          groundBot: "#64748b",
+          buildingLight: 0.12,
+          streetLamp: 0.0,
+          trafficSpeed: 1.0,
+          pedestrianSpeed: 1.0,
+          starAlpha: 0.0,
+          note: "☀️ ذروة النهار: سماء مشرقة ونشاط كامل للمتسوقين والشاحنات"
+        },
+        sunset: {
+          id: "sunset",
+          name: "الغروب",
+          icon: "🌇",
+          skyTop: "#4c1d95",
+          skyMid: "#f97316",
+          skyBot: "#facc15",
+          groundTop: "#7c5848",
+          groundBot: "#573d33",
+          buildingLight: 0.72,
+          streetLamp: 0.85,
+          trafficSpeed: 0.85,
+          pedestrianSpeed: 0.82,
+          starAlpha: 0.12,
+          note: "🌇 وقت الغروب: أفق ذهبي دافئ وتوهّج نوافذ المباني واللوحات"
+        },
+        night: {
+          id: "night",
+          name: "الليل",
+          icon: "🌙",
+          skyTop: "#050816",
+          skyMid: "#0f172a",
+          skyBot: "#1e293b",
+          groundTop: "#1e293b",
+          groundBot: "#0f172a",
+          buildingLight: 0.95,
+          streetLamp: 1.0,
+          trafficSpeed: 0.68,
+          pedestrianSpeed: 0.55,
+          starAlpha: 0.92,
+          note: "🌙 أجواء الليل: مصابيح الشوارع وأضواء المركبات والنوافذ مضاءة بالكامل"
         }
-        toast(isPhotoMotionPaused ? "⏸️ تم إيقاف حركة الصور مؤقتاً" : "▶️ تم تشغيل حركة الصور الواقعية");
+      };
+
+      let currentPhaseKey = "day";
+      let autoCycleEnabled = true;
+      let virtualClockMinutes = 8 * 60 + 1;
+
+      function detectPhaseFromMinutes(mins) {
+        const m = ((mins % 1440) + 1440) % 1440;
+        if (m >= 270 && m < 420) return "dawn";     // 04:30 - 06:59
+        if (m >= 420 && m < 990) return "day";      // 07:00 - 16:29
+        if (m >= 990 && m < 1140) return "sunset";  // 16:30 - 18:59
+        return "night";                             // 19:00 - 04:29
       }
 
-      function setCityScene(sceneKey) {
-        const canvasEl = document.getElementById("cityRealCanvas");
-        const capEl = document.getElementById("lblCitySceneCaption");
-        if (!canvasEl) return;
+      function applyTimePhase(phaseKey, manualSelect) {
+        if (!PHASES[phaseKey]) return;
+        if (manualSelect) autoCycleEnabled = false;
+        currentPhaseKey = phaseKey;
+        const p = PHASES[phaseKey];
 
-        document.querySelectorAll(".scene-chip").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.scene === sceneKey);
+        document.body.classList.remove("phase-dawn", "phase-day", "phase-sunset", "phase-night");
+        document.body.classList.add("phase-" + phaseKey);
+
+        setText("lblDayPhaseIcon", p.icon);
+        setText("lblDayPhaseName", p.name);
+        setText("lblPhaseActivityNote", p.note);
+
+        document.querySelectorAll(".phase-btn[data-phase]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.phase === phaseKey);
+        });
+        const autoBtn = document.getElementById("btnAutoCycle");
+        if (autoBtn) {
+          autoBtn.classList.toggle("active", autoCycleEnabled);
+          autoBtn.textContent = autoCycleEnabled ? "🔄 دورة تلقائية" : "⏸️ توقيت يدوي";
+        }
+      }
+
+      function formatClock(mins) {
+        const m = ((Math.floor(mins) % 1440) + 1440) % 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, "0");
+        const mm = String(m % 60).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
+      // محرك المدينة ثلاثية الأبعاد التفاعلي
+      const cityCanvas = document.getElementById("city3dCanvas");
+      const cityCtx = cityCanvas && cityCanvas.getContext ? cityCanvas.getContext("2d") : null;
+
+      let camPanX = 0;
+      let camPanY = 0;
+      let camZoom = 1.0;
+      let isDraggingCam = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      const VEHICLES = [
+        { lane: "h1", pos: 0.15, speed: 0.065, dir: 1,  color: "#ef4444", kind: "car" },
+        { lane: "h1", pos: 0.68, speed: 0.055, dir: 1,  color: "#f59e0b", kind: "van" },
+        { lane: "h2", pos: 0.82, speed: 0.072, dir: -1, color: "#3b82f6", kind: "car" },
+        { lane: "h2", pos: 0.34, speed: 0.052, dir: -1, color: "#10b981", kind: "truck" },
+        { lane: "v1", pos: 0.24, speed: 0.060, dir: 1,  color: "#eab308", kind: "car" },
+        { lane: "v2", pos: 0.76, speed: 0.066, dir: -1, color: "#8b5cf6", kind: "van" }
+      ];
+
+      const PEDESTRIANS = Array.from({ length: 14 }, (_, i) => ({
+        t: i / 14,
+        speed: 0.024 + (i % 4) * 0.005,
+        dir: i % 2 === 0 ? 1 : -1,
+        side: i % 3,
+        shirt: ["#f97316", "#22c55e", "#38bdf8", "#f43f5e", "#facc15"][i % 5],
+        phaseOffset: i * 1.1
+      }));
+
+      const STARS = Array.from({ length: 34 }, (_, i) => ({
+        x: ((i * 97) % 1000) / 1000,
+        y: ((i * 53) % 420) / 1000,
+        r: (i % 2) + 1.1
+      }));
+
+      function resizeCity3dCanvas() {
+        if (!cityCanvas) return;
+        const rect = cityCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(300, Math.floor(rect.width * dpr));
+        const h = Math.max(220, Math.floor(rect.height * dpr));
+        if (cityCanvas.width !== w || cityCanvas.height !== h) {
+          cityCanvas.width = w;
+          cityCanvas.height = h;
+        }
+      }
+
+      function drawIsoBox(ctx, cx, cy, halfW, depthY, heightH, leftCol, rightCol, topCol, phase, seed) {
+        const topY = cy - heightH;
+
+        // ظل ناعم
+        ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 4);
+        ctx.lineTo(cx + halfW + 8, cy - depthY * 0.5 + 4);
+        ctx.lineTo(cx, cy - depthY + 4);
+        ctx.lineTo(cx - halfW - 8, cy - depthY * 0.5 + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // الوجه الأيسر
+        ctx.fillStyle = leftCol;
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW, cy - depthY * 0.5);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, topY);
+        ctx.lineTo(cx - halfW, topY - depthY * 0.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // الوجه الأيمن
+        ctx.fillStyle = rightCol;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + halfW, cy - depthY * 0.5);
+        ctx.lineTo(cx + halfW, topY - depthY * 0.5);
+        ctx.lineTo(cx, topY);
+        ctx.closePath();
+        ctx.fill();
+
+        // السطح العلوي
+        ctx.fillStyle = topCol;
+        ctx.beginPath();
+        ctx.moveTo(cx, topY - depthY);
+        ctx.lineTo(cx + halfW, topY - depthY * 0.5);
+        ctx.lineTo(cx, topY);
+        ctx.lineTo(cx - halfW, topY - depthY * 0.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // نوافذ تضاء تدريجياً في الغروب والليل والفجر
+        const winGlow = phase.buildingLight;
+        const rows = Math.max(2, Math.floor(heightH / 16));
+        for (let r = 1; r < rows; r++) {
+          const wy = topY + r * 14;
+          if (wy > cy - 8) break;
+          const litA = ((seed + r * 3) % 5) < winGlow * 5;
+          const litB = ((seed + r * 7) % 5) < winGlow * 5;
+          ctx.fillStyle = litA ? "#fef08a" : "rgba(255,255,255,0.22)";
+          ctx.fillRect(cx - halfW * 0.65, wy - depthY * 0.25, 6, 5);
+          ctx.fillStyle = litB ? "#fde047" : "rgba(255,255,255,0.18)";
+          ctx.fillRect(cx + halfW * 0.25, wy - depthY * 0.25, 6, 5);
+        }
+      }
+
+      function renderCity3dFrame(nowMs, dtSec) {
+        if (!cityCtx || !cityCanvas) return;
+        resizeCity3dCanvas();
+
+        if (autoCycleEnabled) {
+          virtualClockMinutes += dtSec * 3.5;
+          setText("lblCityClock", formatClock(virtualClockMinutes));
+          const autoPhase = detectPhaseFromMinutes(virtualClockMinutes);
+          if (autoPhase !== currentPhaseKey) {
+            applyTimePhase(autoPhase, false);
+          }
+        } else {
+          setText("lblCityClock", formatClock(virtualClockMinutes));
+        }
+
+        const p = PHASES[currentPhaseKey] || PHASES.day;
+        const w = cityCanvas.width;
+        const h = cityCanvas.height;
+
+        cityCtx.clearRect(0, 0, w, h);
+
+        // السماء حسب الوقت الحالي
+        const skyGrad = cityCtx.createLinearGradient(0, 0, 0, h * 0.55);
+        skyGrad.addColorStop(0, p.skyTop);
+        skyGrad.addColorStop(0.55, p.skyMid);
+        skyGrad.addColorStop(1, p.skyBot);
+        cityCtx.fillStyle = skyGrad;
+        cityCtx.fillRect(0, 0, w, h * 0.55);
+
+        // النجوم في الليل والفجر
+        if (p.starAlpha > 0.02) {
+          STARS.forEach(st => {
+            const twinkle = 0.65 + 0.35 * Math.sin(nowMs * 0.003 + st.x * 40);
+            cityCtx.fillStyle = `rgba(255, 255, 255, ${(p.starAlpha * twinkle).toFixed(2)})`;
+            cityCtx.beginPath();
+            cityCtx.arc(st.x * w, st.y * h * 0.5, st.r, 0, Math.PI * 2);
+            cityCtx.fill();
+          });
+        }
+
+        // الشمس أو القمر حسب الوقت
+        const sunX = w * 0.78;
+        const sunY = currentPhaseKey === "night" ? h * 0.14 : (currentPhaseKey === "sunset" ? h * 0.26 : h * 0.16);
+        cityCtx.fillStyle = currentPhaseKey === "night" ? "#f8fafc" : (currentPhaseKey === "sunset" ? "#fb923c" : "#fde047");
+        cityCtx.beginPath();
+        cityCtx.arc(sunX, sunY, currentPhaseKey === "night" ? 16 : 22, 0, Math.PI * 2);
+        cityCtx.fill();
+
+        // أرضية المدينة ثلاثية الأبعاد مع تحريك وزوم الكاميرا
+        cityCtx.save();
+        cityCtx.translate(w * 0.5 + camPanX, h * 0.56 + camPanY);
+        cityCtx.scale(camZoom, camZoom);
+
+        const spanW = w * 0.66;
+        const spanH = h * 0.36;
+
+        // قاعدة المدينة المائلة (Isometric Ground)
+        const groundGrad = cityCtx.createLinearGradient(0, -spanH, 0, spanH);
+        groundGrad.addColorStop(0, p.groundTop);
+        groundGrad.addColorStop(1, p.groundBot);
+        cityCtx.fillStyle = groundGrad;
+        cityCtx.beginPath();
+        cityCtx.moveTo(0, -spanH);
+        cityCtx.lineTo(spanW, 0);
+        cityCtx.lineTo(0, spanH);
+        cityCtx.lineTo(-spanW, 0);
+        cityCtx.closePath();
+        cityCtx.fill();
+        cityCtx.lineWidth = 3;
+        cityCtx.strokeStyle = currentPhaseKey === "night" ? "#38bdf8" : "#1e293b";
+        cityCtx.stroke();
+
+        // الشارع الرئيسي المتقاطع
+        cityCtx.strokeStyle = currentPhaseKey === "night" ? "#334155" : "#475569";
+        cityCtx.lineWidth = 22;
+        cityCtx.beginPath();
+        cityCtx.moveTo(-spanW * 0.72, -spanH * 0.28);
+        cityCtx.lineTo(spanW * 0.72, spanH * 0.28);
+        cityCtx.moveTo(-spanW * 0.32, spanH * 0.68);
+        cityCtx.lineTo(spanW * 0.32, -spanH * 0.68);
+        cityCtx.stroke();
+
+        // خطوط الطريق المتقطعة
+        cityCtx.setLineDash([8, 8]);
+        cityCtx.strokeStyle = "#facc15";
+        cityCtx.lineWidth = 2;
+        cityCtx.beginPath();
+        cityCtx.moveTo(-spanW * 0.72, -spanH * 0.28);
+        cityCtx.lineTo(spanW * 0.72, spanH * 0.28);
+        cityCtx.stroke();
+        cityCtx.setLineDash([]);
+
+        // الأبراج والمحلات والمصانع والشركات ثلاثية الأبعاد
+        const extraTowerBoost = Math.min(48, (state.shopsCount + state.plantsCount + state.corpsCount) * 8 + (state.level - 1) * 3);
+        const buildings = [
+          { x: -spanW * 0.34, y: -spanH * 0.34, hw: 34, dy: 20, h: 68 + extraTowerBoost, l: "#2563eb", r: "#1d4ed8", t: "#93c5fd", seed: 1, label: "شركة" },
+          { x: -spanW * 0.12, y: -spanH * 0.56, hw: 28, dy: 16, h: 52 + extraTowerBoost * 0.7, l: "#0d9488", r: "#0f766e", t: "#5eead4", seed: 2, label: "مصنع" },
+          { x: spanW * 0.18,  y: -spanH * 0.36, hw: 32, dy: 18, h: 60 + extraTowerBoost * 0.8, l: "#d97706", r: "#b45309", t: "#fde68a", seed: 3, label: "محلات" },
+          { x: -spanW * 0.16, y: spanH * 0.14,  hw: 30, dy: 17, h: 46 + (state.shopsCount * 5), l: "#7c3aed", r: "#6d28d9", t: "#ddd6fe", seed: 4, label: "سوق" },
+          { x: spanW * 0.24,  y: spanH * 0.08,  hw: 28, dy: 16, h: 42 + (state.plantsCount * 5), l: "#dc2626", r: "#b91c1c", t: "#fecaca", seed: 5, label: "تعدين" }
+        ];
+
+        buildings.forEach(b => {
+          drawIsoBox(ctx, b.x, b.y, b.hw, b.dy, b.h, b.l, b.r, b.t, p, b.seed);
         });
 
-        if (sceneKey === "electronics") {
-          canvasEl.classList.add("scene-electronics");
-          if (capEl) capEl.textContent = "منظر فوتوغرافي متحرك لمجمع ومحال الإلكترونيات في المدينة";
-        } else {
-          canvasEl.classList.remove("scene-electronics");
-          if (capEl) capEl.textContent = "منظر فوتوغرافي متحرك لشارع تجاري ومحال مفتوحة";
-        }
+        // حركة المركبات المتناسقة مع الوقت
+        VEHICLES.forEach(v => {
+          v.pos = (v.pos + v.speed * v.dir * p.trafficSpeed * dtSec + 1) % 1;
+          let vx = 0;
+          let vy = 0;
+          if (v.lane === "h1" || v.lane === "h2") {
+            const offsetLane = v.lane === "h1" ? -5 : 5;
+            const u = (v.pos - 0.5) * 1.3;
+            vx = u * spanW * 0.9 + offsetLane;
+            vy = u * spanH * 0.45 + offsetLane * 0.5;
+          } else {
+            const offsetLane = v.lane === "v1" ? -5 : 5;
+            const u = (v.pos - 0.5) * 1.2;
+            vx = u * spanW * 0.5 + offsetLane;
+            vy = -u * spanH * 0.85 + offsetLane * 0.4;
+          }
+
+          // ضوء أمامي للمركبات في الغروب والليل والفجر
+          if (p.streetLamp > 0.35) {
+            ctx.fillStyle = "rgba(254, 240, 138, 0.55)";
+            ctx.beginPath();
+            ctx.arc(vx + v.dir * 12, vy, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = v.color;
+          ctx.beginPath();
+          ctx.arc(vx, vy, v.kind === "truck" ? 7.5 : 5.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#0f172a";
+          ctx.stroke();
+        });
+
+        // حركة المشاة على الأرصفة
+        PEDESTRIANS.forEach(ped => {
+          ped.t = (ped.t + ped.speed * ped.dir * p.pedestrianSpeed * dtSec + 1) % 1;
+          const u = (ped.t - 0.5) * 1.1;
+          const px = u * spanW * 0.78 + (ped.side - 1) * 14;
+          const py = u * spanH * 0.38 - 14 + (ped.side - 1) * 7;
+          const stepBob = Math.abs(Math.sin(nowMs * 0.01 + ped.phaseOffset)) * 2.5;
+
+          ctx.fillStyle = ped.shirt;
+          ctx.beginPath();
+          ctx.arc(px, py - stepBob, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        cityCtx.restore();
+      }
+
+      let lastAnimTime = performance.now();
+      function loopCity3d(nowMs) {
+        const dtSec = Math.min(0.1, Math.max(0.001, (nowMs - lastAnimTime) / 1000));
+        lastAnimTime = nowMs;
+        renderCity3dFrame(nowMs, dtSec);
+        requestAnimationFrame(loopCity3d);
+      }
+      requestAnimationFrame(loopCity3d);
+
+      // أحداث سحب الكاميرا والتكبير
+      const viewportEl = document.getElementById("city3dViewport");
+      if (viewportEl) {
+        viewportEl.addEventListener("pointerdown", e => {
+          isDraggingCam = true;
+          dragStartX = e.clientX - camPanX;
+          dragStartY = e.clientY - camPanY;
+        });
+        window.addEventListener("pointermove", e => {
+          if (!isDraggingCam) return;
+          camPanX = Math.max(-140, Math.min(140, e.clientX - dragStartX));
+          camPanY = Math.max(-90, Math.min(90, e.clientY - dragStartY));
+        });
+        window.addEventListener("pointerup", () => {
+          isDraggingCam = false;
+        });
+        viewportEl.addEventListener("wheel", e => {
+          e.preventDefault();
+          camZoom = Math.max(0.75, Math.min(1.65, Number((camZoom + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(2))));
+          setText("lblZoomPct", `${Math.round(camZoom * 100)}%`);
+        }, { passive: false });
       }
 
       function unfreezeAllControls(showNotice) {
@@ -1426,10 +1731,10 @@
       window.unfreezeAccount = unfreezeAllControls;
 
       const tickerLines = [
-        "حركة نشطة للمتسوقين والمحال في الشارع التجاري • إيداع عبر زين كاش وبيع الهواتف (10.00$ • فائدة +0.30$)",
-        "عمليات بيع نشطة في مراكز الأجهزة الإلكترونية • تدوير عجلة الحظ مقابل 1.00$ وتسجيل رصيد الإدارة المنفصل",
-        "شحنات استيراد وتصدير جارية في المراكز التجارية • إجازة التسريع السنوية (50.00$) لتقليص المدة للنصف",
-        "حركة مستمرة في المحافظ العراقية والرقمية (زين كاش، سوبر كي، آسيا حوالة، USDT)"
+        "حركة متناسقة في المدينة ثلاثية الأبعاد • بيع الهواتف (10.00$ • فائدة +0.30$)",
+        "تبدّل الأوقات الأربعة (الفجر، النهار، الغروب، الليل) مع إضاءة وحركة واقعية للمركبات والمشاة",
+        "عجلة الحظ مقابل 1.00$ وتسجيل رصيد الإدارة المنفصل • 10 محاولات يومياً",
+        "محافظ زين كاش، سوبر كي، آسيا حوالة، و USDT متاحة للإيداع والسحب بالدولار ($)"
       ];
       let tickerIdx = 0;
 
@@ -1608,9 +1913,9 @@
           histBox.innerHTML = state.wheelHistory.length
             ? state.wheelHistory.map(h => `<div class="wallet-badge" style="display:flex; justify-content:space-between; margin-top:6px;">
                 <span>${h.label}</span>
-                <strong style="color:#15803d;">${h.outcomeText}</strong>
+                <strong style="color:#16a34a;">${h.outcomeText}</strong>
               </div>`).join("")
-            : "<div style='color:#475569;'>لم يتم تنفيذ لفات اليوم بعد.</div>";
+            : "<div style='color:#64748b;'>لم يتم تنفيذ لفات اليوم بعد.</div>";
         }
       }
 
@@ -1717,7 +2022,7 @@
         if (!box) return;
         const keys = Object.keys(state.linkedWallets || {});
         if (!keys.length) {
-          box.innerHTML = "<div style='color:#475569;'>لم يتم ربط أي محفظة عراقية أو رقمية بعد.</div>";
+          box.innerHTML = "<div style='color:#64748b;'>لم يتم ربط أي محفظة عراقية أو رقمية بعد.</div>";
           return;
         }
         box.innerHTML = keys.map(k => {
@@ -1725,7 +2030,7 @@
           const provName = WALLET_PROVIDERS[k]?.label || k;
           return `<div class="wallet-badge" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span><strong>${provName}:</strong> ${w.account}${w.holder ? " (" + w.holder + ")" : ""}</span>
-            <span style="color:#15803d;">✅ مرتبطة</span>
+            <span style="color:#16a34a;">✅ مرتبطة</span>
           </div>`;
         }).join("");
       }
@@ -1780,11 +2085,11 @@
       function updateAllSlotTimersUI() {
         const now = Date.now();
         const mappings = [
-          { key: "mktPhone",    badgeId: "badgeMktPhone",  stockId: "lblMktPhoneStock",  payId: "lblMktPhonePayout",  tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
-          { key: "mktLaptop",   badgeId: "badgeMktLaptop", stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "mktScreen",   badgeId: "badgeMktScreen", stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "tradeImport", badgeId: null,             stockId: null,                payId: null,                 tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
-          { key: "tradeExport", badgeId: null,             stockId: null,                payId: null,                 tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
+          { key: "mktPhone",    stockId: "lblMktPhoneStock",  payId: "lblMktPhonePayout",  tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
+          { key: "mktLaptop",   stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "mktScreen",   stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
+          { key: "tradeImport", stockId: null,                payId: null,                 tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
+          { key: "tradeExport", stockId: null,                payId: null,                 tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
         ];
 
         mappings.forEach(m => {
@@ -1793,7 +2098,6 @@
           if (m.stockId) setText(m.stockId, active ? "1" : "0");
           if (m.payId) setText(m.payId, returnLabel);
 
-          const badgeEl = m.badgeId ? document.getElementById(m.badgeId) : null;
           const tmrEl = document.getElementById(m.tmrId);
           const barEl = document.getElementById(m.barId);
           const buyBtn = document.getElementById(m.buyId);
@@ -1802,10 +2106,6 @@
           if (!tmrEl || !barEl || !buyBtn || !claimBtn) return;
 
           if (!active) {
-            if (badgeEl) {
-              badgeEl.className = "photo-motion-badge";
-              badgeEl.textContent = "🎬 مشهد حي • 5 أيام";
-            }
             tmrEl.className = "timer-box idle";
             tmrEl.textContent = m.idleTxt;
             barEl.style.width = "0%";
@@ -1821,19 +2121,11 @@
             buyBtn.disabled = true;
 
             if (remMs <= 0) {
-              if (badgeEl) {
-                badgeEl.className = "photo-motion-badge active-deal";
-                badgeEl.textContent = "✅ جاهز للاستلام";
-              }
               tmrEl.className = "timer-box ready";
               tmrEl.textContent = "✅ انتهى الوقت — جاهز للبيع والاستلام!";
               claimBtn.disabled = false;
               claimBtn.textContent = `💰 ${m.claimPrefix} (${returnLabel})`;
             } else {
-              if (badgeEl) {
-                badgeEl.className = "photo-motion-badge active-deal";
-                badgeEl.textContent = "⏳ عداد نشط";
-              }
               tmrEl.className = "timer-box";
               tmrEl.textContent = `⏳ المتبقي: ${fmtDuration(remMs)}`;
               claimBtn.disabled = true;
@@ -1903,7 +2195,7 @@
                 <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${fmtUsd(r.amount)} [${r.ref || "-"}]</span>
                 <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
               </div>`).join("")
-            : "<div style='color:#475569;'>لا توجد طلبات حالياً.</div>";
+            : "<div style='color:#64748b;'>لا توجد طلبات حالياً.</div>";
         }
 
         if (admBox) {
@@ -1917,7 +2209,7 @@
                     </div>`
                   : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
               </div>`).join("")
-            : "<div style='color:#475569;'>لا توجد طلبات للمراجعة.</div>";
+            : "<div style='color:#64748b;'>لا توجد طلبات للمراجعة.</div>";
         }
       }
 
@@ -2056,9 +2348,19 @@
       };
 
       function switchTab(tab) {
+        allSectionsExpanded = false;
+        const toggleBtn = document.getElementById("btnToggleAllSections");
+        if (toggleBtn) toggleBtn.textContent = "🗂️ عرض كل الأقسام معاً";
+
         const target = document.getElementById("sec-" + tab);
         if (!target) return;
-        document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
+        document.querySelectorAll(".sec-box").forEach(s => {
+          if (s.id === "sec-admin" && !window.isCurrentUserAdmin) {
+            s.classList.add("hidden");
+          } else if (s.id !== "sec-admin") {
+            s.classList.add("hidden");
+          }
+        });
         target.classList.remove("hidden");
         document.querySelectorAll(".tab-switch").forEach(b => {
           const active = b.dataset.tab === tab;
@@ -2066,11 +2368,25 @@
             ? "tab-switch btn-act tab-btn-item"
             : "tab-switch btn-act btn-light tab-btn-item";
         });
-        if (tab === "assets" || tab === "market") {
-          setCityScene(tab === "assets" ? "electronics" : "avenue");
-        }
         if (tab === "wheel") {
           drawFortuneWheel();
+        }
+      }
+
+      function toggleAllSectionsView() {
+        allSectionsExpanded = !allSectionsExpanded;
+        const toggleBtn = document.getElementById("btnToggleAllSections");
+        if (allSectionsExpanded) {
+          document.querySelectorAll(".sec-box").forEach(s => {
+            if (s.id !== "sec-admin" || window.isCurrentUserAdmin) {
+              s.classList.remove("hidden");
+            }
+          });
+          if (toggleBtn) toggleBtn.textContent = "📑 عرض قسم واحد";
+          drawFortuneWheel();
+          toast("🗂️ تم إظهار جميع أقسام اللعبة في الواجهة");
+        } else {
+          switchTab("market");
         }
       }
 
@@ -2115,13 +2431,44 @@
       async function handleButtonAction(target) {
         if (!target) return;
 
-        if (target.id === "btnToggleMotion") {
-          togglePhotoMotion();
+        if (target.classList.contains("phase-btn") && target.dataset.phase) {
+          const phaseMap = { dawn: 330, day: 780, sunset: 1050, night: 1320 };
+          if (phaseMap[target.dataset.phase] !== undefined) {
+            virtualClockMinutes = phaseMap[target.dataset.phase];
+          }
+          applyTimePhase(target.dataset.phase, true);
           return;
         }
 
-        if (target.classList.contains("scene-chip") && target.dataset.scene) {
-          setCityScene(target.dataset.scene);
+        if (target.id === "btnAutoCycle") {
+          autoCycleEnabled = !autoCycleEnabled;
+          applyTimePhase(currentPhaseKey, false);
+          toast(autoCycleEnabled ? "🔄 تم تفعيل الدورة التلقائية للأوقات الأربعة" : "⏸️ تم تثبيت التوقيت يدوياً");
+          return;
+        }
+
+        if (target.id === "btnZoomIn") {
+          camZoom = Math.min(1.65, Number((camZoom + 0.12).toFixed(2)));
+          setText("lblZoomPct", `${Math.round(camZoom * 100)}%`);
+          return;
+        }
+
+        if (target.id === "btnZoomOut") {
+          camZoom = Math.max(0.75, Number((camZoom - 0.12).toFixed(2)));
+          setText("lblZoomPct", `${Math.round(camZoom * 100)}%`);
+          return;
+        }
+
+        if (target.id === "btnResetCam") {
+          camPanX = 0;
+          camPanY = 0;
+          camZoom = 1.0;
+          setText("lblZoomPct", "100%");
+          return;
+        }
+
+        if (target.id === "btnToggleAllSections") {
+          toggleAllSectionsView();
           return;
         }
 
@@ -2446,6 +2793,7 @@
       }, 1000);
 
       drawFortuneWheel();
+      applyTimePhase("day", false);
       unfreezeAllControls(false);
       updateLiveFeed();
     })();
