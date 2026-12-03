@@ -3,84 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon 3D — مدينة التجارة والأوقات الأربعة</title>
+  <title>ElectroTycoon 3D — مدينة التجارة الإلكترونية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-top: #eef4ff;
-      --bg-bot: #dbeafe;
-      --card-bg: rgba(255, 255, 255, 0.94);
-      --panel-bg: #f8fafc;
-      --border: #cbd5e1;
-      --border-dark: #0f172a;
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #0f172a;
-      --green: #15803d;
-      --red: #dc2626;
-      --blue: #1d4ed8;
-      --amber: #d97706;
+      --bg-canvas-top: #070b14;
+      --bg-canvas-bot: #0f172a;
+      --surface-1: rgba(13, 20, 36, 0.88);
+      --surface-2: rgba(20, 30, 52, 0.92);
+      --surface-3: rgba(30, 41, 68, 0.78);
+      --line-subtle: rgba(148, 163, 184, 0.22);
+      --line-neon: rgba(56, 189, 248, 0.48);
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --neon-cyan: #38bdf8;
+      --neon-emerald: #22c55e;
+      --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e;
+      --neon-violet: #a855f7;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       font-family: 'Cairo', Tahoma, Arial, sans-serif;
       margin: 0;
-      padding: 0 0 72px 0;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
-      color: var(--ink);
+      padding: 0 0 80px 0;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.12), transparent 40%),
+        linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas-bot) 100%);
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background 0.8s ease;
+      transition: background 0.7s ease;
     }
 
     body.phase-dawn {
-      --bg-top: #fce7f3;
-      --bg-bot: #e0e7ff;
+      --bg-canvas-top: #1a1033;
+      --bg-canvas-bot: #2b193d;
+      --line-neon: rgba(244, 114, 182, 0.5);
     }
 
     body.phase-day {
-      --bg-top: #e0f2fe;
-      --bg-bot: #e2e8f0;
+      --bg-canvas-top: #0c2340;
+      --bg-canvas-bot: #112d4e;
+      --line-neon: rgba(56, 189, 248, 0.55);
     }
 
     body.phase-sunset {
-      --bg-top: #ffedd5;
-      --bg-bot: #fde68a;
+      --bg-canvas-top: #29121e;
+      --bg-canvas-bot: #3d1d16;
+      --line-neon: rgba(251, 146, 60, 0.55);
     }
 
     body.phase-night {
-      --bg-top: #0b1120;
-      --bg-bot: #1e293b;
-      --card-bg: rgba(15, 23, 42, 0.9);
-      --panel-bg: rgba(30, 41, 59, 0.88);
-      --border: #334155;
-      --border-dark: #38bdf8;
-      --ink: #f8fafc;
-      --muted: #cbd5e1;
+      --bg-canvas-top: #050811;
+      --bg-canvas-bot: #0b1222;
+      --line-neon: rgba(99, 102, 241, 0.52);
     }
 
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
 
-    .wrap {
-      max-width: 1220px;
+    .container {
+      max-width: 1260px;
       margin: 0 auto;
       padding: 0 14px;
     }
 
-    .top-header {
+    /* الشريط العلوي الاحترافي */
+    .hud-header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      border-bottom: 2px solid var(--border);
+      z-index: 60;
+      background: var(--surface-1);
+      backdrop-filter: blur(16px);
+      border-bottom: 1.5px solid var(--line-neon);
       padding: 10px 0;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
-    .row-between {
+    .flex-between {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -88,145 +95,169 @@
       gap: 10px;
     }
 
-    .row-gap {
+    .flex-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
-    .brand-box {
+    .brand-cluster {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
-    .brand-emblem {
-      width: 44px;
-      height: 44px;
+    .brand-icon {
+      width: 46px;
+      height: 46px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #2563eb, #0f172a);
-      border: 2px solid #93c5fd;
-      color: #ffffff;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
       display: grid;
       place-items: center;
-      font-size: 21px;
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
     }
 
-    .brand-title {
-      font-weight: 900;
+    .brand-name {
       font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
     }
 
-    .brand-meta {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
+    .brand-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-dim);
     }
 
-    .stat-chip {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border);
+    .hud-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--line-subtle);
       border-radius: 12px;
       padding: 6px 12px;
       font-size: 12px;
-      font-weight: 900;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .stat-chip.highlight {
-      background: #fef08a;
-      border-color: #eab308;
-      color: #451a03;
+    .hud-pill.balance {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.12);
+      color: #fef08a;
     }
 
-    .stat-chip.admin-wheel {
-      background: #dcfce7;
-      border-color: #15803d;
-      color: #14532d;
+    .hud-pill.admin-pill {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.13);
+      color: #86efac;
     }
 
-    .stat-chip.phase-chip {
-      background: #e0e7ff;
-      border-color: #4f46e5;
-      color: #1e1b4b;
+    .hud-pill.time-pill {
+      border-color: var(--line-neon);
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
     }
 
-    .sub-strip {
+    .hud-subbar {
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px dashed var(--line-subtle);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-dim);
     }
 
-    .btn-act {
+    /* الأزرار */
+    .btn {
       cursor: pointer;
       user-select: none;
-      border: 2px solid var(--border-dark);
-      background: #0f172a;
-      color: #f8fafc;
+      border: 1.5px solid var(--line-subtle);
+      background: var(--surface-2);
+      color: var(--text-main);
       border-radius: 12px;
       padding: 7px 13px;
       font-family: inherit;
-      font-weight: 900;
+      font-weight: 800;
       font-size: 12px;
-      transition: transform 0.14s ease, filter 0.15s ease;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .btn-act:hover:not(:disabled) {
+    .btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      filter: brightness(1.06);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.18);
     }
 
-    .btn-act:disabled {
-      opacity: 0.52;
+    .btn:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .btn-google { background: var(--red); border-color: #7f1d1d; color: #ffffff; }
-    .btn-admin { background: #334155; border-color: #0f172a; color: #f8fafc; }
-    .btn-corp { background: var(--blue); border-color: #1e3a8a; color: #eff6ff; }
-    .btn-light { background: var(--panel-bg); color: var(--ink); border-color: var(--border); }
-    .btn-green { background: var(--green); border-color: #14532d; color: #f0fdf4; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
 
-    .ticker-bar {
-      margin-top: 12px;
-      margin-bottom: 12px;
-      background: var(--card-bg);
-      border: 2px solid var(--border);
+    .btn-success {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      border-color: #fda4af;
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+
+    /* شريط الأحداث المباشرة */
+    .news-ticker {
+      margin: 12px 0;
+      background: var(--surface-1);
+      border: 1.5px solid var(--line-subtle);
       border-radius: 16px;
-      padding: 10px 14px;
+      padding: 9px 14px;
     }
 
-    .ticker-pill {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border);
+    .ticker-tag {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
       border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 12px;
-      font-weight: 900;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
     }
 
-    /* بطاقة المدينة ثلاثية الأبعاد التفاعلية */
-    .city-3d-shell {
-      background: var(--card-bg);
-      border: 2.5px solid var(--border-dark);
+    /* منصة المدينة ثلاثية الأبعاد التفاعلية */
+    .city-stage-card {
+      background: var(--surface-1);
+      border: 1.5px solid var(--line-neon);
       border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
       margin-bottom: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
     }
 
-    .city-3d-toolbar {
+    .city-toolbar {
       padding: 10px 14px;
-      background: var(--panel-bg);
-      border-bottom: 1.5px solid var(--border);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-subtle);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -234,34 +265,34 @@
       gap: 8px;
     }
 
-    .phase-btn {
+    .phase-chip {
       cursor: pointer;
-      border: 1.5px solid var(--border);
-      background: var(--card-bg);
-      color: var(--ink);
+      border: 1px solid var(--line-subtle);
+      background: var(--surface-3);
+      color: var(--text-main);
       border-radius: 999px;
       padding: 5px 12px;
       font-family: inherit;
       font-size: 11.5px;
-      font-weight: 900;
+      font-weight: 800;
+      transition: all 0.15s ease;
     }
 
-    .phase-btn.active {
-      background: #2563eb;
+    .phase-chip.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: #bae6fd;
       color: #ffffff;
-      border-color: #1d4ed8;
     }
 
-    .city-3d-viewport {
+    .city-canvas-wrap {
       position: relative;
       width: 100%;
-      height: 360px;
-      overflow: hidden;
+      height: 390px;
       cursor: grab;
       touch-action: none;
     }
 
-    .city-3d-viewport:active {
+    .city-canvas-wrap:active {
       cursor: grabbing;
     }
 
@@ -271,7 +302,7 @@
       display: block;
     }
 
-    .city-3d-hud-top {
+    .overlay-top {
       position: absolute;
       top: 12px;
       left: 12px;
@@ -284,7 +315,7 @@
       gap: 8px;
     }
 
-    .city-3d-hud-bottom {
+    .overlay-bottom {
       position: absolute;
       bottom: 12px;
       left: 12px;
@@ -298,74 +329,75 @@
       gap: 8px;
     }
 
-    .hud-badge {
-      background: rgba(15, 23, 42, 0.84);
-      backdrop-filter: blur(8px);
+    .glass-tag {
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 11.5px;
       font-weight: 800;
     }
 
-    .cam-controls {
+    .cam-group {
       pointer-events: auto;
       display: flex;
       gap: 6px;
     }
 
-    .cam-btn {
+    .cam-icon-btn {
       cursor: pointer;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(7, 11, 20, 0.88);
       color: #f8fafc;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 900;
       display: grid;
       place-items: center;
     }
 
-    /* شريط التنقل السريع + زر عرض الكل */
-    .tabs-nav {
+    .cam-icon-btn:hover {
+      border-color: var(--neon-cyan);
+    }
+
+    /* شريط التنقل بين الأقسام */
+    .nav-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
 
-    .tab-btn-item {
+    .nav-item-btn {
       width: 100%;
       padding: 9px 10px;
       border-radius: 14px;
       font-size: 12px;
-      font-weight: 900;
+      font-weight: 800;
     }
 
-    .section-card {
-      background: var(--card-bg);
-      border: 2px solid var(--border);
-      border-radius: 20px;
+    .nav-item-btn.is-active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    /* بطاقات الأقسام */
+    .panel-card {
+      background: var(--surface-1);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: 22px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
     }
 
-    .item-panel {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .section-head {
+    .panel-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -373,69 +405,89 @@
       gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 1.5px solid var(--border);
+      border-bottom: 1px solid var(--line-subtle);
     }
 
-    .section-title {
+    .panel-title {
       margin: 0;
       font-size: 16px;
       font-weight: 900;
     }
 
-    .section-desc {
+    .panel-sub {
       font-size: 12px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--text-dim);
       margin-top: 2px;
     }
 
-    .timer-box {
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 900;
-      text-align: center;
-      margin: 8px 0;
-      letter-spacing: 0.3px;
+    .sub-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .timer-box.ready {
-      background: #14532d;
-      color: #dcfce7;
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
     }
 
-    .timer-box.idle {
-      background: rgba(148, 163, 184, 0.22);
-      color: var(--ink);
-      border: 1px dashed var(--muted);
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
     }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-
-    .btn-pair {
+    .action-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 8px;
     }
 
-    .progress-rail {
+    .timer-strip {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--line-subtle);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    .timer-strip.ready {
+      background: rgba(20, 83, 45, 0.65);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+
+    .timer-strip.idle {
+      background: rgba(30, 41, 59, 0.65);
+      border-style: dashed;
+      color: var(--text-dim);
+    }
+
+    .meter-track {
       width: 100%;
-      height: 11px;
-      background: rgba(148, 163, 184, 0.28);
-      border: 1px solid var(--border);
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--line-subtle);
       border-radius: 999px;
       overflow: hidden;
       margin: 6px 0;
     }
 
-    .progress-bar {
+    .meter-fill {
       height: 100%;
       width: 0%;
-      background: #16a34a;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
       transition: width 0.35s ease;
     }
 
@@ -443,62 +495,67 @@
       width: 100%;
       padding: 9px 11px;
       border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--card-bg);
-      color: var(--ink);
+      border: 1px solid var(--line-subtle);
+      background: rgba(9, 14, 26, 0.9);
+      color: var(--text-main);
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
     }
 
-    .wallet-badge {
-      background: var(--card-bg);
-      border: 1.5px solid var(--border);
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--neon-cyan);
+    }
+
+    .info-chip-box {
+      background: rgba(9, 14, 26, 0.75);
+      border: 1px solid var(--line-subtle);
       border-radius: 12px;
       padding: 8px 12px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       margin-top: 8px;
     }
 
-    .wheel-stage {
+    /* عجلة الحظ */
+    .wheel-layout {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 18px;
       align-items: center;
     }
 
-    .wheel-showcase {
+    .wheel-frame {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: var(--panel-bg);
-      border: 2px solid var(--border);
+      background: var(--surface-2);
+      border: 1.5px solid var(--line-subtle);
       border-radius: 20px;
       padding: 20px 14px;
-      position: relative;
     }
 
-    .wheel-pointer {
+    .wheel-arrow {
       width: 0;
       height: 0;
       border-left: 16px solid transparent;
       border-right: 16px solid transparent;
-      border-top: 30px solid #dc2626;
-      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.28));
+      border-top: 30px solid #f43f5e;
+      filter: drop-shadow(0 4px 8px rgba(244, 63, 94, 0.45));
       margin-bottom: -6px;
       z-index: 10;
     }
 
-    .wheel-outer-ring {
+    .wheel-ring {
       width: 336px;
       height: 336px;
       border-radius: 50%;
       padding: 9px;
-      background: linear-gradient(135deg, #334155 0%, #0f172a 50%, #475569 100%);
-      border: 3px solid #0f172a;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      background: linear-gradient(135deg, #1e293b, #020617, #334155);
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
       position: relative;
     }
 
@@ -510,7 +567,7 @@
       transition: transform 4.2s cubic-bezier(0.14, 0.82, 0.18, 1);
     }
 
-    .wheel-center-cap {
+    .wheel-hub {
       position: absolute;
       top: 50%;
       left: 50%;
@@ -518,9 +575,9 @@
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: #0f172a;
+      background: #020617;
       color: #facc15;
-      border: 3px solid #facc15;
+      border: 2.5px solid #facc15;
       display: grid;
       place-items: center;
       font-weight: 900;
@@ -529,7 +586,7 @@
       pointer-events: none;
     }
 
-    .slice-pill-grid {
+    .slice-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 7px;
@@ -537,12 +594,12 @@
       color: #0f172a;
     }
 
-    .slice-pill {
+    .slice-tag {
       border-radius: 11px;
       padding: 7px 10px;
       font-size: 11.5px;
       font-weight: 900;
-      border: 1.5px solid #334155;
+      border: 1px solid rgba(15, 23, 42, 0.35);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -550,56 +607,60 @@
 
     #toastBox {
       position: fixed;
-      bottom: 16px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 70;
-      background: #0f172a;
+      z-index: 80;
+      background: #020617;
       color: #f8fafc;
-      border: 2px solid #facc15;
+      border: 1.5px solid #38bdf8;
       border-radius: 14px;
       padding: 10px 18px;
       font-size: 12px;
-      font-weight: 900;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
   </style>
 </head>
 <body class="phase-day">
-  <header class="top-header">
-    <div class="wrap">
-      <div class="row-between">
-        <div class="brand-box">
-          <div class="brand-emblem">🏙️</div>
+  <header class="hud-header">
+    <div class="container">
+      <div class="flex-between">
+        <div class="brand-cluster">
+          <div class="brand-icon">🏙️</div>
           <div>
-            <div class="brand-title">ElectroTycoon 3D • مدينة التجارة والأوقات الأربعة</div>
-            <div class="brand-meta">
-              المستخدم: <span id="lblUser" style="color:#be123c;">زائر</span> •
-              الحالة: <span id="lblAccountStatus" style="color:#15803d;">نشط وغير مجمّد</span> •
-              النشطون: <span id="lblOnlineCount" style="color:#166534;">14</span>
+            <div class="brand-name">ElectroTycoon 3D • مدينة التجارة الإلكترونية</div>
+            <div class="brand-sub">
+              المستخدم: <span id="lblUser" style="color:#fda4af;">زائر</span> •
+              الحالة: <span id="lblAccountStatus" style="color:#86efac;">نشط وغير مجمّد</span> •
+              النشطون: <span id="lblOnlineCount" style="color:#86efac;">14</span>
               <span id="lblUidWrap" class="hidden"> • UID: <span id="lblUid"></span></span>
             </div>
           </div>
         </div>
 
-        <div class="row-gap">
-          <div class="stat-chip phase-chip">
-            <span id="lblDayPhaseIcon">☀️</span> <span id="lblDayPhaseName">النهار</span> • <span id="lblCityClock">08:01</span>
+        <div class="flex-row">
+          <div class="hud-pill time-pill">
+            <span id="lblDayPhaseIcon">☀️</span>
+            <span id="lblDayPhaseName">النهار</span>
+            <span>•</span>
+            <span id="lblCityClock">08:01</span>
           </div>
-          <div class="stat-chip highlight">رصيد اللعبة ($): <span id="lblChips">10.00$</span></div>
-          <div class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <span id="lblAdminWheelProfitTop">0.00$</span></div>
-          <div class="stat-chip highlight">المستوى: <span id="lblLevel">م1 (+0% زيادة مستوى)</span></div>
+          <div class="hud-pill balance">رصيد اللعبة ($): <span id="lblChips">10.00$</span></div>
+          <div class="hud-pill admin-pill">رصيد الإدارة للعجلة ($): <span id="lblAdminWheelProfitTop">0.00$</span></div>
+          <div class="hud-pill balance">المستوى: <span id="lblLevel">م1 (+0% زيادة مستوى)</span></div>
         </div>
 
-        <div class="row-gap">
-          <button id="btnGoogle" type="button" class="btn-act btn-google">🔴 ربط / دخول جوجل</button>
-          <button id="btnQuickAccount" type="button" class="btn-act btn-corp">👤 دخول حساب سريع</button>
-          <button id="btnUnfreezeAccount" type="button" class="btn-act btn-green">🔓 فك التجميد</button>
-          <button id="btnLogout" type="button" class="btn-act btn-light hidden">خروج</button>
-          <button id="btnAdmin" type="button" class="btn-act btn-admin">🛡️ الإدارة</button>
+        <div class="flex-row">
+          <button id="btnGoogle" type="button" class="btn btn-danger">🔴 ربط / دخول جوجل</button>
+          <button id="btnQuickAccount" type="button" class="btn btn-primary">👤 دخول حساب سريع</button>
+          <button id="btnUnfreezeAccount" type="button" class="btn btn-success">🔓 فك التجميد</button>
+          <button id="btnLogout" type="button" class="btn btn-dark hidden">خروج</button>
+          <button id="btnAdmin" type="button" class="btn btn-dark">🛡️ الإدارة</button>
         </div>
       </div>
 
-      <div class="sub-strip">
+      <div class="hud-subbar">
         <span>📊 تقدم المستوى: <span id="lblOpsProgress">0 / 10</span> (بيع أو إتمام 10 عمليات يرفع المستوى +1%)</span>
         <span>🎡 محاولات العجلة اليوم: <span id="lblSpinLeftTop">10 / 10</span></span>
         <span>🌐 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge">غير مفعّلة</span></span>
@@ -607,132 +668,133 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="ticker-bar">
-      <div class="row-between">
-        <strong style="font-size:12px;">🟢 حركة المدينة والأسواق المباشرة ($):</strong>
-        <span id="lblLiveTicker" class="ticker-pill">حركة متناسقة في المدينة ثلاثية الأبعاد • بيع الهواتف (10.00$ • فائدة +0.30$)</span>
+  <main class="container">
+    <section class="news-ticker">
+      <div class="flex-between">
+        <span class="ticker-tag">🟢 شبكة المدينة والأسواق المباشرة ($)</span>
+        <span id="lblLiveTicker" style="font-size:12px; font-weight:800;">حركة متناسقة في المدينة ثلاثية الأبعاد • بيع الهواتف (10.00$ • فائدة +0.30$)</span>
       </div>
     </section>
 
-    <!-- مشهد المدينة ثلاثية الأبعاد بالأوقات الأربعة -->
-    <section class="city-3d-shell">
-      <div class="city-3d-toolbar">
-        <div class="row-gap">
+    <!-- منصة المدينة ثلاثية الأبعاد التفاعلية بالأوقات الأربعة -->
+    <section class="city-stage-card">
+      <div class="city-toolbar">
+        <div class="flex-row">
           <span style="font-size:12px; font-weight:900;">🕒 توقيت المدينة:</span>
-          <button data-phase="dawn" type="button" class="phase-btn">🌅 الفجر</button>
-          <button data-phase="day" type="button" class="phase-btn active">☀️ النهار</button>
-          <button data-phase="sunset" type="button" class="phase-btn">🌇 الغروب</button>
-          <button data-phase="night" type="button" class="phase-btn">🌙 الليل</button>
-          <button id="btnAutoCycle" type="button" class="phase-btn active">🔄 دورة تلقائية</button>
+          <button data-phase="dawn" type="button" class="phase-chip">🌅 الفجر</button>
+          <button data-phase="day" type="button" class="phase-chip active">☀️ النهار</button>
+          <button data-phase="sunset" type="button" class="phase-chip">🌇 الغروب</button>
+          <button data-phase="night" type="button" class="phase-chip">🌙 الليل</button>
+          <button id="btnAutoCycle" type="button" class="phase-chip active">🔄 دورة تلقائية</button>
         </div>
 
-        <div class="row-gap">
-          <button id="btnToggleAllSections" type="button" class="btn-act btn-corp">🗂️ عرض كل الأقسام معاً</button>
-          <button id="btnDaily" type="button" class="btn-act btn-green">🎁 مكافأة اليوم (+2.00$)</button>
+        <div class="flex-row">
+          <button id="btnDispatchBurst" type="button" class="btn btn-primary">🚚 إرسال مركبة شحن</button>
+          <button id="btnToggleAllSections" type="button" class="btn btn-dark">🗂️ عرض كل الأقسام معاً</button>
+          <button id="btnDaily" type="button" class="btn btn-success">🎁 مكافأة اليوم (+2.00$)</button>
         </div>
       </div>
 
-      <div id="city3dViewport" class="city-3d-viewport" title="اسحب لتحريك الكاميرا أو استخدم عجلة الفأرة للتكبير والتصغير">
+      <div id="city3dViewport" class="city-canvas-wrap" title="انقر على معلم في المدينة للانتقال لقسمه أو اسحب لتحريك الكاميرا">
         <canvas id="city3dCanvas"></canvas>
 
-        <div class="city-3d-hud-top">
-          <span class="hud-badge">
+        <div class="overlay-top">
+          <span class="glass-tag">
             🏙️ المحلات: <strong id="lblOwnedShopsCount">0</strong> • المصانع: <strong id="lblOwnedPlantsCount">0</strong> • الشركات: <strong id="lblOwnedCorpsCount">0</strong>
           </span>
-          <span class="hud-badge" id="lblPhaseActivityNote">☀️ ذروة حركة المتسوقين والشاحنات في الشوارع التجارية</span>
+          <span class="glass-tag" id="lblPhaseActivityNote">☀️ ذروة النهار: سماء مشرقة ونشاط كامل للمتسوقين والشاحنات</span>
         </div>
 
-        <div class="city-3d-hud-bottom">
-          <span class="hud-badge">🖱️ اسحب لتحريك العرض • تكبير: <strong id="lblZoomPct">100%</strong></span>
-          <div class="cam-controls">
-            <button id="btnZoomIn" type="button" class="cam-btn" title="تكبير">+</button>
-            <button id="btnZoomOut" type="button" class="cam-btn" title="تصغير">−</button>
-            <button id="btnResetCam" type="button" class="cam-btn" title="إعادة ضبط العرض">↺</button>
+        <div class="overlay-bottom">
+          <span class="glass-tag" id="lblSelectedNodeHint">📍 انقر على أي برج أو منشأة في المدينة • تكبير: <strong id="lblZoomPct">100%</strong></span>
+          <div class="cam-group">
+            <button id="btnZoomIn" type="button" class="cam-icon-btn" title="تكبير">+</button>
+            <button id="btnZoomOut" type="button" class="cam-icon-btn" title="تصغير">−</button>
+            <button id="btnResetCam" type="button" class="cam-icon-btn" title="إعادة ضبط العرض">↺</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- شريط الأقسام -->
-    <nav class="tabs-nav" aria-label="أقسام اللعبة">
-      <button data-tab="market" type="button" class="tab-switch btn-act tab-btn-item">📱 الشراء والبيع</button>
-      <button data-tab="wheel" type="button" class="tab-switch btn-act btn-light tab-btn-item">🎡 عجلة الحظ (1.00$)</button>
-      <button data-tab="levels" type="button" class="tab-switch btn-act btn-light tab-btn-item">⬆️ شراء المستويات</button>
-      <button data-tab="assets" type="button" class="tab-switch btn-act btn-light tab-btn-item">🏢 المحلات والمصانع</button>
-      <button data-tab="trade" type="button" class="tab-switch btn-act btn-light tab-btn-item">🌐 استيراد وتصدير</button>
-      <button data-tab="mining" type="button" class="tab-switch btn-act btn-light tab-btn-item">⛏️ التعدين (20 يوم)</button>
-      <button data-tab="bank" type="button" class="tab-switch btn-act btn-light tab-btn-item">💳 المحافظ والبنك ($)</button>
-      <button data-tab="guide" type="button" class="tab-switch btn-act btn-light tab-btn-item">📖 نظام العمل</button>
+    <nav class="nav-grid" aria-label="أقسام اللعبة">
+      <button data-tab="market" type="button" class="tab-switch btn nav-item-btn is-active">📱 الشراء والبيع</button>
+      <button data-tab="wheel" type="button" class="tab-switch btn nav-item-btn">🎡 عجلة الحظ (1.00$)</button>
+      <button data-tab="levels" type="button" class="tab-switch btn nav-item-btn">⬆️ شراء المستويات</button>
+      <button data-tab="assets" type="button" class="tab-switch btn nav-item-btn">🏢 المحلات والمصانع</button>
+      <button data-tab="trade" type="button" class="tab-switch btn nav-item-btn">🌐 استيراد وتصدير</button>
+      <button data-tab="mining" type="button" class="tab-switch btn nav-item-btn">⛏️ التعدين (20 يوم)</button>
+      <button data-tab="bank" type="button" class="tab-switch btn nav-item-btn">💳 المحافظ والبنك ($)</button>
+      <button data-tab="guide" type="button" class="tab-switch btn nav-item-btn">📖 نظام العمل</button>
     </nav>
 
     <!-- 1. قسم الشراء والبيع بالدولار -->
-    <section id="sec-market" class="sec-box section-card">
-      <div class="section-head">
+    <section id="sec-market" class="sec-box panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">📱 قسم الشراء والبيع في المحلات (عداد زمني لمدة 5 أيام وفائدة بالدولار $)</h2>
-          <div class="section-desc">اشترِ الجهاز ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيد اللعبة عند الاستلام.</div>
+          <h2 class="panel-title">📱 قسم الشراء والبيع في المحلات (عداد زمني لمدة 5 أيام وفائدة بالدولار $)</h2>
+          <div class="panel-sub">اشترِ الجهاز ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيد اللعبة عند الاستلام.</div>
         </div>
-        <span class="stat-chip highlight">علاوة المستوى الحالية: +<span id="lblLvlBonusPct">0%</span></span>
+        <span class="hud-pill balance">علاوة المستوى الحالية: +<span id="lblLvlBonusPct">0%</span></span>
       </div>
 
       <div class="grid-3">
-        <div class="item-panel">
+        <div class="sub-card">
           <div>
             <div style="font-weight:900; font-size:14px;">📱 الهواتف الذكية</div>
-            <div class="section-desc">
+            <div class="panel-sub">
               الشراء: <strong>10.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3% (+0.30$)</strong>
             </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون: <strong id="lblMktPhoneStock">0</strong> | العائد: <strong id="lblMktPhonePayout" style="color:#16a34a;">10.00$ (+0.30$ فائدة)</strong>
+              المخزون: <strong id="lblMktPhoneStock">0</strong> | العائد: <strong id="lblMktPhonePayout" style="color:#4ade80;">10.00$ (+0.30$ فائدة)</strong>
             </div>
           </div>
           <div>
-            <div id="tmrMktPhone" class="timer-box idle">الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)</div>
-            <div class="progress-rail"><div id="barMktPhone" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnBuyMktPhone" type="button" class="btn-act btn-corp">شراء هاتف (10.00$ • +0.30$)</button>
-              <button id="btnClaimMktPhone" type="button" disabled class="btn-act btn-green">استلام البيع (10.00$ • +0.30$)</button>
+            <div id="tmrMktPhone" class="timer-strip idle">الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)</div>
+            <div class="meter-track"><div id="barMktPhone" class="meter-fill"></div></div>
+            <div class="action-pair">
+              <button id="btnBuyMktPhone" type="button" class="btn btn-primary">شراء هاتف (10.00$ • +0.30$)</button>
+              <button id="btnClaimMktPhone" type="button" disabled class="btn btn-success">استلام البيع (10.00$ • +0.30$)</button>
             </div>
           </div>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div>
             <div style="font-weight:900; font-size:14px;">💻 الحواسيب</div>
-            <div class="section-desc">
+            <div class="panel-sub">
               الشراء: <strong>20.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3.5% (+0.70$)</strong>
             </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون: <strong id="lblMktLaptopStock">0</strong> | العائد: <strong id="lblMktLaptopPayout" style="color:#16a34a;">20.00$ (+0.70$ فائدة)</strong>
+              المخزون: <strong id="lblMktLaptopStock">0</strong> | العائد: <strong id="lblMktLaptopPayout" style="color:#4ade80;">20.00$ (+0.70$ فائدة)</strong>
             </div>
           </div>
           <div>
-            <div id="tmrMktLaptop" class="timer-box idle">الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)</div>
-            <div class="progress-rail"><div id="barMktLaptop" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnBuyMktLaptop" type="button" class="btn-act btn-corp">شراء حاسوب (20.00$ • +0.70$)</button>
-              <button id="btnClaimMktLaptop" type="button" disabled class="btn-act btn-green">استلام البيع (20.00$ • +0.70$)</button>
+            <div id="tmrMktLaptop" class="timer-strip idle">الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)</div>
+            <div class="meter-track"><div id="barMktLaptop" class="meter-fill"></div></div>
+            <div class="action-pair">
+              <button id="btnBuyMktLaptop" type="button" class="btn btn-primary">شراء حاسوب (20.00$ • +0.70$)</button>
+              <button id="btnClaimMktLaptop" type="button" disabled class="btn btn-success">استلام البيع (20.00$ • +0.70$)</button>
             </div>
           </div>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div>
             <div style="font-weight:900; font-size:14px;">🖥️ الشاشات</div>
-            <div class="section-desc">
+            <div class="panel-sub">
               الشراء: <strong>30.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>5% (+1.50$)</strong>
             </div>
             <div style="font-size:12px; font-weight:800; margin-top:6px;">
-              المخزون: <strong id="lblMktScreenStock">0</strong> | العائد: <strong id="lblMktScreenPayout" style="color:#16a34a;">30.00$ (+1.50$ فائدة)</strong>
+              المخزون: <strong id="lblMktScreenStock">0</strong> | العائد: <strong id="lblMktScreenPayout" style="color:#4ade80;">30.00$ (+1.50$ فائدة)</strong>
             </div>
           </div>
           <div>
-            <div id="tmrMktScreen" class="timer-box idle">الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)</div>
-            <div class="progress-rail"><div id="barMktScreen" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnBuyMktScreen" type="button" class="btn-act btn-corp">شراء شاشة (30.00$ • +1.50$)</button>
-              <button id="btnClaimMktScreen" type="button" disabled class="btn-act btn-green">استلام البيع (30.00$ • +1.50$)</button>
+            <div id="tmrMktScreen" class="timer-strip idle">الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)</div>
+            <div class="meter-track"><div id="barMktScreen" class="meter-fill"></div></div>
+            <div class="action-pair">
+              <button id="btnBuyMktScreen" type="button" class="btn btn-primary">شراء شاشة (30.00$ • +1.50$)</button>
+              <button id="btnClaimMktScreen" type="button" disabled class="btn btn-success">استلام البيع (30.00$ • +1.50$)</button>
             </div>
           </div>
         </div>
@@ -740,63 +802,63 @@
     </section>
 
     <!-- 2. قسم عجلة الحظ -->
-    <section id="sec-wheel" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-wheel" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">🎡 عجلة الحظ (1.00$ لكل لفة • رصيد ربح منفصل لحساب الإدارة • 10 محاولات يومياً)</h2>
-          <div class="section-desc">
+          <h2 class="panel-title">🎡 عجلة الحظ (1.00$ لكل لفة • رصيد ربح منفصل لحساب الإدارة • 10 محاولات يومياً)</h2>
+          <div class="panel-sub">
             يُخصم <strong>1.00$</strong> من رصيد اللعبة لكل لفة ويُضاف رصيد العجلة إلى <strong>حساب الإدارة بشكل منفصل</strong> • بحد أقصى <strong>10 محاولات يومياً</strong> • تتناوب <strong>حظ أوفر</strong> و<strong>كرر المحاولة</strong> بين كل رقم وآخر.
           </div>
         </div>
-        <div class="row-gap">
-          <span class="stat-chip highlight">المتبقي اليوم: <strong id="lblWheelAttempts">10 / 10</strong></span>
-          <span class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <strong id="lblAdminWheelProfit">0.00$</strong></span>
+        <div class="flex-row">
+          <span class="hud-pill balance">المتبقي اليوم: <strong id="lblWheelAttempts">10 / 10</strong></span>
+          <span class="hud-pill admin-pill">رصيد الإدارة للعجلة ($): <strong id="lblAdminWheelProfit">0.00$</strong></span>
         </div>
       </div>
 
-      <div class="wheel-stage">
-        <div class="wheel-showcase">
-          <div class="wheel-pointer" aria-hidden="true"></div>
-          <div class="wheel-outer-ring">
+      <div class="wheel-layout">
+        <div class="wheel-frame">
+          <div class="wheel-arrow" aria-hidden="true"></div>
+          <div class="wheel-ring">
             <canvas id="fortuneWheelCanvas" width="318" height="318"></canvas>
-            <div class="wheel-center-cap">1.00$</div>
+            <div class="wheel-hub">1.00$</div>
           </div>
 
-          <div id="lblWheelResultBox" class="timer-box idle" style="width:100%; max-width:360px; margin-top:14px;">
+          <div id="lblWheelResultBox" class="timer-strip idle" style="width:100%; max-width:360px; margin-top:14px;">
             جاهز للدوران — تتناوب (حظ أوفر) و(كرر المحاولة) بين جميع الأرقام والسنتات
           </div>
 
-          <button id="btnSpinWheel" type="button" class="btn-act btn-green" style="width:100%; max-width:360px; padding:11px 16px; font-size:13px;">
+          <button id="btnSpinWheel" type="button" class="btn btn-success" style="width:100%; max-width:360px; padding:11px 16px; font-size:13px;">
             🎡 تدوير العجلة مقابل 1.00$ (متبقي 10/10)
           </button>
         </div>
 
-        <div class="item-panel" style="gap:12px;">
+        <div class="sub-card" style="gap:12px;">
           <div>
             <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🏆 خانات العجلة بالدولار والسنتات</div>
-            <div class="section-desc">
+            <div class="panel-sub">
               بين كل رقم وسنت توجد خانة <strong>حظ أوفر</strong> أو <strong>كرر المحاولة</strong>:
             </div>
-            <div class="slice-pill-grid">
-              <div class="slice-pill" style="background:#fef08a;"><span>💵 2.00$</span><strong>+2.00$</strong></div>
-              <div class="slice-pill" style="background:#fecaca;"><span>🍀 حظ أوفر</span><strong>0.00$</strong></div>
-              <div class="slice-pill" style="background:#bbf7d0;"><span>💵 3.00$</span><strong>+3.00$</strong></div>
-              <div class="slice-pill" style="background:#bae6fd;"><span>🔁 كرر المحاولة</span><strong>إعادة</strong></div>
-              <div class="slice-pill" style="background:#fed7aa;"><span>💵 4.00$</span><strong>+4.00$</strong></div>
-              <div class="slice-pill" style="background:#fde047;"><span>👑 5.00$</span><strong>+5.00$</strong></div>
-              <div class="slice-pill" style="background:#e9d5ff;"><span>🪙 2 سنت (0.02$)</span><strong>+0.02$</strong></div>
-              <div class="slice-pill" style="background:#ddd6fe;"><span>🪙 4 سنت (0.04$)</span><strong>+0.04$</strong></div>
-              <div class="slice-pill" style="background:#cffafe;"><span>🪙 1 سنت (0.01$)</span><strong>+0.01$</strong></div>
-              <div class="slice-pill" style="background:#fef9c3;"><span>🪙 10 سنت (0.10$)</span><strong>+0.10$</strong></div>
-              <div class="slice-pill" style="background:#fce7f3;"><span>🪙 70 سنت (0.70$)</span><strong>+0.70$</strong></div>
-              <div class="slice-pill" style="background:#dcfce7;"><span>🪙 30 سنت (0.30$)</span><strong>+0.30$</strong></div>
-              <div class="slice-pill" style="background:#ffedd5; grid-column: span 2;"><span>🪙 3 سنت (0.03$)</span><strong>+0.03$</strong></div>
+            <div class="slice-grid">
+              <div class="slice-tag" style="background:#fef08a;"><span>💵 2.00$</span><strong>+2.00$</strong></div>
+              <div class="slice-tag" style="background:#fecaca;"><span>🍀 حظ أوفر</span><strong>0.00$</strong></div>
+              <div class="slice-tag" style="background:#bbf7d0;"><span>💵 3.00$</span><strong>+3.00$</strong></div>
+              <div class="slice-tag" style="background:#bae6fd;"><span>🔁 كرر المحاولة</span><strong>إعادة</strong></div>
+              <div class="slice-tag" style="background:#fed7aa;"><span>💵 4.00$</span><strong>+4.00$</strong></div>
+              <div class="slice-tag" style="background:#fde047;"><span>👑 5.00$</span><strong>+5.00$</strong></div>
+              <div class="slice-tag" style="background:#e9d5ff;"><span>🪙 2 سنت (0.02$)</span><strong>+0.02$</strong></div>
+              <div class="slice-tag" style="background:#ddd6fe;"><span>🪙 4 سنت (0.04$)</span><strong>+0.04$</strong></div>
+              <div class="slice-tag" style="background:#cffafe;"><span>🪙 1 سنت (0.01$)</span><strong>+0.01$</strong></div>
+              <div class="slice-tag" style="background:#fef9c3;"><span>🪙 10 سنت (0.10$)</span><strong>+0.10$</strong></div>
+              <div class="slice-tag" style="background:#fce7f3;"><span>🪙 70 سنت (0.70$)</span><strong>+0.70$</strong></div>
+              <div class="slice-tag" style="background:#dcfce7;"><span>🪙 30 سنت (0.30$)</span><strong>+0.30$</strong></div>
+              <div class="slice-tag" style="background:#ffedd5; grid-column: span 2;"><span>🪙 3 سنت (0.03$)</span><strong>+0.03$</strong></div>
             </div>
           </div>
 
-          <div class="wallet-badge">
+          <div class="info-chip-box">
             <div>📌 <strong>قواعد العجلة وحساب الإدارة المنفصل:</strong></div>
-            <div style="margin-top:4px; line-height:1.7;">
+            <div style="margin-top:4px; line-height:1.75; color:var(--text-dim);">
               • سعر اللفة الواحدة: <strong>1.00$</strong> يُخصم من رصيد اللعبة ويُسجّل في <strong>رصيد الإدارة للعجلة</strong> بشكل منفصل.<br/>
               • الحد اليومي للمتسابق: <strong>10 لفات يومياً</strong> (تُجدد يومياً).<br/>
               • عند ظهور <strong>"كرر المحاولة"</strong> يعاد التدوير مجاناً دون إنقاص المحاولات المتبقية.
@@ -809,36 +871,36 @@
     </section>
 
     <!-- 3. قسم المستويات وشراء المستويات بالدولار -->
-    <section id="sec-levels" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-levels" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">⬆️ نظام المستويات بالدولار (+1% زيادة أرباح لكل مستوى)</h2>
-          <div class="section-desc">يرتفع مستواك تلقائياً كل 10 عمليات، أو يمكنك شراء مستويات إضافية مباشرة بالدولار.</div>
+          <h2 class="panel-title">⬆️ نظام المستويات بالدولار (+1% زيادة أرباح لكل مستوى)</h2>
+          <div class="panel-sub">يرتفع مستواك تلقائياً كل 10 عمليات، أو يمكنك شراء مستويات إضافية مباشرة بالدولار.</div>
         </div>
-        <span class="stat-chip highlight">المستوى الحالي: <span id="lblLevelCard">1</span> (+<span id="lblLevelBonusCard">0%</span>)</span>
+        <span class="hud-pill balance">المستوى الحالي: <span id="lblLevelCard">1</span> (+<span id="lblLevelBonusCard">0%</span>)</span>
       </div>
 
       <div class="grid-3">
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:14px;">🥉 ترقية +1 مستوى</div>
-          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>17.00$</strong> • ترفع الأرباح +1% فوراً</div>
-          <button data-lvls="1" data-cost="17" type="button" class="btn-buy-level btn-act" style="width:100%;">
+          <div class="panel-sub" style="margin:6px 0 10px;">التكلفة: <strong>17.00$</strong> • ترفع الأرباح +1% فوراً</div>
+          <button data-lvls="1" data-cost="17" type="button" class="btn-buy-level btn btn-primary" style="width:100%;">
             شراء +1 مستوى (17.00$)
           </button>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:14px;">🥈 ترقية +4 مستويات</div>
-          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>67.00$</strong> • ترفع الأرباح +4% فوراً</div>
-          <button data-lvls="4" data-cost="67" type="button" class="btn-buy-level btn-act btn-admin" style="width:100%;">
+          <div class="panel-sub" style="margin:6px 0 10px;">التكلفة: <strong>67.00$</strong> • ترفع الأرباح +4% فوراً</div>
+          <button data-lvls="4" data-cost="67" type="button" class="btn-buy-level btn btn-dark" style="width:100%;">
             شراء +4 مستويات (67.00$)
           </button>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:14px;">🥇 ترقية +10 مستويات</div>
-          <div class="section-desc" style="margin:6px 0 10px;">التكلفة: <strong>166.00$</strong> • ترفع الأرباح +10% فوراً</div>
-          <button data-lvls="10" data-cost="166" type="button" class="btn-buy-level btn-act btn-green" style="width:100%;">
+          <div class="panel-sub" style="margin:6px 0 10px;">التكلفة: <strong>166.00$</strong> • ترفع الأرباح +10% فوراً</div>
+          <button data-lvls="10" data-cost="166" type="button" class="btn-buy-level btn btn-success" style="width:100%;">
             شراء +10 مستويات (166.00$)
           </button>
         </div>
@@ -846,42 +908,42 @@
     </section>
 
     <!-- 4. قسم المحلات والمصانع والشركات بالدولار -->
-    <section id="sec-assets" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-assets" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">🏢 المحلات والمصانع والشركات في المدينة 3D (بالدولار $)</h2>
-          <div class="section-desc">امتلك الأصول التجارية في المدينة لزيادة نسبة أرباحك وتوسيع معالم المدينة ثلاثية الأبعاد.</div>
+          <h2 class="panel-title">🏢 المحلات والمصانع والشركات في المدينة 3D (بالدولار $)</h2>
+          <div class="panel-sub">امتلك الأصول التجارية في المدينة لزيادة نسبة أرباحك وتوسيع معالم المدينة ثلاثية الأبعاد.</div>
         </div>
-        <span class="stat-chip highlight">عائد الأصول الإضافي: +<span id="lblAssetsBonus">0%</span></span>
+        <span class="hud-pill balance">عائد الأصول الإضافي: +<span id="lblAssetsBonus">0%</span></span>
       </div>
 
       <div class="grid-3">
-        <div class="item-panel" style="gap:9px;">
+        <div class="sub-card" style="gap:9px;">
           <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
-          <button data-asset="shop_kiosk" data-kind="shop" data-cost="6" data-bonus="3" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn-act" style="text-align:right;">
+          <button data-asset="shop_kiosk" data-kind="shop" data-cost="6" data-bonus="3" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn btn-primary" style="text-align:right;">
             🏪 محل إلكترونيات محلي • 6.00$ (+3% أرباح)
           </button>
-          <button data-asset="shop_mall" data-kind="shop" data-cost="14" data-bonus="6" data-name="معرض أجهزة متكامل" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
+          <button data-asset="shop_mall" data-kind="shop" data-cost="14" data-bonus="6" data-name="معرض أجهزة متكامل" type="button" class="btn-asset btn btn-dark" style="text-align:right;">
             🏬 معرض أجهزة متكامل • 14.00$ (+6% أرباح)
           </button>
         </div>
 
-        <div class="item-panel" style="gap:9px;">
+        <div class="sub-card" style="gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
-          <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع إلكترونيات دقيق" type="button" class="btn-asset btn-act" style="text-align:right;">
+          <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع إلكترونيات دقيق" type="button" class="btn-asset btn btn-primary" style="text-align:right;">
             🔌 مصنع إلكترونيات دقيق • 10.00$ (+2.00$ و+5% أرباح)
           </button>
-          <button data-asset="plant_smart" data-kind="plant" data-cost="22" data-bonus="10" data-chips="4" data-name="مجمع صناعات تقنية" type="button" class="btn-asset btn-act btn-admin" style="text-align:right;">
+          <button data-asset="plant_smart" data-kind="plant" data-cost="22" data-bonus="10" data-chips="4" data-name="مجمع صناعات تقنية" type="button" class="btn-asset btn btn-dark" style="text-align:right;">
             🏗️ مجمع صناعات تقنية • 22.00$ (+4.00$ و+10% أرباح)
           </button>
         </div>
 
-        <div class="item-panel" style="gap:9px;">
+        <div class="sub-card" style="gap:9px;">
           <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
-          <button data-asset="corp_dist" data-kind="corp" data-cost="18" data-bonus="8" data-chips="3" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn-act btn-corp" style="text-align:right;">
+          <button data-asset="corp_dist" data-kind="corp" data-cost="18" data-bonus="8" data-chips="3" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn btn-primary" style="text-align:right;">
             📦 شركة توزيع إلكترونيات • 18.00$ (+3.00$ و+8% أرباح)
           </button>
-          <button data-asset="corp_tech" data-kind="corp" data-cost="35" data-bonus="15" data-chips="6" data-name="شركة تقنية إقليمية" type="button" class="btn-asset btn-act btn-green" style="text-align:right;">
+          <button data-asset="corp_tech" data-kind="corp" data-cost="35" data-bonus="15" data-chips="6" data-name="شركة تقنية إقليمية" type="button" class="btn-asset btn btn-success" style="text-align:right;">
             🌐 شركة تقنية إقليمية • 35.00$ (+6.00$ و+15% أرباح)
           </button>
         </div>
@@ -889,60 +951,60 @@
     </section>
 
     <!-- 5. قسم الاستيراد والتصدير بالدولار -->
-    <section id="sec-trade" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-trade" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">🌐 الاستيراد والتصدير والشحن الدولي (إجازة سنة واحدة لتسريع العمل)</h2>
-          <div class="section-desc">
+          <h2 class="panel-title">🌐 الاستيراد والتصدير والشحن الدولي (إجازة سنة واحدة لتسريع العمل)</h2>
+          <div class="panel-sub">
             إجازة التسريع السنوية (<strong>50.00$</strong> لمدة <strong>365 يوم</strong>) تقلّص مدة الشحنات للنصف وتسرّع العمل.
           </div>
         </div>
-        <span id="lblLicenseExpiry" class="stat-chip highlight">الحالة: غير مفعّلة</span>
+        <span id="lblLicenseExpiry" class="hud-pill balance">الحالة: غير مفعّلة</span>
       </div>
 
       <div class="grid-3">
-        <div class="item-panel">
+        <div class="sub-card">
           <div>
             <div style="font-weight:900; font-size:13px;">📜 إجازة تسريع الاستيراد والتصدير (سنة كاملة)</div>
-            <div class="section-desc" style="margin-bottom:10px;">
+            <div class="panel-sub" style="margin-bottom:10px;">
               التكلفة: <strong>50.00$</strong> • المدة: <strong>سنة واحدة (365 يوم)</strong> لتسريع العمل
             </div>
           </div>
-          <button id="btnBuyLicense" type="button" class="btn-act" style="width:100%;">
+          <button id="btnBuyLicense" type="button" class="btn btn-primary" style="width:100%;">
             إجازة تسريع سنة كاملة (50.00$)
           </button>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div>
             <div style="font-weight:900; font-size:13px;">📥 شحنة استيراد وتصدير (10.00$ • 7 أيام • فائدة 4%)</div>
-            <div class="section-desc">
+            <div class="panel-sub">
               التكلفة: <strong>10.00$</strong> • المدة: <strong>7 أيام</strong> • الفائدة: <strong>4% (+0.40$)</strong>
             </div>
           </div>
           <div>
-            <div id="tmrTradeImport" class="timer-box idle">الحالة: جاهز للاستيراد (7 أيام • +0.40$ فائدة)</div>
-            <div class="progress-rail"><div id="barTradeImport" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnStartTradeImport" type="button" class="btn-act btn-admin">بدء شحنة (10.00$ • +0.40$)</button>
-              <button id="btnClaimTradeImport" type="button" disabled class="btn-act btn-green">استلام (10.00$ • +0.40$)</button>
+            <div id="tmrTradeImport" class="timer-strip idle">الحالة: جاهز للاستيراد (7 أيام • +0.40$ فائدة)</div>
+            <div class="meter-track"><div id="barTradeImport" class="meter-fill"></div></div>
+            <div class="action-pair">
+              <button id="btnStartTradeImport" type="button" class="btn btn-dark">بدء شحنة (10.00$ • +0.40$)</button>
+              <button id="btnClaimTradeImport" type="button" disabled class="btn btn-success">استلام (10.00$ • +0.40$)</button>
             </div>
           </div>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div>
             <div style="font-weight:900; font-size:13px;">🌍 الشحنة الدولية (20.00$ • 7 أيام • فائدة 5%)</div>
-            <div class="section-desc">
+            <div class="panel-sub">
               التكلفة: <strong>20.00$</strong> • المدة: <strong>7 أيام</strong> • الفائدة: <strong>5% (+1.00$)</strong>
             </div>
           </div>
           <div>
-            <div id="tmrTradeExport" class="timer-box idle">الحالة: جاهز للشحن الدولي (7 أيام • +1.00$ فائدة)</div>
-            <div class="progress-rail"><div id="barTradeExport" class="progress-bar"></div></div>
-            <div class="btn-pair">
-              <button id="btnStartTradeExport" type="button" class="btn-act btn-corp">بدء دولي (20.00$ • +1.00$)</button>
-              <button id="btnClaimTradeExport" type="button" disabled class="btn-act btn-green">استلام (20.00$ • +1.00$)</button>
+            <div id="tmrTradeExport" class="timer-strip idle">الحالة: جاهز للشحن الدولي (7 أيام • +1.00$ فائدة)</div>
+            <div class="meter-track"><div id="barTradeExport" class="meter-fill"></div></div>
+            <div class="action-pair">
+              <button id="btnStartTradeExport" type="button" class="btn btn-primary">بدء دولي (20.00$ • +1.00$)</button>
+              <button id="btnClaimTradeExport" type="button" disabled class="btn btn-success">استلام (20.00$ • +1.00$)</button>
             </div>
           </div>
         </div>
@@ -950,67 +1012,67 @@
     </section>
 
     <!-- 6. قسم التعدين 20 يوم بالدولار -->
-    <section id="sec-mining" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-mining" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">⛏️ اشتراك التعدين (20 يوم • من 10.00$ إلى 500.00$ بفائدة 2%)</h2>
-          <div class="section-desc">
+          <h2 class="panel-title">⛏️ اشتراك التعدين (20 يوم • من 10.00$ إلى 500.00$ بفائدة 2%)</h2>
+          <div class="panel-sub">
             فائدة التعدين الأساسية: <strong>2% كل 20 يوم</strong> + زيادة المستوى الحالية (<span id="lblMiningLvlBonus">0%</span>)
           </div>
         </div>
       </div>
 
-      <div class="item-panel" style="margin-bottom:12px;">
-        <div class="row-between" style="font-size:12px; font-weight:900;">
-          <span>الحالة: <span id="lblSubStatus" style="color:#be123c;">لا يوجد اشتراك نشط</span></span>
+      <div class="sub-card" style="margin-bottom:12px;">
+        <div class="flex-between" style="font-size:12px; font-weight:800;">
+          <span>الحالة: <span id="lblSubStatus" style="color:#fda4af;">لا يوجد اشتراك نشط</span></span>
           <span>المتبقي: <span id="lblSubRemaining">20 يوم 00:00:00</span></span>
-          <span>العائد عند الانتهاء: <span id="lblSubPayout" style="color:#16a34a;">0.00$</span></span>
+          <span>العائد عند الانتهاء: <span id="lblSubPayout" style="color:#4ade80;">0.00$</span></span>
         </div>
-        <div class="progress-rail">
-          <div id="barSubProgress" class="progress-bar"></div>
+        <div class="meter-track">
+          <div id="barSubProgress" class="meter-fill"></div>
         </div>
-        <div class="row-between">
-          <span class="section-desc">عند اكتمال 20 يوم يُضاف العائد مباشرة إلى رصيد اللعبة.</span>
-          <button id="btnClaimMatured" type="button" disabled class="btn-act btn-green">
+        <div class="flex-between">
+          <span class="panel-sub">عند اكتمال 20 يوم يُضاف العائد مباشرة إلى رصيد اللعبة.</span>
+          <button id="btnClaimMatured" type="button" disabled class="btn btn-success">
             💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
           </button>
         </div>
       </div>
 
-      <div class="item-panel" style="margin-bottom:12px;">
+      <div class="sub-card" style="margin-bottom:12px;">
         <div style="font-weight:900; font-size:13px; margin-bottom:6px;">🎯 بدء تعدين مخصص (10.00$ إلى 500.00$ • فائدة 2% كل 20 يوم)</div>
         <div class="grid-3">
           <input id="inpCustomMiningUsd" type="text" inputmode="decimal" placeholder="المبلغ بالدولار (10.00 إلى 500.00)" />
-          <div class="stat-chip highlight" style="display:flex; align-items:center; justify-content:center;">
-            فائدة أساسية: <span style="margin-right:4px;">2% كل 20 يوم</span>
+          <div class="hud-pill balance" style="justify-content:center;">
+            فائدة أساسية: <span>2% كل 20 يوم</span>
           </div>
-          <button id="btnStartCustomMining" type="button" class="btn-act btn-corp">
+          <button id="btnStartCustomMining" type="button" class="btn btn-primary">
             ⛏️ بدء التعدين المخصص (20 يوم)
           </button>
         </div>
       </div>
 
       <div class="grid-3">
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:13px;">🥉 باقة 10.00$ (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#16a34a; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
-          <button data-plan="10usd" data-usd="10" type="button" class="btn-sub-plan btn-act" style="width:100%;">
+          <div style="font-size:11.5px; font-weight:800; color:#4ade80; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
+          <button data-plan="10usd" data-usd="10" type="button" class="btn-sub-plan btn btn-primary" style="width:100%;">
             بدء اشتراك 20 يوم (10.00$)
           </button>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:13px;">🥈 باقة 100.00$ (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#16a34a; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
-          <button data-plan="100usd" data-usd="100" type="button" class="btn-sub-plan btn-act btn-admin" style="width:100%;">
+          <div style="font-size:11.5px; font-weight:800; color:#4ade80; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
+          <button data-plan="100usd" data-usd="100" type="button" class="btn-sub-plan btn btn-dark" style="width:100%;">
             بدء اشتراك 20 يوم (100.00$)
           </button>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:13px;">🥇 باقة 500.00$ (20 يوم)</div>
-          <div style="font-size:11px; font-weight:800; color:#16a34a; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
-          <button data-plan="500usd" data-usd="500" type="button" class="btn-sub-plan btn-act btn-green" style="width:100%;">
+          <div style="font-size:11.5px; font-weight:800; color:#4ade80; margin:4px 0 10px;">فائدة 2% كل 20 يوم (+ علاوة المستوى)</div>
+          <button data-plan="500usd" data-usd="500" type="button" class="btn-sub-plan btn btn-success" style="width:100%;">
             بدء اشتراك 20 يوم (500.00$)
           </button>
         </div>
@@ -1018,17 +1080,17 @@
     </section>
 
     <!-- 7. قسم ربط المحافظ العراقية والرقمية والبنك بالدولار -->
-    <section id="sec-bank" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-bank" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">💳 ربط المحافظ العراقية والرقمية والبنك بالدولار ($)</h2>
-          <div class="section-desc">
-            اربط محفظتك العراقية أو الرقمية لحفظ بيانات العمليات • عنوان/بيانات المحفظة النشطة: <strong id="lblNetworkWallet">07700000000 (زين كاش)</strong>
+          <h2 class="panel-title">💳 ربط المحافظ العراقية والرقمية والبنك بالدولار ($)</h2>
+          <div class="panel-sub">
+            اربط محفظتك العراقية أو الرقمية لحفظ بيانات العمليات • عنوان/بيانات المحفظة النشطة: <strong id="lblNetworkWallet" style="color:#7dd3fc;">07700000000 (زين كاش)</strong>
           </div>
         </div>
       </div>
 
-      <div class="item-panel" style="margin-bottom:14px;">
+      <div class="sub-card" style="margin-bottom:14px;">
         <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🔗 ربط المحافظ العراقية والمحافظ الرقمية</div>
         <div class="grid-3" style="margin-bottom:8px;">
           <select id="selWalletProvider">
@@ -1041,14 +1103,14 @@
           <input id="inpWalletAccount" type="text" placeholder="رقم المحفظة / رقم الهاتف / عنوان المحفظة الرقمية" />
           <input id="inpWalletHolder" type="text" placeholder="اسم صاحب المحفظة أو وسم تعريفي (اختياري)" />
         </div>
-        <div class="row-between">
-          <button id="btnLinkWallet" type="button" class="btn-act btn-corp">🔗 ربط / تحديث المحفظة</button>
-          <span class="section-desc">يتم استخدام المحفظة المرتبطة تلقائياً كمرجع افتراضي عند إرسال الطلبات.</span>
+        <div class="flex-between">
+          <button id="btnLinkWallet" type="button" class="btn btn-primary">🔗 ربط / تحديث المحفظة</button>
+          <span class="panel-sub">يتم استخدام المحفظة المرتبطة تلقائياً كمرجع افتراضي عند إرسال الطلبات.</span>
         </div>
         <div id="boxLinkedWallets" style="margin-top:10px; font-size:12px;"></div>
       </div>
 
-      <div class="item-panel">
+      <div class="sub-card">
         <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 إرسال طلب إيداع أو سحب مالي بالدولار ($)</div>
         <div class="grid-4" style="margin-bottom:10px;">
           <select id="selReqType">
@@ -1065,41 +1127,41 @@
           <input id="inpReqAmount" type="text" inputmode="decimal" placeholder="المبلغ بالدولار ($)" />
           <input id="inpReqRef" type="text" placeholder="TxHash / رقم المحفظة / رقم الإشعار" />
         </div>
-        <button id="btnSendReq" type="button" class="btn-act btn-green">إرسال الطلب الآمن ✅</button>
+        <button id="btnSendReq" type="button" class="btn btn-success">إرسال الطلب الآمن ✅</button>
         <div id="boxReqList" style="margin-top:12px; font-size:12px;"></div>
       </div>
     </section>
 
     <!-- 8. قسم نظام العمل بالدولار -->
-    <section id="sec-guide" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-guide" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">📖 ملخص نظام العمل والفوائد بالدولار ($) وعجلة الحظ والمحافظ</h2>
-          <div class="section-desc">العملة المعتمدة: الدولار الأمريكي ($) • رصيد ربح العجلة مخصص لحساب الإدارة بشكل منفصل.</div>
+          <h2 class="panel-title">📖 ملخص نظام العمل والفوائد بالدولار ($) وعجلة الحظ والمحافظ</h2>
+          <div class="panel-sub">العملة المعتمدة: الدولار الأمريكي ($) • رصيد ربح العجلة مخصص لحساب الإدارة بشكل منفصل.</div>
         </div>
       </div>
 
       <div class="grid-3">
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">📱 الشراء والبيع (5 أيام)</div>
-          <div class="section-desc" style="line-height:1.8;">
+          <div class="panel-sub" style="line-height:1.85;">
             • الهواتف الذكية: <strong>10.00$</strong> • 5 أيام • فائدة <strong>3% (+0.30$)</strong>.<br/>
             • الحواسيب: <strong>20.00$</strong> • 5 أيام • فائدة <strong>3.5% (+0.70$)</strong>.<br/>
             • الشاشات: <strong>30.00$</strong> • 5 أيام • فائدة <strong>5% (+1.50$)</strong>.
           </div>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🎡 عجلة الحظ وحساب الإدارة</div>
-          <div class="section-desc" style="line-height:1.8;">
+          <div class="panel-sub" style="line-height:1.85;">
             • سعر اللفة: <strong>1.00$</strong> يُضاف رصيد العجلة إلى <strong>حساب الإدارة بشكل منفصل</strong> (10 محاولات يومياً).<br/>
             • تتناوب <strong>حظ أوفر</strong> و<strong>كرر المحاولة</strong> بين الأرقام والسنتات: 2.00$، 3.00$، 4.00$، 5.00$، 0.02$، 0.04$، 0.01$، 0.10$، 0.70$، 0.30$، 0.03$.
           </div>
         </div>
 
-        <div class="item-panel">
+        <div class="sub-card">
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔗 المحافظ العراقية والرقمية</div>
-          <div class="section-desc" style="line-height:1.8;">
+          <div class="panel-sub" style="line-height:1.85;">
             • يدعم <strong>زين كاش</strong>، <strong>سوبر كي</strong>، <strong>آسيا حوالة</strong>، و <strong>USDT (BEP20 / TRC20)</strong>.<br/>
             • اربط محفظتك في قسم المحافظ والبنك لتسهيل متابعة الطلبات.
           </div>
@@ -1108,30 +1170,30 @@
     </section>
 
     <!-- لوحة الإدارة بالدولار -->
-    <section id="sec-admin" class="sec-box hidden section-card">
-      <div class="section-head">
+    <section id="sec-admin" class="sec-box hidden panel-card">
+      <div class="panel-head">
         <div>
-          <h2 class="section-title">🛡️ لوحة الإدارة الحصرية ($)</h2>
-          <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
+          <h2 class="panel-title">🛡️ لوحة الإدارة الحصرية ($)</h2>
+          <div id="lblAdminStatus" class="panel-sub" style="color:#fda4af;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
         </div>
-        <div class="row-gap">
-          <span class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <strong id="lblAdminWheelProfitPanel">0.00$</strong></span>
-          <button id="btnAdminCompleteTimers" type="button" class="btn-act btn-corp">⏩ إنهاء عدادات البيع والشحن</button>
-          <button id="btnSimMature" type="button" class="btn-act btn-admin">⏱️ اكتمال تعدين 20 يوم</button>
-          <button id="btnAdminResetChips" type="button" class="btn-act btn-google">🧹 تصفير رصيد اللعبة (0.00$)</button>
+        <div class="flex-row">
+          <span class="hud-pill admin-pill">رصيد الإدارة للعجلة ($): <strong id="lblAdminWheelProfitPanel">0.00$</strong></span>
+          <button id="btnAdminCompleteTimers" type="button" class="btn btn-primary">⏩ إنهاء عدادات البيع والشحن</button>
+          <button id="btnSimMature" type="button" class="btn btn-dark">⏱️ اكتمال تعدين 20 يوم</button>
+          <button id="btnAdminResetChips" type="button" class="btn btn-danger">🧹 تصفير رصيد اللعبة (0.00$)</button>
         </div>
       </div>
 
-      <div class="item-panel" style="margin-bottom:12px;">
+      <div class="sub-card" style="margin-bottom:12px;">
         <div style="font-weight:900; font-size:13px; margin-bottom:8px;">💵 شحن رصيد اللعبة للمشتركين بالدولار ($)</div>
         <div class="grid-3" style="margin-bottom:8px;">
           <input id="inpAdminTargetUid" type="text" placeholder="أدخل UID المشترك (أو اتركه لحساب الإدارة الحالي)" />
           <input id="inpAdminSellChipsAmount" type="text" inputmode="decimal" placeholder="المبلغ بالدولار (مثال: 50)" />
-          <button id="btnAdminSellChipsForReal" type="button" class="btn-act btn-green">✅ شحن رصيد اللعبة ($)</button>
+          <button id="btnAdminSellChipsForReal" type="button" class="btn btn-success">✅ شحن رصيد اللعبة ($)</button>
         </div>
-        <div class="row-gap">
-          <button id="btnAdminResetWheelProfit" type="button" class="btn-act btn-admin">🧹 تصفير رصيد الإدارة الخاص بالعجلة</button>
-          <button id="btnAdminRefreshReqs" type="button" class="btn-act btn-light">🔄 تحديث قائمة طلبات الإيداع والسحب</button>
+        <div class="flex-row">
+          <button id="btnAdminResetWheelProfit" type="button" class="btn btn-dark">🧹 تصفير رصيد الإدارة الخاص بالعجلة</button>
+          <button id="btnAdminRefreshReqs" type="button" class="btn">🔄 تحديث قائمة طلبات الإيداع والسحب</button>
         </div>
       </div>
 
@@ -1290,80 +1352,80 @@
         } catch (e) {}
       }
 
-      let state = sanitizeState(safeRead("et_usd_v13_state", {}));
-      let reqs = safeRead("et_usd_v13_reqs", []);
+      let state = sanitizeState(safeRead("et_usd_v14_state", {}));
+      let reqs = safeRead("et_usd_v14_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_usd_v13_session", null);
+      let localSession = safeRead("et_usd_v14_session", null);
       let lastRequestAt = 0;
       let isWheelSpinning = false;
       let wheelSpinWatchdog = null;
       let allSectionsExpanded = false;
 
-      // نظام الأوقات الأربعة: الفجر، النهار، الغروب، الليل
+      // الأوقات الأربعة: الفجر، النهار، الغروب، الليل
       const PHASES = {
         dawn: {
           id: "dawn",
           name: "الفجر",
           icon: "🌅",
-          skyTop: "#312e81",
-          skyMid: "#f472b6",
-          skyBot: "#fde68a",
-          groundTop: "#64748b",
-          groundBot: "#475569",
-          buildingLight: 0.45,
-          streetLamp: 0.55,
-          trafficSpeed: 0.72,
-          pedestrianSpeed: 0.65,
-          starAlpha: 0.25,
-          note: "🌅 إشراقة الفجر: هدوء نسبي وحركة مبكرة للمركبات والمشاة"
+          skyTop: "#1e1b4b",
+          skyMid: "#db2777",
+          skyBot: "#fbbf24",
+          groundTop: "#334155",
+          groundBot: "#1e293b",
+          buildingLight: 0.52,
+          streetLamp: 0.65,
+          trafficSpeed: 0.74,
+          pedestrianSpeed: 0.68,
+          starAlpha: 0.28,
+          note: "🌅 الفجر: إشراقة ناعمة وحركة مبكرة للمركبات والمشاة"
         },
         day: {
           id: "day",
           name: "النهار",
           icon: "☀️",
-          skyTop: "#0284c7",
-          skyMid: "#7dd3fc",
-          skyBot: "#f0f9ff",
-          groundTop: "#94a3b8",
-          groundBot: "#64748b",
-          buildingLight: 0.12,
+          skyTop: "#0369a1",
+          skyMid: "#38bdf8",
+          skyBot: "#bae6fd",
+          groundTop: "#475569",
+          groundBot: "#334155",
+          buildingLight: 0.16,
           streetLamp: 0.0,
           trafficSpeed: 1.0,
           pedestrianSpeed: 1.0,
           starAlpha: 0.0,
-          note: "☀️ ذروة النهار: سماء مشرقة ونشاط كامل للمتسوقين والشاحنات"
+          note: "☀️ النهار: سماء مشرقة ونشاط كامل للمتسوقين وشاحنات التوزيع"
         },
         sunset: {
           id: "sunset",
           name: "الغروب",
           icon: "🌇",
           skyTop: "#4c1d95",
-          skyMid: "#f97316",
+          skyMid: "#ea580c",
           skyBot: "#facc15",
-          groundTop: "#7c5848",
-          groundBot: "#573d33",
-          buildingLight: 0.72,
-          streetLamp: 0.85,
+          groundTop: "#57392e",
+          groundBot: "#38241d",
+          buildingLight: 0.78,
+          streetLamp: 0.9,
           trafficSpeed: 0.85,
           pedestrianSpeed: 0.82,
-          starAlpha: 0.12,
-          note: "🌇 وقت الغروب: أفق ذهبي دافئ وتوهّج نوافذ المباني واللوحات"
+          starAlpha: 0.14,
+          note: "🌇 الغروب: أفق ذهبي دافئ وتوهّج نوافذ الأبراج والمحلات"
         },
         night: {
           id: "night",
           name: "الليل",
           icon: "🌙",
-          skyTop: "#050816",
+          skyTop: "#030712",
           skyMid: "#0f172a",
-          skyBot: "#1e293b",
-          groundTop: "#1e293b",
-          groundBot: "#0f172a",
-          buildingLight: 0.95,
+          skyBot: "#1e1b4b",
+          groundTop: "#172033",
+          groundBot: "#0b1120",
+          buildingLight: 0.96,
           streetLamp: 1.0,
-          trafficSpeed: 0.68,
-          pedestrianSpeed: 0.55,
-          starAlpha: 0.92,
-          note: "🌙 أجواء الليل: مصابيح الشوارع وأضواء المركبات والنوافذ مضاءة بالكامل"
+          trafficSpeed: 0.72,
+          pedestrianSpeed: 0.58,
+          starAlpha: 0.95,
+          note: "🌙 الليل: إضاءة نيون ومصابيح شوارع وأضواء أمامية للمركبات"
         }
       };
 
@@ -1373,10 +1435,10 @@
 
       function detectPhaseFromMinutes(mins) {
         const m = ((mins % 1440) + 1440) % 1440;
-        if (m >= 270 && m < 420) return "dawn";     // 04:30 - 06:59
-        if (m >= 420 && m < 990) return "day";      // 07:00 - 16:29
-        if (m >= 990 && m < 1140) return "sunset";  // 16:30 - 18:59
-        return "night";                             // 19:00 - 04:29
+        if (m >= 270 && m < 420) return "dawn";
+        if (m >= 420 && m < 990) return "day";
+        if (m >= 990 && m < 1140) return "sunset";
+        return "night";
       }
 
       function applyTimePhase(phaseKey, manualSelect) {
@@ -1392,7 +1454,7 @@
         setText("lblDayPhaseName", p.name);
         setText("lblPhaseActivityNote", p.note);
 
-        document.querySelectorAll(".phase-btn[data-phase]").forEach(btn => {
+        document.querySelectorAll(".phase-chip[data-phase]").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.phase === phaseKey);
         });
         const autoBtn = document.getElementById("btnAutoCycle");
@@ -1409,7 +1471,7 @@
         return `${hh}:${mm}`;
       }
 
-      // محرك المدينة ثلاثية الأبعاد التفاعلي
+      // محرك المدينة ثلاثية الأبعاد التفاعلي مع عقد قابلة للنقر ومركبات شحن
       const cityCanvas = document.getElementById("city3dCanvas");
       const cityCtx = cityCanvas && cityCanvas.getContext ? cityCanvas.getContext("2d") : null;
 
@@ -1417,50 +1479,71 @@
       let camPanY = 0;
       let camZoom = 1.0;
       let isDraggingCam = false;
+      let pointerMovedDuringDrag = false;
       let dragStartX = 0;
       let dragStartY = 0;
+      let selectedNodeId = "market";
 
-      const VEHICLES = [
-        { lane: "h1", pos: 0.15, speed: 0.065, dir: 1,  color: "#ef4444", kind: "car" },
-        { lane: "h1", pos: 0.68, speed: 0.055, dir: 1,  color: "#f59e0b", kind: "van" },
-        { lane: "h2", pos: 0.82, speed: 0.072, dir: -1, color: "#3b82f6", kind: "car" },
-        { lane: "h2", pos: 0.34, speed: 0.052, dir: -1, color: "#10b981", kind: "truck" },
-        { lane: "v1", pos: 0.24, speed: 0.060, dir: 1,  color: "#eab308", kind: "car" },
-        { lane: "v2", pos: 0.76, speed: 0.066, dir: -1, color: "#8b5cf6", kind: "van" }
+      const CITY_NODES = [
+        { id: "corp",    title: "الشركات والتجارة", tab: "assets",  ux: -0.34, uy: -0.34, hw: 34, dy: 20, baseH: 72, left: "#2563eb", right: "#1d4ed8", top: "#93c5fd", ring: "#38bdf8", seed: 1 },
+        { id: "plant",   title: "المصانع الذكية",    tab: "assets",  ux: -0.10, uy: -0.56, hw: 28, dy: 16, baseH: 54, left: "#0d9488", right: "#0f766e", top: "#5eead4", ring: "#2dd4bf", seed: 2 },
+        { id: "market",  title: "سوق الأجهزة",      tab: "market",  ux: 0.20,  uy: -0.34, hw: 32, dy: 18, baseH: 62, left: "#d97706", right: "#b45309", top: "#fde68a", ring: "#facc15", seed: 3 },
+        { id: "bank",    title: "المحافظ والبنك",    tab: "bank",    ux: -0.16, uy: 0.16,  hw: 30, dy: 17, baseH: 48, left: "#7c3aed", right: "#6d28d9", top: "#ddd6fe", ring: "#c084fc", seed: 4 },
+        { id: "mining",  title: "مركز التعدين",      tab: "mining",  ux: 0.24,  uy: 0.10,  hw: 28, dy: 16, baseH: 44, left: "#e11d48", right: "#be123c", top: "#fecdd3", ring: "#fb7185", seed: 5 }
       ];
 
-      const PEDESTRIANS = Array.from({ length: 14 }, (_, i) => ({
-        t: i / 14,
-        speed: 0.024 + (i % 4) * 0.005,
+      const VEHICLES = [
+        { lane: "h1", pos: 0.16, speed: 0.068, dir: 1,  color: "#38bdf8", kind: "car" },
+        { lane: "h1", pos: 0.66, speed: 0.056, dir: 1,  color: "#facc15", kind: "van" },
+        { lane: "h2", pos: 0.80, speed: 0.074, dir: -1, color: "#4ade80", kind: "car" },
+        { lane: "h2", pos: 0.34, speed: 0.052, dir: -1, color: "#fb923c", kind: "truck" },
+        { lane: "v1", pos: 0.25, speed: 0.062, dir: 1,  color: "#c084fc", kind: "car" },
+        { lane: "v2", pos: 0.74, speed: 0.066, dir: -1, color: "#f43f5e", kind: "van" }
+      ];
+
+      const PEDESTRIANS = Array.from({ length: 16 }, (_, i) => ({
+        t: i / 16,
+        speed: 0.025 + (i % 4) * 0.005,
         dir: i % 2 === 0 ? 1 : -1,
         side: i % 3,
-        shirt: ["#f97316", "#22c55e", "#38bdf8", "#f43f5e", "#facc15"][i % 5],
-        phaseOffset: i * 1.1
+        shirt: ["#38bdf8", "#4ade80", "#facc15", "#f472b6", "#c084fc"][i % 5],
+        phaseOffset: i * 1.15
       }));
 
-      const STARS = Array.from({ length: 34 }, (_, i) => ({
+      const STARS = Array.from({ length: 38 }, (_, i) => ({
         x: ((i * 97) % 1000) / 1000,
         y: ((i * 53) % 420) / 1000,
         r: (i % 2) + 1.1
       }));
+
+      let projectedNodes = [];
 
       function resizeCity3dCanvas() {
         if (!cityCanvas) return;
         const rect = cityCanvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(300, Math.floor(rect.width * dpr));
-        const h = Math.max(220, Math.floor(rect.height * dpr));
+        const h = Math.max(240, Math.floor(rect.height * dpr));
         if (cityCanvas.width !== w || cityCanvas.height !== h) {
           cityCanvas.width = w;
           cityCanvas.height = h;
         }
       }
 
-      function drawIsoBox(ctx, cx, cy, halfW, depthY, heightH, leftCol, rightCol, topCol, phase, seed) {
+      function drawIsoTower(ctx, cx, cy, halfW, depthY, heightH, leftCol, rightCol, topCol, ringCol, isSelected, phase, seed) {
         const topY = cy - heightH;
 
+        // حلقة تمييز العقدة التفاعلية
+        ctx.save();
+        ctx.strokeStyle = isSelected ? "#ffffff" : ringCol;
+        ctx.lineWidth = isSelected ? 2.6 : 1.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, halfW + 10, depthY * 0.65 + 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
         // ظل ناعم
-        ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+        ctx.fillStyle = "rgba(2, 6, 23, 0.36)";
         ctx.beginPath();
         ctx.moveTo(cx, cy + 4);
         ctx.lineTo(cx + halfW + 8, cy - depthY * 0.5 + 4);
@@ -1501,16 +1584,16 @@
 
         // نوافذ تضاء تدريجياً في الغروب والليل والفجر
         const winGlow = phase.buildingLight;
-        const rows = Math.max(2, Math.floor(heightH / 16));
+        const rows = Math.max(2, Math.floor(heightH / 15));
         for (let r = 1; r < rows; r++) {
-          const wy = topY + r * 14;
+          const wy = topY + r * 13;
           if (wy > cy - 8) break;
           const litA = ((seed + r * 3) % 5) < winGlow * 5;
           const litB = ((seed + r * 7) % 5) < winGlow * 5;
           ctx.fillStyle = litA ? "#fef08a" : "rgba(255,255,255,0.22)";
-          ctx.fillRect(cx - halfW * 0.65, wy - depthY * 0.25, 6, 5);
+          ctx.fillRect(cx - halfW * 0.65, wy - depthY * 0.25, 6, 4.5);
           ctx.fillStyle = litB ? "#fde047" : "rgba(255,255,255,0.18)";
-          ctx.fillRect(cx + halfW * 0.25, wy - depthY * 0.25, 6, 5);
+          ctx.fillRect(cx + halfW * 0.25, wy - depthY * 0.25, 6, 4.5);
         }
       }
 
@@ -1536,12 +1619,12 @@
         cityCtx.clearRect(0, 0, w, h);
 
         // السماء حسب الوقت الحالي
-        const skyGrad = cityCtx.createLinearGradient(0, 0, 0, h * 0.55);
+        const skyGrad = cityCtx.createLinearGradient(0, 0, 0, h * 0.58);
         skyGrad.addColorStop(0, p.skyTop);
         skyGrad.addColorStop(0.55, p.skyMid);
         skyGrad.addColorStop(1, p.skyBot);
         cityCtx.fillStyle = skyGrad;
-        cityCtx.fillRect(0, 0, w, h * 0.55);
+        cityCtx.fillRect(0, 0, w, h * 0.58);
 
         // النجوم في الليل والفجر
         if (p.starAlpha > 0.02) {
@@ -1549,28 +1632,29 @@
             const twinkle = 0.65 + 0.35 * Math.sin(nowMs * 0.003 + st.x * 40);
             cityCtx.fillStyle = `rgba(255, 255, 255, ${(p.starAlpha * twinkle).toFixed(2)})`;
             cityCtx.beginPath();
-            cityCtx.arc(st.x * w, st.y * h * 0.5, st.r, 0, Math.PI * 2);
+            ctx.arc ? cityCtx.arc(st.x * w, st.y * h * 0.52, st.r, 0, Math.PI * 2) : null;
             cityCtx.fill();
           });
         }
 
-        // الشمس أو القمر حسب الوقت
-        const sunX = w * 0.78;
-        const sunY = currentPhaseKey === "night" ? h * 0.14 : (currentPhaseKey === "sunset" ? h * 0.26 : h * 0.16);
+        // الشمس أو القمر
+        const sunX = w * 0.8;
+        const sunY = currentPhaseKey === "night" ? h * 0.14 : (currentPhaseKey === "sunset" ? h * 0.25 : h * 0.16);
         cityCtx.fillStyle = currentPhaseKey === "night" ? "#f8fafc" : (currentPhaseKey === "sunset" ? "#fb923c" : "#fde047");
         cityCtx.beginPath();
-        cityCtx.arc(sunX, sunY, currentPhaseKey === "night" ? 16 : 22, 0, Math.PI * 2);
+        cityCtx.arc(sunX, sunY, currentPhaseKey === "night" ? 15 : 21, 0, Math.PI * 2);
         cityCtx.fill();
 
-        // أرضية المدينة ثلاثية الأبعاد مع تحريك وزوم الكاميرا
-        cityCtx.save();
-        cityCtx.translate(w * 0.5 + camPanX, h * 0.56 + camPanY);
-        cityCtx.scale(camZoom, camZoom);
-
+        const originX = w * 0.5 + camPanX;
+        const originY = h * 0.57 + camPanY;
         const spanW = w * 0.66;
         const spanH = h * 0.36;
 
-        // قاعدة المدينة المائلة (Isometric Ground)
+        cityCtx.save();
+        cityCtx.translate(originX, originY);
+        cityCtx.scale(camZoom, camZoom);
+
+        // قاعدة المدينة ثلاثية الأبعاد
         const groundGrad = cityCtx.createLinearGradient(0, -spanH, 0, spanH);
         groundGrad.addColorStop(0, p.groundTop);
         groundGrad.addColorStop(1, p.groundBot);
@@ -1582,13 +1666,13 @@
         cityCtx.lineTo(-spanW, 0);
         cityCtx.closePath();
         cityCtx.fill();
-        cityCtx.lineWidth = 3;
-        cityCtx.strokeStyle = currentPhaseKey === "night" ? "#38bdf8" : "#1e293b";
+        cityCtx.lineWidth = 2.5;
+        cityCtx.strokeStyle = currentPhaseKey === "night" ? "#38bdf8" : "#94a3b8";
         cityCtx.stroke();
 
-        // الشارع الرئيسي المتقاطع
-        cityCtx.strokeStyle = currentPhaseKey === "night" ? "#334155" : "#475569";
-        cityCtx.lineWidth = 22;
+        // الشوارع الرئيسية
+        cityCtx.strokeStyle = currentPhaseKey === "night" ? "#1e293b" : "#334155";
+        cityCtx.lineWidth = 20;
         cityCtx.beginPath();
         cityCtx.moveTo(-spanW * 0.72, -spanH * 0.28);
         cityCtx.lineTo(spanW * 0.72, spanH * 0.28);
@@ -1596,31 +1680,61 @@
         cityCtx.lineTo(spanW * 0.32, -spanH * 0.68);
         cityCtx.stroke();
 
-        // خطوط الطريق المتقطعة
+        // خطوط الطريق
         cityCtx.setLineDash([8, 8]);
         cityCtx.strokeStyle = "#facc15";
-        cityCtx.lineWidth = 2;
+        cityCtx.lineWidth = 1.8;
         cityCtx.beginPath();
         cityCtx.moveTo(-spanW * 0.72, -spanH * 0.28);
         cityCtx.lineTo(spanW * 0.72, spanH * 0.28);
         cityCtx.stroke();
         cityCtx.setLineDash([]);
 
-        // الأبراج والمحلات والمصانع والشركات ثلاثية الأبعاد
-        const extraTowerBoost = Math.min(48, (state.shopsCount + state.plantsCount + state.corpsCount) * 8 + (state.level - 1) * 3);
-        const buildings = [
-          { x: -spanW * 0.34, y: -spanH * 0.34, hw: 34, dy: 20, h: 68 + extraTowerBoost, l: "#2563eb", r: "#1d4ed8", t: "#93c5fd", seed: 1, label: "شركة" },
-          { x: -spanW * 0.12, y: -spanH * 0.56, hw: 28, dy: 16, h: 52 + extraTowerBoost * 0.7, l: "#0d9488", r: "#0f766e", t: "#5eead4", seed: 2, label: "مصنع" },
-          { x: spanW * 0.18,  y: -spanH * 0.36, hw: 32, dy: 18, h: 60 + extraTowerBoost * 0.8, l: "#d97706", r: "#b45309", t: "#fde68a", seed: 3, label: "محلات" },
-          { x: -spanW * 0.16, y: spanH * 0.14,  hw: 30, dy: 17, h: 46 + (state.shopsCount * 5), l: "#7c3aed", r: "#6d28d9", t: "#ddd6fe", seed: 4, label: "سوق" },
-          { x: spanW * 0.24,  y: spanH * 0.08,  hw: 28, dy: 16, h: 42 + (state.plantsCount * 5), l: "#dc2626", r: "#b91c1c", t: "#fecaca", seed: 5, label: "تعدين" }
-        ];
-
-        buildings.forEach(b => {
-          drawIsoBox(ctx, b.x, b.y, b.hw, b.dy, b.h, b.l, b.r, b.t, p, b.seed);
+        const extraBoost = Math.min(46, (state.shopsCount + state.plantsCount + state.corpsCount) * 8 + (state.level - 1) * 3);
+        projectedNodes = CITY_NODES.map(n => {
+          const lx = n.ux * spanW;
+          const ly = n.uy * spanH;
+          const screenX = originX + lx * camZoom;
+          const screenY = originY + ly * camZoom;
+          return Object.assign({}, n, {
+            lx,
+            ly,
+            h: n.baseH + extraBoost * 0.75,
+            screenX,
+            screenY,
+            hitR: Math.max(26, (n.hw + 12) * camZoom)
+          });
         });
 
-        // حركة المركبات المتناسقة مع الوقت
+        projectedNodes.forEach(n => {
+          drawIsoTower(
+            cityCtx,
+            n.lx,
+            n.ly,
+            n.hw,
+            n.dy,
+            n.h,
+            n.left,
+            n.right,
+            n.top,
+            n.ring,
+            n.id === selectedNodeId,
+            p,
+            n.seed
+          );
+
+          // شارة اسم المعلم
+          cityCtx.fillStyle = "rgba(2, 6, 23, 0.82)";
+          cityCtx.beginPath();
+          cityCtx.roundRect(n.lx - 42, n.ly - n.h - n.dy - 22, 84, 17, 6);
+          cityCtx.fill();
+          cityCtx.fillStyle = "#f8fafc";
+          cityCtx.font = "800 10px Cairo, Tahoma, sans-serif";
+          cityCtx.textAlign = "center";
+          cityCtx.fillText(n.title, n.lx, n.ly - n.h - n.dy - 11);
+        });
+
+        // حركة المركبات
         VEHICLES.forEach(v => {
           v.pos = (v.pos + v.speed * v.dir * p.trafficSpeed * dtSec + 1) % 1;
           let vx = 0;
@@ -1637,24 +1751,23 @@
             vy = -u * spanH * 0.85 + offsetLane * 0.4;
           }
 
-          // ضوء أمامي للمركبات في الغروب والليل والفجر
           if (p.streetLamp > 0.35) {
-            ctx.fillStyle = "rgba(254, 240, 138, 0.55)";
-            ctx.beginPath();
-            ctx.arc(vx + v.dir * 12, vy, 7, 0, Math.PI * 2);
-            ctx.fill();
+            cityCtx.fillStyle = "rgba(254, 240, 138, 0.55)";
+            cityCtx.beginPath();
+            cityCtx.arc(vx + v.dir * 12, vy, 7, 0, Math.PI * 2);
+            cityCtx.fill();
           }
 
-          ctx.fillStyle = v.color;
-          ctx.beginPath();
-          ctx.arc(vx, vy, v.kind === "truck" ? 7.5 : 5.8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = "#0f172a";
-          ctx.stroke();
+          cityCtx.fillStyle = v.color;
+          cityCtx.beginPath();
+          cityCtx.arc(vx, vy, v.kind === "truck" ? 7.2 : 5.6, 0, Math.PI * 2);
+          cityCtx.fill();
+          cityCtx.lineWidth = 1.5;
+          cityCtx.strokeStyle = "#020617";
+          cityCtx.stroke();
         });
 
-        // حركة المشاة على الأرصفة
+        // حركة المشاة
         PEDESTRIANS.forEach(ped => {
           ped.t = (ped.t + ped.speed * ped.dir * p.pedestrianSpeed * dtSec + 1) % 1;
           const u = (ped.t - 0.5) * 1.1;
@@ -1662,10 +1775,10 @@
           const py = u * spanH * 0.38 - 14 + (ped.side - 1) * 7;
           const stepBob = Math.abs(Math.sin(nowMs * 0.01 + ped.phaseOffset)) * 2.5;
 
-          ctx.fillStyle = ped.shirt;
-          ctx.beginPath();
-          ctx.arc(px, py - stepBob, 3.3, 0, Math.PI * 2);
-          ctx.fill();
+          cityCtx.fillStyle = ped.shirt;
+          cityCtx.beginPath();
+          cityCtx.arc(px, py - stepBob, 3.2, 0, Math.PI * 2);
+          cityCtx.fill();
         });
 
         cityCtx.restore();
@@ -1680,22 +1793,51 @@
       }
       requestAnimationFrame(loopCity3d);
 
-      // أحداث سحب الكاميرا والتكبير
+      // سحب الكاميرا والتكبير والنقر على العقد
       const viewportEl = document.getElementById("city3dViewport");
-      if (viewportEl) {
+      if (viewportEl && cityCanvas) {
         viewportEl.addEventListener("pointerdown", e => {
           isDraggingCam = true;
+          pointerMovedDuringDrag = false;
           dragStartX = e.clientX - camPanX;
           dragStartY = e.clientY - camPanY;
         });
+
         window.addEventListener("pointermove", e => {
           if (!isDraggingCam) return;
-          camPanX = Math.max(-140, Math.min(140, e.clientX - dragStartX));
-          camPanY = Math.max(-90, Math.min(90, e.clientY - dragStartY));
+          const nx = Math.max(-140, Math.min(140, e.clientX - dragStartX));
+          const ny = Math.max(-90, Math.min(90, e.clientY - dragStartY));
+          if (Math.abs(nx - camPanX) > 4 || Math.abs(ny - camPanY) > 4) {
+            pointerMovedDuringDrag = true;
+          }
+          camPanX = nx;
+          camPanY = ny;
         });
-        window.addEventListener("pointerup", () => {
+
+        window.addEventListener("pointerup", e => {
+          const wasClick = isDraggingCam && !pointerMovedDuringDrag;
           isDraggingCam = false;
+          if (!wasClick) return;
+
+          const rect = cityCanvas.getBoundingClientRect();
+          const dpr = cityCanvas.width / Math.max(1, rect.width);
+          const clickX = (e.clientX - rect.left) * dpr;
+          const clickY = (e.clientY - rect.top) * dpr;
+
+          const hit = projectedNodes.find(n => {
+            const dx = clickX - n.screenX;
+            const dy = clickY - (n.screenY - n.h * 0.35 * camZoom);
+            return Math.hypot(dx, dy) <= n.hitR * 1.15;
+          });
+
+          if (hit) {
+            selectedNodeId = hit.id;
+            setText("lblSelectedNodeHint", `📍 المحدد: ${hit.title} • تكبير: ${Math.round(camZoom * 100)}%`);
+            if (hit.tab) switchTab(hit.tab);
+            toast(`📍 انتقلت إلى قسم ${hit.title}`);
+          }
         });
+
         viewportEl.addEventListener("wheel", e => {
           e.preventDefault();
           camZoom = Math.max(0.75, Math.min(1.65, Number((camZoom + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(2))));
@@ -1709,7 +1851,7 @@
         lastRequestAt = 0;
         if (localSession && localSession.frozen) {
           localSession.frozen = false;
-          safeWrite("et_usd_v13_session", localSession);
+          safeWrite("et_usd_v14_session", localSession);
         }
         document.querySelectorAll("button").forEach(btn => {
           if (
@@ -1911,11 +2053,11 @@
         const histBox = document.getElementById("boxWheelHistory");
         if (histBox) {
           histBox.innerHTML = state.wheelHistory.length
-            ? state.wheelHistory.map(h => `<div class="wallet-badge" style="display:flex; justify-content:space-between; margin-top:6px;">
+            ? state.wheelHistory.map(h => `<div class="info-chip-box" style="display:flex; justify-content:space-between; margin-top:6px;">
                 <span>${h.label}</span>
-                <strong style="color:#16a34a;">${h.outcomeText}</strong>
+                <strong style="color:#4ade80;">${h.outcomeText}</strong>
               </div>`).join("")
-            : "<div style='color:#64748b;'>لم يتم تنفيذ لفات اليوم بعد.</div>";
+            : "<div style='color:#94a3b8;'>لم يتم تنفيذ لفات اليوم بعد.</div>";
         }
       }
 
@@ -1958,7 +2100,7 @@
 
         const resBox = document.getElementById("lblWheelResultBox");
         if (resBox) {
-          resBox.className = "timer-box";
+          resBox.className = "timer-strip";
           resBox.textContent = "🎡 جاري دوران العجلة...";
         }
 
@@ -1998,7 +2140,7 @@
           state.wheelHistory = state.wheelHistory.slice(0, 6);
 
           if (resBox) {
-            resBox.className = chosenSlice.rewardUsd > 0 || chosenSlice.retry ? "timer-box ready" : "timer-box idle";
+            resBox.className = chosenSlice.rewardUsd > 0 || chosenSlice.retry ? "timer-strip ready" : "timer-strip idle";
             resBox.textContent = `النتيجة: ${chosenSlice.label} — ${outcomeText}`;
           }
 
@@ -2022,15 +2164,15 @@
         if (!box) return;
         const keys = Object.keys(state.linkedWallets || {});
         if (!keys.length) {
-          box.innerHTML = "<div style='color:#64748b;'>لم يتم ربط أي محفظة عراقية أو رقمية بعد.</div>";
+          box.innerHTML = "<div style='color:#94a3b8;'>لم يتم ربط أي محفظة عراقية أو رقمية بعد.</div>";
           return;
         }
         box.innerHTML = keys.map(k => {
           const w = state.linkedWallets[k];
           const provName = WALLET_PROVIDERS[k]?.label || k;
-          return `<div class="wallet-badge" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          return `<div class="info-chip-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span><strong>${provName}:</strong> ${w.account}${w.holder ? " (" + w.holder + ")" : ""}</span>
-            <span style="color:#16a34a;">✅ مرتبطة</span>
+            <span style="color:#4ade80;">✅ مرتبطة</span>
           </div>`;
         }).join("");
       }
@@ -2106,7 +2248,7 @@
           if (!tmrEl || !barEl || !buyBtn || !claimBtn) return;
 
           if (!active) {
-            tmrEl.className = "timer-box idle";
+            tmrEl.className = "timer-strip idle";
             tmrEl.textContent = m.idleTxt;
             barEl.style.width = "0%";
             buyBtn.disabled = false;
@@ -2121,12 +2263,12 @@
             buyBtn.disabled = true;
 
             if (remMs <= 0) {
-              tmrEl.className = "timer-box ready";
+              tmrEl.className = "timer-strip ready";
               tmrEl.textContent = "✅ انتهى الوقت — جاهز للبيع والاستلام!";
               claimBtn.disabled = false;
               claimBtn.textContent = `💰 ${m.claimPrefix} (${returnLabel})`;
             } else {
-              tmrEl.className = "timer-box";
+              tmrEl.className = "timer-strip";
               tmrEl.textContent = `⏳ المتبقي: ${fmtDuration(remMs)}`;
               claimBtn.disabled = true;
               claimBtn.textContent = `🔒 مقفل (${fmtDuration(remMs)})`;
@@ -2191,25 +2333,25 @@
 
         if (reqBox) {
           reqBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; flex-direction:row; justify-content:space-between; gap:8px;">
+            ? list.map(r => `<div class="info-chip-box" style="display:flex; justify-content:space-between; gap:8px;">
                 <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${fmtUsd(r.amount)} [${r.ref || "-"}]</span>
                 <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
               </div>`).join("")
-            : "<div style='color:#64748b;'>لا توجد طلبات حالياً.</div>";
+            : "<div style='color:#94a3b8;'>لا توجد طلبات حالياً.</div>";
         }
 
         if (admBox) {
           admBox.innerHTML = list.length
-            ? list.map((r, idx) => `<div class="item-panel" style="margin-bottom:8px; padding:10px; flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            ? list.map((r, idx) => `<div class="info-chip-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
                 <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${fmtUsd(r.amount)} (${r.method || "-"}) — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
                 ${r.status === "pending" && canAdmin
-                  ? `<div class="row-gap">
-                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول آمن</button>
-                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
+                  ? `<div class="flex-row">
+                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn btn-success">قبول آمن</button>
+                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn btn-danger">رفض</button>
                     </div>`
                   : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
               </div>`).join("")
-            : "<div style='color:#64748b;'>لا توجد طلبات للمراجعة.</div>";
+            : "<div style='color:#94a3b8;'>لا توجد طلبات للمراجعة.</div>";
         }
       }
 
@@ -2317,8 +2459,8 @@
       let syncTimer = null;
       function saveAndRender(forceImmediateSync) {
         renderUIOnly();
-        safeWrite("et_usd_v13_state", state);
-        safeWrite("et_usd_v13_reqs", reqs);
+        safeWrite("et_usd_v14_state", state);
+        safeWrite("et_usd_v14_reqs", reqs);
 
         if (typeof window.syncUserStateToFirestore === "function") {
           clearTimeout(syncTimer);
@@ -2342,7 +2484,7 @@
           merged.adminWheelProfitUsd = Math.max(0, Number(remoteData.adminWheelProfitUsd));
         }
         state = merged;
-        safeWrite("et_usd_v13_state", state);
+        safeWrite("et_usd_v14_state", state);
         renderUIOnly();
         drawFortuneWheel();
       };
@@ -2363,10 +2505,7 @@
         });
         target.classList.remove("hidden");
         document.querySelectorAll(".tab-switch").forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.className = active
-            ? "tab-switch btn-act tab-btn-item"
-            : "tab-switch btn-act btn-light tab-btn-item";
+          b.classList.toggle("is-active", b.dataset.tab === tab);
         });
         if (tab === "wheel") {
           drawFortuneWheel();
@@ -2402,7 +2541,7 @@
           isAdmin,
           frozen: false
         };
-        safeWrite("et_usd_v13_session", localSession);
+        safeWrite("et_usd_v14_session", localSession);
         unfreezeAllControls(false);
         toast(isAdmin ? "🛡️ تم تفعيل حساب الإدارة" : "✅ تم تسجيل الدخول إلى الحساب");
       }
@@ -2431,7 +2570,7 @@
       async function handleButtonAction(target) {
         if (!target) return;
 
-        if (target.classList.contains("phase-btn") && target.dataset.phase) {
+        if (target.classList.contains("phase-chip") && target.dataset.phase) {
           const phaseMap = { dawn: 330, day: 780, sunset: 1050, night: 1320 };
           if (phaseMap[target.dataset.phase] !== undefined) {
             virtualClockMinutes = phaseMap[target.dataset.phase];
@@ -2444,6 +2583,14 @@
           autoCycleEnabled = !autoCycleEnabled;
           applyTimePhase(currentPhaseKey, false);
           toast(autoCycleEnabled ? "🔄 تم تفعيل الدورة التلقائية للأوقات الأربعة" : "⏸️ تم تثبيت التوقيت يدوياً");
+          return;
+        }
+
+        if (target.id === "btnDispatchBurst") {
+          VEHICLES.forEach(v => {
+            v.pos = (v.pos + 0.14 * v.dir + 1) % 1;
+          });
+          toast("🚚 تم إرسال دفعة مركبات جديدة عبر مسارات المدينة ثلاثية الأبعاد");
           return;
         }
 
@@ -2494,7 +2641,7 @@
 
         if (target.id === "btnLogout") {
           localSession = null;
-          safeWrite("et_usd_v13_session", null);
+          safeWrite("et_usd_v14_session", null);
           window.__firebaseUser = null;
           window.__firebaseIsAdmin = false;
           if (typeof window.triggerLogout === "function") {
