@@ -238,7 +238,6 @@
       </div>
     </section>
 
-    <!-- منصة المدينة ثلاثية الأبعاد -->
     <section class="city-stage-card">
       <div class="city-toolbar">
         <div class="flex-row">
@@ -276,7 +275,6 @@
       </div>
     </section>
 
-    <!-- شريط التنقل بين الأقسام -->
     <nav class="nav-grid" aria-label="أقسام التطبيق">
       <button data-tab="crypto" type="button" class="tab-switch btn nav-item-btn is-active">💱 سوق العملات والصرف</button>
       <button data-tab="market" type="button" class="tab-switch btn nav-item-btn">📱 الشراء والبيع</button>
@@ -289,7 +287,6 @@
       <button data-tab="guide" type="button" class="tab-switch btn nav-item-btn">📖 نظام العمل</button>
     </nav>
 
-    <!-- 1. قسم سوق العملات والصرف -->
     <section id="sec-crypto" class="sec-box panel-card">
       <div class="panel-head">
         <div>
@@ -375,7 +372,6 @@
       </div>
     </section>
 
-    <!-- 2. قسم الشراء والبيع بالدولار -->
     <section id="sec-market" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -436,7 +432,6 @@
       </div>
     </section>
 
-    <!-- 3. قسم عجلة الحظ -->
     <section id="sec-wheel" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -477,7 +472,6 @@
       </div>
     </section>
 
-    <!-- 4. قسم التخمين -->
     <section id="sec-rps" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -520,7 +514,6 @@
       </div>
     </section>
 
-    <!-- 5. قسم المحلات والمصانع والشركات -->
     <section id="sec-assets" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -548,7 +541,6 @@
       </div>
     </section>
 
-    <!-- 6. قسم الاستيراد والتصدير -->
     <section id="sec-trade" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -583,7 +575,6 @@
       </div>
     </section>
 
-    <!-- 7. قسم التعدين 20 يوم -->
     <section id="sec-mining" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -607,7 +598,6 @@
       </div>
     </section>
 
-    <!-- 8. قسم المحافظ والبنك -->
     <section id="sec-bank" class="sec-box hidden panel-card">
       <div class="panel-head">
         <div>
@@ -652,7 +642,6 @@
       </div>
     </section>
 
-    <!-- 9. قسم نظام العمل -->
     <section id="sec-guide" class="sec-box hidden panel-card">
       <div class="panel-head"><h2 class="panel-title">📖 نظام العمل وعمولة الإدارة</h2></div>
       <div class="panel-sub" style="line-height:1.9;">
@@ -666,7 +655,7 @@
       <div class="panel-head">
         <div>
           <h2 class="panel-title">🛡️ لوحة الإدارة الحصرية ($)</h2>
-          <div id="lblAdminStatus" class="panel-sub" style="color:#fda4af;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
+          <div id="lblAdminStatus" class="panel-sub" style="color:#86efac;">وضع الإدارة مفعّل — جميع أزرار التحكم نشطة</div>
         </div>
         <div class="flex-row">
           <span class="hud-pill admin-pill">رصيد الإدارة ($): <strong id="lblAdminWheelProfitPanel">0.00$</strong></span>
@@ -706,12 +695,6 @@
       const ADMIN_EMAIL = "zaltwany30@gmail.com";
       const DAY_MS = 24 * 60 * 60 * 1000;
       const SUB_DURATION_MS = 20 * DAY_MS;
-      const YEAR_LICENSE_MS = 365 * DAY_MS;
-      const LICENSE_COST_USD = 50;
-      const MINING_BASE_INTEREST = 0.02;
-      const MIN_MINING_USD = 10, MAX_MINING_USD = 500;
-      const MIN_DEPOSIT_USD = 10, MAX_DEPOSIT_USD = 1000;
-      const MIN_WITHDRAW_USD = 10, MAX_WITHDRAW_USD = 500;
       const REQUEST_COOLDOWN_MS = 5000;
 
       const SPIN_COST_USD = 1, MAX_DAILY_SPINS = 10;
@@ -750,14 +733,6 @@
         { id: "w_4", label: "4.00$", short: "4.00$", rewardUsd: 4, retry: false, color: "#f97316", textColor: "#ffffff" },
         { id: "w_5", label: "5.00$", short: "5.00$", rewardUsd: 5, retry: false, color: "#eab308", textColor: "#291d00" }
       ];
-
-      const WALLET_PROVIDERS = {
-        ZainCash: { label: "زين كاش (ZainCash)", defaultAddr: "07700000000 (زين كاش)" },
-        SuperQi: { label: "سوبر كي (SuperQi)", defaultAddr: "محفظة سوبر كي العراقية" },
-        AsiaHawala: { label: "آسيا حوالة (AsiaHawala)", defaultAddr: "07700000000 (آسيا حوالة)" },
-        USDT_BEP20: { label: "USDT (BEP20)", defaultAddr: "0x71C9A84B2E5F1093D4C8A27B6E9104F28B3C55E1" },
-        USDT_TRC20: { label: "USDT (TRC20)", defaultAddr: "TY8kP4mN9vR2xL7wQ3zB6jH5cF1dE8aG2K" }
-      };
 
       const SLOT_CONFIG = {
         mktPhone: { buyCost: 10, baseSell: 10, interestRate: 0.03, durationMs: 5 * DAY_MS, label: "هواتف ذكية" },
@@ -926,10 +901,9 @@
         if (!sub) return 0;
         const principalUsd = Math.max(1, Number(sub.principal) || 0);
         const lvlRate = Math.max(0, (Number(sub.levelAtStart) || window.state.level) - 1) * 0.01;
-        return Number((principalUsd * (1 + MINING_BASE_INTEREST + lvlRate)).toFixed(2));
+        return Number((principalUsd * (1 + 0.02 + lvlRate)).toFixed(2));
       }
 
-      // دوال السوق والبيع والشراء والتحويل وعمولة الإدارة
       function usdToAsset(usdAmount, asset) {
         if (asset === "USD") return Number(usdAmount) || 0;
         return (Number(usdAmount) || 0) * (Number(window.etMarketState.rates[asset]) || 1);
@@ -1093,7 +1067,7 @@
           summary = `تحويل ${fmtQty(fromAsset, qty)} داخل ${fromAsset}`;
         } else {
           const converted = usdToAsset(netUsd, toAsset);
-          vault[toAsset] = Number(((vault[toAsset] || 0) + converted).toFixed(6));
+          vault[toAsset] = Number(((Number(vault[toAsset]) || 0) + converted).toFixed(6));
           summary = `تحويل ${fmtQty(fromAsset, qty)} ← ${fmtQty(toAsset, converted)}`;
         }
 
@@ -1105,10 +1079,9 @@
         toast(`✅ تم التنفيذ • حُوّلت عمولة ${feeUsd.toFixed(2)}$ إلى الإدارة`);
       };
 
-      // رسم المدينة التفاعلية
       const cityCanvas = document.getElementById("city3dCanvas");
       const cityCtx = cityCanvas && cityCanvas.getContext ? cityCanvas.getContext("2d") : null;
-      let camPanX = 0, camPanY = 0, camZoom = 1.0, currentPhaseKey = "day", autoCycleEnabled = true, virtualClockMinutes = 481;
+      let camPanX = 0, camPanY = 0, camZoom = 1.0;
 
       function renderCity3dFrame() {
         if (!cityCtx || !cityCanvas) return;
@@ -1144,7 +1117,6 @@
       }
       setInterval(renderCity3dFrame, 120);
 
-      // التخمين وعجلة الحظ
       function updateRpsUI() {
         const s = window.state, today = getTodayKey();
         if (s.rpsDayKey !== today) { s.rpsDayKey = today; s.rpsUsedToday = 0; }
@@ -1261,7 +1233,6 @@
         }, 4250);
       }
 
-      // عدادات البيع والشحن والتعدين
       function startTimerSlot(key) {
         const cfg = SLOT_CONFIG[key], s = window.state;
         if (!cfg || (s.timers[key] && s.timers[key].endAt > 0)) return toast("يوجد عداد نشط بالفعل");
@@ -1317,10 +1288,39 @@
       }
 
       function renderRequests() {
-        const list = Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
+        const list = Array.isArray(window.latestCloudRequests) && window.latestCloudRequests.length ? window.latestCloudRequests : reqs;
         const box = document.getElementById("boxReqList");
         if (box) box.innerHTML = list.length ? list.map(r => `<div class="info-chip-box">${r.type === "deposit" ? "إيداع" : "سحب"} — ${fmtUsd(r.amount)} (${r.method}) — <strong>${r.status}</strong></div>`).join("") : "<div style='color:#94a3b8;'>لا توجد طلبات.</div>";
       }
+
+      function renderAdminDashboard() {
+        const list = Array.isArray(window.latestCloudRequests) && window.latestCloudRequests.length ? window.latestCloudRequests : reqs;
+        const users = Array.isArray(window.latestCloudUsers) ? window.latestCloudUsers : [];
+        const box = document.getElementById("boxAdminList");
+        if (!box) return;
+
+        const reqHtml = list.length
+          ? list.map((r, idx) => {
+              const docId = r.id || "";
+              return `<div class="info-chip-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <span>${r.type === "deposit" ? "📥 إيداع" : "⚡ سحب"} • <strong>${fmtUsd(r.amount)}</strong> • ${r.method} • ${r.email || r.uid || "مستخدم"} • <strong>${r.status}</strong></span>
+                <div class="flex-row">
+                  <button type="button" class="btn btn-success btn-admin-req-action" data-action="approved" data-doc-id="${docId}" data-idx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type || "deposit"}" data-amount="${Number(r.amount) || 0}">قبول</button>
+                  <button type="button" class="btn btn-danger btn-admin-req-action" data-action="rejected" data-doc-id="${docId}" data-idx="${idx}" data-uid="${r.uid || ""}">رفض</button>
+                </div>
+              </div>`;
+            }).join("")
+          : "<div style='color:#94a3b8;'>لا توجد طلبات حالياً.</div>";
+
+        const usersHtml = users.length
+          ? `<div style="margin-top:12px;"><div style="font-weight:900; margin-bottom:6px;">👥 المشتركون (${users.length}):</div>` +
+            users.map(u => `<div class="info-chip-box">UID: <code>${u.uid || u.id}</code> • ${u.email || "بدون بريد"} • رصيد اللعبة: <strong>${fmtUsd(u.chips)}</strong></div>`).join("") +
+            `</div>`
+          : "";
+
+        box.innerHTML = reqHtml + usersHtml;
+      }
+      window.renderAdminDashboard = renderAdminDashboard;
 
       function syncSessionHeader() {
         const u = window.__firebaseUser || localSession;
@@ -1352,6 +1352,7 @@
         updateWheelUI();
         window.renderCryptoMarketUI();
         renderRequests();
+        renderAdminDashboard();
       }
 
       window.saveAndRender = function (forceSync) {
@@ -1372,7 +1373,7 @@
       function switchTab(tab) {
         allSectionsExpanded = false;
         document.querySelectorAll(".sec-box").forEach(sec => {
-          if (sec.id !== "sec-admin" || window.isCurrentUserAdmin) sec.classList.add("hidden");
+          if (sec.id !== "sec-admin") sec.classList.add("hidden");
         });
         const target = document.getElementById("sec-" + tab);
         if (target) target.classList.remove("hidden");
@@ -1394,7 +1395,7 @@
         } else if (btn.id === "btnToggleAllSections") {
           allSectionsExpanded = !allSectionsExpanded;
           document.querySelectorAll(".sec-box").forEach(sec => {
-            if (sec.id !== "sec-admin" || window.isCurrentUserAdmin) sec.classList.toggle("hidden", !allSectionsExpanded);
+            if (sec.id !== "sec-admin") sec.classList.toggle("hidden", !allSectionsExpanded);
           });
           if (allSectionsExpanded) { drawFortuneWheel(); window.renderCryptoMarketUI(); }
         } else if (btn.id === "btnRefreshMarketRates") {
@@ -1446,17 +1447,97 @@
           if (typeof window.triggerLogout === "function") window.triggerLogout();
           renderUIOnly();
         } else if (btn.id === "btnAdmin") {
-          document.getElementById("sec-admin")?.classList.toggle("hidden");
+          const secAdmin = document.getElementById("sec-admin");
+          if (secAdmin) {
+            secAdmin.classList.toggle("hidden");
+            if (!secAdmin.classList.contains("hidden")) {
+              renderAdminDashboard();
+              secAdmin.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        } else if (btn.id === "btnAdminCompleteTimers") {
+          const now = Date.now();
+          let count = 0;
+          Object.keys(s.timers).forEach(k => {
+            if (s.timers[k]) {
+              s.timers[k].endAt = now - 1000;
+              count += 1;
+            }
+          });
+          saveAndRender(true);
+          toast(count ? `⏩ تم إنهاء ${count} عداد بنجاح` : "لا توجد عدادات نشطة حالياً");
+        } else if (btn.id === "btnSimMature") {
+          if (!s.subActive) return toast("لا يوجد اشتراك تعدين نشط");
+          s.subActive.endAt = Date.now() - 1000;
+          s.subActive.startAt = s.subActive.endAt - SUB_DURATION_MS;
+          saveAndRender(true);
+          toast("⏱️ اكتملت مدة التعدين (20 يوم) ويمكن استلام العائد");
+        } else if (btn.id === "btnAdminResetChips") {
+          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
+          if (targetUid && typeof window.adminSetTargetChips === "function") {
+            await window.adminSetTargetChips(targetUid, 0);
+            toast(`🧹 تم تصفير رصيد المشترك ${targetUid}`);
+          } else {
+            s.chips = 0;
+            saveAndRender(true);
+            toast("🧹 تم تصفير رصيد اللعبة");
+          }
+        } else if (btn.id === "btnAdminSellChipsForReal") {
+          const amt = normalizeAmount(document.getElementById("inpAdminSellChipsAmount")?.value);
+          if (!amt || amt <= 0) return toast("أدخل مبلغاً صحيحاً بالدولار ($)");
+          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
+          if (targetUid && typeof window.adminAddTargetChips === "function") {
+            await window.adminAddTargetChips(targetUid, amt);
+            toast(`✅ تم شحن ${fmtUsd(amt)} للمشترك ${targetUid}`);
+          } else {
+            s.chips = Number((s.chips + amt).toFixed(2));
+            saveAndRender(true);
+            toast(`✅ تم شحن ${fmtUsd(amt)} إلى رصيد اللعبة`);
+          }
+          document.getElementById("inpAdminSellChipsAmount").value = "";
+        } else if (btn.id === "btnAdminResetWheelProfit") {
+          s.adminWheelProfitUsd = 0;
+          if (typeof window.cloudResetAdminProfit === "function") await window.cloudResetAdminProfit().catch(() => {});
+          saveAndRender(true);
+          toast("🧹 تم تصفير رصيد الإدارة");
+        } else if (btn.id === "btnAdminRefreshReqs") {
+          if (typeof window.adminRefreshCloudData === "function") await window.adminRefreshCloudData().catch(() => {});
+          renderAdminDashboard();
+          toast("🔄 تم تحديث الطلبات والمشتركين");
+        } else if (btn.classList.contains("btn-admin-req-action")) {
+          const action = btn.dataset.action;
+          const docId = btn.dataset.docId;
+          const idx = Number(btn.dataset.idx);
+          const uid = btn.dataset.uid;
+          const type = btn.dataset.type;
+          const amount = Number(btn.dataset.amount) || 0;
+
+          if (docId && typeof window.adminUpdateRequestStatus === "function") {
+            await window.adminUpdateRequestStatus(docId, action, uid, type, amount);
+          } else if (reqs[idx]) {
+            reqs[idx].status = action;
+            safeWrite("et_usd_v17_reqs", reqs);
+            if (action === "approved" && type === "deposit" && uid === (window.currentAuthUid || "")) {
+              s.chips = Number((s.chips + amount).toFixed(2));
+              saveAndRender(true);
+            }
+          }
+          renderRequests();
+          renderAdminDashboard();
+          toast(action === "approved" ? "✅ تم قبول الطلب" : "❌ تم رفض الطلب");
         } else if (btn.id === "btnSendReq") {
           if (Date.now() - lastRequestAt < REQUEST_COOLDOWN_MS) return toast("انتظر قليلاً");
           const type = document.getElementById("selReqType").value, method = document.getElementById("selReqMethod").value;
           const amount = normalizeAmount(document.getElementById("inpReqAmount").value), ref = document.getElementById("inpReqRef").value.trim();
           if (!amount || amount < 10 || !ref) return toast("أدخل المبلغ والمرجع");
           lastRequestAt = Date.now();
-          reqs.unshift({ type, method, amount, ref, status: "pending" });
+          reqs.unshift({ type, method, amount, ref, status: "pending", uid: window.currentAuthUid || "local", email: window.currentAuthEmail || "" });
+          safeWrite("et_usd_v17_reqs", reqs);
           document.getElementById("inpReqAmount").value = ""; document.getElementById("inpReqRef").value = "";
-          if (typeof window.createCloudRequest === "function") await window.createCloudRequest({ type, method, amount, ref });
-          renderRequests(); toast("✅ تم إرسال الطلب");
+          if (typeof window.createCloudRequest === "function") await window.createCloudRequest({ type, method, amount, ref, status: "pending" });
+          renderRequests();
+          renderAdminDashboard();
+          toast("✅ تم إرسال الطلب");
         }
       });
 
@@ -1482,7 +1563,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, orderBy, limit, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, orderBy, limit, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
@@ -1511,6 +1592,42 @@
       if (!snap.empty) {
         await setDoc(doc(db, "users", snap.docs[0].id), { adminWheelProfitUsd: increment(val), updatedAt: serverTimestamp() }, { merge: true });
       }
+    };
+
+    window.cloudResetAdminProfit = async () => {
+      const snap = await getDocs(query(collection(db, "users"), where("email", "==", ADMIN_EMAIL)));
+      if (!snap.empty) {
+        await setDoc(doc(db, "users", snap.docs[0].id), { adminWheelProfitUsd: 0, updatedAt: serverTimestamp() }, { merge: true });
+      }
+    };
+
+    window.adminAddTargetChips = async (targetUid, amount) => {
+      await setDoc(doc(db, "users", targetUid), { chips: increment(Number(amount) || 0), updatedAt: serverTimestamp() }, { merge: true });
+    };
+
+    window.adminSetTargetChips = async (targetUid, amount) => {
+      await setDoc(doc(db, "users", targetUid), { chips: Number(amount) || 0, updatedAt: serverTimestamp() }, { merge: true });
+    };
+
+    window.adminUpdateRequestStatus = async (docId, status, uid, type, amount) => {
+      await updateDoc(doc(db, "requests", docId), { status, updatedAt: serverTimestamp() }).catch(() => {});
+      if (status === "approved" && type === "deposit" && uid) {
+        await setDoc(doc(db, "users", uid), { chips: increment(Number(amount) || 0), updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      }
+    };
+
+    window.adminRefreshCloudData = async () => {
+      const [reqSnap, usrSnap] = await Promise.allSettled([
+        getDocs(query(collection(db, "requests"), orderBy("createdAt", "desc"), limit(30))),
+        getDocs(collection(db, "users"))
+      ]);
+      if (reqSnap.status === "fulfilled") {
+        window.latestCloudRequests = reqSnap.value.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      }
+      if (usrSnap.status === "fulfilled") {
+        window.latestCloudUsers = usrSnap.value.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      }
+      window.renderAdminDashboard?.();
     };
 
     window.syncUserStateToFirestore = async (s) => {
@@ -1557,8 +1674,15 @@
     onSnapshot(collection(db, "users"), snap => {
       if (window.etMarketState) {
         window.etMarketState.activePlayersCount = Math.max(1, snap.size);
+        window.latestCloudUsers = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
         window.renderCryptoMarketUI?.();
+        window.renderAdminDashboard?.();
       }
+    }, () => {});
+
+    onSnapshot(query(collection(db, "requests"), orderBy("createdAt", "desc"), limit(30)), snap => {
+      window.latestCloudRequests = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      window.renderAdminDashboard?.();
     }, () => {});
 
     onAuthStateChanged(auth, async user => {
@@ -1572,6 +1696,7 @@
         window.__firebaseIsAdmin = false;
       }
       window.refreshSessionHeader?.();
+      window.renderAdminDashboard?.();
     });
   </script>
 </body>
