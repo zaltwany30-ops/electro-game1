@@ -3197,3 +3197,357 @@
           } else if (Number.isInteger(reqIdx) && reqs[reqIdx]) {
             if (act === "approved") {
               if (reqType === "deposit") {
+                state.chips = Number((state.chips + safeAmount).toFixed(2));
+              } else if (reqType === "withdraw") {
+                state.chips = Number(Math.max(0, state.chips - safeAmount).toFixed(2));
+              }
+            }
+            reqs[reqIdx].status = act;
+            toast(act === "approved" ? "✅ تم اعتماد الطلب" : "❌ تم رفض الطلب");
+            saveAndRender(true);
+          }
+          return;
+        }
+
+        if (target.id === "btnSimMature") {
+          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
+          if (!state.subActive) return toast("لا يوجد اشتراك نشط");
+          state.subActive.endAt = Date.now() - 1000;
+          toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم");
+          saveAndRender(true);
+        }
+      }
+
+      document.addEventListener("click", function (e) {
+        const target = e.target && e.target.closest ? e.target.closest("button") : null;
+        if (target) handleButtonAction(target);
+      });
+
+      document.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "selReqMethod") {
+          updateWalletAddressHint();
+        }
+      });
+
+      setInterval(() => {
+        if (!document.hidden) {
+          updateAllSlotTimersUI();
+          if (state.subActive) updateSubscriptionUI();
+        }
+      }, 1000);
+
+      drawFortuneWheel();
+      applyTimePhase("day", false);
+      unfreezeAllControls(false);
+      updateLiveFeed();
+    })();
+  </script>
+
+  <script type="module">
+    try {
+      const [
+        { initializeApp },
+        { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged },
+        { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, getDocs, serverTimestamp, runTransaction, increment }
+      ] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+        authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+        projectId: "electrotycoon-5a3ab",
+        storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
+        messagingSenderId: "956953704141",
+        appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
+      };
+
+      const ADMIN_EMAIL = "zaltwany30@gmail.com";
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      let lastSyncedHash = "";
+
+      getRedirectResult(auth).catch(() => {});
+
+      window.triggerGoogleSignIn = async function () {
+        try {
+          const result = await signInWithPopup(auth, provider);
+          if (result && result.user) {
+            window.unfreezeAccount?.(false);
+            window.showToastMsg?.("✅ تم ربط حساب جوجل: " + (result.user.email || result.user.displayName || ""));
+          }
+        } catch (err) {
+          const code = err && err.code ? err.code : "";
+          if (
+            code === "auth/popup-blocked" ||
+            code === "auth/popup-closed-by-user" ||
+            code === "auth/cancelled-popup-request"
+          ) {
+            try {
+              await signInWithRedirect(auth, provider);
+              return;
+            } catch (e2) {}
+          }
+          window.unfreezeAccount?.(false);
+          window.showToastMsg?.("تعذر فتح نافذة Google؛ استخدم (دخول حساب سريع) أو (فك التجميد).");
+        }
+      };
+
+      window.triggerLogout = async function () {
+        try {
+          await signOut(auth);
+        } catch (e) {}
+      };
+
+      window.cloudAddWheelProfitToAdmin = async function (wheelProfitUsd) {
+        const amount = Number(wheelProfitUsd) || 0;
+        if (amount <= 0) return false;
+        try {
+          const adminQuery = query(collection(db, "users"), where("email", "==", ADMIN_EMAIL));
+          const snap = await getDocs(adminQuery);
+          if (!snap.empty) {
+            const adminDoc = snap.docs[0];
+            await setDoc(doc(db, "users", adminDoc.id), {
+              adminWheelProfitUsd: increment(amount),
+              wheelUpdatedAt: serverTimestamp()
+            }, { merge: true });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      window.cloudResetWheelProfitForAdmin = async function () {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL) return false;
+        try {
+          const adminQuery = query(collection(db, "users"), where("email", "==", ADMIN_EMAIL));
+          const snap = await getDocs(adminQuery);
+          if (!snap.empty) {
+            const adminDoc = snap.docs[0];
+            await setDoc(doc(db, "users", adminDoc.id), {
+              adminWheelProfitUsd: 0,
+              wheelUpdatedAt: serverTimestamp()
+            }, { merge: true });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      window.syncUserStateToFirestore = async function (s, forceSync) {
+        const user = auth.currentUser;
+        if (!user || !s) return;
+        const userRef = doc(db, "users", user.uid);
+        try {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          const payload = {
+            uid: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || "",
+            level: Math.max(1, Number(s.level) || 1),
+            opsCount: Math.max(0, Number(s.opsCount) || 0),
+            chips: Math.max(0, Number(s.chips) || 0),
+            spinDayKey: s.spinDayKey || "",
+            spinsUsedToday: Number(s.spinsUsedToday) || 0,
+            wheelRotationDeg: Number(s.wheelRotationDeg) || 0,
+            wheelHistory: Array.isArray(s.wheelHistory) ? s.wheelHistory : [],
+            rpsDayKey: s.rpsDayKey || "",
+            rpsUsedToday: Number(s.rpsUsedToday) || 0,
+            rpsHistory: Array.isArray(s.rpsHistory) ? s.rpsHistory : [],
+            linkedWallets: s.linkedWallets || {},
+            assetsBonus: Number(s.assetsBonus) || 0,
+            shopsCount: Number(s.shopsCount) || 0,
+            plantsCount: Number(s.plantsCount) || 0,
+            corpsCount: Number(s.corpsCount) || 0,
+            tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
+            ownedAssets: s.ownedAssets || {},
+            lastDaily: s.lastDaily || "",
+            subActive: s.subActive || null,
+            timers: s.timers || {}
+          };
+          if (isAdmin) {
+            payload.adminWheelProfitUsd = Math.max(0, Number(s.adminWheelProfitUsd) || 0);
+          }
+          const nextHash = JSON.stringify(payload);
+          if (!forceSync && nextHash === lastSyncedHash) return;
+          lastSyncedHash = nextHash;
+          await setDoc(userRef, payload, { merge: true });
+        } catch (e) {}
+      };
+
+      window.createCloudRequest = async function (item) {
+        const user = auth.currentUser;
+        if (!user) return false;
+        try {
+          await addDoc(collection(db, "requests"), {
+            uid: user.uid,
+            email: user.email || "",
+            type: item.type,
+            method: item.method,
+            amount: Number(item.amount),
+            ref: item.ref,
+            status: "pending",
+            createdAt: serverTimestamp()
+          });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      };
+
+      window.refreshCloudRequests = async function () {
+        const user = auth.currentUser;
+        if (!user) return;
+        try {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          const q = isAdmin
+            ? query(collection(db, "requests"))
+            : query(collection(db, "requests"), where("uid", "==", user.uid));
+          const qSnap = await getDocs(q);
+          const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
+          window.latestCloudRequests = items;
+          window.setCloudRequestsView?.(items);
+        } catch (err) {}
+      };
+
+      window.adminSellChipsToUser = async function (targetUid, amount) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
+        try {
+          let updatedChips = 0;
+          const userRef = doc(db, "users", targetUid);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("المستخدم غير موجود في Firestore");
+            const data = snap.data();
+            updatedChips = Number((Math.max(0, Number(data.chips) || 0) + Number(amount)).toFixed(2));
+            tx.update(userRef, {
+              chips: updatedChips,
+              updatedByAdmin: user.email,
+              updatedAt: serverTimestamp()
+            });
+          });
+          if (window.currentAuthUid === targetUid) {
+            window.applyRemoteUserState?.({ chips: updatedChips });
+          }
+          window.showToastMsg?.(`🛡️ تم شحن ${Number(amount).toFixed(2)}$ إلى رصيد اللعبة`);
+        } catch (err) {
+          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر الشحن"));
+        }
+      };
+
+      window.adminResolveCloudRequest = async function (docId, uid, type, amount, act) {
+        const user = auth.currentUser;
+        if (!user || user.email !== ADMIN_EMAIL || !docId) return;
+        try {
+          let resolvedTargetUid = uid;
+          let resolvedChips = null;
+
+          const reqRef = doc(db, "requests", docId);
+          await runTransaction(db, async (tx) => {
+            const reqSnap = await tx.get(reqRef);
+            if (!reqSnap.exists()) throw new Error("الطلب غير موجود");
+            const reqData = reqSnap.data();
+            if (reqData.status !== "pending") throw new Error("تمت معالجة الطلب مسبقًا");
+
+            const safeAmount = Math.max(0, Number(reqData.amount) || Number(amount) || 0);
+            resolvedTargetUid = reqData.uid || uid;
+
+            if (act === "approved" && resolvedTargetUid) {
+              const userRef = doc(db, "users", resolvedTargetUid);
+              const userSnap = await tx.get(userRef);
+              if (userSnap.exists()) {
+                const curChips = Math.max(0, Number(userSnap.data().chips) || 0);
+                if (reqData.type === "withdraw" && curChips < safeAmount) {
+                  throw new Error("رصيد اللعبة غير كافٍ للسحب");
+                }
+                resolvedChips = reqData.type === "deposit"
+                  ? Number((curChips + safeAmount).toFixed(2))
+                  : Number(Math.max(0, curChips - safeAmount).toFixed(2));
+                tx.update(userRef, { chips: resolvedChips });
+              }
+            }
+
+            tx.update(reqRef, {
+              status: act,
+              reviewedBy: user.email,
+              reviewedAt: serverTimestamp()
+            });
+          });
+
+          if (resolvedTargetUid && window.currentAuthUid === resolvedTargetUid && resolvedChips !== null) {
+            window.applyRemoteUserState?.({ chips: resolvedChips });
+          }
+
+          window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب وتحديث الرصيد" : "❌ تم رفض الطلب");
+          await window.refreshCloudRequests?.();
+        } catch (err) {
+          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التحديث"));
+        }
+      };
+
+      onAuthStateChanged(auth, async (user) => {
+        window.unfreezeAccount?.(false);
+        if (user) {
+          const isAdmin = user.email === ADMIN_EMAIL;
+          window.__firebaseUser = {
+            uid: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || user.email || ""
+          };
+          window.__firebaseIsAdmin = isAdmin;
+          window.refreshSessionHeader?.();
+
+          const userRef = doc(db, "users", user.uid);
+          try {
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) {
+              const baseDoc = {
+                uid: user.uid,
+                email: user.email || "",
+                displayName: user.displayName || "",
+                level: 1, opsCount: 0, chips: 10,
+                spinsUsedToday: 0, wheelRotationDeg: 0, wheelHistory: [],
+                rpsUsedToday: 0, rpsHistory: [],
+                linkedWallets: {},
+                assetsBonus: 0, shopsCount: 0, plantsCount: 0, corpsCount: 0,
+                tradeLicenseUntil: 0, ownedAssets: {}, lastDaily: "",
+                subActive: null,
+                timers: {
+                  mktPhone: null, mktLaptop: null, mktScreen: null,
+                  tradeImport: null, tradeExport: null
+                }
+              };
+              if (isAdmin) baseDoc.adminWheelProfitUsd = 0;
+              await setDoc(userRef, baseDoc);
+            } else {
+              lastSyncedHash = JSON.stringify(snap.data());
+              window.applyRemoteUserState?.(snap.data());
+            }
+          } catch (e) {}
+
+          await window.refreshCloudRequests?.();
+        } else {
+          window.__firebaseUser = null;
+          window.__firebaseIsAdmin = false;
+          window.latestCloudRequests = null;
+          lastSyncedHash = "";
+          window.refreshSessionHeader?.();
+          window.setCloudRequestsView?.();
+        }
+      });
+    } catch (e) {
+      window.unfreezeAccount?.(false);
+    }
+  </script>
+</body>
+</html>
