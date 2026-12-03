@@ -109,6 +109,12 @@
       border-color: #ca8a04;
     }
 
+    .stat-chip.admin-wheel {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #14532d;
+    }
+
     .sub-strip {
       margin-top: 8px;
       padding-top: 8px;
@@ -534,7 +540,7 @@
 
         <div class="row-gap">
           <div class="stat-chip highlight">رصيد اللعبة ($): <span id="lblChips">10.00$</span></div>
-          <div class="stat-chip">الرصيد الفعلي ($): <span id="lblReal" style="color:#9f1239;">0.00$</span></div>
+          <div class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <span id="lblAdminWheelProfitTop">0.00$</span></div>
           <div class="stat-chip highlight">المستوى: <span id="lblLevel">م1 (+0% زيادة مستوى)</span></div>
         </div>
 
@@ -610,7 +616,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">📱 قسم الشراء والبيع (عداد زمني لمدة 5 أيام وفائدة بالدولار $)</h2>
-          <div class="section-desc">اشترِ الجهاز ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيدك عند الاستلام.</div>
+          <div class="section-desc">اشترِ الجهاز ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيد اللعبة عند الاستلام.</div>
         </div>
         <span class="stat-chip highlight">علاوة المستوى الحالية: +<span id="lblLvlBonusPct">0%</span></span>
       </div>
@@ -682,14 +688,14 @@
     <section id="sec-wheel" class="sec-box hidden section-card">
       <div class="section-head">
         <div>
-          <h2 class="section-title">🎡 عجلة الحظ للمشاركة في ربح اللاعبين (1.00$ لكل لفة • 10 محاولات يومياً)</h2>
+          <h2 class="section-title">🎡 عجلة الحظ (1.00$ لكل لفة • رصيد ربح منفصل لحساب الإدارة • 10 محاولات يومياً)</h2>
           <div class="section-desc">
-            يُخصم <strong>1.00$</strong> من رصيد اللعبة لكل لفة ويُحوّل مباشرة إلى <strong>رصيد الإدارة</strong> • بحد أقصى <strong>10 محاولات يومياً</strong> للمتسابق الواحد • تتناوب <strong>حظ أوفر</strong> و<strong>كرر المحاولة</strong> بين كل رقم وآخر.
+            يُخصم <strong>1.00$</strong> من رصيد اللعبة لكل لفة ويُضاف رصيد العجلة إلى <strong>حساب الإدارة بشكل منفصل</strong> • بحد أقصى <strong>10 محاولات يومياً</strong> • تتناوب <strong>حظ أوفر</strong> و<strong>كرر المحاولة</strong> بين كل رقم وآخر.
           </div>
         </div>
         <div class="row-gap">
           <span class="stat-chip highlight">المتبقي اليوم: <strong id="lblWheelAttempts">10 / 10</strong></span>
-          <span class="stat-chip">رصيد الإدارة ($): <strong id="lblAdminPoolWheel" style="color:#15803d;">0.00$</strong></span>
+          <span class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <strong id="lblAdminWheelProfit">0.00$</strong></span>
         </div>
       </div>
 
@@ -734,9 +740,9 @@
           </div>
 
           <div class="wallet-badge">
-            <div>📌 <strong>قواعد المشاركة اليومية:</strong></div>
+            <div>📌 <strong>قواعد العجلة وحساب الإدارة المنفصل:</strong></div>
             <div style="margin-top:4px; line-height:1.7;">
-              • سعر اللفة الواحدة: <strong>1.00$</strong> يُخصم من رصيد اللعبة ويُضاف لرصيد الإدارة.<br/>
+              • سعر اللفة الواحدة: <strong>1.00$</strong> يُخصم من رصيد اللعبة ويُسجّل في <strong>رصيد الإدارة للعجلة</strong> بشكل منفصل.<br/>
               • الحد اليومي للمتسابق: <strong>10 لفات يومياً</strong> (تُجدد يومياً).<br/>
               • عند ظهور <strong>"كرر المحاولة"</strong> يعاد التدوير مجاناً دون إنقاص المحاولات المتبقية.
             </div>
@@ -909,7 +915,7 @@
           <div id="barSubProgress" class="progress-bar"></div>
         </div>
         <div class="row-between">
-          <span class="section-desc">عند اكتمال 20 يوم يُضاف العائد إلى رصيد اللعبة ويمكنك تحويله للسحب فوراً.</span>
+          <span class="section-desc">عند اكتمال 20 يوم يُضاف العائد مباشرة إلى رصيد اللعبة.</span>
           <button id="btnClaimMatured" type="button" disabled class="btn-act btn-green">
             💰 استلام عائد الـ 20 يوم (مقفل حتى الاكتمال)
           </button>
@@ -962,7 +968,7 @@
         <div>
           <h2 class="section-title">💳 ربط المحافظ العراقية والرقمية والبنك بالدولار ($)</h2>
           <div class="section-desc">
-            اربط محفظتك العراقية أو الرقمية لحفظ بيانات السحب والإيداع • حد السحب: <strong>10.00$</strong> إلى <strong>500.00$</strong> • عنوان/بيانات المحفظة النشطة: <strong id="lblNetworkWallet">07700000000 (زين كاش)</strong>
+            اربط محفظتك العراقية أو الرقمية لحفظ بيانات العمليات • عنوان/بيانات المحفظة النشطة: <strong id="lblNetworkWallet">07700000000 (زين كاش)</strong>
           </div>
         </div>
       </div>
@@ -982,47 +988,13 @@
         </div>
         <div class="row-between">
           <button id="btnLinkWallet" type="button" class="btn-act btn-corp">🔗 ربط / تحديث المحفظة</button>
-          <span class="section-desc">يتم استخدام المحفظة المرتبطة تلقائياً كمرجع افتراضي عند السحب أو الإيداع.</span>
+          <span class="section-desc">يتم استخدام المحفظة المرتبطة تلقائياً كمرجع افتراضي عند إرسال الطلبات.</span>
         </div>
         <div id="boxLinkedWallets" style="margin-top:10px; font-size:12px;"></div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:14px;">
-        <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔄 1. تحويل من الرصيد الفعلي إلى رصيد اللعبة ($)</div>
-          <div class="section-desc" style="margin-bottom:8px;">
-            حوّل من <strong>الرصيد الفعلي ($)</strong> إلى <strong>رصيد اللعبة ($)</strong> بنسبة <strong>1:1</strong>:
-          </div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input id="inpRealToGame" type="text" inputmode="decimal" placeholder="المبلغ بالدولار (مثال: 20)" />
-            <div class="stat-chip highlight" style="display:flex; align-items:center; justify-content:center;">
-              الناتج: <span id="lblPreviewRealToGame" style="margin-right:4px;">0.00$</span>
-            </div>
-          </div>
-          <button id="btnRealToGame" type="button" class="btn-act btn-corp" style="width:100%;">
-            تحويل الرصيد الفعلي إلى رصيد اللعبة ($) 🔌
-          </button>
-        </div>
-
-        <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">💸 2. زر تحويل رصيد اللعبة إلى الرصيد الفعلي للسحب ($)</div>
-          <div class="section-desc" style="margin-bottom:8px;">
-            يُفعّل عند بلوغ قيمة التحويل: <strong>10.00$</strong> إلى <strong>500.00$</strong>. رصيد اللعبة الحالي: <strong id="lblGameUsdValue">10.00$</strong>.
-          </div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input id="inpGameToReal" type="text" inputmode="decimal" placeholder="المبلغ بالدولار (10.00 إلى 500.00)" />
-            <div class="stat-chip highlight" style="display:flex; align-items:center; justify-content:center;">
-              قيمة السحب: <span id="lblPreviewGameToReal" style="margin-right:4px;">0.00$</span>
-            </div>
-          </div>
-          <button id="btnGameToReal" type="button" disabled class="btn-act btn-green" style="width:100%;">
-            🔒 تحويل رصيد اللعبة للسحب (10.00$ - 500.00$)
-          </button>
-        </div>
-      </div>
-
       <div class="item-panel">
-        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 3. إرسال طلب إيداع أو سحب مالي بالدولار ($)</div>
+        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 إرسال طلب إيداع أو سحب مالي بالدولار ($)</div>
         <div class="grid-4" style="margin-bottom:10px;">
           <select id="selReqType">
             <option value="deposit">📥 إيداع أموال / محفظة (10.00$ - 1,000.00$)</option>
@@ -1048,7 +1020,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">📖 ملخص نظام العمل والفوائد بالدولار ($) وعجلة الحظ والمحافظ</h2>
-          <div class="section-desc">العملة المعتمدة: الدولار الأمريكي ($) • الفوائد تُحسب وتُضاف بالدولار على جميع الأقسام.</div>
+          <div class="section-desc">العملة المعتمدة: الدولار الأمريكي ($) • رصيد ربح العجلة مخصص لحساب الإدارة بشكل منفصل.</div>
         </div>
       </div>
 
@@ -1063,9 +1035,9 @@
         </div>
 
         <div class="item-panel">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🎡 عجلة الحظ اليومية</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🎡 عجلة الحظ وحساب الإدارة</div>
           <div class="section-desc" style="line-height:1.8;">
-            • سعر اللفة: <strong>1.00$</strong> يُضاف مباشرة لرصيد الإدارة (10 محاولات يومياً).<br/>
+            • سعر اللفة: <strong>1.00$</strong> يُضاف رصيد العجلة إلى <strong>حساب الإدارة بشكل منفصل</strong> (10 محاولات يومياً).<br/>
             • تتناوب <strong>حظ أوفر</strong> و<strong>كرر المحاولة</strong> بين الأرقام والسنتات: 2.00$، 3.00$، 4.00$، 5.00$، 0.02$، 0.04$، 0.01$، 0.10$، 0.70$، 0.30$، 0.03$.
           </div>
         </div>
@@ -1074,7 +1046,7 @@
           <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🔗 المحافظ العراقية والرقمية</div>
           <div class="section-desc" style="line-height:1.8;">
             • يدعم <strong>زين كاش</strong>، <strong>سوبر كي</strong>، <strong>آسيا حوالة</strong>، و <strong>USDT (BEP20 / TRC20)</strong>.<br/>
-            • اربط محفظتك في قسم المحافظ والبنك لتسهيل الإيداع والسحب.
+            • اربط محفظتك في قسم المحافظ والبنك لتسهيل متابعة الطلبات.
           </div>
         </div>
       </div>
@@ -1088,6 +1060,7 @@
           <div id="lblAdminStatus" class="section-desc" style="color:#be123c;">حصرياً لحساب الإدارة zaltwany30@gmail.com</div>
         </div>
         <div class="row-gap">
+          <span class="stat-chip admin-wheel">رصيد الإدارة للعجلة ($): <strong id="lblAdminWheelProfitPanel">0.00$</strong></span>
           <button id="btnAdminCompleteTimers" type="button" class="btn-act btn-corp">⏩ إنهاء عدادات البيع والشحن</button>
           <button id="btnSimMature" type="button" class="btn-act btn-admin">⏱️ اكتمال تعدين 20 يوم</button>
           <button id="btnAdminResetChips" type="button" class="btn-act btn-google">🧹 تصفير رصيد اللعبة (0.00$)</button>
@@ -1095,14 +1068,14 @@
       </div>
 
       <div class="item-panel" style="margin-bottom:12px;">
-        <div style="font-weight:900; font-size:13px; margin-bottom:8px;">💵 شحن رصيد للمشتركين بالدولار ($)</div>
+        <div style="font-weight:900; font-size:13px; margin-bottom:8px;">💵 شحن رصيد اللعبة للمشتركين بالدولار ($)</div>
         <div class="grid-3" style="margin-bottom:8px;">
           <input id="inpAdminTargetUid" type="text" placeholder="أدخل UID المشترك (أو اتركه لحساب الإدارة الحالي)" />
           <input id="inpAdminSellChipsAmount" type="text" inputmode="decimal" placeholder="المبلغ بالدولار (مثال: 50)" />
-          <button id="btnAdminSellChipsForReal" type="button" class="btn-act btn-green">✅ شحن الرصيد وتثبيت الرصيد الفعلي ($)</button>
+          <button id="btnAdminSellChipsForReal" type="button" class="btn-act btn-green">✅ شحن رصيد اللعبة ($)</button>
         </div>
-        <div class="btn-pair">
-          <button id="btnAdminResetUserReal" type="button" class="btn-act btn-google">🧹 تصفير الرصيد الفعلي للمستخدم</button>
+        <div class="row-gap">
+          <button id="btnAdminResetWheelProfit" type="button" class="btn-act btn-admin">🧹 تصفير رصيد الإدارة للعجلة</button>
           <button id="btnAdminRefreshReqs" type="button" class="btn-act btn-light">🔄 تحديث قائمة طلبات الإيداع والسحب</button>
         </div>
       </div>
@@ -1183,8 +1156,7 @@
       }
 
       const initState = {
-        real: 0,
-        adminPoolUsd: 0,
+        adminWheelProfitUsd: 0,
         level: 1,
         opsCount: 0,
         chips: 10,
@@ -1210,8 +1182,8 @@
 
       function sanitizeState(raw) {
         const m = Object.assign({}, initState, raw || {});
-        m.real = Math.max(0, Number.isFinite(Number(m.real)) ? Number(m.real) : 0);
-        m.adminPoolUsd = Math.max(0, Number.isFinite(Number(m.adminPoolUsd)) ? Number(m.adminPoolUsd) : 0);
+        const rawWheelAdmin = raw && (raw.adminWheelProfitUsd !== undefined ? raw.adminWheelProfitUsd : raw.adminPoolUsd);
+        m.adminWheelProfitUsd = Math.max(0, Number.isFinite(Number(rawWheelAdmin)) ? Number(rawWheelAdmin) : 0);
         m.level = Math.max(1, Math.floor(Number(m.level) || 1));
         m.opsCount = Math.max(0, Math.floor(Number(m.opsCount) || 0));
         m.chips = Math.max(0, Number.isFinite(Number(m.chips)) ? Number(m.chips) : 10);
@@ -1264,10 +1236,10 @@
         } catch (e) {}
       }
 
-      let state = sanitizeState(safeRead("et_usd_v12_state", {}));
-      let reqs = safeRead("et_usd_v12_reqs", []);
+      let state = sanitizeState(safeRead("et_usd_v13_state", {}));
+      let reqs = safeRead("et_usd_v13_reqs", []);
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_usd_v12_session", null);
+      let localSession = safeRead("et_usd_v13_session", null);
       let lastRequestAt = 0;
       let isWheelSpinning = false;
       let wheelSpinWatchdog = null;
@@ -1278,7 +1250,7 @@
         lastRequestAt = 0;
         if (localSession && localSession.frozen) {
           localSession.frozen = false;
-          safeWrite("et_usd_v12_session", localSession);
+          safeWrite("et_usd_v13_session", localSession);
         }
         document.querySelectorAll("button").forEach(btn => {
           if (
@@ -1287,8 +1259,7 @@
             btn.id !== "btnClaimMktScreen" &&
             btn.id !== "btnClaimTradeImport" &&
             btn.id !== "btnClaimTradeExport" &&
-            btn.id !== "btnClaimMatured" &&
-            btn.id !== "btnGameToReal"
+            btn.id !== "btnClaimMatured"
           ) {
             btn.disabled = false;
           }
@@ -1304,7 +1275,7 @@
         "حيدر من بغداد أودع عبر زين كاش وأتم بيع الهواتف (10.00$ • فائدة +0.30$)",
         "نور من البصرة دوّرت عجلة الحظ مقابل 1.00$ وربحت 4.00$",
         "علي من أربيل فعّل إجازة التسريع السنوية (50.00$) لشحنات الاستيراد والتصدير",
-        "مصطفى من النجف أتم شحنة دولية (20.00$ • فائدة +1.00$) وسحب عبر سوبر كي"
+        "مصطفى من النجف أتم شحنة دولية (20.00$ • فائدة +1.00$) عبر سوبر كي"
       ];
       let tickerIdx = 0;
 
@@ -1398,1353 +1369,3 @@
           state.level = expectedLevelFromOps;
           toast(`🎉 مبروك! أتممت 10 عمليات وارتفع مستواك إلى م${state.level} (+${levelBonusPct()}% أرباح)`);
         }
-      }
-
-      function computeSubPayout(sub) {
-        if (!sub) return 0;
-        const principalUsd = Math.max(1, Number(sub.principal) || 0);
-        const lvlRate = Math.max(0, (Number(sub.levelAtStart) || state.level) - 1) * 0.01;
-        const totalRate = MINING_BASE_INTEREST + lvlRate;
-        return Number((principalUsd * (1 + totalRate)).toFixed(2));
-      }
-
-      function drawFortuneWheel() {
-        const canvas = document.getElementById("fortuneWheelCanvas");
-        if (!canvas || !canvas.getContext) return;
-        const ctx = canvas.getContext("2d");
-        const w = canvas.width;
-        const h = canvas.height;
-        const cx = w / 2;
-        const cy = h / 2;
-        const radius = Math.min(cx, cy) - 3;
-        const count = WHEEL_SLICES.length;
-        const arc = (Math.PI * 2) / count;
-
-        ctx.clearRect(0, 0, w, h);
-
-        WHEEL_SLICES.forEach((slice, idx) => {
-          const startAngle = -Math.PI / 2 + idx * arc;
-          const endAngle = startAngle + arc;
-
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, radius, startAngle, endAngle);
-          ctx.closePath();
-          ctx.fillStyle = slice.color;
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "#451a03";
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(startAngle + arc / 2);
-          ctx.textAlign = "right";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = slice.textColor;
-          ctx.font = "900 10.5px Cairo, Tahoma, sans-serif";
-          ctx.fillText(slice.short, radius - 10, 0);
-          ctx.restore();
-        });
-      }
-
-      function updateWheelUI() {
-        const todayKey = getTodayKey();
-        if (state.spinDayKey !== todayKey) {
-          state.spinDayKey = todayKey;
-          state.spinsUsedToday = 0;
-        }
-        const remaining = Math.max(0, MAX_DAILY_SPINS - state.spinsUsedToday);
-        setText("lblSpinLeftTop", `${remaining} / ${MAX_DAILY_SPINS}`);
-        setText("lblWheelAttempts", `${remaining} / ${MAX_DAILY_SPINS}`);
-        setText("lblAdminPoolWheel", fmtUsd(state.adminPoolUsd));
-
-        const wheelEl = document.getElementById("fortuneWheelCanvas");
-        if (wheelEl) {
-          wheelEl.style.transform = `rotate(${state.wheelRotationDeg}deg)`;
-        }
-
-        const btnSpin = document.getElementById("btnSpinWheel");
-        if (btnSpin) {
-          btnSpin.disabled = isWheelSpinning || remaining <= 0 || state.chips < SPIN_COST_USD;
-          if (remaining <= 0) {
-            btnSpin.textContent = "⛔ انتهت محاولاتك اليومية (10 / 10)";
-          } else if (state.chips < SPIN_COST_USD) {
-            btnSpin.textContent = "رصيد اللعبة أقل من 1.00$";
-          } else {
-            btnSpin.textContent = `🎡 تدوير العجلة مقابل 1.00$ (متبقي ${remaining}/${MAX_DAILY_SPINS})`;
-          }
-        }
-
-        const histBox = document.getElementById("boxWheelHistory");
-        if (histBox) {
-          histBox.innerHTML = state.wheelHistory.length
-            ? state.wheelHistory.map(h => `<div class="wallet-badge" style="display:flex; justify-content:space-between; margin-top:6px;">
-                <span>${h.label}</span>
-                <strong style="color:#15803d;">${h.outcomeText}</strong>
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لم يتم تنفيذ لفات اليوم بعد.</div>";
-        }
-      }
-
-      async function spinFortuneWheel() {
-        if (isWheelSpinning) return;
-        const todayKey = getTodayKey();
-        if (state.spinDayKey !== todayKey) {
-          state.spinDayKey = todayKey;
-          state.spinsUsedToday = 0;
-        }
-        if (state.spinsUsedToday >= MAX_DAILY_SPINS) {
-          return toast("الحد الأقصى 10 محاولات يومياً للمتسابق الواحد");
-        }
-        if (state.chips < SPIN_COST_USD) {
-          return toast("تحتاج 1.00$ في رصيد اللعبة لتدوير العجلة");
-        }
-
-        isWheelSpinning = true;
-        clearTimeout(wheelSpinWatchdog);
-        wheelSpinWatchdog = setTimeout(() => {
-          if (isWheelSpinning) {
-            isWheelSpinning = false;
-            saveAndRender(false);
-          }
-        }, 6000);
-
-        state.chips = Number((state.chips - SPIN_COST_USD).toFixed(2));
-        state.spinsUsedToday += 1;
-        state.adminPoolUsd = Number((state.adminPoolUsd + SPIN_COST_USD).toFixed(2));
-
-        const sliceIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
-        const chosenSlice = WHEEL_SLICES[sliceIdx];
-        const count = WHEEL_SLICES.length;
-        const degPerSlice = 360 / count;
-        const centerAngle = sliceIdx * degPerSlice + degPerSlice / 2;
-        const targetMod = (360 - (centerAngle % 360)) % 360;
-        const currentMod = ((state.wheelRotationDeg % 360) + 360) % 360;
-        const deltaMod = (targetMod - currentMod + 360) % 360;
-        const extraSpins = 6 * 360;
-        state.wheelRotationDeg = state.wheelRotationDeg + extraSpins + deltaMod;
-
-        const resBox = document.getElementById("lblWheelResultBox");
-        if (resBox) {
-          resBox.className = "timer-box";
-          resBox.textContent = "🎡 جاري دوران العجلة... تم تحويل 1.00$ لرصيد الإدارة";
-        }
-
-        if (window.__firebaseUser && typeof window.cloudRecordWheelSpinToAdmin === "function") {
-          window.cloudRecordWheelSpinToAdmin(SPIN_COST_USD).catch(() => {});
-        }
-
-        saveAndRender(false);
-
-        setTimeout(() => {
-          clearTimeout(wheelSpinWatchdog);
-          let outcomeText = "حظ أوفر (0.00$)";
-          if (chosenSlice.retry) {
-            state.spinsUsedToday = Math.max(0, state.spinsUsedToday - 1);
-            outcomeText = "🔁 كرر المحاولة (محاولة مجانية)";
-            toast("🔁 كرر المحاولة! يمكنك التدوير مجدداً بدون خصم محاولة");
-          } else if (chosenSlice.rewardUsd > 0) {
-            state.chips = Number((state.chips + chosenSlice.rewardUsd).toFixed(2));
-            outcomeText = `+${fmtUsd(chosenSlice.rewardUsd)} إلى رصيد اللعبة`;
-            recordCompletedOperation();
-            toast(`🎉 مبروك! ربحت ${fmtUsd(chosenSlice.rewardUsd)} من عجلة الحظ`);
-          } else {
-            toast("🍀 حظ أوفر في اللفة القادمة");
-          }
-
-          state.wheelHistory.unshift({
-            label: chosenSlice.label,
-            outcomeText
-          });
-          state.wheelHistory = state.wheelHistory.slice(0, 6);
-
-          if (resBox) {
-            resBox.className = chosenSlice.rewardUsd > 0 || chosenSlice.retry ? "timer-box ready" : "timer-box idle";
-            resBox.textContent = `النتيجة: ${chosenSlice.label} — ${outcomeText}`;
-          }
-
-          isWheelSpinning = false;
-          saveAndRender(true);
-        }, 4250);
-      }
-
-      function updateWalletAddressHint() {
-        const method = document.getElementById("selReqMethod")?.value || "ZainCash";
-        const linked = state.linkedWallets && state.linkedWallets[method];
-        if (linked && linked.account) {
-          setText("lblNetworkWallet", `${linked.account} (${WALLET_PROVIDERS[method]?.label || method})`);
-        } else {
-          setText("lblNetworkWallet", WALLET_PROVIDERS[method]?.defaultAddr || method);
-        }
-      }
-
-      function renderLinkedWallets() {
-        const box = document.getElementById("boxLinkedWallets");
-        if (!box) return;
-        const keys = Object.keys(state.linkedWallets || {});
-        if (!keys.length) {
-          box.innerHTML = "<div style='color:#92400e;'>لم يتم ربط أي محفظة عراقية أو رقمية بعد.</div>";
-          return;
-        }
-        box.innerHTML = keys.map(k => {
-          const w = state.linkedWallets[k];
-          const provName = WALLET_PROVIDERS[k]?.label || k;
-          return `<div class="wallet-badge" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span><strong>${provName}:</strong> ${w.account}${w.holder ? " (" + w.holder + ")" : ""}</span>
-            <span style="color:#15803d;">✅ مرتبطة</span>
-          </div>`;
-        }).join("");
-      }
-
-      function getReqsList() {
-        return Array.isArray(window.latestCloudRequests) ? window.latestCloudRequests : reqs;
-      }
-
-      function startTimerSlot(slotKey) {
-        const cfg = SLOT_CONFIG[slotKey];
-        if (!cfg) return;
-        const active = state.timers[slotKey];
-        if (active && Number(active.endAt) > 0) {
-          return toast("يوجد عداد نشط في هذا القسم بالفعل؛ انتظر انتهاء الوقت واستلم الأرباح أولاً");
-        }
-        if (state.chips < cfg.buyCost) {
-          return toast(`تحتاج ${fmtUsd(cfg.buyCost)}`);
-        }
-        const durMs = getEffectiveDurationMs(slotKey);
-        const now = Date.now();
-        state.chips = Number((state.chips - cfg.buyCost).toFixed(2));
-        state.timers[slotKey] = {
-          stock: 1,
-          startAt: now,
-          endAt: now + durMs
-        };
-        const intUsd = computeSlotInterestUsd(slotKey);
-        toast(`⏳ بدأ عداد ${cfg.label} (${fmtDuration(durMs)})${intUsd > 0 ? ` • الفائدة: +${fmtUsd(intUsd)}` : ""}`);
-        saveAndRender(true);
-      }
-
-      function claimTimerSlot(slotKey) {
-        const cfg = SLOT_CONFIG[slotKey];
-        const active = state.timers[slotKey];
-        if (!cfg || !active) return;
-        if (Date.now() < Number(active.endAt)) {
-          return toast("🔒 لا يمكن البيع أو الاستلام قبل انتهاء وقت العداد");
-        }
-        const gainUsd = computeSlotPayoutUsd(slotKey);
-        const interestUsd = computeSlotInterestUsd(slotKey);
-        state.chips = Number((state.chips + gainUsd).toFixed(2));
-        if (interestUsd > 0) {
-          state.real = Number((state.real + interestUsd).toFixed(2));
-        }
-        state.timers[slotKey] = null;
-        recordCompletedOperation();
-        toast(
-          interestUsd > 0
-            ? `✅ اكتمل الوقت! تم استلام ${fmtUsd(gainUsd)} وفائدة +${fmtUsd(interestUsd)}`
-            : `✅ اكتمل الوقت! تم استلام +${fmtUsd(gainUsd)}`
-        );
-        saveAndRender(true);
-      }
-
-      function updateAllSlotTimersUI() {
-        const now = Date.now();
-        const mappings = [
-          { key: "mktPhone",    stockId: "lblMktPhoneStock",  payId: "lblMktPhonePayout",  tmrId: "tmrMktPhone",    barId: "barMktPhone",    buyId: "btnBuyMktPhone",    claimId: "btnClaimMktPhone",    idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.30$ فائدة)",     claimPrefix: "استلام البيع" },
-          { key: "mktLaptop",   stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop",   barId: "barMktLaptop",   buyId: "btnBuyMktLaptop",   claimId: "btnClaimMktLaptop",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +0.70$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "mktScreen",   stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen",   barId: "barMktScreen",   buyId: "btnBuyMktScreen",   claimId: "btnClaimMktScreen",   idleTxt: "الحالة: متاح للشراء والبيع (5 أيام • +1.50$ فائدة)",   claimPrefix: "استلام البيع" },
-          { key: "tradeImport", stockId: null,                payId: null,                 tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport", idleTxt: "الحالة: جاهز للاستيراد والتصدير (10.00$ • +0.40$ فائدة)", claimPrefix: "استلام" },
-          { key: "tradeExport", stockId: null,                payId: null,                 tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport", idleTxt: "الحالة: جاهز للشحن الدولي (20.00$ • +1.00$ فائدة)",    claimPrefix: "استلام" }
-        ];
-
-        mappings.forEach(m => {
-          const active = state.timers[m.key];
-          const returnLabel = formatSlotReturnLabel(m.key);
-          if (m.stockId) setText(m.stockId, active ? "1" : "0");
-          if (m.payId) setText(m.payId, returnLabel);
-
-          const tmrEl = document.getElementById(m.tmrId);
-          const barEl = document.getElementById(m.barId);
-          const buyBtn = document.getElementById(m.buyId);
-          const claimBtn = document.getElementById(m.claimId);
-
-          if (!tmrEl || !barEl || !buyBtn || !claimBtn) return;
-
-          if (!active) {
-            tmrEl.className = "timer-box idle";
-            tmrEl.textContent = m.idleTxt;
-            barEl.style.width = "0%";
-            buyBtn.disabled = false;
-            claimBtn.disabled = true;
-            claimBtn.textContent = `${m.claimPrefix} (${returnLabel})`;
-          } else {
-            const totalMs = Math.max(1, Number(active.endAt) - Number(active.startAt));
-            const elapsedMs = Math.max(0, now - Number(active.startAt));
-            const remMs = Math.max(0, Number(active.endAt) - now);
-            const pct = Math.min(100, (elapsedMs / totalMs) * 100);
-            barEl.style.width = pct.toFixed(1) + "%";
-            buyBtn.disabled = true;
-
-            if (remMs <= 0) {
-              tmrEl.className = "timer-box ready";
-              tmrEl.textContent = "✅ انتهى الوقت — جاهز للبيع والاستلام!";
-              claimBtn.disabled = false;
-              claimBtn.textContent = `💰 ${m.claimPrefix} (${returnLabel})`;
-            } else {
-              tmrEl.className = "timer-box";
-              tmrEl.textContent = `⏳ المتبقي: ${fmtDuration(remMs)}`;
-              claimBtn.disabled = true;
-              claimBtn.textContent = `🔒 مقفل (${fmtDuration(remMs)})`;
-            }
-          }
-        });
-      }
-
-      function updateConversionControls() {
-        const realVal = normalizeAmount(document.getElementById("inpRealToGame")?.value);
-        const outUsd = Number.isFinite(realVal) && realVal > 0 ? Number(realVal.toFixed(2)) : 0;
-        setText("lblPreviewRealToGame", fmtUsd(outUsd));
-
-        setText("lblGameUsdValue", fmtUsd(state.chips));
-
-        const rawUsd = normalizeAmount(document.getElementById("inpGameToReal")?.value);
-        const chosenUsd = Number.isFinite(rawUsd) && rawUsd > 0 ? Number(rawUsd.toFixed(2)) : Number(state.chips.toFixed(2));
-        setText("lblPreviewGameToReal", fmtUsd(chosenUsd));
-
-        const btnGameToReal = document.getElementById("btnGameToReal");
-        if (btnGameToReal) {
-          const canConvert =
-            state.chips >= MIN_WITHDRAW_USD &&
-            chosenUsd >= MIN_WITHDRAW_USD &&
-            chosenUsd <= state.chips &&
-            chosenUsd <= MAX_WITHDRAW_USD;
-
-          btnGameToReal.disabled = !canConvert;
-          if (canConvert) {
-            btnGameToReal.textContent = `💸 تحويل ${fmtUsd(chosenUsd)} إلى الرصيد الفعلي للسحب`;
-          } else {
-            btnGameToReal.textContent = `🔒 تحويل رصيد اللعبة للسحب (10.00$ - 500.00$)`;
-          }
-        }
-      }
-
-      function syncSessionHeader() {
-        const activeUser = window.__firebaseUser || localSession;
-        const lblUser = document.getElementById("lblUser");
-        const lblUidWrap = document.getElementById("lblUidWrap");
-        const lblUid = document.getElementById("lblUid");
-        const btnGoogle = document.getElementById("btnGoogle");
-        const btnQuickAccount = document.getElementById("btnQuickAccount");
-        const btnLogout = document.getElementById("btnLogout");
-        const admStatus = document.getElementById("lblAdminStatus");
-
-        setText("lblAccountStatus", "نشط وغير مجمّد");
-
-        if (activeUser) {
-          const email = activeUser.email || "";
-          const isAdmin = Boolean(window.__firebaseIsAdmin || localSession?.isAdmin || email === ADMIN_EMAIL);
-          window.currentAuthUid = activeUser.uid;
-          window.currentAuthEmail = email;
-          window.isCurrentUserAdmin = isAdmin;
-
-          if (lblUser) lblUser.textContent = (activeUser.displayName || email || "حساب نشط") + (isAdmin ? " (إدارة)" : "");
-          if (lblUid) lblUid.textContent = activeUser.uid;
-          if (lblUidWrap) lblUidWrap.classList.remove("hidden");
-          if (btnGoogle) btnGoogle.classList.add("hidden");
-          if (btnQuickAccount) btnQuickAccount.classList.add("hidden");
-          if (btnLogout) btnLogout.classList.remove("hidden");
-          if (admStatus) {
-            admStatus.textContent = isAdmin
-              ? "مفعل حصرياً لحساب الإدارة: " + (email || activeUser.uid)
-              : "حساب مشترك (" + (email || activeUser.uid) + ")";
-          }
-          if (isAdmin) {
-            document.getElementById("sec-admin")?.classList.remove("hidden");
-          }
-        } else {
-          window.currentAuthUid = null;
-          window.currentAuthEmail = null;
-          window.isCurrentUserAdmin = Boolean(window.__firebaseIsAdmin);
-          if (lblUser) lblUser.textContent = "زائر";
-          if (lblUidWrap) lblUidWrap.classList.add("hidden");
-          if (btnGoogle) btnGoogle.classList.remove("hidden");
-          if (btnQuickAccount) btnQuickAccount.classList.remove("hidden");
-          if (btnLogout) btnLogout.classList.add("hidden");
-          if (admStatus) admStatus.textContent = "حصرياً لحساب الإدارة zaltwany30@gmail.com";
-        }
-      }
-
-      window.refreshSessionHeader = syncSessionHeader;
-
-      function renderRequests() {
-        const list = getReqsList();
-        const reqBox = document.getElementById("boxReqList");
-        const admBox = document.getElementById("boxAdminList");
-        const canAdmin = Boolean(window.isCurrentUserAdmin);
-
-        if (reqBox) {
-          reqBox.innerHTML = list.length
-            ? list.map(r => `<div class="item-panel" style="margin-bottom:8px; padding:10px; flex-direction:row; justify-content:space-between; gap:8px;">
-                <span><strong>${r.type === "deposit" ? "إيداع" : "سحب"}</strong> (${r.method || "-"}) — ${fmtUsd(r.amount)} [${r.ref || "-"}]</span>
-                <strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات حالياً.</div>";
-        }
-
-        if (admBox) {
-          admBox.innerHTML = list.length
-            ? list.map((r, idx) => `<div class="item-panel" style="margin-bottom:8px; padding:10px; flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <span>${r.type === "deposit" ? "إيداع" : "سحب"} — ${fmtUsd(r.amount)} (${r.method || "-"}) — ${r.email || r.uid || "-"} — [${r.ref || "-"}]</span>
-                ${r.status === "pending" && canAdmin
-                  ? `<div class="row-gap">
-                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="approved" type="button" class="btn-act btn-green">قبول آمن</button>
-                      <button data-docid="${r.docId || ""}" data-reqidx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type}" data-amount="${r.amount}" data-act="rejected" type="button" class="btn-act btn-google">رفض</button>
-                    </div>`
-                  : `<strong>${r.status === "pending" ? "⏳ معلق" : (r.status === "approved" ? "✅ مقبول" : "❌ مرفوض")}</strong>`}
-              </div>`).join("")
-            : "<div style='color:#92400e;'>لا توجد طلبات للمراجعة.</div>";
-        }
-      }
-
-      window.setCloudRequestsView = function () {
-        renderRequests();
-        updateLiveFeed();
-      };
-
-      function updateLiveFeed() {
-        const list = getReqsList();
-        if (list.length > 0 && tickerIdx % 2 === 0) {
-          const item = list[Math.floor(tickerIdx / 2) % list.length];
-          setText("lblLiveTicker", `${item.type === "deposit" ? "إيداع" : "سحب"} (${fmtUsd(item.amount || 0)}) عبر ${item.method || "المحفظة"} — ${item.status || "pending"}`);
-        } else {
-          setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
-        }
-        tickerIdx += 1;
-        setText("lblOnlineCount", String(12 + ((state.level + state.shopsCount + state.plantsCount + state.corpsCount + list.length) % 12)));
-      }
-
-      function updateSubscriptionUI() {
-        const sub = state.subActive;
-        const claimBtn = document.getElementById("btnClaimMatured");
-        const barEl = document.getElementById("barSubProgress");
-        if (!claimBtn || !barEl) return;
-
-        if (!sub) {
-          setText("lblSubStatus", "لا يوجد اشتراك نشط");
-          setText("lblSubRemaining", "20 يوم 00:00:00");
-          setText("lblSubPayout", "0.00$");
-          barEl.style.width = "0%";
-          claimBtn.disabled = true;
-          return;
-        }
-
-        const now = Date.now();
-        const eff = Math.min(SUB_DURATION_MS, Math.max(0, now - Number(sub.startAt)));
-        const ratio = Math.min(1, eff / SUB_DURATION_MS);
-        const rem = Math.max(0, SUB_DURATION_MS - eff);
-
-        const payoutUsd = computeSubPayout(sub);
-        setText("lblSubPayout", fmtUsd(payoutUsd));
-        barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-        setText("lblSubRemaining", fmtDuration(rem));
-
-        if (ratio >= 1) {
-          setText("lblSubStatus", "مكتمل — جاهز للاستلام والسحب");
-          claimBtn.disabled = false;
-          setText("btnClaimMatured", `💰 استلام عائد الـ 20 يوم (${fmtUsd(payoutUsd)})`);
-        } else {
-          setText("lblSubStatus", "قيد التشغيل (فائدة 2% / 20 يوم)");
-          claimBtn.disabled = true;
-          setText("btnClaimMatured", "🔒 مقفل حتى اكتمال 20 يوم");
-        }
-      }
-
-      function renderUIOnly() {
-        syncSessionHeader();
-        const lvlPct = levelBonusPct();
-        const totPct = totalBonusPct();
-
-        setText("lblChips", fmtUsd(state.chips));
-        setText("lblReal", fmtUsd(state.real));
-        setText("lblLevel", `م${state.level} (+${lvlPct}% زيادة مستوى)`);
-        setText("lblOpsProgress", `${state.opsCount % 10} / 10`);
-        setText("lblLvlBonusPct", `${totPct}%`);
-        setText("lblLevelCard", String(state.level));
-        setText("lblLevelBonusCard", `${lvlPct}%`);
-        setText("lblMiningLvlBonus", `${lvlPct}%`);
-
-        setText("lblOwnedShopsCount", String(state.shopsCount));
-        setText("lblOwnedPlantsCount", String(state.plantsCount));
-        setText("lblOwnedCorpsCount", String(state.corpsCount));
-        setText("lblShopsOwned", String(state.shopsCount));
-        setText("lblPlantsOwned", String(state.plantsCount));
-        setText("lblCorpsOwned", String(state.corpsCount));
-        setText("lblAssetsBonus", `${state.assetsBonus}%`);
-
-        const licActive = hasActiveLicense();
-        if (licActive) {
-          const daysLeft = Math.max(1, Math.ceil((state.tradeLicenseUntil - Date.now()) / DAY_MS));
-          setText("lblLicenseBadge", `مفعّلة (${daysLeft} يوم)`);
-          setText("lblLicenseExpiry", `الحالة: سارية لتسريع العمل (${daysLeft} يوم متبقي)`);
-          setText("btnBuyLicense", `تجديد إجازة التسريع السنوية (${fmtUsd(LICENSE_COST_USD)})`);
-        } else {
-          setText("lblLicenseBadge", "غير مفعّلة");
-          setText("lblLicenseExpiry", "الحالة: غير مفعّلة");
-          setText("btnBuyLicense", `إجازة تسريع سنة كاملة (${fmtUsd(LICENSE_COST_USD)})`);
-        }
-
-        document.querySelectorAll(".btn-asset").forEach(btn => {
-          if (state.ownedAssets[btn.dataset.asset]) {
-            btn.disabled = true;
-            btn.textContent = "✅ مملوك: " + btn.dataset.name;
-          }
-        });
-
-        renderLinkedWallets();
-        updateWalletAddressHint();
-        updateWheelUI();
-        updateAllSlotTimersUI();
-        updateConversionControls();
-        updateSubscriptionUI();
-        renderRequests();
-      }
-
-      let syncTimer = null;
-      function saveAndRender(forceImmediateSync) {
-        renderUIOnly();
-        safeWrite("et_usd_v12_state", state);
-        safeWrite("et_usd_v12_reqs", reqs);
-
-        if (typeof window.syncUserStateToFirestore === "function") {
-          clearTimeout(syncTimer);
-          if (forceImmediateSync) {
-            window.syncUserStateToFirestore(state, true);
-          } else {
-            syncTimer = setTimeout(() => {
-              window.syncUserStateToFirestore(state, false);
-            }, 900);
-          }
-        }
-      }
-
-      window.applyRemoteUserState = function (remoteData) {
-        if (!remoteData) return;
-        const merged = sanitizeState(Object.assign({}, state, remoteData));
-        if (window.currentAuthUid) {
-          if (typeof remoteData.real === "number") merged.real = Math.max(0, Number(remoteData.real));
-          if (typeof remoteData.chips === "number") merged.chips = Math.max(0, Number(remoteData.chips));
-        }
-        state = merged;
-        safeWrite("et_usd_v12_state", state);
-        renderUIOnly();
-        drawFortuneWheel();
-      };
-
-      function switchTab(tab) {
-        const target = document.getElementById("sec-" + tab);
-        if (!target) return;
-        document.querySelectorAll(".sec-box").forEach(s => s.classList.add("hidden"));
-        target.classList.remove("hidden");
-        document.querySelectorAll(".tab-switch").forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.className = active
-            ? "tab-switch btn-act tab-btn-item"
-            : "tab-switch btn-act btn-light tab-btn-item";
-        });
-        if (tab === "wheel") {
-          drawFortuneWheel();
-        }
-      }
-
-      function activateQuickAccount() {
-        const entered = window.prompt("أدخل بريد الحساب أو اسم المستثمر (لصلاحية الإدارة أدخل zaltwany30@gmail.com):", localSession?.email || ADMIN_EMAIL);
-        if (entered === null) return;
-        const clean = entered.trim();
-        const isAdmin = clean.toLowerCase() === ADMIN_EMAIL;
-        localSession = {
-          uid: isAdmin ? "admin_baghdad_01" : ("user_" + (clean || "investor").replace(/[^a-zA-Z0-9]/g, "_").slice(0, 16)),
-          email: clean || "investor@electrotycoon.usd",
-          displayName: isAdmin ? "مدير النظام" : (clean || "مستثمر"),
-          isAdmin,
-          frozen: false
-        };
-        safeWrite("et_usd_v12_session", localSession);
-        unfreezeAllControls(false);
-        toast(isAdmin ? "🛡️ تم تفعيل حساب الإدارة" : "✅ تم تسجيل الدخول إلى الحساب");
-      }
-
-      function startMiningCycle(planName, neededUsd) {
-        if (state.subActive) return toast("يوجد اشتراك 20 يوم نشط بالفعل");
-        if (neededUsd < MIN_MINING_USD || neededUsd > MAX_MINING_USD) {
-          return toast("مبلغ التعدين يجب أن يكون بين 10.00$ و 500.00$");
-        }
-        if (state.chips < neededUsd) {
-          return toast(`تحتاج ${fmtUsd(neededUsd)}`);
-        }
-        const now = Date.now();
-        state.chips = Number((state.chips - neededUsd).toFixed(2));
-        state.subActive = {
-          plan: planName,
-          principal: neededUsd,
-          levelAtStart: state.level,
-          startAt: now,
-          endAt: now + SUB_DURATION_MS
-        };
-        toast(`⏳ بدأ التعدين (${fmtUsd(neededUsd)}) بفائدة 2% لمدة 20 يومًا`);
-        saveAndRender(true);
-      }
-
-      async function handleButtonAction(target) {
-        if (!target) return;
-
-        if (target.id === "btnUnfreezeAccount") {
-          unfreezeAllControls(true);
-          return;
-        }
-
-        if (target.id === "btnGoogle") {
-          unfreezeAllControls(false);
-          if (typeof window.triggerGoogleSignIn === "function") {
-            window.triggerGoogleSignIn();
-          } else {
-            activateQuickAccount();
-          }
-          return;
-        }
-
-        if (target.id === "btnQuickAccount") {
-          activateQuickAccount();
-          return;
-        }
-
-        if (target.id === "btnLogout") {
-          localSession = null;
-          safeWrite("et_usd_v12_session", null);
-          window.__firebaseUser = null;
-          window.__firebaseIsAdmin = false;
-          if (typeof window.triggerLogout === "function") {
-            window.triggerLogout();
-          }
-          unfreezeAllControls(false);
-          toast("تم تسجيل الخروج");
-          return;
-        }
-
-        if (target.classList.contains("tab-switch") && target.dataset.tab) {
-          switchTab(target.dataset.tab);
-          return;
-        }
-
-        if (target.id === "btnAdmin") {
-          document.getElementById("sec-admin")?.classList.toggle("hidden");
-          return;
-        }
-
-        if (target.id === "btnSpinWheel") return spinFortuneWheel();
-
-        if (target.id === "btnBuyMktPhone") return startTimerSlot("mktPhone");
-        if (target.id === "btnClaimMktPhone") return claimTimerSlot("mktPhone");
-        if (target.id === "btnBuyMktLaptop") return startTimerSlot("mktLaptop");
-        if (target.id === "btnClaimMktLaptop") return claimTimerSlot("mktLaptop");
-        if (target.id === "btnBuyMktScreen") return startTimerSlot("mktScreen");
-        if (target.id === "btnClaimMktScreen") return claimTimerSlot("mktScreen");
-
-        if (target.id === "btnStartTradeImport") return startTimerSlot("tradeImport");
-        if (target.id === "btnClaimTradeImport") return claimTimerSlot("tradeImport");
-        if (target.id === "btnStartTradeExport") return startTimerSlot("tradeExport");
-        if (target.id === "btnClaimTradeExport") return claimTimerSlot("tradeExport");
-
-        if (target.classList.contains("btn-buy-level")) {
-          const lvls = Number(target.dataset.lvls) || 1;
-          const cost = Number(target.dataset.cost) || 17;
-          if (state.chips < cost) {
-            return toast(`تحتاج ${fmtUsd(cost)} لشراء هذه الترقية`);
-          }
-          state.chips = Number((state.chips - cost).toFixed(2));
-          state.level += lvls;
-          toast(`🎉 تمت ترقية مستواك +${lvls} إلى م${state.level} (+${levelBonusPct()}% أرباح)`);
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnLinkWallet") {
-          const prov = document.getElementById("selWalletProvider")?.value || "ZainCash";
-          const acc = (document.getElementById("inpWalletAccount")?.value || "").trim();
-          const holder = (document.getElementById("inpWalletHolder")?.value || "").trim();
-          if (!acc || acc.length < 5) {
-            return toast("أدخل رقم المحفظة أو الهاتف أو العنوان الرقمي بشكل صحيح");
-          }
-          state.linkedWallets[prov] = { account: acc, holder };
-          const selMethod = document.getElementById("selReqMethod");
-          if (selMethod) selMethod.value = prov;
-          document.getElementById("inpWalletAccount").value = "";
-          document.getElementById("inpWalletHolder").value = "";
-          toast(`🔗 تم ربط ${WALLET_PROVIDERS[prov]?.label || prov}`);
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnRealToGame") {
-          const amount = normalizeAmount(document.getElementById("inpRealToGame")?.value);
-          if (!Number.isFinite(amount) || amount <= 0) {
-            return toast("أدخل مبلغًا صحيحًا بالدولار");
-          }
-          if (state.real < amount) {
-            return toast("الرصيد الفعلي غير كافٍ للتحويل");
-          }
-          const usdToAdd = Number(amount.toFixed(2));
-
-          if (window.__firebaseUser && typeof window.cloudConvertRealToChips === "function") {
-            const ok = await window.cloudConvertRealToChips(usdToAdd, usdToAdd);
-            if (!ok) return;
-          } else {
-            state.real = Number((state.real - usdToAdd).toFixed(2));
-            state.chips = Number((state.chips + usdToAdd).toFixed(2));
-          }
-
-          document.getElementById("inpRealToGame").value = "";
-          toast(`🔌 وصلت ${fmtUsd(usdToAdd)} إلى رصيد اللعبة`);
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnGameToReal") {
-          const rawUsd = normalizeAmount(document.getElementById("inpGameToReal")?.value);
-          const chosenUsd = Number.isFinite(rawUsd) && rawUsd > 0 ? Number(rawUsd.toFixed(2)) : Number(state.chips.toFixed(2));
-
-          if (chosenUsd < MIN_WITHDRAW_USD || chosenUsd > state.chips || chosenUsd > MAX_WITHDRAW_USD) {
-            return toast("التحويل للسحب متاح فقط بين 10.00$ و 500.00$");
-          }
-
-          if (window.__firebaseUser && typeof window.cloudConvertChipsToReal === "function") {
-            const ok = await window.cloudConvertChipsToReal(chosenUsd, chosenUsd);
-            if (!ok) return;
-          } else {
-            state.chips = Number((state.chips - chosenUsd).toFixed(2));
-            state.real = Number((state.real + chosenUsd).toFixed(2));
-          }
-
-          document.getElementById("inpGameToReal").value = "";
-          toast(`✅ تم تحويل ${fmtUsd(chosenUsd)} إلى الرصيد الفعلي للسحب`);
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnAdminCompleteTimers") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          const past = Date.now() - 1000;
-          Object.keys(state.timers).forEach(k => {
-            if (state.timers[k]) state.timers[k].endAt = past;
-          });
-          toast("⏩ تم إنهاء جميع عدادات البيع والشحن");
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnAdminSellChipsForReal") {
-          if (!window.isCurrentUserAdmin) return toast("حصري لحساب الإدارة");
-          const amount = normalizeAmount(document.getElementById("inpAdminSellChipsAmount")?.value);
-          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
-          if (!Number.isFinite(amount) || amount < MIN_DEPOSIT_USD || amount > MAX_DEPOSIT_USD) {
-            return toast("أدخل مبلغًا صحيحًا بين 10.00$ و 1,000.00$");
-          }
-          const usdVal = Number(amount.toFixed(2));
-          if (targetUid && window.__firebaseUser && typeof window.adminSellChipsToUser === "function") {
-            await window.adminSellChipsToUser(targetUid, usdVal, usdVal);
-          } else {
-            state.real = Number((state.real + usdVal).toFixed(2));
-            state.chips = Number((state.chips + usdVal).toFixed(2));
-            toast(`🛡️ تم إضافة ${fmtUsd(usdVal)} للرصيد الفعلي وشحن ${fmtUsd(usdVal)} لرصيد اللعبة`);
-            saveAndRender(true);
-          }
-          document.getElementById("inpAdminSellChipsAmount").value = "";
-          return;
-        }
-
-        if (target.id === "btnAdminResetChips") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          state.chips = 0;
-          toast("🧹 تم تصفير رصيد اللعبة إلى 0.00$");
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnAdminResetUserReal") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
-          if (!targetUid) return toast("أدخل UID المستخدم المستهدف أولًا");
-          if (typeof window.adminResetUserRealBalance === "function") {
-            await window.adminResetUserRealBalance(targetUid);
-          } else {
-            state.real = 0;
-            toast("🧹 تم تصفير الرصيد الفعلي");
-            saveAndRender(true);
-          }
-          return;
-        }
-
-        if (target.id === "btnAdminRefreshReqs") {
-          if (typeof window.refreshCloudRequests === "function") {
-            await window.refreshCloudRequests();
-          }
-          renderRequests();
-          toast("🔄 تم تحديث قائمة الطلبات");
-          return;
-        }
-
-        if (target.id === "btnDaily") {
-          const today = new Date().toDateString();
-          if (state.lastDaily === today) return toast("تم استلام مكافأة اليوم بالفعل");
-          state.chips = Number((state.chips + 2).toFixed(2));
-          state.lastDaily = today;
-          toast("🎁 تم استلام +2.00$ مكافأة اليوم!");
-          saveAndRender();
-          return;
-        }
-
-        if (target.classList.contains("btn-asset")) {
-          const key = target.dataset.asset;
-          const kind = target.dataset.kind;
-          const cost = Number(target.dataset.cost);
-          if (state.ownedAssets[key]) return toast("تم شراء هذا الأصل مسبقًا");
-          if (state.chips < cost) return toast(`تحتاج ${fmtUsd(cost)}`);
-          state.chips = Number((state.chips - cost).toFixed(2));
-          state.ownedAssets[key] = true;
-          state.assetsBonus = Number((state.assetsBonus + (Number(target.dataset.bonus) || 0)).toFixed(1));
-          state.chips = Number((state.chips + (Number(target.dataset.chips) || 0)).toFixed(2));
-          if (kind === "shop") state.shopsCount += 1;
-          if (kind === "plant") state.plantsCount += 1;
-          if (kind === "corp") state.corpsCount += 1;
-          toast("🏢 تم امتلاك " + target.dataset.name);
-          saveAndRender();
-          return;
-        }
-
-        if (target.id === "btnBuyLicense") {
-          if (state.chips < LICENSE_COST_USD) {
-            return toast(`تحتاج ${fmtUsd(LICENSE_COST_USD)}`);
-          }
-          state.chips = Number((state.chips - LICENSE_COST_USD).toFixed(2));
-          state.tradeLicenseUntil = Math.max(Date.now(), state.tradeLicenseUntil || 0) + YEAR_LICENSE_MS;
-          toast("📜 تم تفعيل إجازة تسريع الاستيراد والتصدير لمدة سنة واحدة!");
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnStartCustomMining") {
-          const rawUsd = normalizeAmount(document.getElementById("inpCustomMiningUsd")?.value);
-          if (!Number.isFinite(rawUsd) || rawUsd < MIN_MINING_USD || rawUsd > MAX_MINING_USD) {
-            return toast("أدخل مبلغ تعدين بين 10.00$ و 500.00$");
-          }
-          document.getElementById("inpCustomMiningUsd").value = "";
-          startMiningCycle("custom_" + rawUsd + "usd", Number(rawUsd.toFixed(2)));
-          return;
-        }
-
-        if (target.classList.contains("btn-sub-plan")) {
-          startMiningCycle(target.dataset.plan, Number(target.dataset.usd));
-          return;
-        }
-
-        if (target.id === "btnClaimMatured") {
-          const sub = state.subActive;
-          if (!sub) return;
-          if (Date.now() < Number(sub.endAt)) return toast("🔒 مقفل حتى اكتمال 20 يوم");
-          const payout = computeSubPayout(sub);
-          state.chips = Number((state.chips + payout).toFixed(2));
-          state.subActive = null;
-          toast("🎉 اكتمل التعدين! تم استلام +" + fmtUsd(payout));
-          saveAndRender(true);
-          return;
-        }
-
-        if (target.id === "btnSendReq") {
-          if (Date.now() - lastRequestAt < REQUEST_COOLDOWN_MS) {
-            return toast("انتظر بضع ثوانٍ قبل إرسال طلب جديد");
-          }
-          const type = document.getElementById("selReqType").value;
-          const method = document.getElementById("selReqMethod").value;
-          const amount = normalizeAmount(document.getElementById("inpReqAmount").value);
-          let ref = document.getElementById("inpReqRef").value.trim();
-
-          if (!ref && state.linkedWallets && state.linkedWallets[method]?.account) {
-            ref = state.linkedWallets[method].account.trim();
-          }
-
-          if (type === "deposit") {
-            if (!Number.isFinite(amount) || amount < MIN_DEPOSIT_USD || amount > MAX_DEPOSIT_USD) {
-              return toast("مبلغ الإيداع يجب أن يكون بين 10.00$ و 1,000.00$");
-            }
-          } else {
-            if (!Number.isFinite(amount) || amount < MIN_WITHDRAW_USD || amount > MAX_WITHDRAW_USD) {
-              return toast("مبلغ السحب يجب أن يكون بين 10.00$ و 500.00$");
-            }
-            if (state.real < amount) {
-              return toast("حوّل رصيد اللعبة أولاً عبر زر التحويل للسحب إلى الرصيد الفعلي");
-            }
-          }
-
-          if (!ref || ref.length < 5) {
-            return toast("أدخل TxHash أو رقم المحفظة أو رقم الإشعار");
-          }
-
-          const uid = window.currentAuthUid || "guest";
-          const all = getReqsList();
-          if (all.some(r => r.status === "pending" && (window.currentAuthUid ? r.uid === uid : r.uid === "guest"))) {
-            return toast("لديك طلب معلق بالفعل؛ انتظر مراجعته أولًا");
-          }
-
-          lastRequestAt = Date.now();
-          const item = {
-            id: "R" + Date.now(),
-            uid,
-            email: window.currentAuthEmail || "زائر",
-            type, method, amount: Number(amount.toFixed(2)), ref, status: "pending"
-          };
-          reqs.unshift(item);
-          renderRequests();
-
-          if (window.__firebaseUser && typeof window.createCloudRequest === "function") {
-            await window.createCloudRequest(item);
-          }
-
-          document.getElementById("inpReqAmount").value = "";
-          document.getElementById("inpReqRef").value = "";
-          toast("✅ تم إرسال الطلب (" + method + ") للمراجعة");
-          saveAndRender();
-          return;
-        }
-
-        if (target.dataset.act && target.closest("#boxAdminList")) {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          const act = target.dataset.act;
-          const docId = target.dataset.docid;
-          const reqIdx = Number(target.dataset.reqidx);
-          const safeAmount = Math.max(0, Number(target.dataset.amount) || 0);
-          const reqType = target.dataset.type;
-
-          if (docId && window.__firebaseUser && typeof window.adminResolveCloudRequest === "function") {
-            await window.adminResolveCloudRequest(docId, target.dataset.uid, reqType, safeAmount, act);
-          } else if (Number.isInteger(reqIdx) && reqs[reqIdx]) {
-            if (act === "approved") {
-              if (reqType === "deposit") {
-                state.real = Number((state.real + safeAmount).toFixed(2));
-                state.chips = Number((state.chips + safeAmount).toFixed(2));
-              } else if (reqType === "withdraw") {
-                if (state.real < safeAmount) return toast("الرصيد الفعلي غير كافٍ للسحب");
-                state.real = Number(Math.max(0, state.real - safeAmount).toFixed(2));
-              }
-            }
-            reqs[reqIdx].status = act;
-            toast(act === "approved" ? "✅ تم اعتماد الطلب" : "❌ تم رفض الطلب");
-            saveAndRender(true);
-          }
-          return;
-        }
-
-        if (target.id === "btnSimMature") {
-          if (!window.isCurrentUserAdmin) return toast("متاح فقط لحساب الإدارة");
-          if (!state.subActive) return toast("لا يوجد اشتراك نشط");
-          state.subActive.endAt = Date.now() - 1000;
-          toast("⏱️ تمت محاكاة اكتمال الـ 20 يوم");
-          saveAndRender(true);
-        }
-      }
-
-      document.addEventListener("click", function (e) {
-        const target = e.target && e.target.closest ? e.target.closest("button") : null;
-        if (target) handleButtonAction(target);
-      });
-
-      document.addEventListener("change", function (e) {
-        if (e.target && e.target.id === "selReqMethod") {
-          updateWalletAddressHint();
-        }
-      });
-
-      document.addEventListener("input", function (e) {
-        if (!e.target) return;
-        if (e.target.id === "inpRealToGame" || e.target.id === "inpGameToReal") {
-          updateConversionControls();
-        }
-      });
-
-      setInterval(() => {
-        if (!document.hidden) {
-          updateAllSlotTimersUI();
-          if (state.subActive) updateSubscriptionUI();
-        }
-      }, 1000);
-
-      drawFortuneWheel();
-      unfreezeAllControls(false);
-      updateLiveFeed();
-    })();
-  </script>
-
-  <script type="module">
-    try {
-      const [
-        { initializeApp },
-        { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged },
-        { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, getDocs, serverTimestamp, runTransaction, increment }
-      ] = await Promise.all([
-        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-      ]);
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-        authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-        projectId: "electrotycoon-5a3ab",
-        storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
-        messagingSenderId: "956953704141",
-        appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
-      };
-
-      const ADMIN_EMAIL = "zaltwany30@gmail.com";
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-
-      let lastSyncedHash = "";
-
-      getRedirectResult(auth).catch(() => {});
-
-      window.triggerGoogleSignIn = async function () {
-        try {
-          const result = await signInWithPopup(auth, provider);
-          if (result && result.user) {
-            window.unfreezeAccount?.(false);
-            window.showToastMsg?.("✅ تم ربط حساب جوجل: " + (result.user.email || result.user.displayName || ""));
-          }
-        } catch (err) {
-          const code = err && err.code ? err.code : "";
-          if (
-            code === "auth/popup-blocked" ||
-            code === "auth/popup-closed-by-user" ||
-            code === "auth/cancelled-popup-request"
-          ) {
-            try {
-              await signInWithRedirect(auth, provider);
-              return;
-            } catch (e2) {}
-          }
-          window.unfreezeAccount?.(false);
-          window.showToastMsg?.("تعذر فتح نافذة Google؛ استخدم (دخول حساب سريع) أو (فك التجميد).");
-        }
-      };
-
-      window.triggerLogout = async function () {
-        try {
-          await signOut(auth);
-        } catch (e) {}
-      };
-
-      window.cloudRecordWheelSpinToAdmin = async function (spinFeeUsd) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        try {
-          const adminQuery = query(collection(db, "users"), where("email", "==", ADMIN_EMAIL));
-          const snap = await getDocs(adminQuery);
-          if (!snap.empty) {
-            const adminDoc = snap.docs[0];
-            await setDoc(doc(db, "users", adminDoc.id), {
-              real: increment(Number(spinFeeUsd) || 1),
-              adminPoolUsd: increment(Number(spinFeeUsd) || 1),
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-          }
-          return true;
-        } catch (e) {
-          return false;
-        }
-      };
-
-      window.cloudConvertRealToChips = async function (costUsed, chipsToAdd) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        const userRef = doc(db, "users", user.uid);
-        try {
-          let nextReal = 0;
-          let nextChips = 0;
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
-            const curReal = Math.max(0, Number(snap.data().real) || 0);
-            const curChips = Math.max(0, Number(snap.data().chips) || 0);
-            if (curReal < costUsed) throw new Error("الرصيد الفعلي غير كافٍ");
-            nextReal = Number((curReal - costUsed).toFixed(2));
-            nextChips = Number((curChips + chipsToAdd).toFixed(2));
-            tx.update(userRef, { real: nextReal, chips: nextChips });
-          });
-          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
-          return true;
-        } catch (err) {
-          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
-          return false;
-        }
-      };
-
-      window.cloudConvertChipsToReal = async function (chosenChips, usdValue) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        const userRef = doc(db, "users", user.uid);
-        try {
-          let nextReal = 0;
-          let nextChips = 0;
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("ملف الحساب غير موجود");
-            const curReal = Math.max(0, Number(snap.data().real) || 0);
-            const curChips = Math.max(0, Number(snap.data().chips) || 0);
-            if (curChips < chosenChips) throw new Error("رصيد اللعبة غير كافٍ");
-            nextChips = Number((curChips - chosenChips).toFixed(2));
-            nextReal = Number((curReal + usdValue).toFixed(2));
-            tx.update(userRef, { real: nextReal, chips: nextChips });
-          });
-          window.applyRemoteUserState?.({ real: nextReal, chips: nextChips });
-          return true;
-        } catch (err) {
-          window.showToastMsg?.("تنبيه التحويل: " + (err.message || err.code || "تعذر التحويل"));
-          return false;
-        }
-      };
-
-      window.syncUserStateToFirestore = async function (s, forceSync) {
-        const user = auth.currentUser;
-        if (!user || !s) return;
-        const userRef = doc(db, "users", user.uid);
-        try {
-          const snap = await getDoc(userRef);
-          const authoritativeReal = snap.exists() ? Math.max(0, Number(snap.data().real) || 0) : Math.max(0, Number(s.real) || 0);
-          const payload = {
-            uid: user.uid,
-            email: user.email || "",
-            displayName: user.displayName || "",
-            real: authoritativeReal,
-            adminPoolUsd: Number(s.adminPoolUsd) || 0,
-            level: Math.max(1, Number(s.level) || 1),
-            opsCount: Math.max(0, Number(s.opsCount) || 0),
-            chips: Math.max(0, Number(s.chips) || 0),
-            spinDayKey: s.spinDayKey || "",
-            spinsUsedToday: Number(s.spinsUsedToday) || 0,
-            wheelRotationDeg: Number(s.wheelRotationDeg) || 0,
-            wheelHistory: Array.isArray(s.wheelHistory) ? s.wheelHistory : [],
-            linkedWallets: s.linkedWallets || {},
-            assetsBonus: Number(s.assetsBonus) || 0,
-            shopsCount: Number(s.shopsCount) || 0,
-            plantsCount: Number(s.plantsCount) || 0,
-            corpsCount: Number(s.corpsCount) || 0,
-            tradeLicenseUntil: Number(s.tradeLicenseUntil) || 0,
-            ownedAssets: s.ownedAssets || {},
-            lastDaily: s.lastDaily || "",
-            subActive: s.subActive || null,
-            timers: s.timers || {}
-          };
-          const nextHash = JSON.stringify(payload);
-          if (!forceSync && nextHash === lastSyncedHash) return;
-          lastSyncedHash = nextHash;
-          await setDoc(userRef, payload, { merge: true });
-          window.applyRemoteUserState?.({ real: authoritativeReal });
-        } catch (e) {}
-      };
-
-      window.createCloudRequest = async function (item) {
-        const user = auth.currentUser;
-        if (!user) return false;
-        try {
-          await addDoc(collection(db, "requests"), {
-            uid: user.uid,
-            email: user.email || "",
-            type: item.type,
-            method: item.method,
-            amount: Number(item.amount),
-            ref: item.ref,
-            status: "pending",
-            createdAt: serverTimestamp()
-          });
-          return true;
-        } catch (err) {
-          return false;
-        }
-      };
-
-      window.refreshCloudRequests = async function () {
-        const user = auth.currentUser;
-        if (!user) return;
-        try {
-          const isAdmin = user.email === ADMIN_EMAIL;
-          const q = isAdmin
-            ? query(collection(db, "requests"))
-            : query(collection(db, "requests"), where("uid", "==", user.uid));
-          const qSnap = await getDocs(q);
-          const items = qSnap.docs.map(d => Object.assign({ docId: d.id }, d.data()));
-          window.latestCloudRequests = items;
-          window.setCloudRequestsView?.(items);
-        } catch (err) {}
-      };
-
-      window.adminSellChipsToUser = async function (targetUid, amount, usdSold) {
-        const user = auth.currentUser;
-        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
-        try {
-          let updatedReal = 0;
-          let updatedChips = 0;
-          const userRef = doc(db, "users", targetUid);
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("المستخدم غير موجود في Firestore");
-            const data = snap.data();
-            updatedReal = Number((Math.max(0, Number(data.real) || 0) + Number(amount)).toFixed(2));
-            updatedChips = Number((Math.max(0, Number(data.chips) || 0) + Number(usdSold)).toFixed(2));
-            tx.update(userRef, {
-              real: updatedReal,
-              chips: updatedChips,
-              updatedByAdmin: user.email,
-              updatedAt: serverTimestamp()
-            });
-          });
-          if (window.currentAuthUid === targetUid) {
-            window.applyRemoteUserState?.({ real: updatedReal, chips: updatedChips });
-          }
-          window.showToastMsg?.(`🛡️ تم إضافة ${Number(amount).toFixed(2)}$ للرصيد الفعلي وشحن ${Number(usdSold).toFixed(2)}$`);
-        } catch (err) {
-          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر الشحن"));
-        }
-      };
-
-      window.adminResetUserRealBalance = async function (targetUid) {
-        const user = auth.currentUser;
-        if (!user || user.email !== ADMIN_EMAIL || !targetUid) return;
-        try {
-          const userRef = doc(db, "users", targetUid);
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) throw new Error("المستخدم غير موجود");
-            tx.update(userRef, {
-              real: 0,
-              updatedByAdmin: user.email,
-              updatedAt: serverTimestamp()
-            });
-          });
-          if (window.currentAuthUid === targetUid) {
-            window.applyRemoteUserState?.({ real: 0 });
-          }
-          window.showToastMsg?.("🧹 تم تصفير الرصيد الفعلي للمستخدم");
-        } catch (err) {
-          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التصفير"));
-        }
-      };
-
-      window.adminResolveCloudRequest = async function (docId, uid, type, amount, act) {
-        const user = auth.currentUser;
-        if (!user || user.email !== ADMIN_EMAIL || !docId) return;
-        try {
-          let resolvedTargetUid = uid;
-          let resolvedReal = null;
-          let resolvedChips = null;
-
-          const reqRef = doc(db, "requests", docId);
-          await runTransaction(db, async (tx) => {
-            const reqSnap = await tx.get(reqRef);
-            if (!reqSnap.exists()) throw new Error("الطلب غير موجود");
-            const reqData = reqSnap.data();
-            if (reqData.status !== "pending") throw new Error("تمت معالجة الطلب مسبقًا");
-
-            const safeAmount = Math.max(0, Number(reqData.amount) || Number(amount) || 0);
-            resolvedTargetUid = reqData.uid || uid;
-
-            if (act === "approved" && resolvedTargetUid) {
-              const userRef = doc(db, "users", resolvedTargetUid);
-              const userSnap = await tx.get(userRef);
-              if (userSnap.exists()) {
-                const curReal = Math.max(0, Number(userSnap.data().real) || 0);
-                const curChips = Math.max(0, Number(userSnap.data().chips) || 0);
-                if (reqData.type === "withdraw" && curReal < safeAmount) {
-                  throw new Error("الرصيد الفعلي غير كافٍ للسحب");
-                }
-                resolvedReal = reqData.type === "deposit"
-                  ? Number((curReal + safeAmount).toFixed(2))
-                  : Number(Math.max(0, curReal - safeAmount).toFixed(2));
-                resolvedChips = reqData.type === "deposit"
-                  ? Number((curChips + safeAmount).toFixed(2))
-                  : curChips;
-                tx.update(userRef, { real: resolvedReal, chips: resolvedChips });
-              }
-            }
-
-            tx.update(reqRef, {
-              status: act,
-              reviewedBy: user.email,
-              reviewedAt: serverTimestamp()
-            });
-          });
-
-          if (resolvedTargetUid && window.currentAuthUid === resolvedTargetUid && resolvedReal !== null) {
-            window.applyRemoteUserState?.({ real: resolvedReal, chips: resolvedChips });
-          }
-
-          window.showToastMsg?.(act === "approved" ? "✅ تم اعتماد الطلب وتحديث الرصيد" : "❌ تم رفض الطلب");
-          await window.refreshCloudRequests?.();
-        } catch (err) {
-          window.showToastMsg?.("تنبيه: " + (err.message || err.code || "تعذر التحديث"));
-        }
-      };
-
-      onAuthStateChanged(auth, async (user) => {
-        window.unfreezeAccount?.(false);
-        if (user) {
-          const isAdmin = user.email === ADMIN_EMAIL;
-          window.__firebaseUser = {
-            uid: user.uid,
-            email: user.email || "",
-            displayName: user.displayName || user.email || ""
-          };
-          window.__firebaseIsAdmin = isAdmin;
-          window.refreshSessionHeader?.();
-
-          const userRef = doc(db, "users", user.uid);
-          try {
-            const snap = await getDoc(userRef);
-            if (!snap.exists()) {
-              await setDoc(userRef, {
-                uid: user.uid,
-                email: user.email || "",
-                displayName: user.displayName || "",
-                real: 0, adminPoolUsd: 0, level: 1, opsCount: 0, chips: 10,
-                spinsUsedToday: 0, wheelRotationDeg: 0, wheelHistory: [],
-                linkedWallets: {},
-                assetsBonus: 0, shopsCount: 0, plantsCount: 0, corpsCount: 0,
-                tradeLicenseUntil: 0, ownedAssets: {}, lastDaily: "",
-                subActive: null,
-                timers: {
-                  mktPhone: null, mktLaptop: null, mktScreen: null,
-                  tradeImport: null, tradeExport: null
-                }
-              });
-            } else {
-              lastSyncedHash = JSON.stringify(snap.data());
-              window.applyRemoteUserState?.(snap.data());
-            }
-          } catch (e) {}
-
-          await window.refreshCloudRequests?.();
-        } else {
-          window.__firebaseUser = null;
-          window.__firebaseIsAdmin = false;
-          window.latestCloudRequests = null;
-          lastSyncedHash = "";
-          window.refreshSessionHeader?.();
-          window.setCloudRequestsView?.();
-        }
-      });
-    } catch (e) {
-      window.unfreezeAccount?.(false);
-    }
-  </script>
-</body>
-</html>
