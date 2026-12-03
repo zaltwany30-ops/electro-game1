@@ -83,6 +83,7 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .hud-pill.balance { border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.12); color: #fef08a; }
+    .hud-pill.real-pill { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
     .hud-pill.admin-pill { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.13); color: #86efac; }
     .hud-pill.time-pill { border-color: var(--line-neon); background: rgba(56, 189, 248, 0.12); color: #bae6fd; }
 
@@ -207,6 +208,7 @@
             <span id="lblCityClock">08:01</span>
           </div>
           <div class="hud-pill balance">رصيد اللعبة ($): <span id="lblChips">10.00$</span></div>
+          <div class="hud-pill real-pill">الرصيد الفعلي ($): <span id="lblRealBalance">0.00$</span></div>
           <div class="hud-pill admin-pill">رصيد الإدارة ($): <span id="lblAdminWheelProfitTop">0.00$</span></div>
           <div class="hud-pill balance">المستوى: <span id="lblLevel">م1 (+0% زيادة مستوى)</span></div>
         </div>
@@ -297,6 +299,7 @@
           </div>
         </div>
         <div class="flex-row">
+          <span class="hud-pill real-pill">الرصيد الفعلي ($): <strong id="lblRealBalanceBox">0.00$</strong></span>
           <span class="hud-pill admin-pill">عمولة الإدارة ($): <strong id="lblAdminFxFeeBox">0.00$</strong></span>
           <button id="btnRefreshMarketRates" type="button" class="btn btn-primary">🔄 تحديث السوق الآن</button>
           <button id="btnAutoMarketSyncToggle" type="button" class="btn btn-dark">⚡ تحديث تلقائي: مفعّل</button>
@@ -305,7 +308,7 @@
 
       <div class="grid-2" style="margin-bottom:12px;">
         <div class="sub-card">
-          <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🛒 شراء عملة رقمية أو محلية برصيد اللعبة ($)</div>
+          <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🛒 شراء عملة محولة برصيد اللعبة ($)</div>
           <div class="grid-2" style="margin-bottom:8px;">
             <input id="inpBuyUsdAmount" type="number" min="1" step="0.01" value="10" placeholder="المبلغ بالدولار ($)" />
             <select id="selBuyAsset">
@@ -355,10 +358,36 @@
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:12px;">
+      <!-- تحويل الأموال إلى الرصيد الفعلي -->
+      <div class="sub-card" style="margin-bottom:12px;">
+        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 تحويل الأموال إلى الرصيد الفعلي ($)</div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <select id="selToRealSource">
+            <option value="CHIPS">من: رصيد اللعبة ($)</option>
+            <option value="USDT">من: رصيد العملات المحولة (USDT)</option>
+            <option value="BTC">من: رصيد العملات المحولة (BTC)</option>
+            <option value="ETH">من: رصيد العملات المحولة (ETH)</option>
+            <option value="SOL">من: رصيد العملات المحولة (SOL)</option>
+            <option value="IQD">من: رصيد العملات المحولة (IQD)</option>
+            <option value="SAR">من: رصيد العملات المحولة (SAR)</option>
+            <option value="AED">من: رصيد العملات المحولة (AED)</option>
+          </select>
+          <input id="inpToRealAmount" type="number" min="0" step="any" placeholder="الكمية / المبلغ المراد تحويله" />
+          <button id="btnConvertToRealVault" type="button" class="btn btn-success">💸 تحويل الأموال إلى الرصيد الفعلي</button>
+        </div>
+        <div id="lblToRealPreview" class="panel-sub">
+          سيُضاف إلى الرصيد الفعلي: 0.00$ | عمولة الإدارة (2%): 0.00$
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
         <div class="sub-card">
-          <div style="font-weight:900; font-size:13px; margin-bottom:6px;">👛 محفظتك داخل السوق</div>
+          <div style="font-weight:900; font-size:13px; margin-bottom:6px;">👛 محفظتك العامة داخل السوق</div>
           <div id="lblPlayerAssetsVault" class="panel-sub" style="line-height:1.8;"></div>
+        </div>
+        <div class="sub-card">
+          <div style="font-weight:900; font-size:13px; margin-bottom:6px;">🪙 رصيد العملات المحولة</div>
+          <div id="lblConvertedCoinsVault" class="panel-sub" style="line-height:1.8;"></div>
         </div>
         <div class="sub-card">
           <div style="font-weight:900; font-size:13px; margin-bottom:6px;">📡 أسعار الصرف المباشرة للسوق</div>
@@ -646,6 +675,7 @@
       <div class="panel-head"><h2 class="panel-title">📖 نظام العمل وعمولة الإدارة</h2></div>
       <div class="panel-sub" style="line-height:1.9;">
         • بيع وشراء وتحويل العملات المحلية والرقمية بالسعر الفعلي مع عمولة <strong>2%</strong> تُحوَّل إلى رصيد الإدارة.<br/>
+        • تحويل الأموال إلى الرصيد الفعلي يخصم عمولة <strong>2%</strong> ويضيف الصافي إلى رصيدك الفعلي.<br/>
         • التخمين وعجلة الحظ: 10 محاولات يومياً لكل منهما.
       </div>
     </section>
@@ -664,12 +694,23 @@
           <button id="btnAdminResetChips" type="button" class="btn btn-danger">🧹 تصفير رصيد اللعبة</button>
         </div>
       </div>
+
       <div class="sub-card" style="margin-bottom:12px;">
         <div class="grid-3" style="margin-bottom:8px;">
           <input id="inpAdminTargetUid" type="text" placeholder="UID المشترك (اختياري)" />
           <input id="inpAdminSellChipsAmount" type="text" inputmode="decimal" placeholder="المبلغ بالدولار ($)" />
           <button id="btnAdminSellChipsForReal" type="button" class="btn btn-success">✅ شحن رصيد اللعبة ($)</button>
         </div>
+
+        <div class="grid-3" style="margin-bottom:8px;">
+          <select id="selAdminVaultOp">
+            <option value="withdraw">سحب من رصيد الإدارة ($)</option>
+            <option value="deposit">إيداع إلى رصيد الإدارة ($)</option>
+          </select>
+          <input id="inpAdminVaultAmount" type="text" inputmode="decimal" placeholder="مبلغ السحب أو الإيداع ($)" />
+          <button id="btnAdminVaultTransfer" type="button" class="btn btn-primary">💼 تنفيذ سحب / إيداع رصيد الإدارة</button>
+        </div>
+
         <div class="flex-row">
           <button id="btnAdminResetWheelProfit" type="button" class="btn btn-dark">🧹 تصفير رصيد الإدارة</button>
           <button id="btnAdminRefreshReqs" type="button" class="btn">🔄 تحديث الطلبات</button>
@@ -752,6 +793,7 @@
         level: 1,
         opsCount: 0,
         chips: 10,
+        realBalanceUsd: 0,
         spinDayKey: getTodayKey(),
         spinsUsedToday: 0,
         wheelRotationDeg: 0,
@@ -760,6 +802,7 @@
         rpsUsedToday: 0,
         rpsHistory: [],
         cryptoVault: { BTC: 0, ETH: 0, SOL: 0, USDT: 0, IQD: 0, SAR: 0, AED: 0 },
+        realVault: { BTC: 0, ETH: 0, SOL: 0, USDT: 0, IQD: 0, SAR: 0, AED: 0 },
         fxHistory: [],
         linkedWallets: {},
         ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false, corp_dist: false, corp_tech: false },
@@ -770,6 +813,19 @@
         timers: { mktPhone: null, mktLaptop: null, mktScreen: null, tradeImport: null, tradeExport: null }
       };
 
+      function sanitizeVaultObj(rawVault) {
+        const v = (rawVault && typeof rawVault === "object") ? rawVault : {};
+        return {
+          BTC: Math.max(0, Number(v.BTC) || 0),
+          ETH: Math.max(0, Number(v.ETH) || 0),
+          SOL: Math.max(0, Number(v.SOL) || 0),
+          USDT: Math.max(0, Number(v.USDT) || 0),
+          IQD: Math.max(0, Number(v.IQD) || 0),
+          SAR: Math.max(0, Number(v.SAR) || 0),
+          AED: Math.max(0, Number(v.AED) || 0)
+        };
+      }
+
       function sanitizeState(raw) {
         const m = Object.assign({}, initState, raw || {});
         const rawWheelAdmin = raw && (raw.adminWheelProfitUsd !== undefined ? raw.adminWheelProfitUsd : raw.adminPoolUsd);
@@ -777,6 +833,7 @@
         m.level = Math.max(1, Math.floor(Number(m.level) || 1));
         m.opsCount = Math.max(0, Math.floor(Number(m.opsCount) || 0));
         m.chips = Math.max(0, Number.isFinite(Number(m.chips)) ? Number(m.chips) : 10);
+        m.realBalanceUsd = Math.max(0, Number.isFinite(Number(m.realBalanceUsd)) ? Number(m.realBalanceUsd) : 0);
 
         const todayKey = getTodayKey();
         if (m.spinDayKey !== todayKey) { m.spinDayKey = todayKey; m.spinsUsedToday = 0; }
@@ -790,16 +847,8 @@
         m.rpsHistory = Array.isArray(m.rpsHistory) ? m.rpsHistory.slice(0, 6) : [];
         m.fxHistory = Array.isArray(m.fxHistory) ? m.fxHistory.slice(0, 8) : [];
 
-        const cv = (raw && typeof raw.cryptoVault === "object" && raw.cryptoVault) ? raw.cryptoVault : {};
-        m.cryptoVault = {
-          BTC: Math.max(0, Number(cv.BTC) || 0),
-          ETH: Math.max(0, Number(cv.ETH) || 0),
-          SOL: Math.max(0, Number(cv.SOL) || 0),
-          USDT: Math.max(0, Number(cv.USDT) || 0),
-          IQD: Math.max(0, Number(cv.IQD) || 0),
-          SAR: Math.max(0, Number(cv.SAR) || 0),
-          AED: Math.max(0, Number(cv.AED) || 0)
-        };
+        m.cryptoVault = sanitizeVaultObj(raw && raw.cryptoVault);
+        m.realVault = sanitizeVaultObj(raw && raw.realVault);
 
         m.linkedWallets = (raw && typeof raw.linkedWallets === "object" && raw.linkedWallets) ? Object.assign({}, raw.linkedWallets) : {};
         m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
@@ -824,10 +873,10 @@
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
       }
 
-      window.state = sanitizeState(safeRead("et_usd_v17_state", safeRead("et_usd_v16_state", {})));
-      let reqs = safeRead("et_usd_v17_reqs", []);
+      window.state = sanitizeState(safeRead("et_usd_v18_state", safeRead("et_usd_v17_state", safeRead("et_usd_v16_state", {}))));
+      let reqs = safeRead("et_usd_v18_reqs", safeRead("et_usd_v17_reqs", []));
       if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_usd_v17_session", null);
+      let localSession = safeRead("et_usd_v18_session", safeRead("et_usd_v17_session", null));
       let lastRequestAt = 0, isWheelSpinning = false, isRpsBusy = false, allSectionsExpanded = false;
 
       function setText(id, val) {
@@ -917,6 +966,7 @@
       window.renderCryptoMarketUI = function () {
         const s = window.state;
         const vault = s.cryptoVault;
+        const convVault = s.realVault;
         const rates = window.etMarketState.rates;
 
         const buyUsd = Math.max(0, Number(document.getElementById("inpBuyUsdAmount")?.value) || 0);
@@ -938,15 +988,34 @@
         const sellPreview = document.getElementById("lblSellConvertPreview");
         if (sellPreview) sellPreview.textContent = `الناتج الصافي: ${fmtQty(sellToAsset, sellOutQty)} | عمولة الإدارة (2%): ${sellFeeUsd.toFixed(2)}$`;
 
+        const srcReal = document.getElementById("selToRealSource")?.value || "CHIPS";
+        const amtReal = Math.max(0, Number(document.getElementById("inpToRealAmount")?.value) || 0);
+        const srcUsd = srcReal === "CHIPS" ? amtReal : assetToUsd(amtReal, srcReal);
+        const realFeeUsd = Number((srcUsd * MARKET_FEE_RATE).toFixed(2));
+        const netRealUsd = Math.max(0, srcUsd - realFeeUsd);
+        const toRealPreview = document.getElementById("lblToRealPreview");
+        if (toRealPreview) toRealPreview.textContent = `سيُضاف إلى الرصيد الفعلي: ${netRealUsd.toFixed(2)}$ | عمولة الإدارة (2%): ${realFeeUsd.toFixed(2)}$`;
+
+        setText("lblRealBalance", fmtUsd(s.realBalanceUsd));
+        setText("lblRealBalanceBox", fmtUsd(s.realBalanceUsd));
         setText("lblAdminFxFeeBox", fmtUsd(s.adminWheelProfitUsd));
 
         const vaultBox = document.getElementById("lblPlayerAssetsVault");
         if (vaultBox) {
           vaultBox.innerHTML =
-            `• رصيد اللعبة: <strong>${fmtUsd(s.chips)}</strong> • اللاعبون النشطون في السوق: <strong>${window.etMarketState.activePlayersCount}</strong><br/>` +
+            `• رصيد اللعبة: <strong>${fmtUsd(s.chips)}</strong> • الرصيد الفعلي: <strong>${fmtUsd(s.realBalanceUsd)}</strong><br/>` +
             `• USDT: <strong>${Number(vault.USDT || 0).toFixed(2)}</strong> | BTC: <strong>${Number(vault.BTC || 0).toFixed(6)}</strong><br/>` +
             `• ETH: <strong>${Number(vault.ETH || 0).toFixed(5)}</strong> | SOL: <strong>${Number(vault.SOL || 0).toFixed(4)}</strong><br/>` +
             `• IQD: <strong>${Math.round(Number(vault.IQD || 0)).toLocaleString("ar-IQ")}</strong> | SAR: <strong>${Number(vault.SAR || 0).toFixed(2)}</strong> | AED: <strong>${Number(vault.AED || 0).toFixed(2)}</strong>`;
+        }
+
+        const convBox = document.getElementById("lblConvertedCoinsVault");
+        if (convBox) {
+          convBox.innerHTML =
+            `• USDT محولة: <strong>${Number(convVault.USDT || 0).toFixed(2)}</strong><br/>` +
+            `• BTC محولة: <strong>${Number(convVault.BTC || 0).toFixed(6)}</strong> | ETH: <strong>${Number(convVault.ETH || 0).toFixed(5)}</strong><br/>` +
+            `• SOL محولة: <strong>${Number(convVault.SOL || 0).toFixed(4)}</strong><br/>` +
+            `• IQD: <strong>${Math.round(Number(convVault.IQD || 0)).toLocaleString("ar-IQ")}</strong> | SAR: <strong>${Number(convVault.SAR || 0).toFixed(2)}</strong> | AED: <strong>${Number(convVault.AED || 0).toFixed(2)}</strong>`;
         }
 
         const ratesBox = document.getElementById("lblLiveRatesList");
@@ -1020,7 +1089,7 @@
       }
 
       window.executeBuyAssetFromUsd = async function () {
-        const s = window.state, vault = s.cryptoVault;
+        const s = window.state, vault = s.cryptoVault, convVault = s.realVault;
         const usdAmt = Math.max(0, Number(document.getElementById("inpBuyUsdAmount")?.value) || 0);
         const asset = document.getElementById("selBuyAsset")?.value || "USDT";
         if (usdAmt < 1) return toast("أدخل مبلغاً لا يقل عن 1.00$");
@@ -1031,6 +1100,7 @@
 
         s.chips = Number((s.chips - usdAmt).toFixed(2));
         vault[asset] = Number(((vault[asset] || 0) + boughtQty).toFixed(6));
+        convVault[asset] = Number(((convVault[asset] || 0) + boughtQty).toFixed(6));
         recordCompletedOperation();
 
         const summary = `شراء ${fmtQty(asset, boughtQty)} مقابل ${usdAmt.toFixed(2)}$`;
@@ -1039,11 +1109,11 @@
 
         await creditAdminCommission(feeUsd, summary);
         saveAndRender(true);
-        toast(`✅ تم الشراء • حُوّلت عمولة ${feeUsd.toFixed(2)}$ إلى الإدارة`);
+        toast(`✅ تم الشراء وإضافته لرصيد العملات المحولة • عمولة الإدارة ${feeUsd.toFixed(2)}$`);
       };
 
       window.executeSellOrConvertAsset = async function () {
-        const s = window.state, vault = s.cryptoVault;
+        const s = window.state, vault = s.cryptoVault, convVault = s.realVault;
         const fromAsset = document.getElementById("selSellFromAsset")?.value || "USDT";
         const qty = Math.max(0, Number(document.getElementById("inpSellFromQty")?.value) || 0);
         const toAsset = document.getElementById("selSellToAsset")?.value || "USD";
@@ -1056,6 +1126,7 @@
         const netUsd = Math.max(0, grossUsd - feeUsd);
 
         vault[fromAsset] = Number((avail - qty).toFixed(6));
+        convVault[fromAsset] = Number(Math.max(0, (Number(convVault[fromAsset] || 0) - qty)).toFixed(6));
         recordCompletedOperation();
 
         let summary = "";
@@ -1064,10 +1135,12 @@
           summary = `بيع ${fmtQty(fromAsset, qty)} ← ${netUsd.toFixed(2)}$`;
         } else if (toAsset === fromAsset) {
           vault[fromAsset] = Number((vault[fromAsset] + usdToAsset(netUsd, fromAsset)).toFixed(6));
+          convVault[fromAsset] = Number((convVault[fromAsset] + usdToAsset(netUsd, fromAsset)).toFixed(6));
           summary = `تحويل ${fmtQty(fromAsset, qty)} داخل ${fromAsset}`;
         } else {
           const converted = usdToAsset(netUsd, toAsset);
           vault[toAsset] = Number(((Number(vault[toAsset]) || 0) + converted).toFixed(6));
+          convVault[toAsset] = Number(((Number(convVault[toAsset]) || 0) + converted).toFixed(6));
           summary = `تحويل ${fmtQty(fromAsset, qty)} ← ${fmtQty(toAsset, converted)}`;
         }
 
@@ -1076,7 +1149,41 @@
 
         await creditAdminCommission(feeUsd, summary);
         saveAndRender(true);
-        toast(`✅ تم التنفيذ • حُوّلت عمولة ${feeUsd.toFixed(2)}$ إلى الإدارة`);
+        toast(`✅ تم التنفيذ • عمولة الإدارة ${feeUsd.toFixed(2)}$`);
+      };
+
+      window.convertFundsToRealBalance = async function () {
+        const s = window.state, vault = s.cryptoVault, convVault = s.realVault;
+        const src = document.getElementById("selToRealSource")?.value || "CHIPS";
+        const amt = Math.max(0, Number(document.getElementById("inpToRealAmount")?.value) || 0);
+        if (amt <= 0) return toast("أدخل مبلغاً أو كمية أكبر من صفر");
+
+        let grossUsd = 0;
+        if (src === "CHIPS") {
+          if (s.chips < amt) return toast("رصيد اللعبة غير كافٍ");
+          s.chips = Number((s.chips - amt).toFixed(2));
+          grossUsd = amt;
+        } else {
+          const curVaultAmt = Math.max(Number(convVault[src] || 0), Number(vault[src] || 0));
+          if (curVaultAmt < amt) return toast(`رصيد ${src} المحول غير كافٍ`);
+          convVault[src] = Number(Math.max(0, Number(convVault[src] || 0) - amt).toFixed(6));
+          vault[src] = Number(Math.max(0, Number(vault[src] || 0) - amt).toFixed(6));
+          grossUsd = assetToUsd(amt, src);
+        }
+
+        const feeUsd = Number((grossUsd * MARKET_FEE_RATE).toFixed(2));
+        const netRealUsd = Number(Math.max(0, grossUsd - feeUsd).toFixed(2));
+        s.realBalanceUsd = Number((s.realBalanceUsd + netRealUsd).toFixed(2));
+        recordCompletedOperation();
+
+        const summary = `تحويل إلى الرصيد الفعلي: +${netRealUsd.toFixed(2)}$ من ${src}`;
+        s.fxHistory.unshift({ summary, feeUsd, ts: Date.now() });
+        s.fxHistory = s.fxHistory.slice(0, 8);
+
+        document.getElementById("inpToRealAmount").value = "";
+        await creditAdminCommission(feeUsd, summary);
+        saveAndRender(true);
+        toast(`💸 تم تحويل ${netRealUsd.toFixed(2)}$ إلى الرصيد الفعلي`);
       };
 
       const cityCanvas = document.getElementById("city3dCanvas");
@@ -1314,7 +1421,7 @@
 
         const usersHtml = users.length
           ? `<div style="margin-top:12px;"><div style="font-weight:900; margin-bottom:6px;">👥 المشتركون (${users.length}):</div>` +
-            users.map(u => `<div class="info-chip-box">UID: <code>${u.uid || u.id}</code> • ${u.email || "بدون بريد"} • رصيد اللعبة: <strong>${fmtUsd(u.chips)}</strong></div>`).join("") +
+            users.map(u => `<div class="info-chip-box">UID: <code>${u.uid || u.id}</code> • ${u.email || "بدون بريد"} • رصيد اللعبة: <strong>${fmtUsd(u.chips)}</strong> • فعلي: <strong>${fmtUsd(u.realBalanceUsd)}</strong></div>`).join("") +
             `</div>`
           : "";
 
@@ -1339,6 +1446,8 @@
         syncSessionHeader();
         const s = window.state;
         setText("lblChips", fmtUsd(s.chips));
+        setText("lblRealBalance", fmtUsd(s.realBalanceUsd));
+        setText("lblRealBalanceBox", fmtUsd(s.realBalanceUsd));
         setText("lblLevel", `م${s.level} (+${levelBonusPct()}% زيادة مستوى)`);
         setText("lblOpsProgress", `${s.opsCount % 10} / 10`);
         setText("lblLvlBonusPct", `${totalBonusPct()}%`);
@@ -1357,15 +1466,15 @@
 
       window.saveAndRender = function (forceSync) {
         renderUIOnly();
-        safeWrite("et_usd_v17_state", window.state);
-        safeWrite("et_usd_v17_reqs", reqs);
+        safeWrite("et_usd_v18_state", window.state);
+        safeWrite("et_usd_v18_reqs", reqs);
         if (typeof window.syncUserStateToFirestore === "function") window.syncUserStateToFirestore(window.state, Boolean(forceSync));
       };
 
       window.applyRemoteUserState = function (remote) {
         if (!remote) return;
         window.state = sanitizeState(Object.assign({}, window.state, remote));
-        safeWrite("et_usd_v17_state", window.state);
+        safeWrite("et_usd_v18_state", window.state);
         renderUIOnly();
         drawFortuneWheel();
       };
@@ -1406,6 +1515,8 @@
           await window.executeBuyAssetFromUsd();
         } else if (btn.id === "btnExecuteSellOrConvert") {
           await window.executeSellOrConvertAsset();
+        } else if (btn.id === "btnConvertToRealVault") {
+          await window.convertFundsToRealBalance();
         } else if (btn.id === "btnSpinWheel") {
           await spinFortuneWheel();
         } else if (btn.classList.contains("rps-choice-btn") && btn.dataset.rps) {
@@ -1441,9 +1552,9 @@
           const em = window.prompt("أدخل بريد الحساب:", localSession?.email || ADMIN_EMAIL);
           if (!em) return;
           localSession = { uid: "u_" + Date.now(), email: em.trim(), displayName: em.trim(), isAdmin: em.trim().toLowerCase() === ADMIN_EMAIL };
-          safeWrite("et_usd_v17_session", localSession); renderUIOnly();
+          safeWrite("et_usd_v18_session", localSession); renderUIOnly();
         } else if (btn.id === "btnLogout") {
-          localSession = null; safeWrite("et_usd_v17_session", null);
+          localSession = null; safeWrite("et_usd_v18_session", null);
           if (typeof window.triggerLogout === "function") window.triggerLogout();
           renderUIOnly();
         } else if (btn.id === "btnAdmin") {
@@ -1495,6 +1606,24 @@
             toast(`✅ تم شحن ${fmtUsd(amt)} إلى رصيد اللعبة`);
           }
           document.getElementById("inpAdminSellChipsAmount").value = "";
+        } else if (btn.id === "btnAdminVaultTransfer") {
+          const op = document.getElementById("selAdminVaultOp")?.value || "withdraw";
+          const amt = normalizeAmount(document.getElementById("inpAdminVaultAmount")?.value);
+          if (!amt || amt <= 0) return toast("أدخل مبلغاً صحيحاً للسحب أو الإيداع ($)");
+
+          if (op === "withdraw") {
+            if (s.adminWheelProfitUsd < amt) return toast("رصيد الإدارة غير كافٍ للسحب");
+            s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd - amt).toFixed(2));
+            s.realBalanceUsd = Number((s.realBalanceUsd + amt).toFixed(2));
+            if (typeof window.cloudAdjustAdminProfit === "function") await window.cloudAdjustAdminProfit(-amt).catch(() => {});
+            toast(`💼 تم سحب ${fmtUsd(amt)} من رصيد الإدارة إلى الرصيد الفعلي`);
+          } else {
+            s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd + amt).toFixed(2));
+            if (typeof window.cloudAdjustAdminProfit === "function") await window.cloudAdjustAdminProfit(amt).catch(() => {});
+            toast(`💼 تم إيداع ${fmtUsd(amt)} في رصيد الإدارة`);
+          }
+          document.getElementById("inpAdminVaultAmount").value = "";
+          saveAndRender(true);
         } else if (btn.id === "btnAdminResetWheelProfit") {
           s.adminWheelProfitUsd = 0;
           if (typeof window.cloudResetAdminProfit === "function") await window.cloudResetAdminProfit().catch(() => {});
@@ -1516,7 +1645,7 @@
             await window.adminUpdateRequestStatus(docId, action, uid, type, amount);
           } else if (reqs[idx]) {
             reqs[idx].status = action;
-            safeWrite("et_usd_v17_reqs", reqs);
+            safeWrite("et_usd_v18_reqs", reqs);
             if (action === "approved" && type === "deposit" && uid === (window.currentAuthUid || "")) {
               s.chips = Number((s.chips + amount).toFixed(2));
               saveAndRender(true);
@@ -1532,7 +1661,7 @@
           if (!amount || amount < 10 || !ref) return toast("أدخل المبلغ والمرجع");
           lastRequestAt = Date.now();
           reqs.unshift({ type, method, amount, ref, status: "pending", uid: window.currentAuthUid || "local", email: window.currentAuthEmail || "" });
-          safeWrite("et_usd_v17_reqs", reqs);
+          safeWrite("et_usd_v18_reqs", reqs);
           document.getElementById("inpReqAmount").value = ""; document.getElementById("inpReqRef").value = "";
           if (typeof window.createCloudRequest === "function") await window.createCloudRequest({ type, method, amount, ref, status: "pending" });
           renderRequests();
@@ -1542,10 +1671,10 @@
       });
 
       document.addEventListener("input", e => {
-        if (e.target && ["inpBuyUsdAmount", "inpSellFromQty"].includes(e.target.id)) window.renderCryptoMarketUI();
+        if (e.target && ["inpBuyUsdAmount", "inpSellFromQty", "inpToRealAmount"].includes(e.target.id)) window.renderCryptoMarketUI();
       });
       document.addEventListener("change", e => {
-        if (e.target && ["selBuyAsset", "selSellFromAsset", "selSellToAsset"].includes(e.target.id)) window.renderCryptoMarketUI();
+        if (e.target && ["selBuyAsset", "selSellFromAsset", "selSellToAsset", "selToRealSource"].includes(e.target.id)) window.renderCryptoMarketUI();
       });
 
       setInterval(() => {
@@ -1594,6 +1723,15 @@
       }
     };
 
+    window.cloudAdjustAdminProfit = async (deltaAmt) => {
+      const val = Number(deltaAmt) || 0;
+      if (!val) return;
+      const snap = await getDocs(query(collection(db, "users"), where("email", "==", ADMIN_EMAIL)));
+      if (!snap.empty) {
+        await setDoc(doc(db, "users", snap.docs[0].id), { adminWheelProfitUsd: increment(val), updatedAt: serverTimestamp() }, { merge: true });
+      }
+    };
+
     window.cloudResetAdminProfit = async () => {
       const snap = await getDocs(query(collection(db, "users"), where("email", "==", ADMIN_EMAIL)));
       if (!snap.empty) {
@@ -1634,8 +1772,10 @@
       const user = auth.currentUser;
       if (!user || !s) return;
       const payload = {
-        uid: user.uid, email: user.email || "", level: s.level, opsCount: s.opsCount, chips: s.chips,
-        cryptoVault: s.cryptoVault, fxHistory: s.fxHistory, timers: s.timers, subActive: s.subActive, updatedAt: serverTimestamp()
+        uid: user.uid, email: user.email || "", level: s.level, opsCount: s.opsCount,
+        chips: s.chips, realBalanceUsd: s.realBalanceUsd,
+        cryptoVault: s.cryptoVault, realVault: s.realVault, fxHistory: s.fxHistory,
+        timers: s.timers, subActive: s.subActive, updatedAt: serverTimestamp()
       };
       if (user.email === ADMIN_EMAIL) payload.adminWheelProfitUsd = s.adminWheelProfitUsd;
       await setDoc(doc(db, "users", user.uid), payload, { merge: true }).catch(() => {});
