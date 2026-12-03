@@ -2,8 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon 3D — مدينة التجارة الإلكترونية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ElectroTycoon 3D" />
+  <title>ElectroTycoon 3D — تطبيق مدينة التجارة الإلكترونية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -30,7 +34,7 @@
     body {
       font-family: 'Cairo', Tahoma, Arial, sans-serif;
       margin: 0;
-      padding: 0 0 80px 0;
+      padding: env(safe-area-inset-top, 0px) 0 calc(84px + env(safe-area-inset-bottom, 0px)) 0;
       color: var(--text-main);
       background:
         radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
@@ -75,7 +79,7 @@
       padding: 0 14px;
     }
 
-    /* الشريط العلوي الاحترافي */
+    /* الشريط العلوي للتطبيق */
     .hud-header {
       position: sticky;
       top: 0;
@@ -124,6 +128,17 @@
       font-size: 17px;
       font-weight: 900;
       letter-spacing: 0.2px;
+    }
+
+    .app-badge {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 900;
+      margin-right: 6px;
     }
 
     .brand-sub {
@@ -223,6 +238,12 @@
       background: #0f172a;
       border-color: #475569;
       color: #e2e8f0;
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: #a7f3d0;
+      color: #ffffff;
     }
 
     /* شريط الأحداث المباشرة */
@@ -607,7 +628,7 @@
 
     #toastBox {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 80;
@@ -629,7 +650,7 @@
         <div class="brand-cluster">
           <div class="brand-icon">🏙️</div>
           <div>
-            <div class="brand-name">ElectroTycoon 3D • مدينة التجارة الإلكترونية</div>
+            <div class="brand-name">ElectroTycoon 3D <span class="app-badge">تطبيق PWA</span></div>
             <div class="brand-sub">
               المستخدم: <span id="lblUser" style="color:#fda4af;">زائر</span> •
               الحالة: <span id="lblAccountStatus" style="color:#86efac;">نشط وغير مجمّد</span> •
@@ -652,6 +673,7 @@
         </div>
 
         <div class="flex-row">
+          <button id="btnInstallApp" type="button" class="btn btn-install">📲 تثبيت التطبيق</button>
           <button id="btnGoogle" type="button" class="btn btn-danger">🔴 ربط / دخول جوجل</button>
           <button id="btnQuickAccount" type="button" class="btn btn-primary">👤 دخول حساب سريع</button>
           <button id="btnUnfreezeAccount" type="button" class="btn btn-success">🔓 فك التجميد</button>
@@ -671,7 +693,7 @@
   <main class="container">
     <section class="news-ticker">
       <div class="flex-between">
-        <span class="ticker-tag">🟢 شبكة المدينة والأسواق المباشرة ($)</span>
+        <span class="ticker-tag">🟢 تطبيق المدينة والأسواق المباشرة ($)</span>
         <span id="lblLiveTicker" style="font-size:12px; font-weight:800;">حركة متناسقة في المدينة ثلاثية الأبعاد • بيع الهواتف (10.00$ • فائدة +0.30$)</span>
       </div>
     </section>
@@ -716,8 +738,8 @@
       </div>
     </section>
 
-    <!-- شريط الأقسام -->
-    <nav class="nav-grid" aria-label="أقسام اللعبة">
+    <!-- شريط التنقل بين الأقسام -->
+    <nav class="nav-grid" aria-label="أقسام التطبيق">
       <button data-tab="market" type="button" class="tab-switch btn nav-item-btn is-active">📱 الشراء والبيع</button>
       <button data-tab="wheel" type="button" class="tab-switch btn nav-item-btn">🎡 عجلة الحظ (1.00$)</button>
       <button data-tab="levels" type="button" class="tab-switch btn nav-item-btn">⬆️ شراء المستويات</button>
@@ -1208,6 +1230,51 @@
       if (window.__etCoreBooted) return;
       window.__etCoreBooted = true;
 
+      // تهيئة التطبيق كتطبيق ويب قابل للتثبيت (PWA Manifest + Service Worker)
+      let deferredInstallPrompt = null;
+      try {
+        const manifestObj = {
+          name: "ElectroTycoon 3D — مدينة التجارة الإلكترونية",
+          short_name: "ElectroTycoon 3D",
+          lang: "ar",
+          dir: "rtl",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#070b14",
+          theme_color: "#070b14",
+          icons: [
+            {
+              src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0ea5e9"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="68">🏙️</text></svg>'),
+              sizes: "128x128",
+              type: "image/svg+xml"
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const linkEl = document.createElement("link");
+        linkEl.rel = "manifest";
+        linkEl.href = manifestUrl;
+        document.head.appendChild(linkEl);
+      } catch (e) {}
+
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        try {
+          const swCode = `
+            self.addEventListener("install", () => self.skipWaiting());
+            self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
+      }
+
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
       const ADMIN_EMAIL = "zaltwany30@gmail.com";
       const DAY_MS = 24 * 60 * 60 * 1000;
       const SUB_DURATION_MS = 20 * DAY_MS;
@@ -1471,7 +1538,7 @@
         return `${hh}:${mm}`;
       }
 
-      // محرك المدينة ثلاثية الأبعاد التفاعلي مع عقد قابلة للنقر ومركبات شحن
+      // محرك المدينة ثلاثية الأبعاد التفاعلي مع حركة اللاعبين وعقد المدينة
       const cityCanvas = document.getElementById("city3dCanvas");
       const cityCtx = cityCanvas && cityCanvas.getContext ? cityCanvas.getContext("2d") : null;
 
@@ -1501,8 +1568,8 @@
         { lane: "v2", pos: 0.74, speed: 0.066, dir: -1, color: "#f43f5e", kind: "van" }
       ];
 
-      const PEDESTRIANS = Array.from({ length: 16 }, (_, i) => ({
-        t: i / 16,
+      const PEDESTRIANS = Array.from({ length: 18 }, (_, i) => ({
+        t: i / 18,
         speed: 0.025 + (i % 4) * 0.005,
         dir: i % 2 === 0 ? 1 : -1,
         side: i % 3,
@@ -1533,7 +1600,6 @@
       function drawIsoTower(ctx, cx, cy, halfW, depthY, heightH, leftCol, rightCol, topCol, ringCol, isSelected, phase, seed) {
         const topY = cy - heightH;
 
-        // حلقة تمييز العقدة التفاعلية
         ctx.save();
         ctx.strokeStyle = isSelected ? "#ffffff" : ringCol;
         ctx.lineWidth = isSelected ? 2.6 : 1.5;
@@ -1542,7 +1608,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // ظل ناعم
         ctx.fillStyle = "rgba(2, 6, 23, 0.36)";
         ctx.beginPath();
         ctx.moveTo(cx, cy + 4);
@@ -1552,7 +1617,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // الوجه الأيسر
         ctx.fillStyle = leftCol;
         ctx.beginPath();
         ctx.moveTo(cx - halfW, cy - depthY * 0.5);
@@ -1562,7 +1626,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // الوجه الأيمن
         ctx.fillStyle = rightCol;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
@@ -1572,7 +1635,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // السطح العلوي
         ctx.fillStyle = topCol;
         ctx.beginPath();
         ctx.moveTo(cx, topY - depthY);
@@ -1582,7 +1644,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // نوافذ تضاء تدريجياً في الغروب والليل والفجر
         const winGlow = phase.buildingLight;
         const rows = Math.max(2, Math.floor(heightH / 15));
         for (let r = 1; r < rows; r++) {
@@ -1618,7 +1679,6 @@
 
         cityCtx.clearRect(0, 0, w, h);
 
-        // السماء حسب الوقت الحالي
         const skyGrad = cityCtx.createLinearGradient(0, 0, 0, h * 0.58);
         skyGrad.addColorStop(0, p.skyTop);
         skyGrad.addColorStop(0.55, p.skyMid);
@@ -1626,18 +1686,16 @@
         cityCtx.fillStyle = skyGrad;
         cityCtx.fillRect(0, 0, w, h * 0.58);
 
-        // النجوم في الليل والفجر
         if (p.starAlpha > 0.02) {
           STARS.forEach(st => {
             const twinkle = 0.65 + 0.35 * Math.sin(nowMs * 0.003 + st.x * 40);
             cityCtx.fillStyle = `rgba(255, 255, 255, ${(p.starAlpha * twinkle).toFixed(2)})`;
             cityCtx.beginPath();
-            ctx.arc ? cityCtx.arc(st.x * w, st.y * h * 0.52, st.r, 0, Math.PI * 2) : null;
+            cityCtx.arc(st.x * w, st.y * h * 0.52, st.r, 0, Math.PI * 2);
             cityCtx.fill();
           });
         }
 
-        // الشمس أو القمر
         const sunX = w * 0.8;
         const sunY = currentPhaseKey === "night" ? h * 0.14 : (currentPhaseKey === "sunset" ? h * 0.25 : h * 0.16);
         cityCtx.fillStyle = currentPhaseKey === "night" ? "#f8fafc" : (currentPhaseKey === "sunset" ? "#fb923c" : "#fde047");
@@ -1654,7 +1712,6 @@
         cityCtx.translate(originX, originY);
         cityCtx.scale(camZoom, camZoom);
 
-        // قاعدة المدينة ثلاثية الأبعاد
         const groundGrad = cityCtx.createLinearGradient(0, -spanH, 0, spanH);
         groundGrad.addColorStop(0, p.groundTop);
         groundGrad.addColorStop(1, p.groundBot);
@@ -1670,7 +1727,6 @@
         cityCtx.strokeStyle = currentPhaseKey === "night" ? "#38bdf8" : "#94a3b8";
         cityCtx.stroke();
 
-        // الشوارع الرئيسية
         cityCtx.strokeStyle = currentPhaseKey === "night" ? "#1e293b" : "#334155";
         cityCtx.lineWidth = 20;
         cityCtx.beginPath();
@@ -1680,7 +1736,6 @@
         cityCtx.lineTo(spanW * 0.32, -spanH * 0.68);
         cityCtx.stroke();
 
-        // خطوط الطريق
         cityCtx.setLineDash([8, 8]);
         cityCtx.strokeStyle = "#facc15";
         cityCtx.lineWidth = 1.8;
@@ -1723,7 +1778,6 @@
             n.seed
           );
 
-          // شارة اسم المعلم
           cityCtx.fillStyle = "rgba(2, 6, 23, 0.82)";
           cityCtx.beginPath();
           cityCtx.roundRect(n.lx - 42, n.ly - n.h - n.dy - 22, 84, 17, 6);
@@ -1767,7 +1821,7 @@
           cityCtx.stroke();
         });
 
-        // حركة المشاة
+        // حركة اللاعبين والمشاة في المدينة
         PEDESTRIANS.forEach(ped => {
           ped.t = (ped.t + ped.speed * ped.dir * p.pedestrianSpeed * dtSec + 1) % 1;
           const u = (ped.t - 0.5) * 1.1;
@@ -1793,7 +1847,6 @@
       }
       requestAnimationFrame(loopCity3d);
 
-      // سحب الكاميرا والتكبير والنقر على العقد
       const viewportEl = document.getElementById("city3dViewport");
       if (viewportEl && cityCanvas) {
         viewportEl.addEventListener("pointerdown", e => {
@@ -1874,7 +1927,7 @@
 
       const tickerLines = [
         "حركة متناسقة في المدينة ثلاثية الأبعاد • بيع الهواتف (10.00$ • فائدة +0.30$)",
-        "تبدّل الأوقات الأربعة (الفجر، النهار، الغروب، الليل) مع إضاءة وحركة واقعية للمركبات والمشاة",
+        "تبدّل الأوقات الأربعة (الفجر، النهار، الغروب، الليل) مع إضاءة وحركة واقعية للاعبين والمركبات",
         "عجلة الحظ مقابل 1.00$ وتسجيل رصيد الإدارة المنفصل • 10 محاولات يومياً",
         "محافظ زين كاش، سوبر كي، آسيا حوالة، و USDT متاحة للإيداع والسحب بالدولار ($)"
       ];
@@ -2364,7 +2417,7 @@
         const list = getReqsList();
         if (list.length > 0 && tickerIdx % 2 === 0) {
           const item = list[Math.floor(tickerIdx / 2) % list.length];
-          setText("lblLiveTicker", `حركة حية في المدينة: ${item.type === "deposit" ? "إيداع" : "سحب"} (${fmtUsd(item.amount || 0)}) عبر ${item.method || "المحفظة"} — ${item.status || "pending"}`);
+          setText("lblLiveTicker", `حركة حية في التطبيق: ${item.type === "deposit" ? "إيداع" : "سحب"} (${fmtUsd(item.amount || 0)}) عبر ${item.method || "المحفظة"} — ${item.status || "pending"}`);
         } else {
           setText("lblLiveTicker", tickerLines[tickerIdx % tickerLines.length]);
         }
@@ -2523,7 +2576,7 @@
           });
           if (toggleBtn) toggleBtn.textContent = "📑 عرض قسم واحد";
           drawFortuneWheel();
-          toast("🗂️ تم إظهار جميع أقسام اللعبة في الواجهة");
+          toast("🗂️ تم إظهار جميع أقسام التطبيق في الواجهة");
         } else {
           switchTab("market");
         }
@@ -2569,6 +2622,20 @@
 
       async function handleButtonAction(target) {
         if (!target) return;
+
+        if (target.id === "btnInstallApp") {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const res = await deferredInstallPrompt.userChoice.catch(() => null);
+            deferredInstallPrompt = null;
+            if (res && res.outcome === "accepted") {
+              toast("📲 تم تثبيت تطبيق ElectroTycoon 3D على جهازك");
+            }
+          } else {
+            toast("📲 لتثبيت التطبيق: افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية / تثبيت التطبيق)");
+          }
+          return;
+        }
 
         if (target.classList.contains("phase-chip") && target.dataset.phase) {
           const phaseMap = { dawn: 330, day: 780, sunset: 1050, night: 1320 };
