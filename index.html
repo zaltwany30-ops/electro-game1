@@ -3,229 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Electro Game - Advanced</title>
-    <!-- استيراد Tailwind CSS للتصميم السريع -->
+    <title>Electro Game - Auto Deploy</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { margin: 0; overflow: hidden; background-color: #0f172a; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; overflow: hidden; background-color: #050505; font-family: 'Segoe UI', sans-serif; touch-action: none; }
         canvas { display: block; }
-        .neon-text { text-shadow: 0 10px #fff, 0 20px #fff, 0 30px #0ff, 0 0 40px #0ff; }
-        .ui-panel { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(5px); border: 1px solid #0ff; }
+        .neon-text { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff; }
+        .glass { background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(0, 255, 255, 0.3); backdrop-filter: blur(5px); }
     </style>
 </head>
 <body class="text-white select-none">
 
-    <!-- واجهة المستخدم (HUD) -->
-    <div id="hud" class="absolute top-0 left-0 w-full p-4 flex justify-between items-start hidden">
-        <div>
-            <div class="text-2xl font-bold text-cyan-400">النقاط: <span id="scoreVal">0</span></div>
-            <div class="text-sm text-gray-400">المستوى: <span id="levelVal">1</span></div>
+    <!-- إعلان علوي (محل الإعلانات الحقيقي) -->
+    <div class="fixed top-0 left-0 w-full h-12 bg-gray-800 border-b border-gray-700 flex items-center justify-center z-50 text-xs text-gray-400">
+        <span>إعلان Google AdSense (Place this code here)</span>
+    </div>
+
+    <!-- واجهة HUD -->
+    <div id="hud" class="fixed top-12 left-0 w-full p-4 flex justify-between items-start z-40 hidden">
+        <div class="flex flex-col">
+            <div class="text-2xl font-bold text-yellow-400">النقاط: <span id="scoreVal">0</span></div>
+            <div class="text-sm text-cyan-300">المستوى: <span id="levelVal">1</span></div>
         </div>
-        <div class="flex gap-2">
-            <div class="w-8 h-8 border border-cyan-500 rounded-full flex items-center justify-center" id="p1">❤️</div>
-            <div class="w-8 h-8 border border-cyan-500 rounded-full flex items-center justify-center" id="p2">❤️</div>
-            <div class="w-8 h-8 border border-cyan-500 rounded-full flex items-center justify-center" id="p3">❤️</div>
+        <div class="flex gap-2" id="health-container">
+            <div class="w-8 h-8 rounded bg-red-500 shadow-[0_0_10px_red]">❤️</div>
+            <div class="w-8 h-8 rounded bg-red-500 shadow-[0_0_10px_red]">❤️</div>
+            <div class="w-8 h-8 rounded bg-red-500 shadow-[0_0_10px_red]">❤️</div>
         </div>
     </div>
 
-    <!-- شاشة القائمة الرئيسية -->
-    <div id="menu" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 z-10">
-        <h1 class="text-6xl font-black mb-4 neon-text italic">ELECTRO GAME</h1>
-        <p class="mb-8 text-cyan-200">دافع عن نفسك ضد الأشباح الكهربائية</p>
+    <!-- القائمة الرئيسية -->
+    <div id="menu" class="fixed inset-0 flex flex-col items-center justify-center bg-slate-900/95 z-50">
+        <h1 class="text-6xl font-black mb-2 italic text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-600 neon-text">ELECTRO</h1>
+        <p class="text-gray-400 mb-8">حماية الشبكة من الشحنات الكهربائية</p>
         
-        <div class="flex flex-col gap-4 w-64">
-            <button id="btnStart" class="py-3 px-6 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded shadow-[0_0_15px_rgba(8,145,178,0.7)] transition-all">
-                ابدأ اللعب
+        <div class="flex flex-col gap-4 w-72">
+            <button id="btnStart" class="py-3 px-6 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded shadow-lg transition-all">
+                ابدأ اللعب (Start)
             </button>
-            <button id="btnLogin" class="py-3 px-6 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded border border-slate-500">
-                تسجيل الدخول (Firebase)
+            
+            <!-- أزرار الربحية -->
+            <button onclick="window.open('https://paypal.me/YourPayPal', '_blank')" class="py-2 px-4 bg-yellow-600 hover:bg-yellow-500 text-white font-bold rounded text-sm flex items-center justify-center gap-2">
+                💸 تبرع للمطور
+            </button>
+            
+            <button id="btnAd" class="py-2 px-4 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded text-sm border border-gray-500">
+                🎁 شاهد إعلان لزيادة النقاط
             </button>
         </div>
-        <div id="leaderboard" class="mt-8 text-sm text-gray-400 w-64"></div>
+        <div class="mt-8 text-gray-500 text-xs">أفضل النتائج</div>
+        <div id="leaderboard" class="mt-2 text-cyan-200 text-sm font-mono h-6"></div>
     </div>
 
     <!-- شاشة الخسارة -->
-    <div id="gameOver" class="absolute inset-0 flex flex-col items-center justify-center bg-red-900/80 z-20 hidden">
-        <h2 class="text-5xl font-bold text-white mb-2">انتهت اللعبة</h2>
-        <p class="text-2xl mb-6">النقاط النهائية: <span id="finalScore">0</span></p>
-        <button id="btnRestart" class="py-3 px-8 bg-white text-red-900 font-bold rounded hover:bg-gray-200">إعادة المحاولة</button>
-    </div>
-
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- استيراد Firebase SDKs -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        // --- إعدادات Firebase ---
-        const firebaseConfig = {
-            apiKey: "ضع_مفتاح_API_هنا",
-            authDomain: "اسم_مشروع_firebase.firebaseapp.com",
-            projectId: "اسم_مشروع_firebase",
-            storageBucket: "اسم_مشروع_firebase.appspot.com",
-            messagingSenderId: "رقم_إرسال",
-            appId: "رقم_التطبيق"
-        };
-
-        // تهيئة الخدمات
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        // --- متغيرات اللعبة ---
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        let animationId;
-        let score = 0;
-        let level = 1;
-        let gameActive = false;
-        let playerHealth = 3;
-        let player = { x: 0, y: 0, width: 30, height: 30, color: '#0ff', speed: 5 };
-        let bullets = [];
-        let enemies = [];
-        let particles = [];
-        let keys = {};
-        let lastShot = 0;
-
-        // ضبط حجم الكانفاس
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            player.x = canvas.width / 2;
-            player.y = canvas.height - 100;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        // --- نظام التحكم ---
-        window.addEventListener('keydown', (e) => keys[e.key] = true);
-        window.addEventListener('keyup', (e) => keys[e.key] = false);
-
-        // --- الكلاسات ---
-        class Bullet {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.width = 5;
-                this.height = 15;
-                this.speed = 10;
-                this.color = '#ff0';
-            }
-            update() { this.y -= this.speed; }
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = this.color;
-                ctx.fillRect(this.x - this.width/2, this.y, this.width, this.height);
-                ctx.shadowBlur = 0;
-            }
-        }
-
-        class Enemy {
-            constructor() {
-                this.width = 30 + Math.random() * 20;
-                this.height = this.width;
-                this.x = Math.random() * (canvas.width - this.width);
-                this.y = -this.height;
-                this.speed = (Math.random() * 2 + 1) + (level * 0.5);
-                this.color = '#f0f';
-                this.hp = 1 + Math.floor(level / 3);
-            }
-            update() { this.y += this.speed; }
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x + this.width/2, this.y + this.height/2, this.width/2, 0, Math.PI*2);
-                ctx.fill();
-                ctx.shadowBlur = 0;
-            }
-        }
-
-        class Particle {
-            constructor(x, y, color) {
-                this.x = x; this.y = y;
-                this.size = Math.random() * 3 + 1;
-                this.speedX = Math.random() * 6 - 3;
-                this.speedY = Math.random() * 6 - 3;
-                this.color = color;
-                this.life = 1.0;
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                this.life -= 0.05;
-            }
-            draw() {
-                ctx.globalAlpha = this.life;
-                ctx.fillStyle = this.color;
-                ctx.fillRect(this.x, this.y, this.size, this.size);
-                ctx.globalAlpha = 1.0;
-            }
-        }
-
-        // --- منطق اللعبة ---
-        function spawnEnemies() {
-            if (Math.random() < 0.02 + (level * 0.005)) {
-                enemies.push(new Enemy());
-            }
-        }
-
-        function createExplosion(x, y, color) {
-            for (let i = 0; i < 10; i++) particles.push(new Particle(x, y, color));
-        }
-
-        function update() {
-            if (!gameActive) return;
-
-            // حركة اللاعب
-            if (keys['ArrowLeft'] && player.x > 0) player.x -= player.speed;
-            if (keys['ArrowRight'] && player.x < canvas.width - player.width) player.x += player.speed;
-            if (keys['ArrowUp'] && player.y > 0) player.y -= player.speed;
-            if (keys['ArrowDown'] && player.y < canvas.height - player.height) player.y += player.speed;
-
-            // إطلاق النار
-            if (keys[' '] && Date.now() - lastShot > 200) {
-                bullets.push(new Bullet(player.x + player.width / 2, player.y));
-                lastShot = Date.now();
-            }
-
-            // تحديث البنادق
-            bullets.forEach((b, i) => {
-                b.update();
-                if (b.y < 0) bullets.splice(i, 1);
-            });
-
-            // تحديث الأعداء
-            enemies.forEach((e, i) => {
-                e.update();
-                
-                // تصادم اللاعب مع العدو
-                if (
-                    player.x < e.x + e.width &&
-                    player.x + player.width > e.x &&
-                    player.y < e.y + e.height &&
-                    player.y + player.height > e.y
-                ) {
-                    playerHealth--;
-                    enemies.splice(i, 1);
-                    createExplosion(player.x, player.y, '#f00');
-                    updateHealthUI();
-                    if (playerHealth <= 0) gameOver();
-                }
-
-                // تصادم البنادق مع الأعداء
-                bullets.forEach((b, bi) => {
-                    if (
-                        b.x < e.x + e.width &&
-                        b.x + b.width > e.x &&
-                        b.y < e.y + e.height &&
-                        b.y + b.height > e.y
-                    ) {
-                        e.hp--;
-                        bullets.splice(bi, 1);
-                        if (e.hp <= 0) {
-                            score += 10 * level
+    <div id="gameOver" class="fixed inset-0 flex flex-col items-center justify-center bg-red-900/90 z-50 hidden">
+        <h2 class="text-4xl font-bold text-white mb-4">انتهت اللعبة</h2>
+        <p class="text-2xl mb-6 text-yellow-300">النقاط النهائية: <span id="finalScore">0</span></p>
+        <div class="flex gap-4">
+            <button id="btnRestart" class="py-3 px-8 bg-white text-red-900
