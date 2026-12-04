@@ -7,65 +7,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ElectroTycoon 3D" />
-  <title>ElectroTycoon 3D — تطبيق مدينة التجارة الإلكترونية</title>
+  <title>ElectroTycoon 3D — مدينة التجارة الإلكترونية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas-top: #070b14;
-      --bg-canvas-bot: #0f172a;
-      --surface-1: rgba(13, 20, 36, 0.88);
-      --surface-2: rgba(20, 30, 52, 0.92);
-      --surface-3: rgba(30, 41, 68, 0.78);
-      --line-subtle: rgba(148, 163, 184, 0.22);
-      --line-neon: rgba(56, 189, 248, 0.48);
-      --text-main: #f8fafc;
-      --text-dim: #94a3b8;
-      --neon-cyan: #38bdf8;
-      --neon-emerald: #22c55e;
-      --neon-amber: #f59e0b;
-      --neon-rose: #f43f5e;
-      --neon-violet: #a855f7;
-      --neon-gold: #facc15;
+      --bg-canvas-top: #070b14; --bg-canvas-bot: #0f172a;
+      --surface-1: rgba(13,20,36,.88); --surface-2: rgba(20,30,52,.92); --surface-3: rgba(30,41,68,.78);
+      --line-subtle: rgba(148,163,184,.22); --line-neon: rgba(56,189,248,.48);
+      --text-main: #f8fafc; --text-dim: #94a3b8;
+      --neon-cyan: #38bdf8; --neon-emerald: #22c55e; --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e; --neon-violet: #a855f7; --neon-gold: #facc15;
     }
-
     * { box-sizing: border-box; }
-
     body {
-      font-family: 'Cairo', Tahoma, Arial, sans-serif;
-      margin: 0;
-      padding: env(safe-area-inset-top, 0px) 0 calc(84px + env(safe-area-inset-bottom, 0px)) 0;
-      color: var(--text-main);
+      font-family: 'Cairo', Tahoma, Arial, sans-serif; margin: 0;
+      padding: env(safe-area-inset-top,0px) 0 calc(84px + env(safe-area-inset-bottom,0px)) 0;
+      color: var(--text-main); min-height: 100vh; overflow-x: hidden;
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.12), transparent 40%),
+        radial-gradient(circle at 15% 10%, rgba(56,189,248,.14), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(168,85,247,.12), transparent 40%),
         linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas-bot) 100%);
-      min-height: 100vh;
-      overflow-x: hidden;
-      transition: background 0.7s ease;
+      transition: background .7s ease;
     }
-
-    body.phase-dawn { --bg-canvas-top: #1a1033; --bg-canvas-bot: #2b193d; --line-neon: rgba(244, 114, 182, 0.5); }
-    body.phase-day { --bg-canvas-top: #0c2340; --bg-canvas-bot: #112d4e; --line-neon: rgba(56, 189, 248, 0.55); }
-    body.phase-sunset { --bg-canvas-top: #29121e; --bg-canvas-bot: #3d1d16; --line-neon: rgba(251, 146, 60, 0.55); }
-    body.phase-night { --bg-canvas-top: #050811; --bg-canvas-bot: #0b1222; --line-neon: rgba(99, 102, 241, 0.52); }
-
-    .hidden { display: none !important; }
-    .container { max-width: 1260px; margin: 0 auto; padding: 0 14px; }
-
-    .hud-header {
-      position: sticky; top: 0; z-index: 60;
-      background: var(--surface-1); backdrop-filter: blur(16px);
-      border-bottom: 1.5px solid var(--line-neon);
-      padding: 10px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .brand-cluster { display: flex; align-items: center; gap: 11px; }
-
-    .brand-icon {
-      width: 46px; height: 46px; border-radius: 14px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      display: grid; place-items: center; font-size: 22px;
-      box-shadow: 0 0 20
+    body.phase-dawn { --bg-canvas-top:#1a1033; --bg-canvas-bot:#2b193d; --line-neon:rgba(244,114,182,.5); }
+    body.phase-day { --bg-canvas-top:#0c2340; --bg-canvas-bot:#112d4e; --line-neon:rgba(56,189,248,.55); }
+    body.phase-sunset { --bg-canvas-top:#29121e; --bg-canvas-bot:#3d1d16; --line-neon:rgba(251,146,60,.55); }
+    body.phase-night { --bg-canvas-top:#050811; --bg-canvas-bot:#0b1222; --line-neon:rgba(99
