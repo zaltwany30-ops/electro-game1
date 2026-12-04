@@ -5,122 +5,199 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ElectroTycoon 3D" />
-  <title>ElectroTycoon 3D — تطبيق مدينة التجارة الإلكترونية</title>
+  <title>ElectroTycoon 3D</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg-canvas-top: #070b14;
-      --bg-canvas-bot: #0f172a;
-      --surface-1: rgba(13, 20, 36, 0.88);
-      --surface-2: rgba(20, 30, 52, 0.92);
-      --surface-3: rgba(30, 41, 68, 0.78);
-      --line-subtle: rgba(148, 163, 184, 0.22);
-      --line-neon: rgba(56, 189, 248, 0.48);
-      --text-main: #f8fafc;
-      --text-dim: #94a3b8;
-      --neon-cyan: #38bdf8;
-      --neon-emerald: #22c55e;
-      --neon-amber: #f59e0b;
-      --neon-rose: #f43f5e;
-      --neon-violet: #a855f7;
-    }
-
+    /* CSS Reset & Variables */
     * { box-sizing: border-box; }
-
     body {
-      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      font-family: 'Cairo', sans-serif;
       margin: 0;
-      padding: env(safe-area-inset-top, 0px) 0 calc(84px + env(safe-area-inset-bottom, 0px)) 0;
-      color: var(--text-main);
-      background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.12), transparent 40%),
-        linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas-bot) 100%);
-      min-height: 100vh;
+      padding: 0;
+      background: linear-gradient(180deg, #070b14 0%, #0f172a 100%);
+      color: #f8fafc;
       overflow-x: hidden;
-      transition: background 0.7s ease;
+      min-height: 100vh;
+    }
+    
+    /* Neon & Glass Effects */
+    .neon-text { text-shadow: 0 0 10px rgba(56, 189, 248, 0.8); }
+    .glass-panel {
+      background: rgba(13, 20, 36, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0.5);
     }
 
-    body.phase-dawn { --bg-canvas-top: #1a1033; --bg-canvas-bot: #2b193d; --line-neon: rgba(244, 114, 182, 0.5); }
-    body.phase-day { --bg-canvas-top: #0c2340; --bg-canvas-bot: #112d4e; --line-neon: rgba(56, 189, 248, 0.55); }
-    body.phase-sunset { --bg-canvas-top: #29121e; --bg-canvas-bot: #3d1d16; --line-neon: rgba(251, 146, 60, 0.55); }
-    body.phase-night { --bg-canvas-top: #050811; --bg-canvas-bot: #0b1222; --line-neon: rgba(99, 102, 241, 0.52); }
-
-    .hidden { display: none !important; }
-    .container { max-width: 1260px; margin: 0 auto; padding: 0 14px; }
-
+    /* UI Components */
     .hud-header {
-      position: sticky; top: 0; z-index: 60;
-      background: var(--surface-1); backdrop-filter: blur(16px);
-      border-bottom: 1.5px solid var(--line-neon);
-      padding: 10px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.9);
+      border-bottom: 1px solid #38bdf8;
+      padding: 10px 0;
     }
-
-    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .brand-cluster { display: flex; align-items: center; gap: 11px; }
-
-    .brand-icon {
-      width: 46px; height: 46px; border-radius: 14px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      display: grid; place-items: center; font-size: 22px;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-    }
-
-    .brand-name { font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
-    .app-badge {
-      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #7dd3fc; border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 900; margin-right: 6px;
-    }
-    .brand-sub { font-size: 11.5px; font-weight: 700; color: var(--text-dim); }
-
-    .hud-pill {
-      background: var(--surface-2); border: 1px solid var(--line-subtle);
-      border-radius: 12px; padding: 6px 12px; font-size: 12px; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .hud-pill.balance { border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.12); color: #fef08a; }
-    .hud-pill.real-pill { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
-    .hud-pill.admin-pill { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.13); color: #86efac; }
-    .hud-pill.time-pill { border-color: var(--line-neon); background: rgba(56, 189, 248, 0.12); color: #bae6fd; }
-
-    .hud-subbar {
-      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-subtle);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      font-size: 11.5px; font-weight: 700; color: var(--text-dim);
-    }
-
+    
     .btn {
-      cursor: pointer; user-select: none;
-      border: 1.5px solid var(--line-subtle); background: var(--surface-2); color: var(--text-main);
-      border-radius: 12px; padding: 7px 13px; font-family: inherit; font-weight: 800; font-size: 12px;
-      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer; transition: all 0.2s; border-radius: 8px; font-weight: 800;
+      padding: 8px 16px; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--neon-cyan); box-shadow: 0 6px 16px rgba(56, 189, 248, 0.18); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; color: #ffffff; }
-    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); border-color: #86efac; color: #ffffff; }
-    .btn-danger { background: linear-gradient(135deg, #be123c, #e11d48); border-color: #fda4af; color: #ffffff; }
-    .btn-dark { background: #0f172a; border-color: #475569; color: #e2e8f0; }
-    .btn-install { background: linear-gradient(135deg, #0ea5e9, #10b981); border-color: #a7f3d0; color: #ffffff; }
+    .btn-primary { background: #0ea5e9; color: white; box-shadow: 0 0 10px rgba(14, 165, 233, 0.4); }
+    .btn-success { background: #22c55e; color: white; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-dark { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
 
-    .news-ticker { margin: 12px 0; background: var(--surface-1); border: 1.5px solid var(--line-subtle); border-radius: 16px; padding: 9px 14px; }
-    .ticker-tag { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #86efac; border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 800; }
+    /* Hide Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 3px; }
 
-    .city-stage-card { background: var(--surface-1); border: 1.5px solid var(--line-neon); border-radius: 24px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48); }
-    .city-toolbar { padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line-subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    /* Canvas Containers */
+    .canvas-container { position: relative; width: 100%; height: 300px; overflow: hidden; border-radius: 12px; background: #000; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
 
-    .phase-chip { cursor: pointer; border: 1px solid var(--line-subtle); background: var(--surface-3); color: var(--text-main); border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 11.5px; font-weight: 800; transition: all 0.15s ease; }
-    .phase-chip.active { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: #bae6fd; color: #ffffff; }
+  <!-- Header HUD -->
+  <header class="hud-header">
+    <div class="container mx-auto px-4 flex justify-between items-center flex-wrap gap-2">
+      <div class="flex items-center gap-3">
+        <div class="text-3xl">🏙️</div>
+        <div>
+          <h1 class="text-xl font-bold text-cyan-400 neon-text">ElectroTycoon 3D</h1>
+          <div class="text-xs text-gray-400">المستخدم: <span id="userDisplay">زائر</span></div>
+        </div>
+      </div>
+      <div class="flex gap-2 text-sm font-bold">
+        <div class="bg-slate-800 px-3 py-1 rounded border border-cyan-900">نقاط: <span id="chipsDisplay" class="text-yellow-400">10.00$</span></div>
+        <div class="bg-slate-800 px-3 py-1 rounded border border-cyan-900">رصيد فعلي: <span id="realDisplay" class="text-green-400">0.00$</span></div>
+      </div>
+    </div>
+  </header>
 
-    .city-canvas-wrap { position: relative; width: 100%; height: 360px; cursor: grab; touch-action: none; }
-    .city-canvas-wrap:active { cursor: grabbing; }
-    #city3dCanvas { width: 100%; height: 100%; display: block; }
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 py-6 space-y-6">
 
-    .overlay-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-    .overlay-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 10; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .glass-tag { background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(
+    <!-- 3D City View -->
+    <section class="glass-panel p-4">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-bold text-lg text-cyan-300">🏙️ مدينة التطوير (3D)</h3>
+        <div class="flex gap-2">
+          <button class="btn btn-dark text-xs">+</button>
+          <button class="btn btn-dark text-xs">-</button>
+          <button class="btn btn-primary text-xs">🔄</button>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="cityCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 mb-4">
+      <button onclick="switchTab('crypto')" class="btn btn-primary tab-btn active">💱 سوق العملات</button>
+      <button onclick="switchTab('market')" class="btn btn-dark tab-btn">📱 السوق</button>
+      <button onclick="switchTab('wheel')" class="btn btn-dark tab-btn">🎡 عجلة الحظ</button>
+      <button onclick="switchTab('rps')" class="btn btn-dark tab-btn">✂️ التخمين</button>
+      <button onclick="switchTab('admin')" class="btn btn-danger text-xs">🛡️ الإدارة</button>
+    </nav>
+
+    <!-- Section: Crypto Market -->
+    <section id="sec-crypto" class="tab-content glass-panel p-4">
+      <h2 class="text-xl font-bold mb-4 text-white border-b border-gray-700 pb-2">💱 سوق العملات</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 p-4 rounded-lg">
+          <h4 class="text-sm text-gray-400 mb-2">شراء (من $)</h4>
+          <div class="flex gap-2 mb-2">
+            <input type="number" id="buyAmount" value="10" class="bg-slate-800 border border-gray-600 rounded p-2 w-full text-white">
+            <select id="buyAsset" class="bg-slate-800 border border-gray-600 rounded p-2 text-white">
+              <option value="USDT">USDT</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+            </select>
+          </div>
+          <button onclick="buyAsset()" class="btn btn-success w-full">شراء</button>
+          <p class="text-xs text-yellow-500 mt-2">عمولة الإدارة: 2%</p>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-lg">
+          <h4 class="text-sm text-gray-400 mb-2">بيع / تحويل</h4>
+          <div class="flex gap-2 mb-2">
+            <select id="sellAsset" class="bg-slate-800 border border-gray-600 rounded p-2 text-white">
+              <option value="USDT">USDT</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+            </select>
+            <input type="number" id="sellAmount" placeholder="الكمية" class="bg-slate-800 border border-gray-600 rounded p-2 w-full text-white">
+          </div>
+          <button onclick="sellAsset()" class="btn btn-primary w-full">تحويل</button>
+        </div>
+      </div>
+      <div id="marketStatus" class="mt-4 text-sm text-cyan-300">جاري تحديث الأسعار...</div>
+    </section>
+
+    <!-- Section: Market (Slot Machine) -->
+    <section id="sec-market" class="tab-content hidden glass-panel p-4">
+      <h2 class="text-xl font-bold mb-4">📱 سوق الأجهزة (5 أيام)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900 p-4 rounded text-center border border-green-900">
+          <h3 class="font-bold text-lg text-yellow-400">📱 هاتف</h3>
+          <p class="text-sm">شراء: $10 | عائد: $10.30</p>
+          <button onclick="startTransaction('phone', 10)" class="btn btn-primary mt-2 w-full">شراء</button>
+        </div>
+        <div class="bg-slate-900 p-4 rounded text-center border border-green-900">
+          <h3 class="font-bold text-lg text-yellow-400">💻 حاسوب</h3>
+          <p class="text-sm">شراء: $20 | عائد: $20.70</p>
+          <button onclick="startTransaction('laptop', 20)" class="btn btn-primary mt-2 w-full">شراء</button>
+        </div>
+        <div class="bg-slate-900 p-4 rounded text-center border border-green-900">
+          <h3 class="font-bold text-lg text-yellow-400">🖥️ شاشة</h3>
+          <p class="text-sm">شراء: $30 | عائد: $31.50</p>
+          <button onclick="startTransaction('screen', 30)" class="btn btn-primary mt-2 w-full">شراء</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Wheel -->
+    <section id="sec-wheel" class="tab-content hidden glass-panel p-4">
+      <h2 class="text-xl font-bold mb-4 text-center">🎡 عجلة الحظ</h2>
+      <div class="flex justify-center">
+        <div class="canvas-container w-64 h-64 rounded-full border-4 border-cyan-500 shadow-[0_0_30px_#0ea5e9] relative">
+          <canvas id="wheelCanvas" width="256" height="256"></canvas>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="text-2xl font-black text-white drop-shadow-md">SPIN</span>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <p class="text-sm text-gray-400">تكلفة اللفة: 1.00$</p>
+        <button onclick="spinWheel()" class="btn btn-success mt-2 text-lg px-8">دوران</button>
+      </div>
+    </section>
+
+    <!-- Section: RPS -->
+    <section id="sec-rps" class="tab-content hidden glass-panel p-4">
+      <h2 class="text-xl font-bold mb-4 text-center">✂️ حجرة ورقة مقص</h2>
+      <div class="flex justify-center items-center gap-8 mb-6">
+        <div class="text-center">
+          <div class="text-4xl mb-2">🤖</div>
+          <div id="rpsBot" class="text-xl font-bold text-red-400">?</div>
+        </div>
+        <div class="text-2xl font-bold text-gray-500">VS</div>
+        <div class="text-center">
+          <div class="text-4xl mb-2">👤</div>
+          <div id="rpsUser" class="text-xl font-bold text-blue-400">؟</div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-4">
+        <button onclick="playRPS('rock')" class="btn btn-dark text-2xl">🪨</button>
+        <button onclick="playRPS('paper')" class="btn btn-dark text-2xl">📄</button>
+        <button onclick="playRPS('scissors')" class="btn btn-dark text-2xl">✂️</button>
+      </div>
+      <p id="rpsResult" class="text-center mt-4 font-bold text-lg">اختر حركتك</p>
+    </section>
+
+    <!-- Section: Admin -->
+    <section id="sec-admin" class="tab-content hidden glass-panel p-4 border-red-900">
+      <h2 class="text-xl font-bold mb-4 text-red-500">🛡️ لوحة التحكم (ال
