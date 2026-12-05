@@ -550,13 +550,16 @@
     <h3>الدخول التجريبي</h3>
     <p>لم يتم ضبط Google Client ID بعد. أدخل اسماً للمتابعة، أو اضبط المعرّف في <code>app.js</code> لتفعيل دخول جوجل الحقيقي.</p>
     <input id="inDemoName" placeholder="اسمك" style="text-align:center"/>
-    <div class="g2" style="margin-top:12px">
+       <div class="g2" style="margin-top:12px">
       <button id="btnDemoGo" class="btn btn-s">متابعة</button>
       <button id="btnDemoCancel" class="btn btn-k">إلغاء</button>
     </div>
   </div>
 </div>
-
+<script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
 <script src="app.js"></script>
+<script src="firebase-sync.js"></script>
 </body>
 </html>
