@@ -8,6 +8,7 @@
   if (!window.firebase) return;
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   var auth = firebase.auth(), db = firebase.firestore(), ADMIN_EMAIL = "zaltwany30@gmail.com";
+  var pendingReqs = [], lastCount = 0;
 
   function parseCleanNumber(val) {
     if (!val) return 0;
@@ -50,6 +51,29 @@
   window.addEventListener("load", setupAuthButtons);
   setTimeout(setupAuthButtons, 1000);
 
+  function renderAdminBox() {
+    var admBtn = document.getElementById("btnAdmin");
+    if (admBtn) admBtn.innerHTML = pendingReqs.length ? '🔐 <span style="background:#ef4444;color:#fff;border-radius:99px;padding:1px 6px;font-size:11px">' + pendingReqs.length + '</span>' : "🔐";
+    var box = document.getElementById("boxAdmReqs");
+    if (!box) return;
+    if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      box.innerHTML = '<div class="empty">سجّل الدخول بحساب الإدارة (' + ADMIN_EMAIL + ') من تبويب المحفظة لعرض الطلبات السحابية.</div>';
+      return;
+    }
+    if (!pendingReqs.length) {
+      box.innerHTML = '<div class="empty">لا توجد طلبات معلقة حالياً.</div>';
+      return;
+    }
+    var html = "";
+    pendingReqs.forEach(function (item) {
+      var r = item.data, isW = (r.type === "withdraw" || String(r.type).indexOf("سحب") > -1);
+      html += '<div class="card" style="margin-bottom:8px;padding:10px;border:1px solid #38bdf8"><div><b>' + (isW ? "⚡ طلب سحب" : "📥 طلب إيداع") + '</b> | ' + r.method + ' | <b style="color:#34d399">' + r.amount + '$</b></div><div style="font-size:12px;color:#cbd5e1;margin-top:4px">اللاعب: ' + r.email + '</div><div style="font-size:12px;color:#fbbf24;margin-top:2px">المحفظة/المرجع: <code>' + r.ref + '</code></div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-s btn-sm" onclick="window._admAct(\'' + item.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isW + ',\'approved\')">✅ تم التحويل (موافقة)</button><button class="btn btn-d btn-sm" onclick="window._admAct(\'' + item.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isW + ',\'rejected\')">❌ رفض</button></div></div>';
+    });
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+
+  setInterval(renderAdminBox, 1500);
+
   auth.onAuthStateChanged(function (user) {
     if (!user) return;
     var uBox = document.getElementById("googleUserBox");
@@ -72,7 +96,19 @@
         if (document.getElementById("wChips")) document.getElementById("wChips").textContent = (Number(localData.chips) || 0).toFixed(2) + "$";
       }
     });
-    if (user.email === ADMIN_EMAIL) loadAdminRequests();
+
+    if (user.email === ADMIN_EMAIL) {
+      db.collection("requests").where("status", "==", "pending").onSnapshot(function (snap) {
+        pendingReqs = [];
+        snap.forEach(function (doc) { pendingReqs.push({ id: doc.id, data: doc.data() }); });
+        if (pendingReqs.length > lastCount) {
+          var t = document.getElementById("toast");
+          if (t) { t.textContent = "🔔 وصل طلب سحب/إيداع جديد (" + pendingReqs.length + ")"; t.className = "show ok"; }
+        }
+        lastCount = pendingReqs.length;
+        renderAdminBox();
+      });
+    }
   });
 
   document.addEventListener("click", function (e) {
@@ -122,20 +158,6 @@
       }).catch(function (err) { alert("❌ خطأ: " + err.message); btn.disabled = false; });
     }).catch(function (err) { alert("⚠️ تعذّر الدخول: " + err.message); btn.disabled = false; });
   }, true);
-
-  function loadAdminRequests() {
-    var box = document.getElementById("boxAdmReqs");
-    if (!box) return;
-    db.collection("requests").where("status", "==", "pending").onSnapshot(function (snap) {
-      if (snap.empty) { box.innerHTML = '<div class="empty">لا توجد طلبات معلقة.</div>'; return; }
-      var html = "";
-      snap.forEach(function (doc) {
-        var r = doc.data(), isW = (r.type === "withdraw" || String(r.type).indexOf("سحب") > -1);
-        html += '<div class="card" style="margin-bottom:8px;padding:10px;border:1px solid #334155"><div><b>' + (isW ? "⚡ سحب" : "📥 إيداع") + '</b> | ' + r.method + ' | <b>' + r.amount + '$</b></div><div style="font-size:12px;color:#94a3b8">اللاعب: ' + r.email + ' | المرجع: <code>' + r.ref + '</code></div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-s btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isW + ',\'approved\')">✅ موافقة</button><button class="btn btn-d btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isW + ',\'rejected\')">❌ رفض</button></div></div>';
-      });
-      box.innerHTML = html;
-    });
-  }
 
   window._admAct = function (reqId, uid, amount, isW, st) {
     db.collection("requests").doc(reqId).update({ status: st }).then(function () {
