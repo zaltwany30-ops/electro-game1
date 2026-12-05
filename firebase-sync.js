@@ -35,7 +35,6 @@
     return auth.signInWithPopup(provider).then(function (res) {
       return res.user;
     }).catch(function (err) {
-      // في حال حظر النوافذ المنبثقة داخل متصفح المحفظة على الهاتف
       if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
         return auth.signInWithRedirect(provider);
       }
@@ -205,7 +204,7 @@
           '<div style="font-size:12px;color:#94a3b8">اللاعب: ' + r.email + ' | العنوان/المرجع: <code>' + r.ref + '</code></div>' +
           '<div style="margin-top:8px;display:flex;gap:8px">' +
           '<button class="btn btn-s btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isWithdraw + ',\'approved\')">✅ موافقة</button>' +
-          '<button class="btn btn-d btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isWithdraw + ',\'rejected\')">❌ رفض</button>' +
+          '<button class="btn btn-d btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',0,false,\'rejected\')">❌ رفض</button>' +
           '</div></div>';
       });
       box.innerHTML = html;
