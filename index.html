@@ -4,39 +4,40 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#070b14"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="ElectroTycoon 3D"/>
 <title>ElectroTycoon 3D — مدينة التجارة الإلكترونية</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
-:root{--s1:rgba(13,20,36,.92);--s2:rgba(20,30,52,.92);--s3:rgba(30,41,68,.78);--line:rgba(148,163,184,.22);--neon:rgba(56,189,248,.48);--tx:#f8fafc;--dim:#94a3b8;--cyan:#38bdf8}
+:root{--s1:rgba(13,20,36,.94);--s2:rgba(20,30,52,.94);--s3:rgba(30,41,68,.8);--line:rgba(148,163,184,.22);--neon:rgba(56,189,248,.5);--tx:#f8fafc;--dim:#94a3b8;--cyan:#38bdf8;--gold:#facc15}
 *{box-sizing:border-box}
-body{font-family:'Cairo',Tahoma,sans-serif;margin:0;color:var(--tx);padding:env(safe-area-inset-top,0) 0 calc(90px + env(safe-area-inset-bottom,0));background:radial-gradient(circle at 15% 10%,rgba(56,189,248,.14),transparent 36%),radial-gradient(circle at 85% 18%,rgba(168,85,247,.12),transparent 40%),linear-gradient(180deg,#070b14,#0f172a);min-height:100vh;overflow-x:hidden}
+body{font-family:'Cairo',Tahoma,sans-serif;margin:0;color:var(--tx);padding:60px 0 90px;background:radial-gradient(circle at 15% 10%,rgba(56,189,248,.15),transparent 36%),radial-gradient(circle at 85% 18%,rgba(168,85,247,.13),transparent 40%),linear-gradient(180deg,#070b14,#0f172a);min-height:100vh;overflow-x:hidden}
 .hidden{display:none!important}
 .container{max-width:1260px;margin:0 auto;padding:0 14px}
 .flex-between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .flex-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.hdr{position:sticky;top:0;z-index:60;background:var(--s1);backdrop-filter:blur(18px);border-bottom:1.5px solid var(--neon);padding:10px 0}
-.brand-icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#6366f1);border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:22px}
-.brand-name{font-size:17px;font-weight:900}
+.hdr{position:fixed;top:0;right:0;left:0;z-index:60;background:var(--s1);backdrop-filter:blur(18px);border-bottom:1.5px solid var(--neon);padding:10px 0}
+.brand-icon{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:grid;place-items:center;font-size:22px;animation:pulse 3s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(56,189,248,.3)}50%{box-shadow:0 0 28px rgba(56,189,248,.6)}}
+.brand-name{font-size:16px;font-weight:900}
 .sub{font-size:11.5px;font-weight:700;color:var(--dim)}
 .pill{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
 .pill.bal{border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.12);color:#fef08a}
 .pill.real{border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.14);color:#7dd3fc}
-.pill.admin{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.13);color:#86efac}
-.btn{cursor:pointer;user-select:none;border:1.5px solid var(--line);background:var(--s2);color:var(--tx);border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:12px;transition:.14s}
-.btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--cyan)}
+.pill.com{border-color:rgba(168,85,247,.6);background:rgba(168,85,247,.14);color:#d8b4fe}
+.btn{cursor:pointer;border:1.5px solid var(--line);background:var(--s2);color:var(--tx);border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:12px;transition:.15s}
+.btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cyan)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-p{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#7dd3fc;color:#fff}
-.btn-s{background:linear-gradient(135deg,#15803d,#16a34a);border-color:#86efac;color:#fff}
-.btn-d{background:linear-gradient(135deg,#be123c,#e11d48);border-color:#fda4af;color:#fff}
-.btn-k{background:#0f172a;border-color:#475569;color:#e2e8f0}
-.panel{background:var(--s1);border:1.5px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.btn-p{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
+.btn-s{background:linear-gradient(135deg,#15803d,#16a34a);color:#fff}
+.btn-d{background:linear-gradient(135deg,#be123c,#e11d48);color:#fff}
+.btn-k{background:#0f172a;color:#e2e8f0}
+.btn-v{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.panel{background:var(--s1);border:1.5px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .panel-title{margin:0 0 4px;font-size:16px;font-weight:900}
 .panel-sub{font-size:12px;font-weight:700;color:var(--dim)}
 .sub-card{background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:14px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 input,select{width:100%;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(9,14,26,.9);color:var(--tx);font-family:inherit;font-size:12px;font-weight:700}
 input:focus,select:focus{outline:none;border-color:var(--cyan)}
@@ -46,19 +47,24 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
 .tmr{background:rgba(2,6,23,.85);border:1px solid var(--line);color:#e2e8f0;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;text-align:center;margin:8px 0}
 .tmr.ready{background:rgba(20,83,45,.65);border-color:#4ade80;color:#dcfce7}
 .tmr.idle{border-style:dashed;color:var(--dim)}
-.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}
-.nav .btn{width:100%;border-radius:14px}
+.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
+.nav .btn{width:100%}
 .nav .btn.is-active{background:linear-gradient(135deg,#0284c7,#4f46e5);border-color:#93c5fd;color:#fff}
 .wheel-ring{width:300px;height:300px;max-width:80vw;max-height:80vw;border-radius:50%;padding:9px;background:linear-gradient(135deg,#1e293b,#020617,#334155);border:2px solid var(--cyan);position:relative;margin:0 auto}
 #wheelCv{width:100%;height:100%;border-radius:50%;display:block;transition:transform 4.2s cubic-bezier(.14,.82,.18,1)}
-.wheel-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#020617;color:#facc15;border:2.5px solid #facc15;display:grid;place-items:center;font-weight:900;font-size:13px;z-index:6;pointer-events:none}
+.wheel-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#020617;color:var(--gold);border:2.5px solid var(--gold);display:grid;place-items:center;font-weight:900;z-index:6;pointer-events:none}
 .rps-arena{display:flex;justify-content:space-around;align-items:center;background:rgba(9,14,26,.75);border:1px solid var(--line);border-radius:16px;padding:16px 10px;margin:12px 0}
-.rps-icon{font-size:44px;margin-top:6px}
+.rps-icon{font-size:42px;margin-top:6px}
 .rps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .rps-row button{cursor:pointer;border:1.5px solid var(--line);background:var(--s3);color:var(--tx);border-radius:14px;padding:12px 8px;font-family:inherit;font-weight:900;font-size:13px;transition:.15s}
-.rps-row button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cyan)}
+.rps-row button:hover:not(:disabled){transform:translateY(-3px);border-color:var(--cyan)}
 .rps-row button:disabled{opacity:.45;cursor:not-allowed}
-#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0));left:50%;transform:translateX(-50%);z-index:90;background:#020617;color:var(--tx);border:1.5px solid var(--cyan);border-radius:14px;padding:11px 20px;font-size:12.5px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.55);max-width:90vw;text-align:center}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;background:#020617;border:1.5px solid var(--cyan);border-radius:14px;padding:11px 20px;font-size:12.5px;font-weight:800;max-width:90vw;text-align:center}
+.cup{font-size:44px;transition:transform .25s}
+.cup.shaking{animation:shake .3s infinite}
+@keyframes shake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.backdrop{position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.85);display:grid;place-items:center}
+.modal{background:var(--s1);border:1.5px solid var(--neon);border-radius:22px;padding:26px;max-width:360px;width:90vw;text-align:center}
 </style>
 </head>
 <body>
@@ -74,13 +80,12 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
         </div>
       </div>
       <div class="flex-row">
-        <div class="pill bal">رصيد اللعبة: <span id="hChips">10.00$</span></div>
-        <div class="pill real">الرصيد الفعلي: <span id="hReal">0.00$</span></div>
-        <div class="pill admin">رصيد الإدارة: <span id="hAdmin">0.00$</span></div>
+        <div class="pill bal">🎮 اللعبة: <span id="hChips">10.00$</span></div>
+        <div class="pill real">✅ الفعلي: <span id="hReal">0.00$</span></div>
+        <div class="pill com">💠 العمولات: <span id="hCom">0.00$</span></div>
       </div>
       <div class="flex-row">
-        <button id="btnGoogle" class="btn btn-d">🔴 دخول جوجل</button>
-        <button id="btnLogout" class="btn btn-k hidden">خروج</button>
+        <button id="btnAdmin" class="btn btn-k">🔐 الإدارة</button>
       </div>
     </div>
   </div>
@@ -88,20 +93,39 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
 
 <main class="container">
   <nav class="nav">
-    <button data-tab="crypto" class="tab btn is-active">💱 سوق العملات</button>
+    <button data-tab="wallet" class="tab btn is-active">💠 الأرصدة</button>
+    <button data-tab="crypto" class="tab btn">💱 سوق العملات</button>
     <button data-tab="market" class="tab btn">📱 شراء وبيع</button>
-    <button data-tab="wheel"  class="tab btn">🎡 عجلة الحظ</button>
-    <button data-tab="rps"    class="tab btn">✂️ التخمين</button>
-    <button data-tab="meh"    class="tab btn">🥤 المحيبس</button>
+    <button data-tab="wheel" class="tab btn">🎡 عجلة الحظ</button>
+    <button data-tab="rps" class="tab btn">✂️ التخمين</button>
+    <button data-tab="meh" class="tab btn">🥤 المحيبس</button>
     <button data-tab="penalty" class="tab btn">⚽ ضربة جزاء</button>
     <button data-tab="assets" class="tab btn">🏢 الأصول</button>
     <button data-tab="mining" class="tab btn">⛏️ التعدين</button>
-    <button data-tab="bank"   class="tab btn">💳 البنك</button>
+    <button data-tab="bank" class="tab btn">💳 المحافظ</button>
   </nav>
 
-  <!-- سوق العملات -->
-  <section id="sec-crypto" class="sec panel">
-    <h2 class="panel-title">💱 سوق العملات والصرف (عمولة الإدارة 2%)</h2>
+  <section id="sec-wallet" class="sec panel">
+    <h2 class="panel-title">💠 الأرصدة الثلاثة والتحويل بينها</h2>
+    <div class="panel-sub">عمولات السوق والألعاب تُجمَع في رصيد العمولات • حوّل بين الأرصدة بحرية</div>
+    <div class="g3" style="margin-top:12px">
+      <div class="sub-card" style="text-align:center"><div style="font-size:26px">🎮</div><div style="font-weight:900">رصيد اللعبة</div><div style="font-size:20px;font-weight:900;color:#fef08a" id="wChips">10.00$</div></div>
+      <div class="sub-card" style="text-align:center"><div style="font-size:26px">✅</div><div style="font-weight:900">الرصيد الفعلي</div><div style="font-size:20px;font-weight:900;color:#7dd3fc" id="wReal">0.00$</div></div>
+      <div class="sub-card" style="text-align:center"><div style="font-size:26px">💠</div><div style="font-weight:900">رصيد العمولات</div><div style="font-size:20px;font-weight:900;color:#d8b4fe" id="wCom">0.00$</div></div>
+    </div>
+    <div class="sub-card" style="margin-top:12px">
+      <div style="font-weight:900;margin-bottom:8px">🔄 تحويل بين الأرصدة</div>
+      <div class="g3">
+        <select id="selFromBal"><option value="chips">من: رصيد اللعبة</option><option value="realBalanceUsd">من: الرصيد الفعلي</option><option value="commissionUsd">من: رصيد العمولات</option></select>
+        <select id="selToBal"><option value="chips">إلى: رصيد اللعبة</option><option value="realBalanceUsd">إلى: الرصيد الفعلي</option><option value="commissionUsd">إلى: رصيد العمولات</option></select>
+        <input id="inBalAmt" type="number" min="0.01" step="0.01" placeholder="المبلغ ($)"/>
+      </div>
+      <button id="btnBalTransfer" class="btn btn-v" style="width:100%;margin-top:8px">🔄 تنفيذ التحويل</button>
+    </div>
+  </section>
+
+  <section id="sec-crypto" class="sec panel hidden">
+    <h2 class="panel-title">💱 سوق العملات (عمولة 2% → رصيد العمولات)</h2>
     <div class="panel-sub" id="lblRates">جاري تحميل الأسعار...</div>
     <div class="g2" style="margin-top:12px">
       <div class="sub-card">
@@ -113,40 +137,39 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
         <button id="btnBuy" class="btn btn-s" style="width:100%">✅ تنفيذ الشراء</button>
       </div>
       <div class="sub-card">
-        <div style="font-weight:900">🏦 تحويل إلى الرصيد الفعلي</div>
-        <div class="g2" style="margin:8px 0">
-          <select id="selRealSrc"><option value="CHIPS">من رصيد اللعبة</option><option value="USDT">من USDT</option><option value="BTC">من BTC</option><option value="ETH">من ETH</option><option value="SOL">من SOL</option></select>
-          <input id="inRealAmt" type="number" min="0" step="any" placeholder="المبلغ"/>
+        <div style="font-weight:900">🔁 بيع عملة</div>
+        <div class="g3" style="margin:8px 0">
+          <select id="selFrom"><option value="USDT">من USDT</option><option value="BTC">من BTC</option><option value="ETH">من ETH</option><option value="SOL">من SOL</option></select>
+          <input id="inSellQty" type="number" min="0" step="any" placeholder="الكمية"/>
+          <select id="selTo"><option value="USD">إلى رصيد اللعبة</option><option value="USDT">إلى USDT</option><option value="BTC">إلى BTC</option><option value="ETH">إلى ETH</option><option value="SOL">إلى SOL</option></select>
         </div>
-        <button id="btnToReal" class="btn btn-p" style="width:100%">💸 تحويل (عمولة 2%)</button>
+        <button id="btnSell" class="btn btn-p" style="width:100%">🔄 تنفيذ البيع</button>
       </div>
     </div>
-    <div class="sub-card" style="margin-top:12px"><div style="font-weight:900">👛 محفظتك</div><div id="lblVault" class="panel-sub" style="line-height:1.9"></div></div>
+    <div class="sub-card" style="margin-top:12px"><div style="font-weight:900">👛 محفظة العملات</div><div id="lblVault" class="panel-sub" style="line-height:1.9"></div></div>
     <div class="sub-card" style="margin-top:12px"><div style="font-weight:900">🧾 سجل العمليات</div><div id="boxFx" class="panel-sub">لا توجد عمليات بعد.</div></div>
   </section>
 
-  <!-- شراء وبيع -->
   <section id="sec-market" class="sec panel hidden">
     <h2 class="panel-title">📱 الشراء والبيع — عداد 5 أيام + فائدة</h2>
     <div class="g3" style="margin-top:12px" id="gridMarket"></div>
   </section>
 
-  <!-- العجلة -->
   <section id="sec-wheel" class="sec panel hidden">
-    <div class="flex-between"><h2 class="panel-title">🎡 عجلة الحظ — 1.00$ للفة</h2><span class="pill bal">المتبقي: <strong id="lblSpins">10 / 10</strong></span></div>
+    <div class="flex-between"><h2 class="panel-title">🎡 عجلة الحظ — 1.00$ للفة</h2><span class="pill bal">المتبقي اليوم: <strong id="lblSpins">10 / 10</strong></span></div>
+    <div class="panel-sub">الخانات: 2.00$ • حظ أوفر • أعد المحاولة • 0.20$ • 0.40$ • حظ أوفر • أعد المحاولة • حظ أوفر</div>
     <div class="g2" style="margin-top:12px;align-items:center">
       <div>
         <div class="wheel-ring"><canvas id="wheelCv" width="302" height="302"></canvas><div class="wheel-hub">1$</div></div>
         <div id="lblWheelResult" class="tmr idle">جاهز للدوران</div>
         <button id="btnSpin" class="btn btn-s" style="display:block;width:100%;max-width:340px;margin:0 auto;padding:12px">🎡 تدوير العجلة (1.00$)</button>
       </div>
-      <div class="sub-card"><div style="font-weight:900">🏆 الخانات</div><div class="panel-sub" style="line-height:2.2">💵 2.00$ • 💵 3.00$ • 💵 4.00$ • 👑 5.00$<br/>🍀 حظ أوفر • 🔁 كرر المحاولة</div><div id="boxWheel"></div></div>
+      <div class="sub-card"><div style="font-weight:900">🏆 آخر النتائج</div><div id="boxWheel"></div></div>
     </div>
   </section>
 
-  <!-- التخمين -->
   <section id="sec-rps" class="sec panel hidden">
-    <div class="flex-between"><h2 class="panel-title">✂️ حجرة ورقة مقص — 1.00$ • فوز +0.30$</h2><span class="pill bal">الفرص: <strong id="lblRps">10 / 10</strong></span></div>
+    <div class="flex-between"><h2 class="panel-title">✂️ حجرة ورقة مقص — 1.00$ • فوز +0.30$</h2><span class="pill bal">المحاولات: <strong id="lblRps">10 / 10</strong></span></div>
     <div class="rps-arena">
       <div><div class="panel-sub">اختيارك</div><div id="rpsP" class="rps-icon">❓</div></div>
       <div style="font-weight:900;color:#fda4af">VS</div>
@@ -154,21 +177,18 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
     </div>
     <div id="rpsStatus" class="tmr idle">اختر حركتك</div>
     <div class="rps-row"><button data-rps="rock">🪨<br/>حجرة</button><button data-rps="paper">📄<br/>ورقة</button><button data-rps="scissors">✂️<br/>مقص</button></div>
-    <div id="boxRps"></div>
   </section>
 
-  <!-- المحيبس -->
   <section id="sec-meh" class="sec panel hidden">
-    <div class="flex-between"><h2 class="panel-title">🥤 لعبة المحيبس — 1.00$ • فوز +1.50$</h2><span class="pill bal">الفرص: <strong id="lblMeh">5 / 5</strong></span></div>
+    <div class="flex-between"><h2 class="panel-title">🥤 لعبة المحيبس — 1.00$ • فوز +1.50$</h2><span class="pill bal">المحاولات: <strong id="lblMeh">10 / 10</strong></span></div>
     <div class="panel-sub">الكرة تحت أحد الأكواب — اختر الكوب الصحيح!</div>
-    <div class="rps-arena" style="font-size:40px;gap:24px"><div id="cup0">🥤</div><div id="cup1">🥤</div><div id="cup2">🥤</div></div>
+    <div class="rps-arena" style="gap:24px"><div class="cup" id="cup0">🥤</div><div class="cup" id="cup1">🥤</div><div class="cup" id="cup2">🥤</div></div>
     <div id="mehStatus" class="tmr idle">اختر كوباً!</div>
     <div class="rps-row"><button data-cup="0" class="meh-btn">الكوب 1</button><button data-cup="1" class="meh-btn">الكوب 2</button><button data-cup="2" class="meh-btn">الكوب 3</button></div>
   </section>
 
-  <!-- ضربة الجزاء -->
   <section id="sec-penalty" class="sec panel hidden">
-    <div class="flex-between"><h2 class="panel-title">⚽ ضربة جزاء — 1.00$ • فوز +1.50$</h2><span class="pill bal">الفرص: <strong id="lblPen">5 / 5</strong></span></div>
+    <div class="flex-between"><h2 class="panel-title">⚽ ضربة جزاء — 1.00$ • فوز +1.50$</h2><span class="pill bal">المحاولات: <strong id="lblPen">10 / 10</strong></span></div>
     <div class="panel-sub">سدّد بزاوية مختلفة عن اتجاه الحارس!</div>
     <div class="rps-arena">
       <div><div class="panel-sub">تسديدك</div><div id="penP" class="rps-icon">❓</div></div>
@@ -177,17 +197,15 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
     </div>
     <div id="penStatus" class="tmr idle">اختر زاوية التسديد</div>
     <div class="rps-row" style="grid-template-columns:repeat(5,1fr)">
-      <button data-corner="left-top">↖️ يسار أعلى</button><button data-corner="right-top">↗️ يمين أعلى</button><button data-corner="center">⬆️ وسط</button><button data-corner="left-bottom">↙️ يسار أسفل</button><button data-corner="right-bottom">↘️ يمين أسفل</button>
+      <button data-corner="left-top">↖️ أعلى يسار</button><button data-corner="right-top">↗️ أعلى يمين</button><button data-corner="center">⬆️ وسط</button><button data-corner="left-bottom">↙️ أسفل يسار</button><button data-corner="right-bottom">↘️ أسفل يمين</button>
     </div>
   </section>
 
-  <!-- الأصول -->
   <section id="sec-assets" class="sec panel hidden">
     <div class="flex-between"><h2 class="panel-title">🏢 المحلات والمصانع والشركات</h2><span class="pill bal">عائد الأصول: +<span id="lblAssetsBonus">0</span>%</span></div>
     <div class="g3" style="margin-top:12px" id="gridAssets"></div>
   </section>
 
-  <!-- التعدين -->
   <section id="sec-mining" class="sec panel hidden">
     <h2 class="panel-title">⛏️ اشتراك التعدين — 20 يوم • فائدة 2%</h2>
     <div class="sub-card" style="margin-top:12px">
@@ -206,14 +224,21 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
     </div>
   </section>
 
-  <!-- البنك -->
   <section id="sec-bank" class="sec panel hidden">
-    <h2 class="panel-title">💳 المحافظ والبنك</h2>
+    <h2 class="panel-title">💳 المحافظ والإيداع/السحب</h2>
+    <div class="sub-card" style="margin-top:12px">
+      <div style="font-weight:900">👛 المحفظة النشطة: <span id="lblActiveWallet" style="color:#7dd3fc">غير مربوطة</span></div>
+      <div class="g3" style="margin:8px 0">
+        <select id="selWallet"><option value="ZainCash">🇮🇶 زين كاش</option><option value="SuperQi">🇮🇶 سوبر كي</option><option value="AsiaHawala">🇮🇶 آسيا حوالة</option><option value="USDT_BEP20">₮ USDT (BEP20)</option><option value="Payeer">💠 Payeer</option></select>
+        <input id="inWalletAcc" placeholder="رقم المحفظة / العنوان"/>
+        <button id="btnLinkWallet" class="btn btn-p">🔗 ربط المحفظة</button>
+      </div>
+    </div>
     <div class="sub-card" style="margin-top:12px">
       <div style="font-weight:900">📨 طلب إيداع / سحب</div>
       <div class="g2" style="margin:8px 0">
-        <select id="selReqType"><option value="deposit">📥 إيداع</option><option value="withdraw">⚡ سحب</option></select>
-        <select id="selReqMethod"><option value="ZainCash">زين كاش</option><option value="SuperQi">سوبر كي</option><option value="AsiaHawala">آسيا حوالة</option><option value="USDT_TRC20">USDT TRC20</option></select>
+        <select id="selReqType"><option value="deposit">📥 إيداع (10$ - 1,000$)</option><option value="withdraw">⚡ سحب (10$ - 500$)</option></select>
+        <select id="selReqMethod"><option value="ZainCash">زين كاش</option><option value="SuperQi">سوبر كي</option><option value="AsiaHawala">آسيا حوالة</option><option value="USDT_BEP20">USDT BEP20</option><option value="Payeer">Payeer</option></select>
       </div>
       <div class="g2" style="margin-bottom:8px">
         <input id="inReqAmt" inputmode="decimal" placeholder="المبلغ ($)"/>
@@ -223,348 +248,482 @@ input:focus,select:focus{outline:none;border-color:var(--cyan)}
       <div id="boxReqs"></div>
     </div>
   </section>
+
+  <section id="sec-admin" class="sec panel hidden">
+    <h2 class="panel-title">🛡️ لوحة الإدارة</h2>
+    <div class="sub-card" style="margin-top:12px">
+      <div style="font-weight:900">👥 إدارة المشتركين</div>
+      <div class="g3" style="margin:8px 0">
+        <select id="selAdmTarget"><option value="chips">رصيد اللعبة</option><option value="realBalanceUsd">الرصيد الفعلي</option><option value="commissionUsd">رصيد العمولات</option></select>
+        <input id="inAdmAmt" inputmode="decimal" placeholder="المبلغ ($)"/>
+        <input id="inAdmEmail" placeholder="بريد المشترك (فارغ = حسابي)"/>
+      </div>
+      <div class="g3">
+        <button id="btnAdmCharge" class="btn btn-s">✅ شحن رصيد</button>
+        <button id="btnAdmReset" class="btn btn-d">🧹 تصفير الرصيد</button>
+        <button id="btnAdmFinish" class="btn btn-p">⏩ إنهاء كل العدادات</button>
+      </div>
+    </div>
+    <div class="sub-card" style="margin-top:12px">
+      <div style="font-weight:900">📨 طلبات اللاعبين (المرسلة من هذا الجهاز)</div>
+      <div id="boxAdmReqs"></div>
+    </div>
+  </section>
 </main>
 
 <div id="toast" class="hidden"></div>
 
-<script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<div id="adminModal" class="backdrop hidden">
+  <div class="modal">
+    <div style="font-size:40px">🔐</div>
+    <div class="panel-title" style="margin:8px 0">دخول الإدارة</div>
+    <input id="inAdminPass" type="password" placeholder="كلمة مرور الإدارة" style="text-align:center;margin:10px 0"/>
+    <div class="pair">
+      <button id="btnAdminLogin" class="btn btn-s">دخول</button>
+      <button id="btnAdminCancel" class="btn btn-k">إلغاء</button>
+    </div>
+  </div>
+</div>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-  authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-  projectId: "electrotycoon-5a3ab",
-  storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
-  messagingSenderId: "956953704141",
-  appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
-};
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
+<script>
+/* ═══════════════════════════════════════════
+   ⚠️ غيّر كلمة مرور الإدارة هنا
+   ═══════════════════════════════════════════ */
+var ADMIN_PASS = "admin2026";
 
-const $ = id => document.getElementById(id);
-const $$ = s => document.querySelectorAll(s);
-const fmt = n => (Number(n)||0).toFixed(2)+"$";
-const DAY = 86400000;
-const todayKey = () => new Date().toISOString().slice(0,10);
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var $$ = function(s){ return document.querySelectorAll(s); };
+var DAY = 86400000;
+function r2(n){ return Math.round(n*100)/100; }
+function fmt(n){ return (Number(n)||0).toFixed(2)+"$"; }
+function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 
-let toastT;
-function toast(m){ const e=$("toast"); e.textContent=m; e.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.add("hidden"),3000); }
+var toastT;
+function toast(m){ var e=$("toast"); e.textContent=m; e.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(function(){ e.classList.add("hidden"); },3000); }
 
-/* ═══ الحالة (محلية + مزامنة سحابية) ═══ */
-const DEFAULT_STATE = {
-  level:1, opsCount:0, chips:10, realBalanceUsd:0, adminWheelProfitUsd:0,
+/* ═══ الحالة ═══ */
+var DEF = {
+  level:1, opsCount:0, chips:10, realBalanceUsd:0, commissionUsd:0,
   spinDay:"", spinsUsed:0, wheelRot:0, wheelHistory:[],
-  rpsDay:"", rpsUsed:0, rpsHistory:[],
-  mehDay:"", mehUsed:0, penDay:"", penUsed:0,
+  rpsDay:"", rpsUsed:0, mehDay:"", mehUsed:0, penDay:"", penUsed:0,
   cryptoVault:{USDT:0,BTC:0,ETH:0,SOL:0,IQD:0,SAR:0,AED:0},
   fxHistory:[], ownedAssets:{}, assetsBonus:0,
-  timers:{}, subActive:null, lastDaily:"", requests:[]
+  timers:{}, subActive:null, requests:[], linkedWallet:null, playerName:"زائر"
 };
-let S = loadLocal();
-let uid = null;
+var S;
+try { S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem("et3_state")||"{}")); }
+catch(e){ S = JSON.parse(JSON.stringify(DEF)); }
 
-function loadLocal(){
-  try { return Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem("et2_state")||"{}")); }
-  catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
-}
 function save(){
-  localStorage.setItem("et2_state", JSON.stringify(S));
-  if (uid) setDoc(doc(db,"users",uid), {...S, email: auth.currentUser?.email||"", updatedAt: Date.now()},{merge:true}).catch(()=>{});
+  try { localStorage.setItem("et3_state", JSON.stringify(S)); } catch(e){}
 }
 function resetDaily(){
-  const t = todayKey();
+  var t = todayKey();
   if (S.spinDay!==t){ S.spinDay=t; S.spinsUsed=0; }
   if (S.rpsDay!==t){ S.rpsDay=t; S.rpsUsed=0; }
   if (S.mehDay!==t){ S.mehDay=t; S.mehUsed=0; }
   if (S.penDay!==t){ S.penDay=t; S.penUsed=0; }
 }
-function ops(n=1){
-  S.opsCount+=n;
-  const lvl = 1+Math.floor(S.opsCount/10);
-  if (lvl>S.level){ S.level=lvl; toast("🎉 ارتفع مستواك إلى م"+lvl); }
+function ops(){
+  S.opsCount++;
+  var l = 1+Math.floor(S.opsCount/10);
+  if (l>S.level){ S.level=l; toast("🎉 ارتفع مستواك إلى م"+l); }
 }
-function adminProfit(a){ S.adminWheelProfitUsd=Math.round((S.adminWheelProfitUsd+a)*100)/100; }
-
-/* ═══ المصادقة ═══ */
-$("btnGoogle").onclick = ()=>signInWithPopup(auth,provider).catch(()=>toast("تعذر الدخول"));
-$("btnLogout").onclick = ()=>signOut(auth);
-onAuthStateChanged(auth, async user=>{
-  $("btnGoogle").classList.toggle("hidden", !!user);
-  $("btnLogout").classList.toggle("hidden", !user);
-  if (user){
-    uid = user.uid;
-    $("hUser").textContent = user.displayName||user.email;
-    const snap = await getDoc(doc(db,"users",uid)).catch(()=>null);
-    if (snap?.exists()) S = Object.assign({}, DEFAULT_STATE, snap.data());
-    resetDaily(); renderAll();
-  } else { uid=null; $("hUser").textContent="زائر"; }
-});
+function com(a){ S.commissionUsd = r2(S.commissionUsd + a); }
 
 /* ═══ التبويبات ═══ */
-$$(".tab").forEach(b=> b.onclick = ()=>{
-  $$(".sec").forEach(s=>s.classList.add("hidden"));
-  $("sec-"+b.dataset.tab).classList.remove("hidden");
-  $$(".tab").forEach(x=>x.classList.toggle("is-active",x===b));
-  if (b.dataset.tab==="wheel") drawWheel();
+$$(".tab").forEach(function(b){
+  b.onclick = function(){
+    $$(".sec").forEach(function(s){ s.classList.add("hidden"); });
+    $("sec-"+b.dataset.tab).classList.remove("hidden");
+    $$(".tab").forEach(function(x){ x.classList.toggle("is-active", x===b); });
+    if (b.dataset.tab==="wheel") drawWheel();
+  };
 });
 
+/* ═══ تحويل الأرصدة ═══ */
+$("btnBalTransfer").onclick = function(){
+  var from=$("selFromBal").value, to=$("selToBal").value, amt=r2(Number($("inBalAmt").value));
+  if (from===to) return toast("اختر رصيدين مختلفين");
+  if (!(amt>0)) return toast("أدخل مبلغاً صحيحاً");
+  if (S[from] < amt) return toast("الرصيد غير كافٍ");
+  S[from]=r2(S[from]-amt); S[to]=r2(S[to]+amt);
+  $("inBalAmt").value="";
+  save(); renderAll(); toast("🔄 تم تحويل "+fmt(amt));
+};
+
 /* ═══ سوق العملات ═══ */
-let RATES = { USDT:1, BTC:1/95000, ETH:1/3200, SOL:1/210, IQD:1310, SAR:3.75, AED:3.6725 };
-async function fetchRates(){
-  try{
-    const [c,f] = await Promise.allSettled([
-      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd").then(r=>r.json()),
-      fetch("https://open.er-api.com/v6/latest/USD").then(r=>r.json())
-    ]);
-    if (c.status==="fulfilled"){
-      if (c.value?.bitcoin?.usd) RATES.BTC=1/c.value.bitcoin.usd;
-      if (c.value?.ethereum?.usd) RATES.ETH=1/c.value.ethereum.usd;
-      if (c.value?.solana?.usd) RATES.SOL=1/c.value.solana.usd;
-    }
-    if (f.status==="fulfilled"){
-      if (f.value?.rates?.IQD) RATES.IQD=f.value.rates.IQD;
-      if (f.value?.rates?.SAR) RATES.SAR=f.value.rates.SAR;
-      if (f.value?.rates?.AED) RATES.AED=f.value.rates.AED;
-    }
-  }catch{}
-  $("lblRates").textContent = `BTC $${Math.round(1/RATES.BTC).toLocaleString("en")} • ETH $${Math.round(1/RATES.ETH).toLocaleString("en")} • SOL $${(1/RATES.SOL).toFixed(2)} • لكل 1$: ${Math.round(RATES.IQD).toLocaleString("ar-IQ")} IQD`;
+var RATES = { USDT:1, BTC:1/95000, ETH:1/3200, SOL:1/210, IQD:1310, SAR:3.75, AED:3.6725 };
+function fetchRates(){
+  fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd")
+    .then(function(r){ return r.json(); })
+    .then(function(c){
+      if (c.bitcoin && c.bitcoin.usd) RATES.BTC=1/c.bitcoin.usd;
+      if (c.ethereum && c.ethereum.usd) RATES.ETH=1/c.ethereum.usd;
+      if (c.solana && c.solana.usd) RATES.SOL=1/c.solana.usd;
+      updateRatesLabel(true);
+    })
+    .catch(function(){ updateRatesLabel(false); });
+  fetch("https://open.er-api.com/v6/latest/USD")
+    .then(function(r){ return r.json(); })
+    .then(function(f){
+      if (f.rates && f.rates.IQD) RATES.IQD=f.rates.IQD;
+      if (f.rates && f.rates.SAR) RATES.SAR=f.rates.SAR;
+      if (f.rates && f.rates.AED) RATES.AED=f.rates.AED;
+      updateRatesLabel(true);
+    })
+    .catch(function(){});
+}
+function updateRatesLabel(ok){
+  $("lblRates").textContent =
+    (ok?"📡 أسعار مباشرة: ":"📡 أسعار افتراضية: ") +
+    "BTC $"+Math.round(1/RATES.BTC).toLocaleString("en") +
+    " • ETH $"+Math.round(1/RATES.ETH).toLocaleString("en") +
+    " • SOL $"+(1/RATES.SOL).toFixed(2) +
+    " • لكل 1$: "+Math.round(RATES.IQD).toLocaleString("ar-IQ")+" IQD";
 }
 fetchRates(); setInterval(fetchRates, 60000);
 
-$("btnBuy").onclick = ()=>{
-  const usd=Number($("inBuyUsd").value), a=$("selBuyAsset").value;
+$("btnBuy").onclick = function(){
+  var usd=r2(Number($("inBuyUsd").value)), a=$("selBuyAsset").value;
   if (usd<1) return toast("الحد الأدنى 1.00$");
-  if (S.chips<usd) return toast("الرصيد غير كافٍ");
-  const fee=Math.round(usd*0.02*100)/100, qty=(usd-fee)*RATES[a];
-  S.chips=Math.round((S.chips-usd)*100)/100;
-  S.cryptoVault[a]=Math.round(((S.cryptoVault[a]||0)+qty)*1e6)/1e6;
-  S.fxHistory.unshift({s:`شراء ${a}`, f:fee}); S.fxHistory=S.fxHistory.slice(0,8);
-  adminProfit(fee); ops(); save(); renderAll(); toast(`✅ اشتريت ${a} — عمولة ${fmt(fee)}`);
+  if (S.chips<usd) return toast("رصيد اللعبة غير كافٍ");
+  var fee=r2(usd*0.02), qty=r2((usd-fee)*RATES[a]);
+  S.chips=r2(S.chips-usd);
+  S.cryptoVault[a]=r2((S.cryptoVault[a]||0)+qty);
+  S.fxHistory.unshift({s:"شراء "+a, f:fee}); S.fxHistory=S.fxHistory.slice(0,8);
+  com(fee); ops(); save(); renderAll();
+  toast("✅ اشتريت "+a+" — عمولة "+fmt(fee)+" → رصيد العمولات");
 };
-$("btnToReal").onclick = ()=>{
-  const src=$("selRealSrc").value, amt=Number($("inRealAmt").value);
-  if (!(amt>0)) return toast("أدخل مبلغاً");
-  let gross;
-  if (src==="CHIPS"){ if (S.chips<amt) return toast("الرصيد غير كافٍ"); S.chips=Math.round((S.chips-amt)*100)/100; gross=amt; }
-  else { const have=S.cryptoVault[src]||0; if (have<amt) return toast("الرصيد غير كافٍ"); S.cryptoVault[src]=Math.round((have-amt)*1e6)/1e6; gross=amt/RATES[src]; }
-  const fee=Math.round(gross*0.02*100)/100, net=Math.round((gross-fee)*100)/100;
-  S.realBalanceUsd=Math.round((S.realBalanceUsd+net)*100)/100;
-  S.fxHistory.unshift({s:`تحويل للفعلي +${fmt(net)}`, f:fee}); S.fxHistory=S.fxHistory.slice(0,8);
-  adminProfit(fee); ops(); save(); renderAll(); toast(`💸 أُضيف ${fmt(net)} للرصيد الفعلي`);
+$("btnSell").onclick = function(){
+  var from=$("selFrom").value, q=Number($("inSellQty").value), to=$("selTo").value;
+  if (!(q>0)) return toast("أدخل كمية");
+  var have=S.cryptoVault[from]||0;
+  if (have<q) return toast("الرصيد غير كافٍ");
+  var gross=q/RATES[from], fee=r2(gross*0.02), net=r2(gross-fee);
+  S.cryptoVault[from]=r2(have-q);
+  if (to==="USD") S.chips=r2(S.chips+net);
+  else S.cryptoVault[to]=r2((S.cryptoVault[to]||0)+net*RATES[to]);
+  S.fxHistory.unshift({s:"بيع "+from+"→"+(to==="USD"?"$":to), f:fee}); S.fxHistory=S.fxHistory.slice(0,8);
+  com(fee); ops(); save(); renderAll(); toast("✅ تم — عمولة "+fmt(fee));
 };
 
-/* ═══ العدادات (السوق) ═══ */
-const SLOTS = {
-  mktPhone:{icon:"📱",label:"هاتف ذكي",cost:10,int:.03,days:5},
-  mktLaptop:{icon:"💻",label:"حاسوب",cost:20,int:.035,days:5},
-  mktScreen:{icon:"🖥️",label:"شاشة",cost:30,int:.05,days:5},
+/* ═══ العدادات ═══ */
+var SLOTS = {
+  mktPhone:{icon:"📱",label:"هاتف ذكي",cost:10,interest:0.03,days:5},
+  mktLaptop:{icon:"💻",label:"حاسوب",cost:20,interest:0.035,days:5},
+  mktScreen:{icon:"🖥️",label:"شاشة",cost:30,interest:0.05,days:5}
 };
-$("gridMarket").innerHTML = Object.entries(SLOTS).map(([k,c])=>`
-  <div class="sub-card">
-    <div style="font-weight:900">${c.icon} ${c.label}</div>
-    <div class="panel-sub">الشراء: <strong>${fmt(c.cost)}</strong> • فائدة ${(c.int*100).toFixed(1)}%</div>
-    <div id="tmr_${k}" class="tmr idle">متاح</div>
-    <div class="meter"><div id="bar_${k}"></div></div>
-    <div class="pair"><button id="buy_${k}" class="btn btn-p">شراء</button><button id="clm_${k}" class="btn btn-s" disabled>استلام</button></div>
-  </div>`).join("");
-Object.entries(SLOTS).forEach(([k,c])=>{
-  $("buy_"+k).onclick = ()=>{
+var gridHtml = "";
+Object.keys(SLOTS).forEach(function(k){
+  var c=SLOTS[k];
+  gridHtml += '<div class="sub-card"><div style="font-weight:900">'+c.icon+' '+c.label+'</div>'+
+    '<div class="panel-sub">الشراء: <strong>'+fmt(c.cost)+'</strong> • فائدة <strong>'+(c.interest*100).toFixed(1)+'%</strong> • '+c.days+' أيام</div>'+
+    '<div id="tmr_'+k+'" class="tmr idle">متاح</div>'+
+    '<div class="meter"><div id="bar_'+k+'"></div></div>'+
+    '<div class="pair"><button id="buy_'+k+'" class="btn btn-p">شراء</button><button id="clm_'+k+'" class="btn btn-s" disabled>استلام</button></div></div>';
+});
+$("gridMarket").innerHTML = gridHtml;
+Object.keys(SLOTS).forEach(function(k){
+  var c=SLOTS[k];
+  $("buy_"+k).onclick = function(){
     if (S.timers[k]) return toast("يوجد عداد نشط");
     if (S.chips<c.cost) return toast("الرصيد غير كافٍ");
-    S.chips-=c.cost; S.timers[k]={start:Date.now(),end:Date.now()+c.days*DAY}; ops(); save(); renderAll(); toast("⏳ بدأ العداد");
+    S.chips=r2(S.chips-c.cost);
+    S.timers[k]={start:Date.now(), end:Date.now()+c.days*DAY};
+    ops(); save(); renderAll(); toast("⏳ بدأ العداد");
   };
-  $("clm_"+k).onclick = ()=>{
-    const t=S.timers[k]; if (!t||Date.now()<t.end) return toast("لم ينتهِ بعد");
-    const bonus=1+(S.level-1)*0.01+(S.assetsBonus/100);
-    const pay=c.cost+Math.round(c.cost*c.int*bonus*100)/100;
-    S.chips=Math.round((S.chips+pay)*100)/100; S.timers[k]=null; ops(); save(); renderAll(); toast(`💰 استلمت ${fmt(pay)}`);
+  $("clm_"+k).onclick = function(){
+    var t=S.timers[k];
+    if (!t || Date.now()<t.end) return toast("لم ينتهِ بعد");
+    var bonus=1+(S.level-1)*0.01+(S.assetsBonus/100);
+    var pay=r2(c.cost + c.cost*c.interest*bonus);
+    S.chips=r2(S.chips+pay); S.timers[k]=null;
+    ops(); save(); renderAll(); toast("💰 استلمت "+fmt(pay));
   };
 });
 
-/* ═══ العجلة ═══ */
-const WHEEL=[{t:"2.00$",c:"#facc15"},{t:"حظ أوفر",c:"#ef4444"},{t:"3.00$",c:"#22c55e"},{t:"كرر المحاولة",c:"#38bdf8"},{t:"4.00$",c:"#f97316"},{t:"5.00$",c:"#eab308"}];
+/* ═══ العجلة — 8 خانات ═══ */
+var WHEEL = [
+  {t:"2.00$", v:2.00, retry:false, c:"#eab308", tc:"#291d00"},
+  {t:"حظ أوفر", v:0, retry:false, c:"#ef4444", tc:"#fff"},
+  {t:"أعد المحاولة", v:0, retry:true, c:"#38bdf8", tc:"#0f172a"},
+  {t:"0.20$", v:0.20, retry:false, c:"#4ade80", tc:"#052e16"},
+  {t:"0.40$", v:0.40, retry:false, c:"#f97316", tc:"#fff"},
+  {t:"حظ أوفر", v:0, retry:false, c:"#ef4444", tc:"#fff"},
+  {t:"أعد المحاولة", v:0, retry:true, c:"#38bdf8", tc:"#0f172a"},
+  {t:"حظ أوفر", v:0, retry:false, c:"#ef4444", tc:"#fff"}
+];
+var spinning = false;
 function drawWheel(){
-  const c=$("wheelCv"),x=c.getContext("2d"),cx=c.width/2,cy=c.height/2,r=cx-3,arc=Math.PI*2/WHEEL.length;
+  var c=$("wheelCv"), x=c.getContext("2d");
+  var cx=c.width/2, cy=c.height/2, r=cx-3, arc=Math.PI*2/WHEEL.length;
   x.clearRect(0,0,c.width,c.height);
-  WHEEL.forEach((s,i)=>{
-    const a0=-Math.PI/2+i*arc;
-    x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a0,a0+arc);x.closePath();
-    x.fillStyle=s.c;x.fill();x.strokeStyle="#0f172a";x.lineWidth=2;x.stroke();
-    x.save();x.translate(cx,cy);x.rotate(a0+arc/2);x.textAlign="right";x.fillStyle="#0f172a";x.font="900 11px Cairo";x.fillText(s.t,r-10,0);x.restore();
-  });
+  for (var i=0;i<WHEEL.length;i++){
+    var s=WHEEL[i], a0=-Math.PI/2+i*arc;
+    x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,r,a0,a0+arc); x.closePath();
+    x.fillStyle=s.c; x.fill(); x.strokeStyle="#0f172a"; x.lineWidth=2; x.stroke();
+    x.save(); x.translate(cx,cy); x.rotate(a0+arc/2);
+    x.textAlign="right"; x.textBaseline="middle"; x.fillStyle=s.tc;
+    x.font="900 10px Cairo"; x.fillText(s.t, r-10, 0); x.restore();
+  }
 }
 drawWheel();
-$("btnSpin").onclick = async ()=>{
-  if (S.spinsUsed>=10) return toast("انتهت لفات اليوم");
+$("btnSpin").onclick = function(){
+  if (spinning) return;
+  resetDaily();
+  if (S.spinsUsed>=10) return toast("انتهت محاولات اليوم");
   if (S.chips<1) return toast("تحتاج 1.00$");
-  S.chips=Math.round((S.chips-1)*100)/100; S.spinsUsed++; save();
-  const i=Math.floor(Math.random()*WHEEL.length), deg=360/WHEEL.length, center=i*deg+deg/2;
-  const target=(360-(center%360))%360, cur=((S.wheelRot%360)+360)%360;
+  spinning = true;
+  S.chips=r2(S.chips-1); S.spinsUsed++; com(1); save();
+  var i=Math.floor(Math.random()*WHEEL.length);
+  var deg=360/WHEEL.length, center=i*deg+deg/2;
+  var target=(360-(center%360))%360, cur=((S.wheelRot%360)+360)%360;
   S.wheelRot += 6*360+((target-cur+360)%360);
-  $("wheelCv").style.transform=`rotate(${S.wheelRot}deg)`;
-  setTimeout(()=>{
-    const sl=WHEEL[i]; let out;
-    if (sl.t==="كرر المحاولة"){ S.spinsUsed=Math.max(0,S.spinsUsed-1); out="🔁 كرر المحاولة"; }
-    else if (sl.t==="حظ أوفر"){ adminProfit(1); out="🍀 حظ أوفر (1.00$ للإدارة)"; }
-    else { const r=parseFloat(sl.t); S.chips=Math.round((S.chips+r)*100)/100; ops(); out=`🎉 ربحت ${sl.t}`; }
+  $("wheelCv").style.transform="rotate("+S.wheelRot+"deg)";
+  setTimeout(function(){
+    var sl=WHEEL[i], out;
+    if (sl.retry){ S.spinsUsed=Math.max(0,S.spinsUsed-1); out="🔁 أعد المحاولة — استُرجعت المحاولة"; }
+    else if (sl.v>0){ S.chips=r2(S.chips+sl.v); ops(); out="🎉 ربحت "+fmt(sl.v); }
+    else { out="🍀 حظ أوفر"; }
     S.wheelHistory.unshift(out); S.wheelHistory=S.wheelHistory.slice(0,6);
-    $("lblWheelResult").textContent=out; toast(out); save(); renderAll();
-  },4300);
+    $("lblWheelResult").textContent=out; toast(out);
+    spinning=false; save(); renderAll();
+  }, 4300);
 };
 
 /* ═══ التخمين ═══ */
-const RPS_META={rock:["حجرة","🪨"],paper:["ورقة","📄"],scissors:["مقص","✂️"]};
-$$("[data-rps]").forEach(b=> b.onclick = ()=>{
-  if (S.rpsUsed>=10) return toast("انتهت محاولات اليوم");
-  if (S.chips<1) return toast("تحتاج 1.00$");
-  const pick=b.dataset.rps, bot=["rock","paper","scissors"][Math.floor(Math.random()*3)];
-  $("rpsP").textContent=RPS_META[pick][1]; $("rpsB").textContent=RPS_META[bot][1];
-  S.chips=Math.round((S.chips-1)*100)/100; S.rpsUsed++; adminProfit(1);
-  let out;
-  if (pick===bot){ S.chips=Math.round((S.chips+1)*100)/100; out="🤝 تعادل — استرجاع"; }
-  else if ((pick==="rock"&&bot==="scissors")||(pick==="paper"&&bot==="rock")||(pick==="scissors"&&bot==="paper")){ S.chips=Math.round((S.chips+1.30)*100)/100; ops(); out="🎉 فوز! +0.30$ ربح"; }
-  else out="💔 خسارة — 1.00$ للإدارة";
-  S.rpsHistory.unshift(`${RPS_META[pick][0]} × ${RPS_META[bot][0]} — ${out}`); S.rpsHistory=S.rpsHistory.slice(0,6);
-  $("rpsStatus").textContent=out; toast(out); save(); renderAll();
+var RPS_META={rock:["حجرة","🪨"],paper:["ورقة","📄"],scissors:["مقص","✂️"]};
+$$("[data-rps]").forEach(function(b){
+  b.onclick = function(){
+    resetDaily();
+    if (S.rpsUsed>=10) return toast("انتهت محاولات اليوم");
+    if (S.chips<1) return toast("تحتاج 1.00$");
+    var pick=b.dataset.rps, bot=["rock","paper","scissors"][Math.floor(Math.random()*3)];
+    $("rpsP").textContent=RPS_META[pick][1]; $("rpsB").textContent=RPS_META[bot][1];
+    S.chips=r2(S.chips-1); S.rpsUsed++; com(1);
+    var out;
+    if (pick===bot){ S.chips=r2(S.chips+1); out="🤝 تعادل — استرجاع"; }
+    else if ((pick==="rock"&&bot==="scissors")||(pick==="paper"&&bot==="rock")||(pick==="scissors"&&bot==="paper")){ S.chips=r2(S.chips+1.30); ops(); out="🎉 فوز! +0.30$"; }
+    else out="💔 خسارة — 1.00$";
+    $("rpsStatus").textContent=out; toast(out); save(); renderAll();
+  };
 });
 
 /* ═══ المحيبس ═══ */
-$$(".meh-btn").forEach(b=> b.onclick = ()=>{
-  if (S.mehUsed>=5) return toast("انتهت محاولات اليوم");
-  if (S.chips<1) return toast("تحتاج 1.00$");
-  const cups=[$("cup0"),$("cup1"),$("cup2")];
-  S.chips=Math.round((S.chips-1)*100)/100; S.mehUsed++; adminProfit(1); save();
-  const sh=setInterval(()=>{ cups[Math.floor(Math.random()*3)].textContent="🔄"; },220);
-  $("mehStatus").textContent="⏳ جاري الخلط...";
-  setTimeout(()=>{
-    clearInterval(sh); cups.forEach(c=>c.textContent="🥤");
-    const ball=Math.floor(Math.random()*3), win=ball===Number(b.dataset.cup);
-    cups[ball].textContent="⚽";
-    let out;
-    if (win){ S.chips=Math.round((S.chips+2.50)*100)/100; ops(); out="🎉 فوز! +1.50$ ربح"; }
-    else out="💔 خسارة — الكرة في كوب آخر";
-    $("mehStatus").textContent=out; toast(out); save(); renderAll();
-  },1500);
+var mehBusy = false;
+$$(".meh-btn").forEach(function(b){
+  b.onclick = function(){
+    if (mehBusy) return;
+    resetDaily();
+    if (S.mehUsed>=10) return toast("انتهت محاولات اليوم");
+    if (S.chips<1) return toast("تحتاج 1.00$");
+    mehBusy = true;
+    var cups=[$("cup0"),$("cup1"),$("cup2")];
+    S.chips=r2(S.chips-1); S.mehUsed++; com(1); save();
+    cups.forEach(function(c){ c.classList.add("shaking"); });
+    $("mehStatus").textContent="⏳ جاري الخلط...";
+    var chosen = Number(b.dataset.cup);
+    setTimeout(function(){
+      cups.forEach(function(c){ c.classList.remove("shaking"); });
+      var ball=Math.floor(Math.random()*3), win=(ball===chosen);
+      cups.forEach(function(c){ c.textContent="🥤"; });
+      cups[ball].textContent="⚽";
+      var out;
+      if (win){ S.chips=r2(S.chips+2.50); ops(); out="🎉 فوز! +1.50$"; }
+      else out="💔 خسارة — الكرة في كوب آخر";
+      $("mehStatus").textContent=out; toast(out); save(); renderAll();
+      setTimeout(function(){ cups.forEach(function(c){ c.textContent="🥤"; }); mehBusy=false; }, 2200);
+    }, 1500);
+  };
 });
 
 /* ═══ ضربة الجزاء ═══ */
-const CORNERS={"left-top":"↖️","right-top":"↗️","center":"⬆️","left-bottom":"↙️","right-bottom":"↘️"};
-const PEN_KEYS=Object.keys(CORNERS);
-$$("[data-corner]").forEach(b=> b.onclick = ()=>{
-  if (S.penUsed>=5) return toast("انتهت محاولات اليوم");
-  if (S.chips<1) return toast("تحتاج 1.00$");
-  $("penP").textContent=CORNERS[b.dataset.corner]; $("penB").textContent="🏃";
-  $("penStatus").textContent="⚽ الكرة تنطلق...";
-  S.chips=Math.round((S.chips-1)*100)/100; S.penUsed++; adminProfit(1); save();
-  setTimeout(()=>{
-    const keeper=PEN_KEYS[Math.floor(Math.random()*PEN_KEYS.length)];
-    const saved=keeper===b.dataset.corner;
-    $("penB").textContent=saved?"🧤":"💨";
-    let out;
-    if (!saved){ S.chips=Math.round((S.chips+2.50)*100)/100; ops(); out="⚽ هدووول! +1.50$ ربح"; }
-    else out="🧤 تصدى الحارس! خسارة 1.00$";
-    $("penStatus").textContent=out; toast(out); save(); renderAll();
-  },900);
+var CORNERS={"left-top":"↖️","right-top":"↗️","center":"⬆️","left-bottom":"↙️","right-bottom":"↘️"};
+var PEN_KEYS=Object.keys(CORNERS);
+$$("[data-corner]").forEach(function(b){
+  b.onclick = function(){
+    resetDaily();
+    if (S.penUsed>=10) return toast("انتهت محاولات اليوم");
+    if (S.chips<1) return toast("تحتاج 1.00$");
+    $("penP").textContent=CORNERS[b.dataset.corner]; $("penB").textContent="🏃";
+    $("penStatus").textContent="⚽ الكرة تنطلق...";
+    S.chips=r2(S.chips-1); S.penUsed++; com(1); save();
+    var shot = b.dataset.corner;
+    setTimeout(function(){
+      var keeper=PEN_KEYS[Math.floor(Math.random()*PEN_KEYS.length)], saved=(keeper===shot);
+      $("penB").textContent=saved?"🧤":"💨";
+      var out;
+      if (!saved){ S.chips=r2(S.chips+2.50); ops(); out="⚽ هدووول! +1.50$"; }
+      else out="🧤 تصدى الحارس! خسارة 1.00$";
+      $("penStatus").textContent=out; toast(out); save(); renderAll();
+    }, 900);
+  };
 });
 
 /* ═══ الأصول ═══ */
-const ASSETS=[
+var ASSETS=[
   {id:"shop_kiosk",icon:"🏪",label:"محل إلكترونيات محلي",cost:6,bonus:3},
   {id:"shop_mall",icon:"🏬",label:"معرض أجهزة متكامل",cost:14,bonus:6},
   {id:"plant_chips",icon:"🔌",label:"مصنع إلكترونيات دقيق",cost:10,bonus:2},
   {id:"plant_smart",icon:"🏗️",label:"مجمع صناعات تقنية",cost:22,bonus:10},
   {id:"corp_dist",icon:"📦",label:"شركة توزيع إلكترونيات",cost:18,bonus:8},
-  {id:"corp_tech",icon:"🌐",label:"شركة تقنية إقليمية",cost:35,bonus:15},
+  {id:"corp_tech",icon:"🌐",label:"شركة تقنية إقليمية",cost:35,bonus:15}
 ];
-$("gridAssets").innerHTML=ASSETS.map(a=>`<button id="as_${a.id}" class="btn btn-p" style="text-align:right;padding:12px">${a.icon} ${a.label}<br/><small>${fmt(a.cost)} • +${a.bonus}%</small></button>`).join("");
-ASSETS.forEach(a=>{
-  $("as_"+a.id).onclick=()=>{
+var assetsHtml="";
+ASSETS.forEach(function(a){
+  assetsHtml += '<button id="as_'+a.id+'" class="btn btn-p" style="text-align:right;padding:12px">'+a.icon+' '+a.label+'<br/><small>'+fmt(a.cost)+' • +'+a.bonus+'%</small></button>';
+});
+$("gridAssets").innerHTML=assetsHtml;
+ASSETS.forEach(function(a){
+  $("as_"+a.id).onclick=function(){
     if (S.ownedAssets[a.id]) return toast("مملوك بالفعل");
     if (S.chips<a.cost) return toast("الرصيد غير كافٍ");
-    S.chips-=a.cost; S.ownedAssets[a.id]=true; S.assetsBonus+=a.bonus; ops();
-    save(); renderAll(); toast(`✅ أصبحت تملك: ${a.label}`);
+    S.chips=r2(S.chips-a.cost); S.ownedAssets[a.id]=true; S.assetsBonus+=a.bonus; ops();
+    save(); renderAll(); toast("✅ أصبحت تملك: "+a.label);
   };
 });
 
 /* ═══ التعدين ═══ */
-$$(".plan").forEach(b=> b.onclick = ()=>{
-  const usd=Number(b.dataset.usd);
-  if (S.subActive?.end>Date.now()) return toast("يوجد اشتراك نشط");
-  if (S.chips<usd) return toast("الرصيد غير كافٍ");
-  S.chips-=usd; S.subActive={principal:usd,lvl:S.level,start:Date.now(),end:Date.now()+20*DAY};
-  save(); renderAll(); toast("⏳ بدأ التعدين");
+$$(".plan").forEach(function(b){
+  b.onclick=function(){
+    var usd=Number(b.dataset.usd);
+    if (S.subActive && S.subActive.end>Date.now()) return toast("يوجد اشتراك نشط");
+    if (S.chips<usd) return toast("الرصيد غير كافٍ");
+    S.chips=r2(S.chips-usd);
+    S.subActive={principal:usd, lvl:S.level, start:Date.now(), end:Date.now()+20*DAY};
+    save(); renderAll(); toast("⏳ بدأ التعدين لمدة 20 يوم");
+  };
 });
-$("btnClaimMining").onclick = ()=>{
-  const sub=S.subActive; if (!sub||Date.now()<sub.end) return toast("لم يكتمل بعد");
-  const pay=Math.round(sub.principal*(1+0.02+Math.max(0,sub.lvl-1)*0.01)*100)/100;
-  S.chips+=pay; S.subActive=null; ops(); save(); renderAll(); toast(`💰 استلمت ${fmt(pay)}`);
+$("btnClaimMining").onclick=function(){
+  var sub=S.subActive;
+  if (!sub || Date.now()<sub.end) return toast("لم يكتمل بعد");
+  var pay=r2(sub.principal*(1+0.02+Math.max(0,sub.lvl-1)*0.01));
+  S.chips=r2(S.chips+pay); S.subActive=null; ops();
+  save(); renderAll(); toast("💰 استلمت "+fmt(pay));
 };
 
-/* ═══ البنك ═══ */
-$("btnSendReq").onclick = ()=>{
-  const type=$("selReqType").value, method=$("selReqMethod").value, amt=Number($("inReqAmt").value), ref=$("inReqRef").value.trim();
+/* ═══ المحافظ ═══ */
+$("btnLinkWallet").onclick=function(){
+  var acc=$("inWalletAcc").value.trim();
+  if (acc.length<5) return toast("أدخل رقماً/عنواناً صحيحاً");
+  S.linkedWallet={provider:$("selWallet").value, account:acc};
+  $("inWalletAcc").value="";
+  save(); renderAll(); toast("🔗 تم ربط المحفظة");
+};
+$("btnSendReq").onclick=function(){
+  var type=$("selReqType").value, method=$("selReqMethod").value;
+  var amt=r2(Number($("inReqAmt").value)), ref=$("inReqRef").value.trim();
   if (!(amt>=10)) return toast("الحد الأدنى 10$");
   if (!ref) return toast("أدخل رقم المرجع");
-  S.requests.unshift({type,method,amount:amt,ref,status:"pending",ts:Date.now()});
+  S.requests.unshift({type:type, method:method, amount:amt, ref:ref, status:"pending", ts:Date.now()});
   S.requests=S.requests.slice(0,20);
   $("inReqAmt").value=""; $("inReqRef").value="";
   save(); renderAll(); toast("✅ تم إرسال الطلب — بانتظار الإدارة");
 };
+
+/* ═══ الإدارة ═══ */
+var adminMode = false;
+try { adminMode = sessionStorage.getItem("et3_admin")==="1"; } catch(e){}
+function applyAdminUI(){
+  $("btnAdmin").textContent = adminMode ? "🛡️ الإدارة" : "🔐 الإدارة";
+}
+applyAdminUI();
+$("btnAdmin").onclick=function(){
+  if (adminMode){ $("sec-admin").classList.toggle("hidden"); if(!$("sec-admin").classList.contains("hidden")) renderAdminReqs(); return; }
+  $("adminModal").classList.remove("hidden");
+  $("inAdminPass").value=""; $("inAdminPass").focus();
+};
+$("btnAdminCancel").onclick=function(){ $("adminModal").classList.add("hidden"); };
+$("btnAdminLogin").onclick=function(){
+  if ($("inAdminPass").value === ADMIN_PASS){
+    adminMode=true;
+    try { sessionStorage.setItem("et3_admin","1"); } catch(e){}
+    $("adminModal").classList.add("hidden");
+    applyAdminUI();
+    $("sec-admin").classList.remove("hidden");
+    renderAdminReqs();
+    toast("🛡️ مرحباً بالإدارة");
+  } else toast("❌ كلمة مرور خاطئة");
+};
+$("inAdminPass").addEventListener("keydown", function(e){ if(e.key==="Enter") $("btnAdminLogin").click(); });
+
+$("btnAdmCharge").onclick=function(){
+  var amt=r2(Number($("inAdmAmt").value)), field=$("selAdmTarget").value;
+  if (!(amt>0)) return toast("أدخل مبلغاً");
+  S[field]=r2(S[field]+amt);
+  $("inAdmAmt").value="";
+  save(); renderAll(); toast("✅ تم شحن "+fmt(amt));
+};
+$("btnAdmReset").onclick=function(){
+  var field=$("selAdmTarget").value;
+  S[field]=0; save(); renderAll(); toast("🧹 تم التصفير");
+};
+$("btnAdmFinish").onclick=function(){
+  var now=Date.now(), n=0;
+  Object.keys(S.timers).forEach(function(k){ if(S.timers[k]){ S.timers[k].end=now-1000; n++; } });
+  if (S.subActive){ S.subActive.end=now-1000; n++; }
+  save(); renderAll(); toast(n?("⏩ تم إنهاء "+n+" عداداً"):"لا عدادات نشطة");
+};
+function renderAdminReqs(){
+  $("boxAdmReqs").innerHTML = S.requests.length
+    ? S.requests.map(function(r,i){
+        return '<div class="chip" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>'+
+          (r.type==="deposit"?"📥 إيداع":"⚡ سحب")+" • "+fmt(r.amount)+" • "+r.method+' • <strong>'+r.status+'</strong></span>'+
+          '<span><button class="btn btn-s adm-ok" data-i="'+i+'">قبول</button> <button class="btn btn-d adm-no" data-i="'+i+'">رفض</button></span></div>';
+      }).join("")
+    : '<div class="panel-sub">لا توجد طلبات بعد.</div>';
+  $$(".adm-ok").forEach(function(b){ b.onclick=function(){ var r=S.requests[Number(b.dataset.i)]; r.status="approved"; if(r.type==="deposit") S.chips=r2(S.chips+r.amount); save(); renderAdminReqs(); renderAll(); toast("✅ تم القبول"); }; });
+  $$(".adm-no").forEach(function(b){ b.onclick=function(){ S.requests[Number(b.dataset.i)].status="rejected"; save(); renderAdminReqs(); toast("❌ تم الرفض"); }; });
+}
 
 /* ═══ العرض ═══ */
 function renderAll(){
   resetDaily();
   $("hChips").textContent=fmt(S.chips);
   $("hReal").textContent=fmt(S.realBalanceUsd);
-  $("hAdmin").textContent=fmt(S.adminWheelProfitUsd);
+  $("hCom").textContent=fmt(S.commissionUsd);
   $("hLevel").textContent="م"+S.level;
+  $("wChips").textContent=fmt(S.chips);
+  $("wReal").textContent=fmt(S.realBalanceUsd);
+  $("wCom").textContent=fmt(S.commissionUsd);
   $("lblAssetsBonus").textContent=S.assetsBonus;
-  const v=S.cryptoVault;
-  $("lblVault").innerHTML=`• USDT: <strong>${(v.USDT||0).toFixed(2)}</strong> • BTC: <strong>${(v.BTC||0).toFixed(6)}</strong> • ETH: <strong>${(v.ETH||0).toFixed(5)}</strong><br/>• SOL: <strong>${(v.SOL||0).toFixed(4)}</strong> • IQD: <strong>${Math.round(v.IQD||0)}</strong> • SAR: <strong>${(v.SAR||0).toFixed(2)}</strong> • AED: <strong>${(v.AED||0).toFixed(2)}</strong>`;
-  $("lblSpins").textContent=`${10-S.spinsUsed} / 10`;
-  $("lblRps").textContent=`${10-S.rpsUsed} / 10`;
-  $("lblMeh").textContent=`${5-S.mehUsed} / 5`;
-  $("lblPen").textContent=`${5-S.penUsed} / 5`;
-  $("boxFx").innerHTML=S.fxHistory.length?S.fxHistory.map(h=>`<div class="chip">${h.s} — عمولة: +${fmt(h.f)}</div>`).join(""):"لا توجد عمليات بعد.";
-  $("boxWheel").innerHTML=S.wheelHistory.map(h=>`<div class="chip">${h}</div>`).join("");
-  $("boxRps").innerHTML=S.rpsHistory.map(h=>`<div class="chip">${h}</div>`).join("");
-  $("boxReqs").innerHTML=S.requests.map(r=>`<div class="chip">${r.type==="deposit"?"📥 إيداع":"⚡ سحب"} • ${fmt(r.amount)} • ${r.method} — <strong>${r.status}</strong></div>`).join("");
-  Object.entries(SLOTS).forEach(([k,c])=>{
-    const t=S.timers[k], el=$("tmr_"+k), bar=$("bar_"+k), buy=$("buy_"+k), clm=$("clm_"+k);
+  var v=S.cryptoVault;
+  $("lblVault").innerHTML="• USDT: <strong>"+(v.USDT||0).toFixed(2)+"</strong> • BTC: <strong>"+(v.BTC||0).toFixed(6)+"</strong> • ETH: <strong>"+(v.ETH||0).toFixed(5)+"</strong><br/>• SOL: <strong>"+(v.SOL||0).toFixed(4)+"</strong> • IQD: <strong>"+Math.round(v.IQD||0)+"</strong> • SAR: <strong>"+(v.SAR||0).toFixed(2)+"</strong> • AED: <strong>"+(v.AED||0).toFixed(2)+"</strong>";
+  $("lblSpins").textContent=(10-S.spinsUsed)+" / 10";
+  $("lblRps").textContent=(10-S.rpsUsed)+" / 10";
+  $("lblMeh").textContent=(10-S.mehUsed)+" / 10";
+  $("lblPen").textContent=(10-S.penUsed)+" / 10";
+  $("lblActiveWallet").textContent = S.linkedWallet ? (S.linkedWallet.account+" ("+S.linkedWallet.provider+")") : "غير مربوطة";
+  $("boxFx").innerHTML = S.fxHistory.length ? S.fxHistory.map(function(h){ return '<div class="chip">'+h.s+' — عمولة: +'+fmt(h.f)+' 💠</div>'; }).join("") : "لا توجد عمليات بعد.";
+  $("boxWheel").innerHTML = S.wheelHistory.map(function(h){ return '<div class="chip">'+h+'</div>'; }).join("");
+  $("boxReqs").innerHTML = S.requests.map(function(r){ return '<div class="chip">'+(r.type==="deposit"?"📥 إيداع":"⚡ سحب")+" • "+fmt(r.amount)+" • "+r.method+' — <strong>'+r.status+'</strong></div>'; }).join("");
+  Object.keys(SLOTS).forEach(function(k){
+    var t=S.timers[k], el=$("tmr_"+k), bar=$("bar_"+k), buy=$("buy_"+k), clm=$("clm_"+k);
     if (!t){ el.className="tmr idle"; el.textContent="متاح"; bar.style.width="0%"; buy.disabled=false; clm.disabled=true; }
     else{
-      const rem=t.end-Date.now(), pct=Math.min(100,(Date.now()-t.start)/(t.end-t.start)*100);
+      var rem=t.end-Date.now(), pct=Math.min(100,(Date.now()-t.start)/(t.end-t.start)*100);
       bar.style.width=pct.toFixed(1)+"%"; buy.disabled=true;
       if (rem<=0){ el.className="tmr ready"; el.textContent="✅ جاهز للاستلام"; clm.disabled=false; }
-      else{ el.className="tmr"; el.textContent=`⏳ ${Math.floor(rem/DAY)}ي ${Math.floor(rem%DAY/3600000)}س ${Math.floor(rem%3600000/60000)}د`; clm.disabled=true; }
+      else{ el.className="tmr"; el.textContent="⏳ "+Math.floor(rem/DAY)+"ي "+Math.floor(rem%DAY/3600000)+"س "+Math.floor(rem%3600000/60000)+"د"; clm.disabled=true; }
     }
   });
-  const sub=S.subActive;
+  var sub=S.subActive;
   if (!sub){ $("mStatus").textContent="لا يوجد اشتراك"; $("mRemain").textContent="—"; $("mPayout").textContent="0.00$"; $("mBar").style.width="0%"; $("btnClaimMining").disabled=true; }
   else{
-    const rem=sub.end-Date.now(), eff=Math.min(20*DAY,Date.now()-sub.start);
+    var rem=sub.end-Date.now(), eff=Math.min(20*DAY, Date.now()-sub.start);
     $("mPayout").textContent=fmt(sub.principal*(1+0.02+Math.max(0,sub.lvl-1)*0.01));
     $("mBar").style.width=((eff/(20*DAY))*100).toFixed(1)+"%";
-    $("mRemain").textContent=rem>0?Math.ceil(rem/DAY)+" يوم":"مكتمل";
-    $("mStatus").textContent=rem>0?"قيد التشغيل":"✅ مكتمل";
-    $("btnClaimMining").disabled=rem>0;
+    $("mRemain").textContent = rem>0 ? Math.ceil(rem/DAY)+" يوم" : "مكتمل";
+    $("mStatus").textContent = rem>0 ? "قيد التشغيل" : "✅ مكتمل";
+    $("btnClaimMining").disabled = rem>0;
   }
 }
-setInterval(()=>{ renderTimersOnly(); },1000);
-function renderTimersOnly(){ if (S.timers||S.subActive){ Object.entries(SLOTS).forEach(([k,c])=>{
-  const t=S.timers[k]; if (!t) return;
-  const rem=t.end-Date.now(), pct=Math.min(100,(Date.now()-t.start)/(t.end-t.start)*100);
-  $("bar_"+k).style.width=pct.toFixed(1)+"%";
-  const el=$("tmr_"+k);
-  if (rem<=0){ el.className="tmr ready"; el.textContent="✅ جاهز للاستلام"; $("clm_"+k).disabled=false; }
-  else el.textContent=`⏳ ${Math.floor(rem/DAY)}ي ${Math.floor(rem%DAY/3600000)}س ${Math.floor(rem%3600000/60000)}د`;
-}); const sub=S.subActive; if (sub){ const rem=sub.end-Date.now(); $("mBar").style.width=(Math.min(100,(Date.now()-sub.start)/(20*DAY)*100)).toFixed(1)+"%"; $("mRemain").textContent=rem>0?Math.ceil(rem/DAY)+" يوم":"مكتمل"; $("btnClaimMining").disabled=rem>0; } } }
-
+setInterval(renderAll, 1000);
 renderAll();
+})();
 </script>
 </body>
 </html>
