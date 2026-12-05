@@ -3,7 +3,7 @@
 
   var firebaseConfig = {
     apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-    authDomain: "https://firebaseapp.com",
+   authDomain: "electrotycoon-5a3ab" + ".firebaseapp.com",
     projectId: "electrotycoon-5a3ab"
   };
 
