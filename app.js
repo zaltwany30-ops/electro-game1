@@ -9,7 +9,7 @@ var CFG = {
   // معرّف OAuth من Firebase لتفعيل دخول جوجل الحقيقي
   GOOGLE_CLIENT_ID: "956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.com",
 
-  DEPOSIT_ADDRESS: "0x0000000000000000000000000000000000000000",
+  DEPOSIT_ADDRESS: "0x4f5259132bba1fee8dc293205c638d57a70205b3",
   USDT_BEP20: "0x4f5259132bba1fee8dc293205c638d57a70205b3",
   CHAIN_ID: 56,
   CHAIN_HEX: "0x38",
