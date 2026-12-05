@@ -3,7 +3,7 @@
 
   var firebaseConfig = {
     apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-   authDomain: "electrotycoon-5a3ab" + ".firebaseapp.com",
+    authDomain: "electrotycoon-5a3ab" + ".firebaseapp.com",
     projectId: "electrotycoon-5a3ab"
   };
 
@@ -13,7 +13,6 @@
   var db = firebase.firestore();
   var ADMIN_EMAIL = "zaltwany30@gmail.com";
 
-  // تعطيل رسائل الخادم القديم وتوجيهها لـ Firebase
   if (window.CLOUD) {
     window.CLOUD.enabled = function () { return true; };
     window.CLOUD.badge = function () {};
@@ -29,7 +28,6 @@
     };
   }
 
-  // دالة تسجيل الدخول الرسمية عبر Firebase
   function loginWithFirebase() {
     var provider = new firebase.auth.GoogleAuthProvider();
     return auth.signInWithPopup(provider).then(function (res) {
@@ -42,7 +40,6 @@
     });
   }
 
-  // توحيد زر تسجيل الدخول ليعمل عبر Firebase مباشرة
   function setupAuthButtons() {
     var slot = document.getElementById("googleSlot");
     if (slot) slot.style.display = "none";
@@ -73,7 +70,6 @@
   window.addEventListener("load", setupAuthButtons);
   setTimeout(setupAuthButtons, 1000);
 
-  // عند نجاح تسجيل الدخول في Firebase
   auth.onAuthStateChanged(function (user) {
     if (!user) return;
 
@@ -111,7 +107,6 @@
     }
   });
 
-  // معالجة أزرار الربط والإيداع والسحب
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("#sec-bank button");
     if (!btn) return;
@@ -122,13 +117,15 @@
     e.preventDefault();
     e.stopImmediatePropagation();
 
+    var card = btn.closest(".card") || document.getElementById("sec-bank");
     var readyUser = auth.currentUser ? Promise.resolve(auth.currentUser) : loginWithFirebase();
 
     readyUser.then(function (user) {
       if (!user) return;
 
       if (txt.indexOf("ربط") > -1) {
-        var wAddr = prompt("أدخل عنوان محفظتك (USDT BEP20) أو رقم محفظتك المحلية (زين كاش / سوبر كي):");
+        var existingInp = card.querySelector("input");
+        var wAddr = (existingInp && existingInp.value.trim()) ? existingInp.value.trim() : prompt("أدخل عنوان محفظتك (USDT BEP20) أو رقم محفظتك المحلية (زين كاش / سوبر كي):");
         if (!wAddr || wAddr.trim().length < 5) return;
         return db.collection("users").doc(user.uid).set({
           wallet: wAddr.trim(),
@@ -138,14 +135,17 @@
         });
       }
 
-      var inputs = document.querySelectorAll("#sec-bank input");
-      var selects = document.querySelectorAll("#sec-bank select");
+      var numInput = card.querySelector('input[type="number"]') || document.querySelector('#sec-bank input[type="number"]');
+      var allInputs = Array.prototype.slice.call(card.querySelectorAll("input"));
+      var refInput = allInputs.filter(function (el) { return el !== numInput; })[0];
+      var selects = card.querySelectorAll("select");
+
       var typeVal = selects[0] ? selects[0].value : "deposit";
       var methodVal = selects[1] ? selects[1].value : "USDT BEP20";
-      var amountVal = inputs[0] ? Number(inputs[0].value) : 0;
-      var refOrWallet = inputs[1] ? inputs[1].value.trim() : "";
+      var amountVal = numInput ? Number(numInput.value) : 0;
+      var refOrWallet = refInput ? refInput.value.trim() : "";
 
-      if (!(amountVal > 0)) return alert("⚠️ أدخل مبلغاً صحيحاً أكبر من 0");
+      if (!(amountVal > 0)) return alert("⚠️ أدخل مبلغاً صحيحاً أكبر من 0 في خانة المبلغ ($)");
       if (!refOrWallet) return alert("⚠️ أدخل عنوان محفظتك للاستلام أو رقم المرجع للإيداع");
 
       var isWithdraw = (typeVal === "withdraw" || String(typeVal).indexOf("سحب") > -1);
@@ -173,8 +173,8 @@
           if (document.getElementById("wReal")) document.getElementById("wReal").textContent = localData.realBalanceUsd.toFixed(2) + "$";
         }
         alert("✅ تم إرسال طلبك بنجاح إلى قاعدة البيانات ولوحة الإدارة!");
-        if (inputs[0]) inputs[0].value = "";
-        if (inputs[1]) inputs[1].value = "";
+        if (numInput) numInput.value = "";
+        if (refInput) refInput.value = "";
         btn.disabled = false;
       }).catch(function (err) {
         alert("❌ خطأ أثناء الإرسال: " + err.message);
@@ -186,7 +186,6 @@
     });
   }, true);
 
-  // لوحة الإدارة للأدمن
   function loadAdminRequests() {
     var box = document.getElementById("boxAdmReqs");
     if (!box) return;
@@ -204,7 +203,7 @@
           '<div style="font-size:12px;color:#94a3b8">اللاعب: ' + r.email + ' | العنوان/المرجع: <code>' + r.ref + '</code></div>' +
           '<div style="margin-top:8px;display:flex;gap:8px">' +
           '<button class="btn btn-s btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isWithdraw + ',\'approved\')">✅ موافقة</button>' +
-          '<button class="btn btn-d btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',0,false,\'rejected\')">❌ رفض</button>' +
+          '<button class="btn btn-d btn-sm" onclick="window._admAct(\'' + doc.id + '\',\'' + r.uid + '\',' + r.amount + ',' + isWithdraw + ',\'rejected\')">❌ رفض</button>' +
           '</div></div>';
       });
       box.innerHTML = html;
