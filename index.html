@@ -550,12 +550,20 @@
     <h3>الدخول التجريبي</h3>
     <p>لم يتم ضبط Google Client ID بعد. أدخل اسماً للمتابعة، أو اضبط المعرّف في <code>app.js</code> لتفعيل دخول جوجل الحقيقي.</p>
     <input id="inDemoName" placeholder="اسمك" style="text-align:center"/>
-       <div class="g2" style="margin-top:12px">
+            <div class="g2" style="margin-top:12px">
       <button id="btnDemoGo" class="btn btn-s">متابعة</button>
       <button id="btnDemoCancel" class="btn btn-k">إلغاء</button>
     </div>
   </div>
 </div>
+
+<script>
+  var fbHost = "https://www.gstatic" + ".com/firebasejs/11.1.0/";
+  document.write('<script src="' + fbHost + 'firebase-app-compat.js"><\/script>');
+  document.write('<script src="' + fbHost + 'firebase-auth-compat.js"><\/script>');
+  document.write('<script src="' + fbHost + 'firebase-firestore-compat.js"><\/script>');
+</script>
+<script src="app.js"></script>
 <script src="firebase-sync.js"></script>
 <script src="game-features.js"></script>
 </body>
