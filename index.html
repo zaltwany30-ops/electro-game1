@@ -1,1843 +1,570 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070b14" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ElectroTycoon 3D" />
-  <title>ElectroTycoon 3D — تطبيق مدينة التجارة الإلكترونية</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-canvas-top: #070b14;
-      --bg-canvas-bot: #0f172a;
-      --surface-1: rgba(13, 20, 36, 0.88);
-      --surface-2: rgba(20, 30, 52, 0.92);
-      --surface-3: rgba(30, 41, 68, 0.78);
-      --line-subtle: rgba(148, 163, 184, 0.22);
-      --line-neon: rgba(56, 189, 248, 0.48);
-      --text-main: #f8fafc;
-      --text-dim: #94a3b8;
-      --neon-cyan: #38bdf8;
-      --neon-emerald: #22c55e;
-      --neon-amber: #f59e0b;
-      --neon-rose: #f43f5e;
-      --neon-violet: #a855f7;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      font-family: 'Cairo', Tahoma, Arial, sans-serif;
-      margin: 0;
-      padding: env(safe-area-inset-top, 0px) 0 calc(84px + env(safe-area-inset-bottom, 0px)) 0;
-      color: var(--text-main);
-      background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.12), transparent 40%),
-        linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas-bot) 100%);
-      min-height: 100vh;
-      overflow-x: hidden;
-      transition: background 0.7s ease;
-    }
-
-    body.phase-dawn { --bg-canvas-top: #1a1033; --bg-canvas-bot: #2b193d; --line-neon: rgba(244, 114, 182, 0.5); }
-    body.phase-day { --bg-canvas-top: #0c2340; --bg-canvas-bot: #112d4e; --line-neon: rgba(56, 189, 248, 0.55); }
-    body.phase-sunset { --bg-canvas-top: #29121e; --bg-canvas-bot: #3d1d16; --line-neon: rgba(251, 146, 60, 0.55); }
-    body.phase-night { --bg-canvas-top: #050811; --bg-canvas-bot: #0b1222; --line-neon: rgba(99, 102, 241, 0.52); }
-
-    .hidden { display: none !important; }
-    .container { max-width: 1260px; margin: 0 auto; padding: 0 14px; }
-
-    .hud-header {
-      position: sticky; top: 0; z-index: 60;
-      background: var(--surface-1); backdrop-filter: blur(16px);
-      border-bottom: 1.5px solid var(--line-neon);
-      padding: 10px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .brand-cluster { display: flex; align-items: center; gap: 11px; }
-
-    .brand-icon {
-      width: 46px; height: 46px; border-radius: 14px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      display: grid; place-items: center; font-size: 22px;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-    }
-
-    .brand-name { font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
-    .app-badge {
-      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #7dd3fc; border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 900; margin-right: 6px;
-    }
-    .brand-sub { font-size: 11.5px; font-weight: 700; color: var(--text-dim); }
-
-    .hud-pill {
-      background: var(--surface-2); border: 1px solid var(--line-subtle);
-      border-radius: 12px; padding: 6px 12px; font-size: 12px; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .hud-pill.balance { border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.12); color: #fef08a; }
-    .hud-pill.real-pill { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
-    .hud-pill.admin-pill { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.13); color: #86efac; }
-    .hud-pill.time-pill { border-color: var(--line-neon); background: rgba(56, 189, 248, 0.12); color: #bae6fd; }
-
-    .hud-subbar {
-      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-subtle);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      font-size: 11.5px; font-weight: 700; color: var(--text-dim);
-    }
-
-    .btn {
-      cursor: pointer; user-select: none;
-      border: 1.5px solid var(--line-subtle); background: var(--surface-2); color: var(--text-main);
-      border-radius: 12px; padding: 7px 13px; font-family: inherit; font-weight: 800; font-size: 12px;
-      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--neon-cyan); box-shadow: 0 6px 16px rgba(56, 189, 248, 0.18); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; color: #ffffff; }
-    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); border-color: #86efac; color: #ffffff; }
-    .btn-danger { background: linear-gradient(135deg, #be123c, #e11d48); border-color: #fda4af; color: #ffffff; }
-    .btn-dark { background: #0f172a; border-color: #475569; color: #e2e8f0; }
-    .btn-install { background: linear-gradient(135deg, #0ea5e9, #10b981); border-color: #a7f3d0; color: #ffffff; }
-
-    .news-ticker { margin: 12px 0; background: var(--surface-1); border: 1.5px solid var(--line-subtle); border-radius: 16px; padding: 9px 14px; }
-    .ticker-tag { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #86efac; border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 800; }
-
-    .city-stage-card { background: var(--surface-1); border: 1.5px solid var(--line-neon); border-radius: 24px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48); }
-    .city-toolbar { padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line-subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-
-    .phase-chip { cursor: pointer; border: 1px solid var(--line-subtle); background: var(--surface-3); color: var(--text-main); border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 11.5px; font-weight: 800; transition: all 0.15s ease; }
-    .phase-chip.active { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: #bae6fd; color: #ffffff; }
-
-    .city-canvas-wrap { position: relative; width: 100%; height: 360px; cursor: grab; touch-action: none; }
-    .city-canvas-wrap:active { cursor: grabbing; }
-    #city3dCanvas { width: 100%; height: 100%; display: block; }
-
-    .overlay-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-    .overlay-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 10; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .glass-tag { background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.35); color: #f8fafc; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 800; }
-    .cam-group { pointer-events: auto; display: flex; gap: 6px; }
-    .cam-icon-btn { cursor: pointer; width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.4); background: rgba(7, 11, 20, 0.88); color: #f8fafc; font-family: inherit; font-size: 14px; font-weight: 900; display: grid; place-items: center; }
-
-    .nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 14px; }
-    .nav-item-btn { width: 100%; padding: 9px 10px; border-radius: 14px; font-size: 12px; font-weight: 800; }
-    .nav-item-btn.is-active { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: #93c5fd; color: #ffffff; }
-
-    .panel-card { background: var(--surface-1); border: 1.5px solid var(--line-subtle); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32); }
-    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line-subtle); }
-    .panel-title { margin: 0; font-size: 16px; font-weight: 900; }
-    .panel-sub { font-size: 12px; font-weight: 700; color: var(--text-dim); margin-top: 2px; }
-
-    .sub-card { background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-
-    .timer-strip { background: rgba(2, 6, 23, 0.85); border: 1px solid var(--line-subtle); color: #e2e8f0; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; text-align: center; margin: 8px 0; }
-    .timer-strip.ready { background: rgba(20, 83, 45, 0.65); border-color: #4ade80; color: #dcfce7; }
-    .timer-strip.idle { background: rgba(30, 41, 59, 0.65); border-style: dashed; color: var(--text-dim); }
-
-    .meter-track { width: 100%; height: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--line-subtle); border-radius: 999px; overflow: hidden; margin: 6px 0; }
-    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #22c55e); transition: width 0.35s ease; }
-
-    input, select {
-      width: 100%; padding: 9px 11px; border-radius: 12px;
-      border: 1px solid var(--line-subtle); background: rgba(9, 14, 26, 0.9);
-      color: var(--text-main); font-family: inherit; font-size: 12px; font-weight: 700;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--neon-cyan); }
-
-    .info-chip-box { background: rgba(9, 14, 26, 0.75); border: 1px solid var(--line-subtle); border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; margin-top: 8px; }
-
-    .rps-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: stretch; }
-    .rps-arena-box { background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: 18px; padding: 18px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
-    .rps-matchup { display: flex; justify-content: space-around; align-items: center; background: rgba(9, 14, 26, 0.75); border: 1px solid var(--line-subtle); border-radius: 16px; padding: 16px 10px; margin: 12px 0; }
-    .rps-icon-display { font-size: 42px; margin-top: 6px; line-height: 1.1; }
-    .rps-choices-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-    .rps-choice-btn { cursor: pointer; border: 1.5px solid var(--line-subtle); background: var(--surface-3); color: var(--text-main); border-radius: 14px; padding: 12px 8px; font-family: inherit; font-weight: 900; font-size: 13px; }
-    .rps-choice-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--neon-cyan); background: rgba(2, 132, 199, 0.28); }
-    .rps-choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .wheel-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: center; }
-    .wheel-frame { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-2); border: 1.5px solid var(--line-subtle); border-radius: 20px; padding: 20px 14px; }
-    .wheel-arrow { width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid #f43f5e; margin-bottom: -6px; z-index: 10; }
-    .wheel-ring { width: 320px; height: 320px; border-radius: 50%; padding: 9px; background: linear-gradient(135deg, #1e293b, #020617, #334155); border: 2px solid var(--neon-cyan); position: relative; }
-    #fortuneWheelCanvas { width: 100%; height: 100%; border-radius: 50%; display: block; transition: transform 4.2s cubic-bezier(0.14, 0.82, 0.18, 1); }
-    .wheel-hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: #020617; color: #facc15; border: 2.5px solid #facc15; display: grid; place-items: center; font-weight: 900; font-size: 13px; z-index: 6; pointer-events: none; }
-
-    .slice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 10px; color: #0f172a; }
-    .slice-tag { border-radius: 11px; padding: 7px 10px; font-size: 11.5px; font-weight: 900; border: 1px solid rgba(15, 23, 42, 0.35); display: flex; justify-content: space-between; align-items: center; }
-
-    #toastBox {
-      position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
-      z-index: 80; background: #020617; color: #f8fafc; border: 1.5px solid #38bdf8;
-      border-radius: 14px; padding: 10px 18px; font-size: 12px; font-weight: 800; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#070b14"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ElectroTycoon 3D"/>
+<title>ElectroTycoon 3D — مدينة التجارة الإلكترونية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--s1:rgba(13,20,36,.92);--s2:rgba(20,30,52,.92);--s3:rgba(30,41,68,.78);--line:rgba(148,163,184,.22);--neon:rgba(56,189,248,.48);--tx:#f8fafc;--dim:#94a3b8;--cyan:#38bdf8}
+*{box-sizing:border-box}
+body{font-family:'Cairo',Tahoma,sans-serif;margin:0;color:var(--tx);padding:env(safe-area-inset-top,0) 0 calc(90px + env(safe-area-inset-bottom,0));background:radial-gradient(circle at 15% 10%,rgba(56,189,248,.14),transparent 36%),radial-gradient(circle at 85% 18%,rgba(168,85,247,.12),transparent 40%),linear-gradient(180deg,#070b14,#0f172a);min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+.container{max-width:1260px;margin:0 auto;padding:0 14px}
+.flex-between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.flex-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hdr{position:sticky;top:0;z-index:60;background:var(--s1);backdrop-filter:blur(18px);border-bottom:1.5px solid var(--neon);padding:10px 0}
+.brand-icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#6366f1);border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:22px}
+.brand-name{font-size:17px;font-weight:900}
+.sub{font-size:11.5px;font-weight:700;color:var(--dim)}
+.pill{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.pill.bal{border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.12);color:#fef08a}
+.pill.real{border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.14);color:#7dd3fc}
+.pill.admin{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.13);color:#86efac}
+.btn{cursor:pointer;user-select:none;border:1.5px solid var(--line);background:var(--s2);color:var(--tx);border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:12px;transition:.14s}
+.btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#7dd3fc;color:#fff}
+.btn-s{background:linear-gradient(135deg,#15803d,#16a34a);border-color:#86efac;color:#fff}
+.btn-d{background:linear-gradient(135deg,#be123c,#e11d48);border-color:#fda4af;color:#fff}
+.btn-k{background:#0f172a;border-color:#475569;color:#e2e8f0}
+.panel{background:var(--s1);border:1.5px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.panel-title{margin:0 0 4px;font-size:16px;font-weight:900}
+.panel-sub{font-size:12px;font-weight:700;color:var(--dim)}
+.sub-card{background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+input,select{width:100%;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(9,14,26,.9);color:var(--tx);font-family:inherit;font-size:12px;font-weight:700}
+input:focus,select:focus{outline:none;border-color:var(--cyan)}
+.chip{background:rgba(9,14,26,.75);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;margin-top:6px}
+.meter{width:100%;height:10px;background:rgba(15,23,42,.9);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0}
+.meter>div{height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#22c55e);transition:width .35s}
+.tmr{background:rgba(2,6,23,.85);border:1px solid var(--line);color:#e2e8f0;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;text-align:center;margin:8px 0}
+.tmr.ready{background:rgba(20,83,45,.65);border-color:#4ade80;color:#dcfce7}
+.tmr.idle{border-style:dashed;color:var(--dim)}
+.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}
+.nav .btn{width:100%;border-radius:14px}
+.nav .btn.is-active{background:linear-gradient(135deg,#0284c7,#4f46e5);border-color:#93c5fd;color:#fff}
+.wheel-ring{width:300px;height:300px;max-width:80vw;max-height:80vw;border-radius:50%;padding:9px;background:linear-gradient(135deg,#1e293b,#020617,#334155);border:2px solid var(--cyan);position:relative;margin:0 auto}
+#wheelCv{width:100%;height:100%;border-radius:50%;display:block;transition:transform 4.2s cubic-bezier(.14,.82,.18,1)}
+.wheel-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#020617;color:#facc15;border:2.5px solid #facc15;display:grid;place-items:center;font-weight:900;font-size:13px;z-index:6;pointer-events:none}
+.rps-arena{display:flex;justify-content:space-around;align-items:center;background:rgba(9,14,26,.75);border:1px solid var(--line);border-radius:16px;padding:16px 10px;margin:12px 0}
+.rps-icon{font-size:44px;margin-top:6px}
+.rps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.rps-row button{cursor:pointer;border:1.5px solid var(--line);background:var(--s3);color:var(--tx);border-radius:14px;padding:12px 8px;font-family:inherit;font-weight:900;font-size:13px;transition:.15s}
+.rps-row button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cyan)}
+.rps-row button:disabled{opacity:.45;cursor:not-allowed}
+#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0));left:50%;transform:translateX(-50%);z-index:90;background:#020617;color:var(--tx);border:1.5px solid var(--cyan);border-radius:14px;padding:11px 20px;font-size:12.5px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.55);max-width:90vw;text-align:center}
+</style>
 </head>
-<body class="phase-day">
-  <header class="hud-header">
-    <div class="container">
-      <div class="flex-between">
-        <div class="brand-cluster">
-          <div class="brand-icon">🏙️</div>
-          <div>
-            <div class="brand-name">ElectroTycoon 3D <span class="app-badge">تطبيق PWA</span></div>
-            <div class="brand-sub">
-              المستخدم: <span id="lblUser" style="color:#fda4af;">زائر</span> •
-              الحالة: <span id="lblAccountStatus" style="color:#86efac;">نشط وغير مجمّد</span> •
-              النشطون: <span id="lblOnlineCount" style="color:#86efac;">14</span>
-              <span id="lblUidWrap" class="hidden"> • UID: <span id="lblUid"></span></span>
-            </div>
-          </div>
-        </div>
+<body>
 
-        <div class="flex-row">
-          <div class="hud-pill time-pill">
-            <span id="lblDayPhaseIcon">☀️</span>
-            <span id="lblDayPhaseName">النهار</span>
-            <span>•</span>
-            <span id="lblCityClock">08:01</span>
-          </div>
-          <div class="hud-pill balance">رصيد اللعبة ($): <span id="lblChips">10.00$</span></div>
-          <div class="hud-pill real-pill">الرصيد الفعلي ($): <span id="lblRealBalance">0.00$</span></div>
-          <div class="hud-pill admin-pill">رصيد الإدارة ($): <span id="lblAdminWheelProfitTop">0.00$</span></div>
-          <div class="hud-pill balance">المستوى: <span id="lblLevel">م1 (+0% زيادة مستوى)</span></div>
-        </div>
-
-        <div class="flex-row">
-          <button id="btnInstallApp" type="button" class="btn btn-install">📲 تثبيت التطبيق</button>
-          <button id="btnGoogle" type="button" class="btn btn-danger">🔴 ربط / دخول جوجل</button>
-          <button id="btnQuickAccount" type="button" class="btn btn-primary">👤 دخول حساب سريع</button>
-          <button id="btnUnfreezeAccount" type="button" class="btn btn-success">🔓 فك التجميد</button>
-          <button id="btnLogout" type="button" class="btn btn-dark hidden">خروج</button>
-          <button id="btnAdmin" type="button" class="btn btn-dark">🛡️ الإدارة</button>
+<header class="hdr">
+  <div class="container">
+    <div class="flex-between">
+      <div class="flex-row">
+        <div class="brand-icon">🏙️</div>
+        <div>
+          <div class="brand-name">ElectroTycoon 3D</div>
+          <div class="sub">المستخدم: <span id="hUser" style="color:#fda4af">زائر</span> • المستوى: <span id="hLevel">م1</span></div>
         </div>
       </div>
-
-      <div class="hud-subbar">
-        <span>📊 تقدم المستوى: <span id="lblOpsProgress">0 / 10</span> (بيع أو إتمام 10 عمليات يرفع المستوى +1%)</span>
-        <span>✂️ محاولات التخمين اليوم: <span id="lblRpsLeftTop">10 / 10</span></span>
-        <span>🎡 محاولات العجلة اليوم: <span id="lblSpinLeftTop">10 / 10</span></span>
-        <span>🌐 إجازة الاستيراد والتصدير: <span id="lblLicenseBadge">غير مفعّلة</span></span>
+      <div class="flex-row">
+        <div class="pill bal">رصيد اللعبة: <span id="hChips">10.00$</span></div>
+        <div class="pill real">الرصيد الفعلي: <span id="hReal">0.00$</span></div>
+        <div class="pill admin">رصيد الإدارة: <span id="hAdmin">0.00$</span></div>
+      </div>
+      <div class="flex-row">
+        <button id="btnGoogle" class="btn btn-d">🔴 دخول جوجل</button>
+        <button id="btnLogout" class="btn btn-k hidden">خروج</button>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="container">
-    <section class="news-ticker">
-      <div class="flex-between">
-        <span class="ticker-tag">🟢 تطبيق المدينة والأسواق المباشرة ($)</span>
-        <span id="lblLiveTicker" style="font-size:12px; font-weight:800;">سوق العملات المحلية والرقمية يعمل مع تحديث فعلي وعمولة إدارة 2%</span>
-      </div>
-    </section>
+<main class="container">
+  <nav class="nav">
+    <button data-tab="crypto" class="tab btn is-active">💱 سوق العملات</button>
+    <button data-tab="market" class="tab btn">📱 شراء وبيع</button>
+    <button data-tab="wheel"  class="tab btn">🎡 عجلة الحظ</button>
+    <button data-tab="rps"    class="tab btn">✂️ التخمين</button>
+    <button data-tab="meh"    class="tab btn">🥤 المحيبس</button>
+    <button data-tab="penalty" class="tab btn">⚽ ضربة جزاء</button>
+    <button data-tab="assets" class="tab btn">🏢 الأصول</button>
+    <button data-tab="mining" class="tab btn">⛏️ التعدين</button>
+    <button data-tab="bank"   class="tab btn">💳 البنك</button>
+  </nav>
 
-    <section class="city-stage-card">
-      <div class="city-toolbar">
-        <div class="flex-row">
-          <span style="font-size:12px; font-weight:900;">🕒 توقيت المدينة:</span>
-          <button data-phase="dawn" type="button" class="phase-chip">🌅 الفجر</button>
-          <button data-phase="day" type="button" class="phase-chip active">☀️ النهار</button>
-          <button data-phase="sunset" type="button" class="phase-chip">🌇 الغروب</button>
-          <button data-phase="night" type="button" class="phase-chip">🌙 الليل</button>
-          <button id="btnAutoCycle" type="button" class="phase-chip active">🔄 دورة تلقائية</button>
-        </div>
-
-        <div class="flex-row">
-          <button id="btnDispatchBurst" type="button" class="btn btn-primary">🚚 إرسال مركبة شحن</button>
-          <button id="btnToggleAllSections" type="button" class="btn btn-dark">🗂️ عرض كل الأقسام معاً</button>
-          <button id="btnDaily" type="button" class="btn btn-success">🎁 مكافأة اليوم (+2.00$)</button>
-        </div>
-      </div>
-
-      <div id="city3dViewport" class="city-canvas-wrap">
-        <canvas id="city3dCanvas"></canvas>
-        <div class="overlay-top">
-          <span class="glass-tag">
-            🏙️ المحلات: <strong id="lblOwnedShopsCount">0</strong> • المصانع: <strong id="lblOwnedPlantsCount">0</strong> • الشركات: <strong id="lblOwnedCorpsCount">0</strong>
-          </span>
-          <span class="glass-tag" id="lblPhaseActivityNote">☀️ النهار: سماء مشرقة ونشاط كامل للمتسوقين وشاحنات التوزيع</span>
-        </div>
-        <div class="overlay-bottom">
-          <span class="glass-tag" id="lblSelectedNodeHint">📍 انقر على أي برج أو منشأة في المدينة • تكبير: <strong id="lblZoomPct">100%</strong></span>
-          <div class="cam-group">
-            <button id="btnZoomIn" type="button" class="cam-icon-btn">+</button>
-            <button id="btnZoomOut" type="button" class="cam-icon-btn">−</button>
-            <button id="btnResetCam" type="button" class="cam-icon-btn">↺</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <nav class="nav-grid" aria-label="أقسام التطبيق">
-      <button data-tab="crypto" type="button" class="tab-switch btn nav-item-btn is-active">💱 سوق العملات والصرف</button>
-      <button data-tab="market" type="button" class="tab-switch btn nav-item-btn">📱 الشراء والبيع</button>
-      <button data-tab="wheel" type="button" class="tab-switch btn nav-item-btn">🎡 عجلة الحظ (1.00$)</button>
-      <button data-tab="rps" type="button" class="tab-switch btn nav-item-btn">✂️ التخمين (1.00$)</button>
-      <button data-tab="assets" type="button" class="tab-switch btn nav-item-btn">🏢 المحلات والمصانع</button>
-      <button data-tab="trade" type="button" class="tab-switch btn nav-item-btn">🌐 استيراد وتصدير</button>
-      <button data-tab="mining" type="button" class="tab-switch btn nav-item-btn">⛏️ التعدين (20 يوم)</button>
-      <button data-tab="bank" type="button" class="tab-switch btn nav-item-btn">💳 المحافظ والبنك ($)</button>
-      <button data-tab="guide" type="button" class="tab-switch btn nav-item-btn">📖 نظام العمل</button>
-    </nav>
-
-    <section id="sec-crypto" class="sec-box panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">💱 سوق العملات المحلية والرقمية والصرف الفعلي</h2>
-          <div class="panel-sub">
-            حالة السوق: <strong id="lblMarketRatesStatus">جاري المزامنة...</strong> •
-            عمولة الإدارة: <strong>2%</strong> تُحوَّل مباشرة إلى رصيد الإدارة
-          </div>
-        </div>
-        <div class="flex-row">
-          <span class="hud-pill real-pill">الرصيد الفعلي ($): <strong id="lblRealBalanceBox">0.00$</strong></span>
-          <span class="hud-pill admin-pill">عمولة الإدارة ($): <strong id="lblAdminFxFeeBox">0.00$</strong></span>
-          <button id="btnRefreshMarketRates" type="button" class="btn btn-primary">🔄 تحديث السوق الآن</button>
-          <button id="btnAutoMarketSyncToggle" type="button" class="btn btn-dark">⚡ تحديث تلقائي: مفعّل</button>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🛒 شراء عملة محولة برصيد اللعبة ($)</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input id="inpBuyUsdAmount" type="number" min="1" step="0.01" value="10" placeholder="المبلغ بالدولار ($)" />
-            <select id="selBuyAsset">
-              <option value="USDT">₮ تيثر (USDT)</option>
-              <option value="BTC">₿ بيتكوين (BTC)</option>
-              <option value="ETH">Ξ إيثيريوم (ETH)</option>
-              <option value="SOL">◎ سولانا (SOL)</option>
-              <option value="IQD">🇮🇶 دينار عراقي (IQD)</option>
-              <option value="SAR">🇸🇦 ريال سعودي (SAR)</option>
-              <option value="AED">🇦🇪 درهم إماراتي (AED)</option>
-            </select>
-          </div>
-          <div id="lblBuyPreview" class="panel-sub" style="margin-bottom:8px;">
-            ستحصل على: 9.80 USDT | عمولة الإدارة (2%): 0.20$
-          </div>
-          <button id="btnExecuteBuyAsset" type="button" class="btn btn-success">✅ تنفيذ الشراء وتحويل العمولة</button>
-        </div>
-
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🔁 بيع أو تحويل بين العملات المحلية والرقمية</div>
-          <div class="grid-3" style="margin-bottom:8px;">
-            <select id="selSellFromAsset">
-              <option value="USDT">من: USDT</option>
-              <option value="BTC">من: BTC</option>
-              <option value="ETH">من: ETH</option>
-              <option value="SOL">من: SOL</option>
-              <option value="IQD">من: IQD</option>
-              <option value="SAR">من: SAR</option>
-              <option value="AED">من: AED</option>
-            </select>
-            <input id="inpSellFromQty" type="number" min="0" step="any" placeholder="الكمية المراد تحويلها" />
-            <select id="selSellToAsset">
-              <option value="USD">إلى: رصيد اللعبة ($)</option>
-              <option value="USDT">إلى: USDT</option>
-              <option value="BTC">إلى: BTC</option>
-              <option value="ETH">إلى: ETH</option>
-              <option value="SOL">إلى: SOL</option>
-              <option value="IQD">إلى: IQD</option>
-              <option value="SAR">إلى: SAR</option>
-              <option value="AED">إلى: AED</option>
-            </select>
-          </div>
-          <div id="lblSellConvertPreview" class="panel-sub" style="margin-bottom:8px;">
-            الناتج الصافي: 0.00$ | عمولة الإدارة (2%): 0.00$
-          </div>
-          <button id="btnExecuteSellOrConvert" type="button" class="btn btn-primary">🔄 تنفيذ البيع / التحويل</button>
-        </div>
-      </div>
-
-      <!-- تحويل الأموال إلى الرصيد الفعلي -->
-      <div class="sub-card" style="margin-bottom:12px;">
-        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🏦 تحويل الأموال إلى الرصيد الفعلي ($)</div>
-        <div class="grid-3" style="margin-bottom:8px;">
-          <select id="selToRealSource">
-            <option value="CHIPS">من: رصيد اللعبة ($)</option>
-            <option value="USDT">من: رصيد العملات المحولة (USDT)</option>
-            <option value="BTC">من: رصيد العملات المحولة (BTC)</option>
-            <option value="ETH">من: رصيد العملات المحولة (ETH)</option>
-            <option value="SOL">من: رصيد العملات المحولة (SOL)</option>
-            <option value="IQD">من: رصيد العملات المحولة (IQD)</option>
-            <option value="SAR">من: رصيد العملات المحولة (SAR)</option>
-            <option value="AED">من: رصيد العملات المحولة (AED)</option>
-          </select>
-          <input id="inpToRealAmount" type="number" min="0" step="any" placeholder="الكمية / المبلغ المراد تحويله" />
-          <button id="btnConvertToRealVault" type="button" class="btn btn-success">💸 تحويل الأموال إلى الرصيد الفعلي</button>
-        </div>
-        <div id="lblToRealPreview" class="panel-sub">
-          سيُضاف إلى الرصيد الفعلي: 0.00$ | عمولة الإدارة (2%): 0.00$
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom:12px;">
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:13px; margin-bottom:6px;">👛 محفظتك العامة داخل السوق</div>
-          <div id="lblPlayerAssetsVault" class="panel-sub" style="line-height:1.8;"></div>
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:13px; margin-bottom:6px;">🪙 رصيد العملات المحولة</div>
-          <div id="lblConvertedCoinsVault" class="panel-sub" style="line-height:1.8;"></div>
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:13px; margin-bottom:6px;">📡 أسعار الصرف المباشرة للسوق</div>
-          <div id="lblLiveRatesList" class="panel-sub" style="line-height:1.8;"></div>
-        </div>
-      </div>
-
+  <!-- سوق العملات -->
+  <section id="sec-crypto" class="sec panel">
+    <h2 class="panel-title">💱 سوق العملات والصرف (عمولة الإدارة 2%)</h2>
+    <div class="panel-sub" id="lblRates">جاري تحميل الأسعار...</div>
+    <div class="g2" style="margin-top:12px">
       <div class="sub-card">
-        <div style="font-weight:900; font-size:13px; margin-bottom:6px;">🧾 سجل عمليات البيع والشراء والتحويل والعمولات</div>
-        <div id="boxFxTradeHistory" style="font-size:12px;"></div>
+        <div style="font-weight:900">🛒 شراء عملة برصيد اللعبة</div>
+        <div class="g2" style="margin:8px 0">
+          <input id="inBuyUsd" type="number" min="1" step="0.01" value="10"/>
+          <select id="selBuyAsset"><option value="USDT">USDT</option><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option><option value="IQD">IQD</option><option value="SAR">SAR</option><option value="AED">AED</option></select>
+        </div>
+        <button id="btnBuy" class="btn btn-s" style="width:100%">✅ تنفيذ الشراء</button>
       </div>
-    </section>
-
-    <section id="sec-market" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">📱 قسم الشراء والبيع في المحلات (عداد زمني لمدة 5 أيام وفائدة بالدولار $)</h2>
-          <div class="panel-sub">اشترِ الجهاز ليبدأ العداد لمدة 5 أيام؛ يُضاف العائد وفائدة الدولار مباشرة إلى رصيد اللعبة عند الاستلام.</div>
-        </div>
-        <span class="hud-pill balance">علاوة المستوى الحالية: +<span id="lblLvlBonusPct">0%</span></span>
-      </div>
-
-      <div class="grid-3">
-        <div class="sub-card">
-          <div>
-            <div style="font-weight:900; font-size:14px;">📱 الهواتف الذكية</div>
-            <div class="panel-sub">الشراء: <strong>10.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3% (+0.30$)</strong></div>
-            <div style="font-size:12px; font-weight:800; margin-top:6px;">المخزون: <strong id="lblMktPhoneStock">0</strong> | العائد: <strong id="lblMktPhonePayout" style="color:#4ade80;">10.00$ (+0.30$ فائدة)</strong></div>
-          </div>
-          <div>
-            <div id="tmrMktPhone" class="timer-strip idle">الحالة: متاح للشراء والبيع</div>
-            <div class="meter-track"><div id="barMktPhone" class="meter-fill"></div></div>
-            <div class="action-pair">
-              <button id="btnBuyMktPhone" type="button" class="btn btn-primary">شراء هاتف (10.00$)</button>
-              <button id="btnClaimMktPhone" type="button" disabled class="btn btn-success">استلام البيع</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sub-card">
-          <div>
-            <div style="font-weight:900; font-size:14px;">💻 الحواسيب</div>
-            <div class="panel-sub">الشراء: <strong>20.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>3.5% (+0.70$)</strong></div>
-            <div style="font-size:12px; font-weight:800; margin-top:6px;">المخزون: <strong id="lblMktLaptopStock">0</strong> | العائد: <strong id="lblMktLaptopPayout" style="color:#4ade80;">20.00$ (+0.70$ فائدة)</strong></div>
-          </div>
-          <div>
-            <div id="tmrMktLaptop" class="timer-strip idle">الحالة: متاح للشراء والبيع</div>
-            <div class="meter-track"><div id="barMktLaptop" class="meter-fill"></div></div>
-            <div class="action-pair">
-              <button id="btnBuyMktLaptop" type="button" class="btn btn-primary">شراء حاسوب (20.00$)</button>
-              <button id="btnClaimMktLaptop" type="button" disabled class="btn btn-success">استلام البيع</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sub-card">
-          <div>
-            <div style="font-weight:900; font-size:14px;">🖥️ الشاشات</div>
-            <div class="panel-sub">الشراء: <strong>30.00$</strong> • المدة: <strong>5 أيام</strong> • الفائدة: <strong>5% (+1.50$)</strong></div>
-            <div style="font-size:12px; font-weight:800; margin-top:6px;">المخزون: <strong id="lblMktScreenStock">0</strong> | العائد: <strong id="lblMktScreenPayout" style="color:#4ade80;">30.00$ (+1.50$ فائدة)</strong></div>
-          </div>
-          <div>
-            <div id="tmrMktScreen" class="timer-strip idle">الحالة: متاح للشراء والبيع</div>
-            <div class="meter-track"><div id="barMktScreen" class="meter-fill"></div></div>
-            <div class="action-pair">
-              <button id="btnBuyMktScreen" type="button" class="btn btn-primary">شراء شاشة (30.00$)</button>
-              <button id="btnClaimMktScreen" type="button" disabled class="btn btn-success">استلام البيع</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-wheel" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">🎡 عجلة الحظ (1.00$ لكل لفة • رصيد ربح منفصل لحساب الإدارة • 10 محاولات يومياً)</h2>
-          <div class="panel-sub">يُخصم <strong>1.00$</strong> من رصيد اللعبة لكل لفة ويُضاف رصيد العجلة إلى <strong>حساب الإدارة</strong>.</div>
-        </div>
-        <div class="flex-row">
-          <span class="hud-pill balance">المتبقي اليوم: <strong id="lblWheelAttempts">10 / 10</strong></span>
-          <span class="hud-pill admin-pill">رصيد الإدارة ($): <strong id="lblAdminWheelProfit">0.00$</strong></span>
-        </div>
-      </div>
-
-      <div class="wheel-layout">
-        <div class="wheel-frame">
-          <div class="wheel-arrow" aria-hidden="true"></div>
-          <div class="wheel-ring">
-            <canvas id="fortuneWheelCanvas" width="302" height="302"></canvas>
-            <div class="wheel-hub">1.00$</div>
-          </div>
-          <div id="lblWheelResultBox" class="timer-strip idle" style="width:100%; max-width:360px; margin-top:14px;">جاهز للدوران</div>
-          <button id="btnSpinWheel" type="button" class="btn btn-success" style="width:100%; max-width:360px; padding:11px 16px;">🎡 تدوير العجلة مقابل 1.00$</button>
-        </div>
-
-        <div class="sub-card" style="gap:12px;">
-          <div>
-            <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🏆 خانات العجلة بالدولار والسنتات</div>
-            <div class="slice-grid">
-              <div class="slice-tag" style="background:#fef08a;"><span>💵 2.00$</span><strong>+2.00$</strong></div>
-              <div class="slice-tag" style="background:#fecaca;"><span>🍀 حظ أوفر</span><strong>0.00$</strong></div>
-              <div class="slice-tag" style="background:#bbf7d0;"><span>💵 3.00$</span><strong>+3.00$</strong></div>
-              <div class="slice-tag" style="background:#bae6fd;"><span>🔁 كرر المحاولة</span><strong>إعادة</strong></div>
-              <div class="slice-tag" style="background:#fed7aa;"><span>💵 4.00$</span><strong>+4.00$</strong></div>
-              <div class="slice-tag" style="background:#fde047;"><span>👑 5.00$</span><strong>+5.00$</strong></div>
-            </div>
-          </div>
-          <div id="boxWheelHistory" style="font-size:12px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-rps" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">✂️ قسم التخمين — حجرة ورقة مقص ضد الجهاز (1.00$ للمشاركة • ربح الفوز +0.30$ • 10 محاولات يومياً)</h2>
-          <div class="panel-sub">المشاركة بـ <strong>1.00$</strong> تُحوّل إلى <strong>رصيد الإدارة</strong> • الفوز يمنح <strong>+0.30$ ربح</strong>.</div>
-        </div>
-        <div class="flex-row">
-          <span class="hud-pill balance">الفرص المتبقية اليوم: <strong id="lblRpsAttempts">10 / 10</strong></span>
-          <span class="hud-pill admin-pill">رصيد الإدارة ($): <strong id="lblAdminWheelProfitRps">0.00$</strong></span>
-        </div>
-      </div>
-
-      <div class="rps-stage">
-        <div class="rps-arena-box">
-          <div>
-            <div style="font-weight:900; font-size:14px;">⚔️ ساحة المواجهة المباشرة مع الجهاز</div>
-            <div class="rps-matchup">
-              <div>
-                <div style="font-size:12px; color:var(--text-dim); font-weight:800;">اختيارك</div>
-                <div id="lblRpsPlayerPick" class="rps-icon-display">❓</div>
-              </div>
-              <div style="font-size:20px; font-weight:900; color:#fda4af;">VS</div>
-              <div>
-                <div style="font-size:12px; color:var(--text-dim); font-weight:800;">الجهاز</div>
-                <div id="lblRpsBotPick" class="rps-icon-display">🤖</div>
-              </div>
-            </div>
-            <div id="lblRpsStatusBox" class="timer-strip idle">اختر حركتك للبدء</div>
-          </div>
-          <div class="rps-choices-row">
-            <button data-rps="rock" type="button" class="rps-choice-btn">🪨<br/>حجرة</button>
-            <button data-rps="paper" type="button" class="rps-choice-btn">📄<br/>ورقة</button>
-            <button data-rps="scissors" type="button" class="rps-choice-btn">✂️<br/>مقص</button>
-          </div>
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:14px; margin-bottom:6px;">📌 سجل التخمين</div>
-          <div id="boxRpsHistory" style="font-size:12px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-assets" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">🏢 المحلات والمصانع والشركات في المدينة 3D (بالدولار $)</h2>
-          <div class="panel-sub">امتلك الأصول التجارية في المدينة لزيادة نسبة أرباحك.</div>
-        </div>
-        <span class="hud-pill balance">عائد الأصول الإضافي: +<span id="lblAssetsBonus">0%</span></span>
-      </div>
-      <div class="grid-3">
-        <div class="sub-card" style="gap:9px;">
-          <div style="font-weight:900; font-size:13px;">🛍️ المحلات التجارية (المملوك: <span id="lblShopsOwned">0</span>)</div>
-          <button data-asset="shop_kiosk" data-kind="shop" data-cost="6" data-bonus="3" data-name="محل إلكترونيات محلي" type="button" class="btn-asset btn btn-primary">🏪 محل إلكترونيات محلي • 6.00$ (+3%)</button>
-          <button data-asset="shop_mall" data-kind="shop" data-cost="14" data-bonus="6" data-name="معرض أجهزة متكامل" type="button" class="btn-asset btn btn-dark">🏬 معرض أجهزة متكامل • 14.00$ (+6%)</button>
-        </div>
-        <div class="sub-card" style="gap:9px;">
-          <div style="font-weight:900; font-size:13px;">🏭 المصانع المتخصصة (المملوك: <span id="lblPlantsOwned">0</span>)</div>
-          <button data-asset="plant_chips" data-kind="plant" data-cost="10" data-bonus="5" data-chips="2" data-name="مصنع إلكترونيات دقيق" type="button" class="btn-asset btn btn-primary">🔌 مصنع إلكترونيات دقيق • 10.00$ (+2.00$)</button>
-          <button data-asset="plant_smart" data-kind="plant" data-cost="22" data-bonus="10" data-chips="4" data-name="مجمع صناعات تقنية" type="button" class="btn-asset btn btn-dark">🏗️ مجمع صناعات تقنية • 22.00$ (+4.00$)</button>
-        </div>
-        <div class="sub-card" style="gap:9px;">
-          <div style="font-weight:900; font-size:13px;">🏢 الشركات التجارية (المملوك: <span id="lblCorpsOwned">0</span>)</div>
-          <button data-asset="corp_dist" data-kind="corp" data-cost="18" data-bonus="8" data-chips="3" data-name="شركة توزيع إلكترونيات" type="button" class="btn-asset btn btn-primary">📦 شركة توزيع إلكترونيات • 18.00$ (+3.00$)</button>
-          <button data-asset="corp_tech" data-kind="corp" data-cost="35" data-bonus="15" data-chips="6" data-name="شركة تقنية إقليمية" type="button" class="btn-asset btn btn-success">🌐 شركة تقنية إقليمية • 35.00$ (+6.00$)</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-trade" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">🌐 الاستيراد والتصدير والشحن الدولي</h2>
-          <div class="panel-sub">إجازة التسريع السنوية (<strong>50.00$</strong> لمدة <strong>365 يوم</strong>) تقلّص مدة الشحنات للنصف.</div>
-        </div>
-        <span id="lblLicenseExpiry" class="hud-pill balance">الحالة: غير مفعّلة</span>
-      </div>
-      <div class="grid-3">
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:13px;">📜 إجازة تسريع سنة كاملة (50.00$)</div>
-          <button id="btnBuyLicense" type="button" class="btn btn-primary" style="width:100%; margin-top:10px;">إجازة تسريع سنة كاملة (50.00$)</button>
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:13px;">📥 شحنة استيراد (10.00$ • 7 أيام • +0.40$)</div>
-          <div id="tmrTradeImport" class="timer-strip idle">جاهز</div>
-          <div class="meter-track"><div id="barTradeImport" class="meter-fill"></div></div>
-          <div class="action-pair">
-            <button id="btnStartTradeImport" type="button" class="btn btn-dark">بدء (10.00$)</button>
-            <button id="btnClaimTradeImport" type="button" disabled class="btn btn-success">استلام</button>
-          </div>
-        </div>
-        <div class="sub-card">
-          <div style="font-weight:900; font-size:13px;">🌍 شحنة دولية (20.00$ • 7 أيام • +1.00$)</div>
-          <div id="tmrTradeExport" class="timer-strip idle">جاهز</div>
-          <div class="meter-track"><div id="barTradeExport" class="meter-fill"></div></div>
-          <div class="action-pair">
-            <button id="btnStartTradeExport" type="button" class="btn btn-primary">بدء (20.00$)</button>
-            <button id="btnClaimTradeExport" type="button" disabled class="btn btn-success">استلام</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-mining" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">⛏️ اشتراك التعدين (20 يوم • من 10.00$ إلى 500.00$ بفائدة 2%)</h2>
-          <div class="panel-sub">فائدة التعدين الأساسية: <strong>2% كل 20 يوم</strong> + زيادة المستوى (<span id="lblMiningLvlBonus">0%</span>)</div>
-        </div>
-      </div>
-      <div class="sub-card" style="margin-bottom:12px;">
-        <div class="flex-between" style="font-size:12px; font-weight:800;">
-          <span>الحالة: <span id="lblSubStatus" style="color:#fda4af;">لا يوجد اشتراك نشط</span></span>
-          <span>المتبقي: <span id="lblSubRemaining">20 يوم 00:00:00</span></span>
-          <span>العائد: <span id="lblSubPayout" style="color:#4ade80;">0.00$</span></span>
-        </div>
-        <div class="meter-track"><div id="barSubProgress" class="meter-fill"></div></div>
-        <button id="btnClaimMatured" type="button" disabled class="btn btn-success">💰 استلام عائد الـ 20 يوم</button>
-      </div>
-      <div class="grid-3">
-        <button data-plan="10usd" data-usd="10" type="button" class="btn-sub-plan btn btn-primary">بدء 20 يوم (10.00$)</button>
-        <button data-plan="100usd" data-usd="100" type="button" class="btn-sub-plan btn btn-dark">بدء 20 يوم (100.00$)</button>
-        <button data-plan="500usd" data-usd="500" type="button" class="btn-sub-plan btn btn-success">بدء 20 يوم (500.00$)</button>
-      </div>
-    </section>
-
-    <section id="sec-bank" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">💳 المحافظ والبنك بالدولار ($)</h2>
-          <div class="panel-sub">المحفظة النشطة: <strong id="lblNetworkWallet" style="color:#7dd3fc;">07700000000 (زين كاش)</strong></div>
-        </div>
-      </div>
-      <div class="sub-card" style="margin-bottom:12px;">
-        <div class="grid-3" style="margin-bottom:8px;">
-          <select id="selWalletProvider">
-            <option value="ZainCash">🇮🇶 زين كاش (ZainCash)</option>
-            <option value="SuperQi">🇮🇶 سوبر كي (SuperQi)</option>
-            <option value="AsiaHawala">🇮🇶 آسيا حوالة (AsiaHawala)</option>
-            <option value="USDT_BEP20">₮ USDT (BEP20)</option>
-            <option value="USDT_TRC20">₮ USDT (TRC20)</option>
-          </select>
-          <input id="inpWalletAccount" type="text" placeholder="رقم المحفظة أو العنوان الرقمي" />
-          <input id="inpWalletHolder" type="text" placeholder="اسم صاحب المحفظة (اختياري)" />
-        </div>
-        <button id="btnLinkWallet" type="button" class="btn btn-primary">🔗 ربط / تحديث المحفظة</button>
-        <div id="boxLinkedWallets" style="margin-top:8px; font-size:12px;"></div>
-      </div>
-
       <div class="sub-card">
-        <div class="grid-4" style="margin-bottom:8px;">
-          <select id="selReqType">
-            <option value="deposit">📥 إيداع (10.00$ - 1,000.00$)</option>
-            <option value="withdraw">⚡ سحب (10.00$ - 500.00$)</option>
-          </select>
-          <select id="selReqMethod">
-            <option value="ZainCash">زين كاش</option>
-            <option value="SuperQi">سوبر كي</option>
-            <option value="AsiaHawala">آسيا حوالة</option>
-            <option value="USDT_BEP20">USDT BEP20</option>
-            <option value="USDT_TRC20">USDT TRC20</option>
-          </select>
-          <input id="inpReqAmount" type="text" inputmode="decimal" placeholder="المبلغ ($)" />
-          <input id="inpReqRef" type="text" placeholder="رقم المرجع / TxHash" />
+        <div style="font-weight:900">🏦 تحويل إلى الرصيد الفعلي</div>
+        <div class="g2" style="margin:8px 0">
+          <select id="selRealSrc"><option value="CHIPS">من رصيد اللعبة</option><option value="USDT">من USDT</option><option value="BTC">من BTC</option><option value="ETH">من ETH</option><option value="SOL">من SOL</option></select>
+          <input id="inRealAmt" type="number" min="0" step="any" placeholder="المبلغ"/>
         </div>
-        <button id="btnSendReq" type="button" class="btn btn-success">إرسال الطلب ✅</button>
-        <div id="boxReqList" style="margin-top:10px; font-size:12px;"></div>
+        <button id="btnToReal" class="btn btn-p" style="width:100%">💸 تحويل (عمولة 2%)</button>
       </div>
-    </section>
+    </div>
+    <div class="sub-card" style="margin-top:12px"><div style="font-weight:900">👛 محفظتك</div><div id="lblVault" class="panel-sub" style="line-height:1.9"></div></div>
+    <div class="sub-card" style="margin-top:12px"><div style="font-weight:900">🧾 سجل العمليات</div><div id="boxFx" class="panel-sub">لا توجد عمليات بعد.</div></div>
+  </section>
 
-    <section id="sec-guide" class="sec-box hidden panel-card">
-      <div class="panel-head"><h2 class="panel-title">📖 نظام العمل وعمولة الإدارة</h2></div>
-      <div class="panel-sub" style="line-height:1.9;">
-        • بيع وشراء وتحويل العملات المحلية والرقمية بالسعر الفعلي مع عمولة <strong>2%</strong> تُحوَّل إلى رصيد الإدارة.<br/>
-        • تحويل الأموال إلى الرصيد الفعلي يخصم عمولة <strong>2%</strong> ويضيف الصافي إلى رصيدك الفعلي.<br/>
-        • التخمين وعجلة الحظ: 10 محاولات يومياً لكل منهما.
+  <!-- شراء وبيع -->
+  <section id="sec-market" class="sec panel hidden">
+    <h2 class="panel-title">📱 الشراء والبيع — عداد 5 أيام + فائدة</h2>
+    <div class="g3" style="margin-top:12px" id="gridMarket"></div>
+  </section>
+
+  <!-- العجلة -->
+  <section id="sec-wheel" class="sec panel hidden">
+    <div class="flex-between"><h2 class="panel-title">🎡 عجلة الحظ — 1.00$ للفة</h2><span class="pill bal">المتبقي: <strong id="lblSpins">10 / 10</strong></span></div>
+    <div class="g2" style="margin-top:12px;align-items:center">
+      <div>
+        <div class="wheel-ring"><canvas id="wheelCv" width="302" height="302"></canvas><div class="wheel-hub">1$</div></div>
+        <div id="lblWheelResult" class="tmr idle">جاهز للدوران</div>
+        <button id="btnSpin" class="btn btn-s" style="display:block;width:100%;max-width:340px;margin:0 auto;padding:12px">🎡 تدوير العجلة (1.00$)</button>
       </div>
-    </section>
+      <div class="sub-card"><div style="font-weight:900">🏆 الخانات</div><div class="panel-sub" style="line-height:2.2">💵 2.00$ • 💵 3.00$ • 💵 4.00$ • 👑 5.00$<br/>🍀 حظ أوفر • 🔁 كرر المحاولة</div><div id="boxWheel"></div></div>
+    </div>
+  </section>
 
-    <!-- لوحة الإدارة -->
-    <section id="sec-admin" class="sec-box hidden panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">🛡️ لوحة الإدارة الحصرية ($)</h2>
-          <div id="lblAdminStatus" class="panel-sub" style="color:#86efac;">وضع الإدارة مفعّل — جميع أزرار التحكم نشطة</div>
-        </div>
-        <div class="flex-row">
-          <span class="hud-pill admin-pill">رصيد الإدارة ($): <strong id="lblAdminWheelProfitPanel">0.00$</strong></span>
-          <button id="btnAdminCompleteTimers" type="button" class="btn btn-primary">⏩ إنهاء العدادات</button>
-          <button id="btnSimMature" type="button" class="btn btn-dark">⏱️ اكتمال التعدين</button>
-          <button id="btnAdminResetChips" type="button" class="btn btn-danger">🧹 تصفير رصيد اللعبة</button>
-        </div>
+  <!-- التخمين -->
+  <section id="sec-rps" class="sec panel hidden">
+    <div class="flex-between"><h2 class="panel-title">✂️ حجرة ورقة مقص — 1.00$ • فوز +0.30$</h2><span class="pill bal">الفرص: <strong id="lblRps">10 / 10</strong></span></div>
+    <div class="rps-arena">
+      <div><div class="panel-sub">اختيارك</div><div id="rpsP" class="rps-icon">❓</div></div>
+      <div style="font-weight:900;color:#fda4af">VS</div>
+      <div><div class="panel-sub">الجهاز</div><div id="rpsB" class="rps-icon">🤖</div></div>
+    </div>
+    <div id="rpsStatus" class="tmr idle">اختر حركتك</div>
+    <div class="rps-row"><button data-rps="rock">🪨<br/>حجرة</button><button data-rps="paper">📄<br/>ورقة</button><button data-rps="scissors">✂️<br/>مقص</button></div>
+    <div id="boxRps"></div>
+  </section>
+
+  <!-- المحيبس -->
+  <section id="sec-meh" class="sec panel hidden">
+    <div class="flex-between"><h2 class="panel-title">🥤 لعبة المحيبس — 1.00$ • فوز +1.50$</h2><span class="pill bal">الفرص: <strong id="lblMeh">5 / 5</strong></span></div>
+    <div class="panel-sub">الكرة تحت أحد الأكواب — اختر الكوب الصحيح!</div>
+    <div class="rps-arena" style="font-size:40px;gap:24px"><div id="cup0">🥤</div><div id="cup1">🥤</div><div id="cup2">🥤</div></div>
+    <div id="mehStatus" class="tmr idle">اختر كوباً!</div>
+    <div class="rps-row"><button data-cup="0" class="meh-btn">الكوب 1</button><button data-cup="1" class="meh-btn">الكوب 2</button><button data-cup="2" class="meh-btn">الكوب 3</button></div>
+  </section>
+
+  <!-- ضربة الجزاء -->
+  <section id="sec-penalty" class="sec panel hidden">
+    <div class="flex-between"><h2 class="panel-title">⚽ ضربة جزاء — 1.00$ • فوز +1.50$</h2><span class="pill bal">الفرص: <strong id="lblPen">5 / 5</strong></span></div>
+    <div class="panel-sub">سدّد بزاوية مختلفة عن اتجاه الحارس!</div>
+    <div class="rps-arena">
+      <div><div class="panel-sub">تسديدك</div><div id="penP" class="rps-icon">❓</div></div>
+      <div style="font-weight:900;color:#fda4af">VS</div>
+      <div><div class="panel-sub">الحارس</div><div id="penB" class="rps-icon">🧍</div></div>
+    </div>
+    <div id="penStatus" class="tmr idle">اختر زاوية التسديد</div>
+    <div class="rps-row" style="grid-template-columns:repeat(5,1fr)">
+      <button data-corner="left-top">↖️ يسار أعلى</button><button data-corner="right-top">↗️ يمين أعلى</button><button data-corner="center">⬆️ وسط</button><button data-corner="left-bottom">↙️ يسار أسفل</button><button data-corner="right-bottom">↘️ يمين أسفل</button>
+    </div>
+  </section>
+
+  <!-- الأصول -->
+  <section id="sec-assets" class="sec panel hidden">
+    <div class="flex-between"><h2 class="panel-title">🏢 المحلات والمصانع والشركات</h2><span class="pill bal">عائد الأصول: +<span id="lblAssetsBonus">0</span>%</span></div>
+    <div class="g3" style="margin-top:12px" id="gridAssets"></div>
+  </section>
+
+  <!-- التعدين -->
+  <section id="sec-mining" class="sec panel hidden">
+    <h2 class="panel-title">⛏️ اشتراك التعدين — 20 يوم • فائدة 2%</h2>
+    <div class="sub-card" style="margin-top:12px">
+      <div class="flex-between" style="font-size:12px;font-weight:800">
+        <span>الحالة: <span id="mStatus">لا يوجد اشتراك</span></span>
+        <span>المتبقي: <span id="mRemain">—</span></span>
+        <span>العائد: <span id="mPayout" style="color:#4ade80">0.00$</span></span>
       </div>
+      <div class="meter"><div id="mBar"></div></div>
+      <button id="btnClaimMining" class="btn btn-s" disabled>💰 استلام العائد</button>
+    </div>
+    <div class="g3" style="margin-top:12px">
+      <button data-usd="10" class="plan btn btn-p">بدء (10.00$)</button>
+      <button data-usd="100" class="plan btn btn-k">بدء (100.00$)</button>
+      <button data-usd="500" class="plan btn btn-s">بدء (500.00$)</button>
+    </div>
+  </section>
 
-      <div class="sub-card" style="margin-bottom:12px;">
-        <div class="grid-3" style="margin-bottom:8px;">
-          <input id="inpAdminTargetUid" type="text" placeholder="UID المشترك (اختياري)" />
-          <input id="inpAdminSellChipsAmount" type="text" inputmode="decimal" placeholder="المبلغ بالدولار ($)" />
-          <button id="btnAdminSellChipsForReal" type="button" class="btn btn-success">✅ شحن رصيد اللعبة ($)</button>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:8px;">
-          <select id="selAdminVaultOp">
-            <option value="withdraw">سحب من رصيد الإدارة ($)</option>
-            <option value="deposit">إيداع إلى رصيد الإدارة ($)</option>
-          </select>
-          <input id="inpAdminVaultAmount" type="text" inputmode="decimal" placeholder="مبلغ السحب أو الإيداع ($)" />
-          <button id="btnAdminVaultTransfer" type="button" class="btn btn-primary">💼 تنفيذ سحب / إيداع رصيد الإدارة</button>
-        </div>
-
-        <div class="flex-row">
-          <button id="btnAdminResetWheelProfit" type="button" class="btn btn-dark">🧹 تصفير رصيد الإدارة</button>
-          <button id="btnAdminRefreshReqs" type="button" class="btn">🔄 تحديث الطلبات</button>
-        </div>
+  <!-- البنك -->
+  <section id="sec-bank" class="sec panel hidden">
+    <h2 class="panel-title">💳 المحافظ والبنك</h2>
+    <div class="sub-card" style="margin-top:12px">
+      <div style="font-weight:900">📨 طلب إيداع / سحب</div>
+      <div class="g2" style="margin:8px 0">
+        <select id="selReqType"><option value="deposit">📥 إيداع</option><option value="withdraw">⚡ سحب</option></select>
+        <select id="selReqMethod"><option value="ZainCash">زين كاش</option><option value="SuperQi">سوبر كي</option><option value="AsiaHawala">آسيا حوالة</option><option value="USDT_TRC20">USDT TRC20</option></select>
       </div>
-      <div id="boxAdminList" style="font-size:12px;"></div>
-    </section>
-  </main>
-
-  <div id="toastBox" class="hidden"></div>
-
-  <script>
-    (function () {
-      if (window.__etCoreBooted) return;
-      window.__etCoreBooted = true;
-
-      let deferredInstallPrompt = null;
-      window.addEventListener("beforeinstallprompt", e => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-
-      const ADMIN_EMAIL = "zaltwany30@gmail.com";
-      const DAY_MS = 24 * 60 * 60 * 1000;
-      const SUB_DURATION_MS = 20 * DAY_MS;
-      const REQUEST_COOLDOWN_MS = 5000;
-
-      const SPIN_COST_USD = 1, MAX_DAILY_SPINS = 10;
-      const RPS_ENTRY_USD = 1, RPS_WIN_PROFIT_USD = 0.30, RPS_MAX_DAILY = 10;
-      const RPS_META = {
-        rock: { name: "حجرة", icon: "🪨" },
-        paper: { name: "ورقة", icon: "📄" },
-        scissors: { name: "مقص", icon: "✂️" }
-      };
-
-      const MARKET_FEE_RATE = 0.02;
-      const DEFAULT_RATES = {
-        USD: 1,
-        USDT: 1,
-        BTC: 1 / 95000,
-        ETH: 1 / 3200,
-        SOL: 1 / 210,
-        IQD: 1310,
-        SAR: 3.75,
-        AED: 3.6725
-      };
-
-      window.etMarketState = {
-        autoSync: true,
-        rates: Object.assign({}, DEFAULT_RATES),
-        lastUpdatedAt: 0,
-        activePlayersCount: 1,
-        recentFeed: []
-      };
-
-      const WHEEL_SLICES = [
-        { id: "w_2", label: "2.00$", short: "2.00$", rewardUsd: 2, retry: false, color: "#facc15", textColor: "#451a03" },
-        { id: "w_luck1", label: "حظ أوفر", short: "حظ أوفر", rewardUsd: 0, retry: false, color: "#ef4444", textColor: "#ffffff" },
-        { id: "w_3", label: "3.00$", short: "3.00$", rewardUsd: 3, retry: false, color: "#22c55e", textColor: "#ffffff" },
-        { id: "w_rep1", label: "كرر المحاولة", short: "كرر المحاولة", rewardUsd: 0, retry: true, color: "#38bdf8", textColor: "#0f172a" },
-        { id: "w_4", label: "4.00$", short: "4.00$", rewardUsd: 4, retry: false, color: "#f97316", textColor: "#ffffff" },
-        { id: "w_5", label: "5.00$", short: "5.00$", rewardUsd: 5, retry: false, color: "#eab308", textColor: "#291d00" }
-      ];
-
-      const SLOT_CONFIG = {
-        mktPhone: { buyCost: 10, baseSell: 10, interestRate: 0.03, durationMs: 5 * DAY_MS, label: "هواتف ذكية" },
-        mktLaptop: { buyCost: 20, baseSell: 20, interestRate: 0.035, durationMs: 5 * DAY_MS, label: "حواسيب" },
-        mktScreen: { buyCost: 30, baseSell: 30, interestRate: 0.05, durationMs: 5 * DAY_MS, label: "شاشات" },
-        tradeImport: { buyCost: 10, baseSell: 10, interestRate: 0.04, durationMs: 7 * DAY_MS, label: "استيراد وتصدير", needsLicense: true },
-        tradeExport: { buyCost: 20, baseSell: 20, interestRate: 0.05, durationMs: 7 * DAY_MS, label: "شحنة دولية", needsLicense: true }
-      };
-
-      function getTodayKey() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }
-
-      const initState = {
-        adminWheelProfitUsd: 0,
-        level: 1,
-        opsCount: 0,
-        chips: 10,
-        realBalanceUsd: 0,
-        spinDayKey: getTodayKey(),
-        spinsUsedToday: 0,
-        wheelRotationDeg: 0,
-        wheelHistory: [],
-        rpsDayKey: getTodayKey(),
-        rpsUsedToday: 0,
-        rpsHistory: [],
-        cryptoVault: { BTC: 0, ETH: 0, SOL: 0, USDT: 0, IQD: 0, SAR: 0, AED: 0 },
-        realVault: { BTC: 0, ETH: 0, SOL: 0, USDT: 0, IQD: 0, SAR: 0, AED: 0 },
-        fxHistory: [],
-        linkedWallets: {},
-        ownedAssets: { shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false, corp_dist: false, corp_tech: false },
-        shopsCount: 0, plantsCount: 0, corpsCount: 0, assetsBonus: 0,
-        tradeLicenseUntil: 0,
-        lastDaily: "",
-        subActive: null,
-        timers: { mktPhone: null, mktLaptop: null, mktScreen: null, tradeImport: null, tradeExport: null }
-      };
-
-      function sanitizeVaultObj(rawVault) {
-        const v = (rawVault && typeof rawVault === "object") ? rawVault : {};
-        return {
-          BTC: Math.max(0, Number(v.BTC) || 0),
-          ETH: Math.max(0, Number(v.ETH) || 0),
-          SOL: Math.max(0, Number(v.SOL) || 0),
-          USDT: Math.max(0, Number(v.USDT) || 0),
-          IQD: Math.max(0, Number(v.IQD) || 0),
-          SAR: Math.max(0, Number(v.SAR) || 0),
-          AED: Math.max(0, Number(v.AED) || 0)
-        };
-      }
-
-      function sanitizeState(raw) {
-        const m = Object.assign({}, initState, raw || {});
-        const rawWheelAdmin = raw && (raw.adminWheelProfitUsd !== undefined ? raw.adminWheelProfitUsd : raw.adminPoolUsd);
-        m.adminWheelProfitUsd = Math.max(0, Number.isFinite(Number(rawWheelAdmin)) ? Number(rawWheelAdmin) : 0);
-        m.level = Math.max(1, Math.floor(Number(m.level) || 1));
-        m.opsCount = Math.max(0, Math.floor(Number(m.opsCount) || 0));
-        m.chips = Math.max(0, Number.isFinite(Number(m.chips)) ? Number(m.chips) : 10);
-        m.realBalanceUsd = Math.max(0, Number.isFinite(Number(m.realBalanceUsd)) ? Number(m.realBalanceUsd) : 0);
-
-        const todayKey = getTodayKey();
-        if (m.spinDayKey !== todayKey) { m.spinDayKey = todayKey; m.spinsUsedToday = 0; }
-        else { m.spinsUsedToday = Math.max(0, Math.min(MAX_DAILY_SPINS, Math.floor(Number(m.spinsUsedToday) || 0))); }
-
-        if (m.rpsDayKey !== todayKey) { m.rpsDayKey = todayKey; m.rpsUsedToday = 0; }
-        else { m.rpsUsedToday = Math.max(0, Math.min(RPS_MAX_DAILY, Math.floor(Number(m.rpsUsedToday) || 0))); }
-
-        m.wheelRotationDeg = Number(m.wheelRotationDeg) || 0;
-        m.wheelHistory = Array.isArray(m.wheelHistory) ? m.wheelHistory.slice(0, 6) : [];
-        m.rpsHistory = Array.isArray(m.rpsHistory) ? m.rpsHistory.slice(0, 6) : [];
-        m.fxHistory = Array.isArray(m.fxHistory) ? m.fxHistory.slice(0, 8) : [];
-
-        m.cryptoVault = sanitizeVaultObj(raw && raw.cryptoVault);
-        m.realVault = sanitizeVaultObj(raw && raw.realVault);
-
-        m.linkedWallets = (raw && typeof raw.linkedWallets === "object" && raw.linkedWallets) ? Object.assign({}, raw.linkedWallets) : {};
-        m.assetsBonus = Math.max(0, Number(m.assetsBonus) || 0);
-        m.shopsCount = Math.max(0, Math.floor(Number(m.shopsCount) || 0));
-        m.plantsCount = Math.max(0, Math.floor(Number(m.plantsCount) || 0));
-        m.corpsCount = Math.max(0, Math.floor(Number(m.corpsCount) || 0));
-        m.tradeLicenseUntil = Math.max(0, Number(m.tradeLicenseUntil) || 0);
-        m.ownedAssets = Object.assign({ shop_kiosk: false, shop_mall: false, plant_chips: false, plant_smart: false, corp_dist: false, corp_tech: false }, m.ownedAssets || {});
-        m.timers = Object.assign({ mktPhone: null, mktLaptop: null, mktScreen: null, tradeImport: null, tradeExport: null }, m.timers || {});
-        if (!m.subActive || typeof m.subActive !== "object" || !(Number(m.subActive.endAt) > Number(m.subActive.startAt))) m.subActive = null;
-        return m;
-      }
-
-      function safeRead(key, fallback) {
-        try {
-          const val = localStorage.getItem(key);
-          return val ? JSON.parse(val) : fallback;
-        } catch (e) { return fallback; }
-      }
-
-      function safeWrite(key, val) {
-        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-      }
-
-      window.state = sanitizeState(safeRead("et_usd_v18_state", safeRead("et_usd_v17_state", safeRead("et_usd_v16_state", {}))));
-      let reqs = safeRead("et_usd_v18_reqs", safeRead("et_usd_v17_reqs", []));
-      if (!Array.isArray(reqs)) reqs = [];
-      let localSession = safeRead("et_usd_v18_session", safeRead("et_usd_v17_session", null));
-      let lastRequestAt = 0, isWheelSpinning = false, isRpsBusy = false, allSectionsExpanded = false;
-
-      function setText(id, val) {
-        const el = document.getElementById(id);
-        if (el && el.textContent !== val) el.textContent = val;
-      }
-
-      function toast(msg) {
-        const el = document.getElementById("toastBox");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove("hidden");
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
-      }
-      window.showToastMsg = toast;
-
-      function fmtUsd(n) { return (Number(n) || 0).toFixed(2) + "$"; }
-      function fmtQty(asset, val) {
-        const n = Number(val) || 0;
-        if (["BTC", "ETH", "SOL"].includes(asset)) return `${n.toFixed(6)} ${asset}`;
-        if (asset === "IQD") return `${Math.round(n).toLocaleString("ar-IQ")} د.ع`;
-        if (asset === "USD") return `${n.toFixed(2)}$`;
-        return `${n.toFixed(2)} ${asset}`;
-      }
-
-      function fmtDuration(ms) {
-        const rem = Math.max(0, ms);
-        const d = Math.floor(rem / DAY_MS);
-        const h = Math.floor((rem % DAY_MS) / 3600000);
-        const m = Math.floor((rem % 3600000) / 60000);
-        const s = Math.floor((rem % 60000) / 1000);
-        const p2 = x => String(x).padStart(2, "0");
-        return `${d} يوم ${p2(h)}:${p2(m)}:${p2(s)}`;
-      }
-
-      function normalizeAmount(raw) {
-        const ar = "٠١٢٣٤٥٦٧٨٩", fa = "۰۱۲۳۴۵٦٧٨٩";
-        let s = String(raw || "").trim();
-        for (let i = 0; i < 10; i++) s = s.split(ar[i]).join(String(i)).split(fa[i]).join(String(i));
-        return Number(s.replace(/[^0-9.]/g, ""));
-      }
-
-      function hasActiveLicense() { return Number(window.state.tradeLicenseUntil) > Date.now(); }
-      function getEffectiveDurationMs(slotKey) {
-        const cfg = SLOT_CONFIG[slotKey];
-        if (!cfg) return DAY_MS;
-        return (cfg.needsLicense && hasActiveLicense()) ? Math.max(DAY_MS, Math.round(cfg.durationMs * 0.5)) : cfg.durationMs;
-      }
-      function levelBonusPct() { return Math.max(0, window.state.level - 1) * 1; }
-      function totalBonusPct() { return levelBonusPct() + (Number(window.state.assetsBonus) || 0); }
-      function computeSlotPayoutUsd(slotKey) { return SLOT_CONFIG[slotKey]?.buyCost || 0; }
-      function computeSlotInterestUsd(slotKey) {
-        const cfg = SLOT_CONFIG[slotKey];
-        if (!cfg || !cfg.interestRate) return 0;
-        return Number((cfg.buyCost * cfg.interestRate * (1 + totalBonusPct() / 100)).toFixed(2));
-      }
-      function formatSlotReturnLabel(slotKey) {
-        const baseUsd = computeSlotPayoutUsd(slotKey), interestUsd = computeSlotInterestUsd(slotKey);
-        return interestUsd > 0 ? `${fmtUsd(baseUsd)} (+${fmtUsd(interestUsd)} فائدة)` : fmtUsd(baseUsd);
-      }
-      function recordCompletedOperation() {
-        window.state.opsCount += 1;
-        const nextLvl = 1 + Math.floor(window.state.opsCount / 10);
-        if (nextLvl > window.state.level) {
-          window.state.level = nextLvl;
-          toast(`🎉 ارتفع مستواك إلى م${window.state.level}`);
-        }
-      }
-      function computeSubPayout(sub) {
-        if (!sub) return 0;
-        const principalUsd = Math.max(1, Number(sub.principal) || 0);
-        const lvlRate = Math.max(0, (Number(sub.levelAtStart) || window.state.level) - 1) * 0.01;
-        return Number((principalUsd * (1 + 0.02 + lvlRate)).toFixed(2));
-      }
-
-      function usdToAsset(usdAmount, asset) {
-        if (asset === "USD") return Number(usdAmount) || 0;
-        return (Number(usdAmount) || 0) * (Number(window.etMarketState.rates[asset]) || 1);
-      }
-      function assetToUsd(qty, asset) {
-        if (asset === "USD") return Number(qty) || 0;
-        const rate = Number(window.etMarketState.rates[asset]) || 1;
-        return rate > 0 ? (Number(qty) || 0) / rate : 0;
-      }
-
-      window.renderCryptoMarketUI = function () {
-        const s = window.state;
-        const vault = s.cryptoVault;
-        const convVault = s.realVault;
-        const rates = window.etMarketState.rates;
-
-        const buyUsd = Math.max(0, Number(document.getElementById("inpBuyUsdAmount")?.value) || 0);
-        const buyAsset = document.getElementById("selBuyAsset")?.value || "USDT";
-        const buyFeeUsd = Number((buyUsd * MARKET_FEE_RATE).toFixed(2));
-        const buyOutQty = usdToAsset(Math.max(0, buyUsd - buyFeeUsd), buyAsset);
-
-        const buyPreview = document.getElementById("lblBuyPreview");
-        if (buyPreview) buyPreview.textContent = `ستحصل على: ${fmtQty(buyAsset, buyOutQty)} | عمولة الإدارة (2%): ${buyFeeUsd.toFixed(2)}$`;
-
-        const sellFromAsset = document.getElementById("selSellFromAsset")?.value || "USDT";
-        const sellFromQty = Math.max(0, Number(document.getElementById("inpSellFromQty")?.value) || 0);
-        const sellToAsset = document.getElementById("selSellToAsset")?.value || "USD";
-        const grossUsd = assetToUsd(sellFromQty, sellFromAsset);
-        const sellFeeUsd = Number((grossUsd * MARKET_FEE_RATE).toFixed(2));
-        const netUsd = Math.max(0, grossUsd - sellFeeUsd);
-        const sellOutQty = sellToAsset === "USD" ? netUsd : usdToAsset(netUsd, sellToAsset);
-
-        const sellPreview = document.getElementById("lblSellConvertPreview");
-        if (sellPreview) sellPreview.textContent = `الناتج الصافي: ${fmtQty(sellToAsset, sellOutQty)} | عمولة الإدارة (2%): ${sellFeeUsd.toFixed(2)}$`;
-
-        const srcReal = document.getElementById("selToRealSource")?.value || "CHIPS";
-        const amtReal = Math.max(0, Number(document.getElementById("inpToRealAmount")?.value) || 0);
-        const srcUsd = srcReal === "CHIPS" ? amtReal : assetToUsd(amtReal, srcReal);
-        const realFeeUsd = Number((srcUsd * MARKET_FEE_RATE).toFixed(2));
-        const netRealUsd = Math.max(0, srcUsd - realFeeUsd);
-        const toRealPreview = document.getElementById("lblToRealPreview");
-        if (toRealPreview) toRealPreview.textContent = `سيُضاف إلى الرصيد الفعلي: ${netRealUsd.toFixed(2)}$ | عمولة الإدارة (2%): ${realFeeUsd.toFixed(2)}$`;
-
-        setText("lblRealBalance", fmtUsd(s.realBalanceUsd));
-        setText("lblRealBalanceBox", fmtUsd(s.realBalanceUsd));
-        setText("lblAdminFxFeeBox", fmtUsd(s.adminWheelProfitUsd));
-
-        const vaultBox = document.getElementById("lblPlayerAssetsVault");
-        if (vaultBox) {
-          vaultBox.innerHTML =
-            `• رصيد اللعبة: <strong>${fmtUsd(s.chips)}</strong> • الرصيد الفعلي: <strong>${fmtUsd(s.realBalanceUsd)}</strong><br/>` +
-            `• USDT: <strong>${Number(vault.USDT || 0).toFixed(2)}</strong> | BTC: <strong>${Number(vault.BTC || 0).toFixed(6)}</strong><br/>` +
-            `• ETH: <strong>${Number(vault.ETH || 0).toFixed(5)}</strong> | SOL: <strong>${Number(vault.SOL || 0).toFixed(4)}</strong><br/>` +
-            `• IQD: <strong>${Math.round(Number(vault.IQD || 0)).toLocaleString("ar-IQ")}</strong> | SAR: <strong>${Number(vault.SAR || 0).toFixed(2)}</strong> | AED: <strong>${Number(vault.AED || 0).toFixed(2)}</strong>`;
-        }
-
-        const convBox = document.getElementById("lblConvertedCoinsVault");
-        if (convBox) {
-          convBox.innerHTML =
-            `• USDT محولة: <strong>${Number(convVault.USDT || 0).toFixed(2)}</strong><br/>` +
-            `• BTC محولة: <strong>${Number(convVault.BTC || 0).toFixed(6)}</strong> | ETH: <strong>${Number(convVault.ETH || 0).toFixed(5)}</strong><br/>` +
-            `• SOL محولة: <strong>${Number(convVault.SOL || 0).toFixed(4)}</strong><br/>` +
-            `• IQD: <strong>${Math.round(Number(convVault.IQD || 0)).toLocaleString("ar-IQ")}</strong> | SAR: <strong>${Number(convVault.SAR || 0).toFixed(2)}</strong> | AED: <strong>${Number(convVault.AED || 0).toFixed(2)}</strong>`;
-        }
-
-        const ratesBox = document.getElementById("lblLiveRatesList");
-        if (ratesBox) {
-          const btcUsd = rates.BTC > 0 ? (1 / rates.BTC) : 95000;
-          const ethUsd = rates.ETH > 0 ? (1 / rates.ETH) : 3200;
-          const solUsd = rates.SOL > 0 ? (1 / rates.SOL) : 210;
-          ratesBox.innerHTML =
-            `• BTC: <strong>$${Math.round(btcUsd).toLocaleString()}</strong> | ETH: <strong>$${Math.round(ethUsd).toLocaleString()}</strong> | SOL: <strong>$${solUsd.toFixed(2)}</strong><br/>` +
-            `• لكل 1$: <strong>${Math.round(Number(rates.IQD || 1310)).toLocaleString()} IQD</strong> • <strong>${Number(rates.SAR || 3.75).toFixed(2)} SAR</strong> • <strong>${Number(rates.AED || 3.6725).toFixed(2)} AED</strong>`;
-        }
-
-        const autoBtn = document.getElementById("btnAutoMarketSyncToggle");
-        if (autoBtn) autoBtn.textContent = window.etMarketState.autoSync ? "⚡ تحديث تلقائي: مفعّل" : "⏸️ تحديث تلقائي: متوقف";
-
-        const histBox = document.getElementById("boxFxTradeHistory");
-        if (histBox) {
-          const rows = s.fxHistory.length ? s.fxHistory : window.etMarketState.recentFeed;
-          histBox.innerHTML = rows.length
-            ? rows.map(item =>
-                `<div class="info-chip-box" style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
-                  <span>${item.summary}</span>
-                  <strong style="color:#4ade80;">عمولة الإدارة: +${Number(item.feeUsd || 0).toFixed(2)}$</strong>
-                </div>`
-              ).join("")
-            : "<div style='color:#94a3b8;'>لا توجد عمليات مسجلة بعد.</div>";
-        }
-      };
-
-      window.fetchLiveMarketRates = async function () {
-        const statusEl = document.getElementById("lblMarketRatesStatus");
-        try {
-          const [cryptoRes, fiatRes] = await Promise.allSettled([
-            fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,tether&vs_currencies=usd"),
-            fetch("https://open.er-api.com/v6/latest/USD")
-          ]);
-          if (cryptoRes.status === "fulfilled" && cryptoRes.value.ok) {
-            const c = await cryptoRes.value.json();
-            if (c.bitcoin?.usd > 0) window.etMarketState.rates.BTC = 1 / Number(c.bitcoin.usd);
-            if (c.ethereum?.usd > 0) window.etMarketState.rates.ETH = 1 / Number(c.ethereum.usd);
-            if (c.solana?.usd > 0) window.etMarketState.rates.SOL = 1 / Number(c.solana.usd);
-            if (c.tether?.usd > 0) window.etMarketState.rates.USDT = 1 / Number(c.tether.usd);
-          }
-          if (fiatRes.status === "fulfilled" && fiatRes.value.ok) {
-            const f = await fiatRes.value.json();
-            if (f.rates?.IQD > 0) window.etMarketState.rates.IQD = Number(f.rates.IQD);
-            if (f.rates?.SAR > 0) window.etMarketState.rates.SAR = Number(f.rates.SAR);
-            if (f.rates?.AED > 0) window.etMarketState.rates.AED = Number(f.rates.AED);
-          }
-          window.etMarketState.lastUpdatedAt = Date.now();
-          if (statusEl) statusEl.textContent = "محدّث مباشر من السوق الفعلي";
-          if (typeof window.publishSharedMarketSnapshot === "function") {
-            window.publishSharedMarketSnapshot(window.etMarketState.rates).catch(() => {});
-          }
-        } catch (_) {
-          if (statusEl) statusEl.textContent = "وضع احتياطي (Fallback)";
-        }
-        window.renderCryptoMarketUI();
-      };
-
-      async function creditAdminCommission(feeUsd, summary) {
-        const cleanFee = Number(Number(feeUsd || 0).toFixed(2));
-        if (cleanFee <= 0) return;
-        window.state.adminWheelProfitUsd = Number((Number(window.state.adminWheelProfitUsd || 0) + cleanFee).toFixed(2));
-        if (typeof window.cloudAddWheelProfitToAdmin === "function") {
-          await window.cloudAddWheelProfitToAdmin(cleanFee).catch(() => {});
-        }
-        if (typeof window.logSharedMarketTrade === "function") {
-          await window.logSharedMarketTrade({ summary, feeUsd: cleanFee, actor: window.currentAuthEmail || window.currentAuthUid || "لاعب" }).catch(() => {});
-        }
-      }
-
-      window.executeBuyAssetFromUsd = async function () {
-        const s = window.state, vault = s.cryptoVault, convVault = s.realVault;
-        const usdAmt = Math.max(0, Number(document.getElementById("inpBuyUsdAmount")?.value) || 0);
-        const asset = document.getElementById("selBuyAsset")?.value || "USDT";
-        if (usdAmt < 1) return toast("أدخل مبلغاً لا يقل عن 1.00$");
-        if (s.chips < usdAmt) return toast("رصيد اللعبة بالدولار غير كافٍ");
-
-        const feeUsd = Number((usdAmt * MARKET_FEE_RATE).toFixed(2));
-        const boughtQty = usdToAsset(Math.max(0, usdAmt - feeUsd), asset);
-
-        s.chips = Number((s.chips - usdAmt).toFixed(2));
-        vault[asset] = Number(((vault[asset] || 0) + boughtQty).toFixed(6));
-        convVault[asset] = Number(((convVault[asset] || 0) + boughtQty).toFixed(6));
-        recordCompletedOperation();
-
-        const summary = `شراء ${fmtQty(asset, boughtQty)} مقابل ${usdAmt.toFixed(2)}$`;
-        s.fxHistory.unshift({ summary, feeUsd, ts: Date.now() });
-        s.fxHistory = s.fxHistory.slice(0, 8);
-
-        await creditAdminCommission(feeUsd, summary);
-        saveAndRender(true);
-        toast(`✅ تم الشراء وإضافته لرصيد العملات المحولة • عمولة الإدارة ${feeUsd.toFixed(2)}$`);
-      };
-
-      window.executeSellOrConvertAsset = async function () {
-        const s = window.state, vault = s.cryptoVault, convVault = s.realVault;
-        const fromAsset = document.getElementById("selSellFromAsset")?.value || "USDT";
-        const qty = Math.max(0, Number(document.getElementById("inpSellFromQty")?.value) || 0);
-        const toAsset = document.getElementById("selSellToAsset")?.value || "USD";
-        if (qty <= 0) return toast("أدخل كمية أكبر من صفر");
-        const avail = Number(vault[fromAsset] || 0);
-        if (avail < qty) return toast(`الرصيد المتاح من ${fromAsset} غير كافٍ`);
-
-        const grossUsd = assetToUsd(qty, fromAsset);
-        const feeUsd = Number((grossUsd * MARKET_FEE_RATE).toFixed(2));
-        const netUsd = Math.max(0, grossUsd - feeUsd);
-
-        vault[fromAsset] = Number((avail - qty).toFixed(6));
-        convVault[fromAsset] = Number(Math.max(0, (Number(convVault[fromAsset] || 0) - qty)).toFixed(6));
-        recordCompletedOperation();
-
-        let summary = "";
-        if (toAsset === "USD") {
-          s.chips = Number((s.chips + netUsd).toFixed(2));
-          summary = `بيع ${fmtQty(fromAsset, qty)} ← ${netUsd.toFixed(2)}$`;
-        } else if (toAsset === fromAsset) {
-          vault[fromAsset] = Number((vault[fromAsset] + usdToAsset(netUsd, fromAsset)).toFixed(6));
-          convVault[fromAsset] = Number((convVault[fromAsset] + usdToAsset(netUsd, fromAsset)).toFixed(6));
-          summary = `تحويل ${fmtQty(fromAsset, qty)} داخل ${fromAsset}`;
-        } else {
-          const converted = usdToAsset(netUsd, toAsset);
-          vault[toAsset] = Number(((Number(vault[toAsset]) || 0) + converted).toFixed(6));
-          convVault[toAsset] = Number(((Number(convVault[toAsset]) || 0) + converted).toFixed(6));
-          summary = `تحويل ${fmtQty(fromAsset, qty)} ← ${fmtQty(toAsset, converted)}`;
-        }
-
-        s.fxHistory.unshift({ summary, feeUsd, ts: Date.now() });
-        s.fxHistory = s.fxHistory.slice(0, 8);
-
-        await creditAdminCommission(feeUsd, summary);
-        saveAndRender(true);
-        toast(`✅ تم التنفيذ • عمولة الإدارة ${feeUsd.toFixed(2)}$`);
-      };
-
-      window.convertFundsToRealBalance = async function () {
-        const s = window.state, vault = s.cryptoVault, convVault = s.realVault;
-        const src = document.getElementById("selToRealSource")?.value || "CHIPS";
-        const amt = Math.max(0, Number(document.getElementById("inpToRealAmount")?.value) || 0);
-        if (amt <= 0) return toast("أدخل مبلغاً أو كمية أكبر من صفر");
-
-        let grossUsd = 0;
-        if (src === "CHIPS") {
-          if (s.chips < amt) return toast("رصيد اللعبة غير كافٍ");
-          s.chips = Number((s.chips - amt).toFixed(2));
-          grossUsd = amt;
-        } else {
-          const curVaultAmt = Math.max(Number(convVault[src] || 0), Number(vault[src] || 0));
-          if (curVaultAmt < amt) return toast(`رصيد ${src} المحول غير كافٍ`);
-          convVault[src] = Number(Math.max(0, Number(convVault[src] || 0) - amt).toFixed(6));
-          vault[src] = Number(Math.max(0, Number(vault[src] || 0) - amt).toFixed(6));
-          grossUsd = assetToUsd(amt, src);
-        }
-
-        const feeUsd = Number((grossUsd * MARKET_FEE_RATE).toFixed(2));
-        const netRealUsd = Number(Math.max(0, grossUsd - feeUsd).toFixed(2));
-        s.realBalanceUsd = Number((s.realBalanceUsd + netRealUsd).toFixed(2));
-        recordCompletedOperation();
-
-        const summary = `تحويل إلى الرصيد الفعلي: +${netRealUsd.toFixed(2)}$ من ${src}`;
-        s.fxHistory.unshift({ summary, feeUsd, ts: Date.now() });
-        s.fxHistory = s.fxHistory.slice(0, 8);
-
-        document.getElementById("inpToRealAmount").value = "";
-        await creditAdminCommission(feeUsd, summary);
-        saveAndRender(true);
-        toast(`💸 تم تحويل ${netRealUsd.toFixed(2)}$ إلى الرصيد الفعلي`);
-      };
-
-      const cityCanvas = document.getElementById("city3dCanvas");
-      const cityCtx = cityCanvas && cityCanvas.getContext ? cityCanvas.getContext("2d") : null;
-      let camPanX = 0, camPanY = 0, camZoom = 1.0;
-
-      function renderCity3dFrame() {
-        if (!cityCtx || !cityCanvas) return;
-        const rect = cityCanvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(300, Math.floor(rect.width * dpr));
-        const h = Math.max(220, Math.floor(rect.height * dpr));
-        if (cityCanvas.width !== w || cityCanvas.height !== h) { cityCanvas.width = w; cityCanvas.height = h; }
-
-        cityCtx.clearRect(0, 0, w, h);
-        const g = cityCtx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, "#0369a1"); g.addColorStop(0.55, "#0f172a"); g.addColorStop(1, "#070b14");
-        cityCtx.fillStyle = g; cityCtx.fillRect(0, 0, w, h);
-
-        cityCtx.save();
-        cityCtx.translate(w * 0.5 + camPanX, h * 0.58 + camPanY);
-        cityCtx.scale(camZoom, camZoom);
-
-        const buildings = [
-          { x: -120, y: -15, w: 46, h: 85, col: "#0284c7", label: "السوق" },
-          { x: -20,  y: -35, w: 54, h: 115, col: "#4f46e5", label: "البرج" },
-          { x: 95,  y: -10, w: 48, h: 78, col: "#0d9488", label: "المصنع" }
-        ];
-        buildings.forEach(b => {
-          cityCtx.fillStyle = b.col;
-          cityCtx.fillRect(b.x, b.y - b.h, b.w, b.h);
-          cityCtx.fillStyle = "#f8fafc";
-          cityCtx.font = "800 12px Cairo, sans-serif";
-          cityCtx.textAlign = "center";
-          cityCtx.fillText(b.label, b.x + b.w / 2, b.y - b.h - 8);
-        });
-        cityCtx.restore();
-      }
-      setInterval(renderCity3dFrame, 120);
-
-      function updateRpsUI() {
-        const s = window.state, today = getTodayKey();
-        if (s.rpsDayKey !== today) { s.rpsDayKey = today; s.rpsUsedToday = 0; }
-        const rem = Math.max(0, RPS_MAX_DAILY - s.rpsUsedToday);
-        setText("lblRpsLeftTop", `${rem} / ${RPS_MAX_DAILY}`);
-        setText("lblRpsAttempts", `${rem} / ${RPS_MAX_DAILY}`);
-        setText("lblAdminWheelProfitRps", fmtUsd(s.adminWheelProfitUsd));
-        document.querySelectorAll(".rps-choice-btn").forEach(btn => { btn.disabled = isRpsBusy || rem <= 0 || s.chips < RPS_ENTRY_USD; });
-        const histBox = document.getElementById("boxRpsHistory");
-        if (histBox) histBox.innerHTML = s.rpsHistory.length ? s.rpsHistory.map(h => `<div class="info-chip-box"><span>${h.pairLabel}</span> — <strong>${h.outcomeText}</strong></div>`).join("") : "<div style='color:#94a3b8;'>لا توجد جولات بعد.</div>";
-      }
-
-      async function playRpsAgainstBot(choice) {
-        if (isRpsBusy) return;
-        const s = window.state, today = getTodayKey();
-        if (s.rpsDayKey !== today) { s.rpsDayKey = today; s.rpsUsedToday = 0; }
-        if (s.rpsUsedToday >= RPS_MAX_DAILY) return toast("انتهت محاولات اليوم");
-        if (s.chips < RPS_ENTRY_USD) return toast("تحتاج 1.00$");
-        isRpsBusy = true;
-        s.chips = Number((s.chips - RPS_ENTRY_USD).toFixed(2));
-        s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd + RPS_ENTRY_USD).toFixed(2));
-        s.rpsUsedToday += 1;
-
-        const bot = ["rock", "paper", "scissors"][Math.floor(Math.random() * 3)];
-        setText("lblRpsPlayerPick", RPS_META[choice].icon);
-        setText("lblRpsBotPick", RPS_META[bot].icon);
-
-        let out = "";
-        if (choice === bot) { s.chips = Number((s.chips + RPS_ENTRY_USD).toFixed(2)); out = "تعادل (+1.00$)"; }
-        else if ((choice === "rock" && bot === "scissors") || (choice === "paper" && bot === "rock") || (choice === "scissors" && bot === "paper")) {
-          s.chips = Number((s.chips + RPS_ENTRY_USD + RPS_WIN_PROFIT_USD).toFixed(2));
-          out = "فوز (+0.30$ ربح)";
-          recordCompletedOperation();
-        } else { out = "خسارة (1.00$ للإدارة)"; }
-
-        setText("lblRpsStatusBox", out);
-        s.rpsHistory.unshift({ pairLabel: `${RPS_META[choice].name} × ${RPS_META[bot].name}`, outcomeText: out });
-        s.rpsHistory = s.rpsHistory.slice(0, 6);
-        if (typeof window.cloudAddWheelProfitToAdmin === "function") await window.cloudAddWheelProfitToAdmin(RPS_ENTRY_USD).catch(() => {});
-        isRpsBusy = false;
-        saveAndRender(true);
-      }
-
-      function drawFortuneWheel() {
-        const canvas = document.getElementById("fortuneWheelCanvas");
-        if (!canvas || !canvas.getContext) return;
-        const ctx = canvas.getContext("2d"), cx = canvas.width / 2, cy = canvas.height / 2, r = Math.min(cx, cy) - 3;
-        const arc = (Math.PI * 2) / WHEEL_SLICES.length;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        WHEEL_SLICES.forEach((sl, i) => {
-          const a0 = -Math.PI / 2 + i * arc, a1 = a0 + arc;
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a1); ctx.closePath();
-          ctx.fillStyle = sl.color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#0f172a"; ctx.stroke();
-          ctx.save(); ctx.translate(cx, cy); ctx.rotate(a0 + arc / 2);
-          ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = sl.textColor;
-          ctx.font = "900 11px Cairo, sans-serif"; ctx.fillText(sl.short, r - 10, 0); ctx.restore();
-        });
-      }
-
-      function updateWheelUI() {
-        const s = window.state, today = getTodayKey();
-        if (s.spinDayKey !== today) { s.spinDayKey = today; s.spinsUsedToday = 0; }
-        const rem = Math.max(0, MAX_DAILY_SPINS - s.spinsUsedToday);
-        setText("lblSpinLeftTop", `${rem} / ${MAX_DAILY_SPINS}`);
-        setText("lblWheelAttempts", `${rem} / ${MAX_DAILY_SPINS}`);
-        setText("lblAdminWheelProfit", fmtUsd(s.adminWheelProfitUsd));
-        setText("lblAdminWheelProfitTop", fmtUsd(s.adminWheelProfitUsd));
-        setText("lblAdminWheelProfitPanel", fmtUsd(s.adminWheelProfitUsd));
-        const c = document.getElementById("fortuneWheelCanvas");
-        if (c) c.style.transform = `rotate(${s.wheelRotationDeg}deg)`;
-        const btn = document.getElementById("btnSpinWheel");
-        if (btn) btn.disabled = isWheelSpinning || rem <= 0 || s.chips < SPIN_COST_USD;
-        const hb = document.getElementById("boxWheelHistory");
-        if (hb) hb.innerHTML = s.wheelHistory.length ? s.wheelHistory.map(h => `<div class="info-chip-box"><span>${h.label}</span> — <strong>${h.outcomeText}</strong></div>`).join("") : "<div style='color:#94a3b8;'>لا توجد لفات بعد.</div>";
-      }
-
-      async function spinFortuneWheel() {
-        if (isWheelSpinning) return;
-        const s = window.state, today = getTodayKey();
-        if (s.spinDayKey !== today) { s.spinDayKey = today; s.spinsUsedToday = 0; }
-        if (s.spinsUsedToday >= MAX_DAILY_SPINS) return toast("انتهت لفات اليوم");
-        if (s.chips < SPIN_COST_USD) return toast("تحتاج 1.00$");
-
-        isWheelSpinning = true;
-        s.chips = Number((s.chips - SPIN_COST_USD).toFixed(2));
-        s.spinsUsedToday += 1;
-
-        const idx = Math.floor(Math.random() * WHEEL_SLICES.length), chosen = WHEEL_SLICES[idx];
-        const deg = 360 / WHEEL_SLICES.length, center = idx * deg + deg / 2;
-        const targetMod = (360 - (center % 360)) % 360, curMod = ((s.wheelRotationDeg % 360) + 360) % 360;
-        s.wheelRotationDeg = s.wheelRotationDeg + 6 * 360 + ((targetMod - curMod + 360) % 360);
-        saveAndRender(false);
-
-        setTimeout(async () => {
-          let out = "حظ أوفر", adminAdd = 0;
-          if (chosen.retry) { s.spinsUsedToday = Math.max(0, s.spinsUsedToday - 1); out = "كرر المحاولة"; }
-          else if (chosen.rewardUsd > 0) {
-            s.chips = Number((s.chips + chosen.rewardUsd).toFixed(2));
-            adminAdd = chosen.rewardUsd;
-            s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd + adminAdd).toFixed(2));
-            out = `+${fmtUsd(chosen.rewardUsd)}`;
-            recordCompletedOperation();
-          } else {
-            adminAdd = SPIN_COST_USD;
-            s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd + adminAdd).toFixed(2));
-            out = "حظ أوفر (1.00$ للإدارة)";
-          }
-          if (adminAdd > 0 && typeof window.cloudAddWheelProfitToAdmin === "function") await window.cloudAddWheelProfitToAdmin(adminAdd).catch(() => {});
-          s.wheelHistory.unshift({ label: chosen.label, outcomeText: out });
-          s.wheelHistory = s.wheelHistory.slice(0, 6);
-          setText("lblWheelResultBox", `${chosen.label} — ${out}`);
-          isWheelSpinning = false;
-          saveAndRender(true);
-        }, 4250);
-      }
-
-      function startTimerSlot(key) {
-        const cfg = SLOT_CONFIG[key], s = window.state;
-        if (!cfg || (s.timers[key] && s.timers[key].endAt > 0)) return toast("يوجد عداد نشط بالفعل");
-        if (s.chips < cfg.buyCost) return toast(`تحتاج ${fmtUsd(cfg.buyCost)}`);
-        const now = Date.now(), dur = getEffectiveDurationMs(key);
-        s.chips = Number((s.chips - cfg.buyCost).toFixed(2));
-        s.timers[key] = { stock: 1, startAt: now, endAt: now + dur };
-        saveAndRender(true);
-      }
-
-      function claimTimerSlot(key) {
-        const cfg = SLOT_CONFIG[key], s = window.state, act = s.timers[key];
-        if (!cfg || !act || Date.now() < act.endAt) return toast("العداد لم ينتهِ بعد");
-        s.chips = Number((s.chips + computeSlotPayoutUsd(key) + computeSlotInterestUsd(key)).toFixed(2));
-        s.timers[key] = null;
-        recordCompletedOperation();
-        saveAndRender(true);
-      }
-
-      function updateAllSlotTimersUI() {
-        const now = Date.now(), s = window.state;
-        [
-          { key: "mktPhone", stockId: "lblMktPhoneStock", payId: "lblMktPhonePayout", tmrId: "tmrMktPhone", barId: "barMktPhone", buyId: "btnBuyMktPhone", claimId: "btnClaimMktPhone" },
-          { key: "mktLaptop", stockId: "lblMktLaptopStock", payId: "lblMktLaptopPayout", tmrId: "tmrMktLaptop", barId: "barMktLaptop", buyId: "btnBuyMktLaptop", claimId: "btnClaimMktLaptop" },
-          { key: "mktScreen", stockId: "lblMktScreenStock", payId: "lblMktScreenPayout", tmrId: "tmrMktScreen", barId: "barMktScreen", buyId: "btnBuyMktScreen", claimId: "btnClaimMktScreen" },
-          { key: "tradeImport", tmrId: "tmrTradeImport", barId: "barTradeImport", buyId: "btnStartTradeImport", claimId: "btnClaimTradeImport" },
-          { key: "tradeExport", tmrId: "tmrTradeExport", barId: "barTradeExport", buyId: "btnStartTradeExport", claimId: "btnClaimTradeExport" }
-        ].forEach(m => {
-          const act = s.timers[m.key];
-          if (m.stockId) setText(m.stockId, act ? "1" : "0");
-          if (m.payId) setText(m.payId, formatSlotReturnLabel(m.key));
-          const tmr = document.getElementById(m.tmrId), bar = document.getElementById(m.barId), buy = document.getElementById(m.buyId), claim = document.getElementById(m.claimId);
-          if (!tmr || !bar || !buy || !claim) return;
-          if (!act) {
-            tmr.className = "timer-strip idle"; tmr.textContent = "متاح"; bar.style.width = "0%"; buy.disabled = false; claim.disabled = true;
-          } else {
-            const rem = Math.max(0, act.endAt - now), pct = Math.min(100, ((now - act.startAt) / Math.max(1, act.endAt - act.startAt)) * 100);
-            bar.style.width = pct.toFixed(1) + "%"; buy.disabled = true;
-            if (rem <= 0) { tmr.className = "timer-strip ready"; tmr.textContent = "✅ جاهز للاستلام"; claim.disabled = false; }
-            else { tmr.className = "timer-strip"; tmr.textContent = `⏳ ${fmtDuration(rem)}`; claim.disabled = true; }
-          }
-        });
-      }
-
-      function updateSubscriptionUI() {
-        const sub = window.state.subActive, claim = document.getElementById("btnClaimMatured"), bar = document.getElementById("barSubProgress");
-        if (!claim || !bar) return;
-        if (!sub) { setText("lblSubStatus", "لا يوجد اشتراك نشط"); setText("lblSubRemaining", "20 يوم 00:00:00"); setText("lblSubPayout", "0.00$"); bar.style.width = "0%"; claim.disabled = true; return; }
-        const now = Date.now(), eff = Math.min(SUB_DURATION_MS, Math.max(0, now - sub.startAt)), rem = Math.max(0, SUB_DURATION_MS - eff), pay = computeSubPayout(sub);
-        setText("lblSubPayout", fmtUsd(pay)); bar.style.width = ((eff / SUB_DURATION_MS) * 100).toFixed(1) + "%"; setText("lblSubRemaining", fmtDuration(rem));
-        if (eff >= SUB_DURATION_MS) { setText("lblSubStatus", "مكتمل"); claim.disabled = false; }
-        else { setText("lblSubStatus", "قيد التشغيل"); claim.disabled = true; }
-      }
-
-      function renderRequests() {
-        const list = Array.isArray(window.latestCloudRequests) && window.latestCloudRequests.length ? window.latestCloudRequests : reqs;
-        const box = document.getElementById("boxReqList");
-        if (box) box.innerHTML = list.length ? list.map(r => `<div class="info-chip-box">${r.type === "deposit" ? "إيداع" : "سحب"} — ${fmtUsd(r.amount)} (${r.method}) — <strong>${r.status}</strong></div>`).join("") : "<div style='color:#94a3b8;'>لا توجد طلبات.</div>";
-      }
-
-      function renderAdminDashboard() {
-        const list = Array.isArray(window.latestCloudRequests) && window.latestCloudRequests.length ? window.latestCloudRequests : reqs;
-        const users = Array.isArray(window.latestCloudUsers) ? window.latestCloudUsers : [];
-        const box = document.getElementById("boxAdminList");
-        if (!box) return;
-
-        const reqHtml = list.length
-          ? list.map((r, idx) => {
-              const docId = r.id || "";
-              return `<div class="info-chip-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <span>${r.type === "deposit" ? "📥 إيداع" : "⚡ سحب"} • <strong>${fmtUsd(r.amount)}</strong> • ${r.method} • ${r.email || r.uid || "مستخدم"} • <strong>${r.status}</strong></span>
-                <div class="flex-row">
-                  <button type="button" class="btn btn-success btn-admin-req-action" data-action="approved" data-doc-id="${docId}" data-idx="${idx}" data-uid="${r.uid || ""}" data-type="${r.type || "deposit"}" data-amount="${Number(r.amount) || 0}">قبول</button>
-                  <button type="button" class="btn btn-danger btn-admin-req-action" data-action="rejected" data-doc-id="${docId}" data-idx="${idx}" data-uid="${r.uid || ""}">رفض</button>
-                </div>
-              </div>`;
-            }).join("")
-          : "<div style='color:#94a3b8;'>لا توجد طلبات حالياً.</div>";
-
-        const usersHtml = users.length
-          ? `<div style="margin-top:12px;"><div style="font-weight:900; margin-bottom:6px;">👥 المشتركون (${users.length}):</div>` +
-            users.map(u => `<div class="info-chip-box">UID: <code>${u.uid || u.id}</code> • ${u.email || "بدون بريد"} • رصيد اللعبة: <strong>${fmtUsd(u.chips)}</strong> • فعلي: <strong>${fmtUsd(u.realBalanceUsd)}</strong></div>`).join("") +
-            `</div>`
-          : "";
-
-        box.innerHTML = reqHtml + usersHtml;
-      }
-      window.renderAdminDashboard = renderAdminDashboard;
-
-      function syncSessionHeader() {
-        const u = window.__firebaseUser || localSession;
-        const isAdmin = Boolean(window.__firebaseIsAdmin || localSession?.isAdmin || u?.email === ADMIN_EMAIL);
-        window.currentAuthUid = u ? u.uid : null;
-        window.currentAuthEmail = u ? u.email : null;
-        window.isCurrentUserAdmin = isAdmin;
-        setText("lblUser", u ? ((u.displayName || u.email || "حساب") + (isAdmin ? " (إدارة)" : "")) : "زائر");
-        document.getElementById("btnGoogle")?.classList.toggle("hidden", Boolean(u));
-        document.getElementById("btnQuickAccount")?.classList.toggle("hidden", Boolean(u));
-        document.getElementById("btnLogout")?.classList.toggle("hidden", !u);
-      }
-      window.refreshSessionHeader = syncSessionHeader;
-
-      function renderUIOnly() {
-        syncSessionHeader();
-        const s = window.state;
-        setText("lblChips", fmtUsd(s.chips));
-        setText("lblRealBalance", fmtUsd(s.realBalanceUsd));
-        setText("lblRealBalanceBox", fmtUsd(s.realBalanceUsd));
-        setText("lblLevel", `م${s.level} (+${levelBonusPct()}% زيادة مستوى)`);
-        setText("lblOpsProgress", `${s.opsCount % 10} / 10`);
-        setText("lblLvlBonusPct", `${totalBonusPct()}%`);
-        setText("lblMiningLvlBonus", `${levelBonusPct()}%`);
-        setText("lblOwnedShopsCount", String(s.shopsCount)); setText("lblOwnedPlantsCount", String(s.plantsCount)); setText("lblOwnedCorpsCount", String(s.corpsCount));
-        setText("lblShopsOwned", String(s.shopsCount)); setText("lblPlantsOwned", String(s.plantsCount)); setText("lblCorpsOwned", String(s.corpsCount));
-        setText("lblAssetsBonus", `${s.assetsBonus}%`);
-        updateAllSlotTimersUI();
-        updateSubscriptionUI();
-        updateRpsUI();
-        updateWheelUI();
-        window.renderCryptoMarketUI();
-        renderRequests();
-        renderAdminDashboard();
-      }
-
-      window.saveAndRender = function (forceSync) {
-        renderUIOnly();
-        safeWrite("et_usd_v18_state", window.state);
-        safeWrite("et_usd_v18_reqs", reqs);
-        if (typeof window.syncUserStateToFirestore === "function") window.syncUserStateToFirestore(window.state, Boolean(forceSync));
-      };
-
-      window.applyRemoteUserState = function (remote) {
-        if (!remote) return;
-        window.state = sanitizeState(Object.assign({}, window.state, remote));
-        safeWrite("et_usd_v18_state", window.state);
-        renderUIOnly();
-        drawFortuneWheel();
-      };
-
-      function switchTab(tab) {
-        allSectionsExpanded = false;
-        document.querySelectorAll(".sec-box").forEach(sec => {
-          if (sec.id !== "sec-admin") sec.classList.add("hidden");
-        });
-        const target = document.getElementById("sec-" + tab);
-        if (target) target.classList.remove("hidden");
-        document.querySelectorAll(".tab-switch").forEach(b => b.classList.toggle("is-active", b.dataset.tab === tab));
-        if (tab === "wheel") drawFortuneWheel();
-        if (tab === "crypto") window.renderCryptoMarketUI();
-      }
-
-      document.addEventListener("click", async e => {
-        const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-        if (!btn) return;
-        const s = window.state;
-
-        if (btn.id === "btnInstallApp") {
-          if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); deferredInstallPrompt = null; }
-          else toast("📲 اختر إضافة إلى الشاشة الرئيسية من المتصفح");
-        } else if (btn.classList.contains("tab-switch") && btn.dataset.tab) {
-          switchTab(btn.dataset.tab);
-        } else if (btn.id === "btnToggleAllSections") {
-          allSectionsExpanded = !allSectionsExpanded;
-          document.querySelectorAll(".sec-box").forEach(sec => {
-            if (sec.id !== "sec-admin") sec.classList.toggle("hidden", !allSectionsExpanded);
-          });
-          if (allSectionsExpanded) { drawFortuneWheel(); window.renderCryptoMarketUI(); }
-        } else if (btn.id === "btnRefreshMarketRates") {
-          await window.fetchLiveMarketRates(); toast("🔄 تم تحديث السوق الفعلي");
-        } else if (btn.id === "btnAutoMarketSyncToggle") {
-          window.etMarketState.autoSync = !window.etMarketState.autoSync; window.renderCryptoMarketUI();
-        } else if (btn.id === "btnExecuteBuyAsset") {
-          await window.executeBuyAssetFromUsd();
-        } else if (btn.id === "btnExecuteSellOrConvert") {
-          await window.executeSellOrConvertAsset();
-        } else if (btn.id === "btnConvertToRealVault") {
-          await window.convertFundsToRealBalance();
-        } else if (btn.id === "btnSpinWheel") {
-          await spinFortuneWheel();
-        } else if (btn.classList.contains("rps-choice-btn") && btn.dataset.rps) {
-          await playRpsAgainstBot(btn.dataset.rps);
-        } else if (btn.id === "btnDaily") {
-          const td = new Date().toDateString();
-          if (s.lastDaily === td) return toast("تم استلام مكافأة اليوم");
-          s.chips = Number((s.chips + 2).toFixed(2)); s.lastDaily = td; saveAndRender(true); toast("🎁 +2.00$");
-        } else if (btn.id === "btnBuyMktPhone") startTimerSlot("mktPhone");
-        else if (btn.id === "btnClaimMktPhone") claimTimerSlot("mktPhone");
-        else if (btn.id === "btnBuyMktLaptop") startTimerSlot("mktLaptop");
-        else if (btn.id === "btnClaimMktLaptop") claimTimerSlot("mktLaptop");
-        else if (btn.id === "btnBuyMktScreen") startTimerSlot("mktScreen");
-        else if (btn.id === "btnClaimMktScreen") claimTimerSlot("mktScreen");
-        else if (btn.id === "btnStartTradeImport") startTimerSlot("tradeImport");
-        else if (btn.id === "btnClaimTradeImport") claimTimerSlot("tradeImport");
-        else if (btn.id === "btnStartTradeExport") startTimerSlot("tradeExport");
-        else if (btn.id === "btnClaimTradeExport") claimTimerSlot("tradeExport");
-        else if (btn.classList.contains("btn-sub-plan")) {
-          const usd = Number(btn.dataset.usd);
-          if (s.subActive) return toast("يوجد اشتراك نشط");
-          if (s.chips < usd) return toast("الرصيد غير كافٍ");
-          const now = Date.now();
-          s.chips = Number((s.chips - usd).toFixed(2));
-          s.subActive = { plan: btn.dataset.plan, principal: usd, levelAtStart: s.level, startAt: now, endAt: now + SUB_DURATION_MS };
-          saveAndRender(true); toast("⏳ بدأ التعدين لمدة 20 يوم");
-        } else if (btn.id === "btnClaimMatured") {
-          if (!s.subActive || Date.now() < s.subActive.endAt) return toast("لم يكتمل بعد");
-          s.chips = Number((s.chips + computeSubPayout(s.subActive)).toFixed(2)); s.subActive = null; saveAndRender(true);
-        } else if (btn.id === "btnGoogle") {
-          if (typeof window.triggerGoogleSignIn === "function") window.triggerGoogleSignIn();
-        } else if (btn.id === "btnQuickAccount") {
-          const em = window.prompt("أدخل بريد الحساب:", localSession?.email || ADMIN_EMAIL);
-          if (!em) return;
-          localSession = { uid: "u_" + Date.now(), email: em.trim(), displayName: em.trim(), isAdmin: em.trim().toLowerCase() === ADMIN_EMAIL };
-          safeWrite("et_usd_v18_session", localSession); renderUIOnly();
-        } else if (btn.id === "btnLogout") {
-          localSession = null; safeWrite("et_usd_v18_session", null);
-          if (typeof window.triggerLogout === "function") window.triggerLogout();
-          renderUIOnly();
-        } else if (btn.id === "btnAdmin") {
-          const secAdmin = document.getElementById("sec-admin");
-          if (secAdmin) {
-            secAdmin.classList.toggle("hidden");
-            if (!secAdmin.classList.contains("hidden")) {
-              renderAdminDashboard();
-              secAdmin.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-          }
-        } else if (btn.id === "btnAdminCompleteTimers") {
-          const now = Date.now();
-          let count = 0;
-          Object.keys(s.timers).forEach(k => {
-            if (s.timers[k]) {
-              s.timers[k].endAt = now - 1000;
-              count += 1;
-            }
-          });
-          saveAndRender(true);
-          toast(count ? `⏩ تم إنهاء ${count} عداد بنجاح` : "لا توجد عدادات نشطة حالياً");
-        } else if (btn.id === "btnSimMature") {
-          if (!s.subActive) return toast("لا يوجد اشتراك تعدين نشط");
-          s.subActive.endAt = Date.now() - 1000;
-          s.subActive.startAt = s.subActive.endAt - SUB_DURATION_MS;
-          saveAndRender(true);
-          toast("⏱️ اكتملت مدة التعدين (20 يوم) ويمكن استلام العائد");
-        } else if (btn.id === "btnAdminResetChips") {
-          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
-          if (targetUid && typeof window.adminSetTargetChips === "function") {
-            await window.adminSetTargetChips(targetUid, 0);
-            toast(`🧹 تم تصفير رصيد المشترك ${targetUid}`);
-          } else {
-            s.chips = 0;
-            saveAndRender(true);
-            toast("🧹 تم تصفير رصيد اللعبة");
-          }
-        } else if (btn.id === "btnAdminSellChipsForReal") {
-          const amt = normalizeAmount(document.getElementById("inpAdminSellChipsAmount")?.value);
-          if (!amt || amt <= 0) return toast("أدخل مبلغاً صحيحاً بالدولار ($)");
-          const targetUid = document.getElementById("inpAdminTargetUid")?.value.trim();
-          if (targetUid && typeof window.adminAddTargetChips === "function") {
-            await window.adminAddTargetChips(targetUid, amt);
-            toast(`✅ تم شحن ${fmtUsd(amt)} للمشترك ${targetUid}`);
-          } else {
-            s.chips = Number((s.chips + amt).toFixed(2));
-            saveAndRender(true);
-            toast(`✅ تم شحن ${fmtUsd(amt)} إلى رصيد اللعبة`);
-          }
-          document.getElementById("inpAdminSellChipsAmount").value = "";
-        } else if (btn.id === "btnAdminVaultTransfer") {
-          const op = document.getElementById("selAdminVaultOp")?.value || "withdraw";
-          const amt = normalizeAmount(document.getElementById("inpAdminVaultAmount")?.value);
-          if (!amt || amt <= 0) return toast("أدخل مبلغاً صحيحاً للسحب أو الإيداع ($)");
-
-          if (op === "withdraw") {
-            if (s.adminWheelProfitUsd < amt) return toast("رصيد الإدارة غير كافٍ للسحب");
-            s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd - amt).toFixed(2));
-            s.realBalanceUsd = Number((s.realBalanceUsd + amt).toFixed(2));
-            if (typeof window.cloudAdjustAdminProfit === "function") await window.cloudAdjustAdminProfit(-amt).catch(() => {});
-            toast(`💼 تم سحب ${fmtUsd(amt)} من رصيد الإدارة إلى الرصيد الفعلي`);
-          } else {
-            s.adminWheelProfitUsd = Number((s.adminWheelProfitUsd + amt).toFixed(2));
-            if (typeof window.cloudAdjustAdminProfit === "function") await window.cloudAdjustAdminProfit(amt).catch(() => {});
-            toast(`💼 تم إيداع ${fmtUsd(amt)} في رصيد الإدارة`);
-          }
-          document.getElementById("inpAdminVaultAmount").value = "";
-          saveAndRender(true);
-        } else if (btn.id === "btnAdminResetWheelProfit") {
-          s.adminWheelProfitUsd = 0;
-          if (typeof window.cloudResetAdminProfit === "function") await window.cloudResetAdminProfit().catch(() => {});
-          saveAndRender(true);
-          toast("🧹 تم تصفير رصيد الإدارة");
-        } else if (btn.id === "btnAdminRefreshReqs") {
-          if (typeof window.adminRefreshCloudData === "function") await window.adminRefreshCloudData().catch(() => {});
-          renderAdminDashboard();
-          toast("🔄 تم تحديث الطلبات والمشتركين");
-        } else if (btn.classList.contains("btn-admin-req-action")) {
-          const action = btn.dataset.action;
-          const docId = btn.dataset.docId;
-          const idx = Number(btn.dataset.idx);
-          const uid = btn.dataset.uid;
-          const type = btn.dataset.type;
-          const amount = Number(btn.dataset.amount) || 0;
-
-          if (docId && typeof window.adminUpdateRequestStatus === "function") {
-            await window.adminUpdateRequestStatus(docId, action, uid, type, amount);
-          } else if (reqs[idx]) {
-            reqs[idx].status = action;
-            safeWrite("et_usd_v18_reqs", reqs);
-            if (action === "approved" && type === "deposit" && uid === (window.currentAuthUid || "")) {
-              s.chips = Number((s.chips + amount).toFixed(2));
-              saveAndRender(true);
-            }
-          }
-          renderRequests();
-          renderAdminDashboard();
-          toast(action === "approved" ? "✅ تم قبول الطلب" : "❌ تم رفض الطلب");
-        } else if (btn.id === "btnSendReq") {
-          if (Date.now() - lastRequestAt < REQUEST_COOLDOWN_MS) return toast("انتظر قليلاً");
-          const type = document.getElementById("selReqType").value, method = document.getElementById("selReqMethod").value;
-          const amount = normalizeAmount(document.getElementById("inpReqAmount").value), ref = document.getElementById("inpReqRef").value.trim();
-          if (!amount || amount < 10 || !ref) return toast("أدخل المبلغ والمرجع");
-          lastRequestAt = Date.now();
-          reqs.unshift({ type, method, amount, ref, status: "pending", uid: window.currentAuthUid || "local", email: window.currentAuthEmail || "" });
-          safeWrite("et_usd_v18_reqs", reqs);
-          document.getElementById("inpReqAmount").value = ""; document.getElementById("inpReqRef").value = "";
-          if (typeof window.createCloudRequest === "function") await window.createCloudRequest({ type, method, amount, ref, status: "pending" });
-          renderRequests();
-          renderAdminDashboard();
-          toast("✅ تم إرسال الطلب");
-        }
-      });
-
-      document.addEventListener("input", e => {
-        if (e.target && ["inpBuyUsdAmount", "inpSellFromQty", "inpToRealAmount"].includes(e.target.id)) window.renderCryptoMarketUI();
-      });
-      document.addEventListener("change", e => {
-        if (e.target && ["selBuyAsset", "selSellFromAsset", "selSellToAsset", "selToRealSource"].includes(e.target.id)) window.renderCryptoMarketUI();
-      });
-
-      setInterval(() => {
-        if (!document.hidden) { updateAllSlotTimersUI(); if (window.state.subActive) updateSubscriptionUI(); }
-      }, 1000);
-
-      drawFortuneWheel();
-      renderUIOnly();
-      renderCity3dFrame();
-      window.fetchLiveMarketRates();
-      setInterval(() => { if (window.etMarketState.autoSync && !document.hidden) window.fetchLiveMarketRates(); }, 60000);
-    })();
-  </script>
-
-  <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, orderBy, limit, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-      authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-      projectId: "electrotycoon-5a3ab",
-      storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
-      messagingSenderId: "956953704141",
-      appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
-    };
-
-    const ADMIN_EMAIL = "zaltwany30@gmail.com";
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-
-    window.triggerGoogleSignIn = async () => {
-      try { await signInWithPopup(auth, provider); } catch (_) { window.showToastMsg?.("تعذر فتح نافذة Google"); }
-    };
-    window.triggerLogout = async () => { try { await signOut(auth); } catch (_) {} };
-
-    window.cloudAddWheelProfitToAdmin = async (amt) => {
-      const val = Number(amt) || 0;
-      if (val <= 0) return;
-      const snap = await getDocs(query(collection(db, "users"), where("email", "==", ADMIN_EMAIL)));
-      if (!snap.empty) {
-        await setDoc(doc(db, "users", snap.docs[0].id), { adminWheelProfitUsd: increment(val), updatedAt: serverTimestamp() }, { merge: true });
-      }
-    };
-
-    window.cloudAdjustAdminProfit = async (deltaAmt) => {
-      const val = Number(deltaAmt) || 0;
-      if (!val) return;
-      const snap = await getDocs(query(collection(db, "users"), where("email", "==", ADMIN_EMAIL)));
-      if (!snap.empty) {
-        await setDoc(doc(db, "users", snap.docs[0].id), { adminWheelProfitUsd: increment(val), updatedAt: serverTimestamp() }, { merge: true });
-      }
-    };
-
-    window.cloudResetAdminProfit = async () => {
-      const snap = await getDocs(query(collection(db, "users"), where("email", "==", ADMIN_EMAIL)));
-      if (!snap.empty) {
-        await setDoc(doc(db, "users", snap.docs[0].id), { adminWheelProfitUsd: 0, updatedAt: serverTimestamp() }, { merge: true });
-      }
-    };
-
-    window.adminAddTargetChips = async (targetUid, amount) => {
-      await setDoc(doc(db, "users", targetUid), { chips: increment(Number(amount) || 0), updatedAt: serverTimestamp() }, { merge: true });
-    };
-
-    window.adminSetTargetChips = async (targetUid, amount) => {
-      await setDoc(doc(db, "users", targetUid), { chips: Number(amount) || 0, updatedAt: serverTimestamp() }, { merge: true });
-    };
-
-    window.adminUpdateRequestStatus = async (docId, status, uid, type, amount) => {
-      await updateDoc(doc(db, "requests", docId), { status, updatedAt: serverTimestamp() }).catch(() => {});
-      if (status === "approved" && type === "deposit" && uid) {
-        await setDoc(doc(db, "users", uid), { chips: increment(Number(amount) || 0), updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
-      }
-    };
-
-    window.adminRefreshCloudData = async () => {
-      const [reqSnap, usrSnap] = await Promise.allSettled([
-        getDocs(query(collection(db, "requests"), orderBy("createdAt", "desc"), limit(30))),
-        getDocs(collection(db, "users"))
-      ]);
-      if (reqSnap.status === "fulfilled") {
-        window.latestCloudRequests = reqSnap.value.docs.map(d => Object.assign({ id: d.id }, d.data()));
-      }
-      if (usrSnap.status === "fulfilled") {
-        window.latestCloudUsers = usrSnap.value.docs.map(d => Object.assign({ id: d.id }, d.data()));
-      }
-      window.renderAdminDashboard?.();
-    };
-
-    window.syncUserStateToFirestore = async (s) => {
-      const user = auth.currentUser;
-      if (!user || !s) return;
-      const payload = {
-        uid: user.uid, email: user.email || "", level: s.level, opsCount: s.opsCount,
-        chips: s.chips, realBalanceUsd: s.realBalanceUsd,
-        cryptoVault: s.cryptoVault, realVault: s.realVault, fxHistory: s.fxHistory,
-        timers: s.timers, subActive: s.subActive, updatedAt: serverTimestamp()
-      };
-      if (user.email === ADMIN_EMAIL) payload.adminWheelProfitUsd = s.adminWheelProfitUsd;
-      await setDoc(doc(db, "users", user.uid), payload, { merge: true }).catch(() => {});
-    };
-
-    window.createCloudRequest = async (item) => {
-      const user = auth.currentUser;
-      if (!user) return;
-      await addDoc(collection(db, "requests"), Object.assign({}, item, { uid: user.uid, email: user.email || "", createdAt: serverTimestamp() })).catch(() => {});
-    };
-
-    window.publishSharedMarketSnapshot = async (rates) => {
-      await setDoc(doc(db, "market_live", "current"), { rates, updatedAt: serverTimestamp() }, { merge: true });
-    };
-
-    window.logSharedMarketTrade = async (entry) => {
-      await addDoc(collection(db, "market_trades"), { summary: entry.summary, feeUsd: entry.feeUsd, actor: entry.actor, createdAt: serverTimestamp() });
-    };
-
-    onSnapshot(doc(db, "market_live", "current"), snap => {
-      if (!snap.exists() || !window.etMarketState?.autoSync) return;
-      const d = snap.data();
-      if (d?.rates) {
-        window.etMarketState.rates = Object.assign({}, window.etMarketState.rates, d.rates);
-        window.renderCryptoMarketUI?.();
-      }
-    }, () => {});
-
-    onSnapshot(query(collection(db, "market_trades"), orderBy("createdAt", "desc"), limit(8)), snap => {
-      if (window.etMarketState) {
-        window.etMarketState.recentFeed = snap.docs.map(x => x.data());
-        window.renderCryptoMarketUI?.();
-      }
-    }, () => {});
-
-    onSnapshot(collection(db, "users"), snap => {
-      if (window.etMarketState) {
-        window.etMarketState.activePlayersCount = Math.max(1, snap.size);
-        window.latestCloudUsers = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-        window.renderCryptoMarketUI?.();
-        window.renderAdminDashboard?.();
-      }
-    }, () => {});
-
-    onSnapshot(query(collection(db, "requests"), orderBy("createdAt", "desc"), limit(30)), snap => {
-      window.latestCloudRequests = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-      window.renderAdminDashboard?.();
-    }, () => {});
-
-    onAuthStateChanged(auth, async user => {
-      if (user) {
-        window.__firebaseUser = { uid: user.uid, email: user.email || "", displayName: user.displayName || user.email || "" };
-        window.__firebaseIsAdmin = user.email === ADMIN_EMAIL;
-        const snap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
-        if (snap && snap.exists()) window.applyRemoteUserState?.(snap.data());
-      } else {
-        window.__firebaseUser = null;
-        window.__firebaseIsAdmin = false;
-      }
-      window.refreshSessionHeader?.();
-      window.renderAdminDashboard?.();
-    });
-  </script>
+      <div class="g2" style="margin-bottom:8px">
+        <input id="inReqAmt" inputmode="decimal" placeholder="المبلغ ($)"/>
+        <input id="inReqRef" placeholder="رقم المرجع / TxHash"/>
+      </div>
+      <button id="btnSendReq" class="btn btn-s">إرسال الطلب ✅</button>
+      <div id="boxReqs"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="hidden"></div>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+  authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+  projectId: "electrotycoon-5a3ab",
+  storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
+  messagingSenderId: "956953704141",
+  appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
+};
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+const $ = id => document.getElementById(id);
+const $$ = s => document.querySelectorAll(s);
+const fmt = n => (Number(n)||0).toFixed(2)+"$";
+const DAY = 86400000;
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+let toastT;
+function toast(m){ const e=$("toast"); e.textContent=m; e.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.add("hidden"),3000); }
+
+/* ═══ الحالة (محلية + مزامنة سحابية) ═══ */
+const DEFAULT_STATE = {
+  level:1, opsCount:0, chips:10, realBalanceUsd:0, adminWheelProfitUsd:0,
+  spinDay:"", spinsUsed:0, wheelRot:0, wheelHistory:[],
+  rpsDay:"", rpsUsed:0, rpsHistory:[],
+  mehDay:"", mehUsed:0, penDay:"", penUsed:0,
+  cryptoVault:{USDT:0,BTC:0,ETH:0,SOL:0,IQD:0,SAR:0,AED:0},
+  fxHistory:[], ownedAssets:{}, assetsBonus:0,
+  timers:{}, subActive:null, lastDaily:"", requests:[]
+};
+let S = loadLocal();
+let uid = null;
+
+function loadLocal(){
+  try { return Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem("et2_state")||"{}")); }
+  catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+}
+function save(){
+  localStorage.setItem("et2_state", JSON.stringify(S));
+  if (uid) setDoc(doc(db,"users",uid), {...S, email: auth.currentUser?.email||"", updatedAt: Date.now()},{merge:true}).catch(()=>{});
+}
+function resetDaily(){
+  const t = todayKey();
+  if (S.spinDay!==t){ S.spinDay=t; S.spinsUsed=0; }
+  if (S.rpsDay!==t){ S.rpsDay=t; S.rpsUsed=0; }
+  if (S.mehDay!==t){ S.mehDay=t; S.mehUsed=0; }
+  if (S.penDay!==t){ S.penDay=t; S.penUsed=0; }
+}
+function ops(n=1){
+  S.opsCount+=n;
+  const lvl = 1+Math.floor(S.opsCount/10);
+  if (lvl>S.level){ S.level=lvl; toast("🎉 ارتفع مستواك إلى م"+lvl); }
+}
+function adminProfit(a){ S.adminWheelProfitUsd=Math.round((S.adminWheelProfitUsd+a)*100)/100; }
+
+/* ═══ المصادقة ═══ */
+$("btnGoogle").onclick = ()=>signInWithPopup(auth,provider).catch(()=>toast("تعذر الدخول"));
+$("btnLogout").onclick = ()=>signOut(auth);
+onAuthStateChanged(auth, async user=>{
+  $("btnGoogle").classList.toggle("hidden", !!user);
+  $("btnLogout").classList.toggle("hidden", !user);
+  if (user){
+    uid = user.uid;
+    $("hUser").textContent = user.displayName||user.email;
+    const snap = await getDoc(doc(db,"users",uid)).catch(()=>null);
+    if (snap?.exists()) S = Object.assign({}, DEFAULT_STATE, snap.data());
+    resetDaily(); renderAll();
+  } else { uid=null; $("hUser").textContent="زائر"; }
+});
+
+/* ═══ التبويبات ═══ */
+$$(".tab").forEach(b=> b.onclick = ()=>{
+  $$(".sec").forEach(s=>s.classList.add("hidden"));
+  $("sec-"+b.dataset.tab).classList.remove("hidden");
+  $$(".tab").forEach(x=>x.classList.toggle("is-active",x===b));
+  if (b.dataset.tab==="wheel") drawWheel();
+});
+
+/* ═══ سوق العملات ═══ */
+let RATES = { USDT:1, BTC:1/95000, ETH:1/3200, SOL:1/210, IQD:1310, SAR:3.75, AED:3.6725 };
+async function fetchRates(){
+  try{
+    const [c,f] = await Promise.allSettled([
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd").then(r=>r.json()),
+      fetch("https://open.er-api.com/v6/latest/USD").then(r=>r.json())
+    ]);
+    if (c.status==="fulfilled"){
+      if (c.value?.bitcoin?.usd) RATES.BTC=1/c.value.bitcoin.usd;
+      if (c.value?.ethereum?.usd) RATES.ETH=1/c.value.ethereum.usd;
+      if (c.value?.solana?.usd) RATES.SOL=1/c.value.solana.usd;
+    }
+    if (f.status==="fulfilled"){
+      if (f.value?.rates?.IQD) RATES.IQD=f.value.rates.IQD;
+      if (f.value?.rates?.SAR) RATES.SAR=f.value.rates.SAR;
+      if (f.value?.rates?.AED) RATES.AED=f.value.rates.AED;
+    }
+  }catch{}
+  $("lblRates").textContent = `BTC $${Math.round(1/RATES.BTC).toLocaleString("en")} • ETH $${Math.round(1/RATES.ETH).toLocaleString("en")} • SOL $${(1/RATES.SOL).toFixed(2)} • لكل 1$: ${Math.round(RATES.IQD).toLocaleString("ar-IQ")} IQD`;
+}
+fetchRates(); setInterval(fetchRates, 60000);
+
+$("btnBuy").onclick = ()=>{
+  const usd=Number($("inBuyUsd").value), a=$("selBuyAsset").value;
+  if (usd<1) return toast("الحد الأدنى 1.00$");
+  if (S.chips<usd) return toast("الرصيد غير كافٍ");
+  const fee=Math.round(usd*0.02*100)/100, qty=(usd-fee)*RATES[a];
+  S.chips=Math.round((S.chips-usd)*100)/100;
+  S.cryptoVault[a]=Math.round(((S.cryptoVault[a]||0)+qty)*1e6)/1e6;
+  S.fxHistory.unshift({s:`شراء ${a}`, f:fee}); S.fxHistory=S.fxHistory.slice(0,8);
+  adminProfit(fee); ops(); save(); renderAll(); toast(`✅ اشتريت ${a} — عمولة ${fmt(fee)}`);
+};
+$("btnToReal").onclick = ()=>{
+  const src=$("selRealSrc").value, amt=Number($("inRealAmt").value);
+  if (!(amt>0)) return toast("أدخل مبلغاً");
+  let gross;
+  if (src==="CHIPS"){ if (S.chips<amt) return toast("الرصيد غير كافٍ"); S.chips=Math.round((S.chips-amt)*100)/100; gross=amt; }
+  else { const have=S.cryptoVault[src]||0; if (have<amt) return toast("الرصيد غير كافٍ"); S.cryptoVault[src]=Math.round((have-amt)*1e6)/1e6; gross=amt/RATES[src]; }
+  const fee=Math.round(gross*0.02*100)/100, net=Math.round((gross-fee)*100)/100;
+  S.realBalanceUsd=Math.round((S.realBalanceUsd+net)*100)/100;
+  S.fxHistory.unshift({s:`تحويل للفعلي +${fmt(net)}`, f:fee}); S.fxHistory=S.fxHistory.slice(0,8);
+  adminProfit(fee); ops(); save(); renderAll(); toast(`💸 أُضيف ${fmt(net)} للرصيد الفعلي`);
+};
+
+/* ═══ العدادات (السوق) ═══ */
+const SLOTS = {
+  mktPhone:{icon:"📱",label:"هاتف ذكي",cost:10,int:.03,days:5},
+  mktLaptop:{icon:"💻",label:"حاسوب",cost:20,int:.035,days:5},
+  mktScreen:{icon:"🖥️",label:"شاشة",cost:30,int:.05,days:5},
+};
+$("gridMarket").innerHTML = Object.entries(SLOTS).map(([k,c])=>`
+  <div class="sub-card">
+    <div style="font-weight:900">${c.icon} ${c.label}</div>
+    <div class="panel-sub">الشراء: <strong>${fmt(c.cost)}</strong> • فائدة ${(c.int*100).toFixed(1)}%</div>
+    <div id="tmr_${k}" class="tmr idle">متاح</div>
+    <div class="meter"><div id="bar_${k}"></div></div>
+    <div class="pair"><button id="buy_${k}" class="btn btn-p">شراء</button><button id="clm_${k}" class="btn btn-s" disabled>استلام</button></div>
+  </div>`).join("");
+Object.entries(SLOTS).forEach(([k,c])=>{
+  $("buy_"+k).onclick = ()=>{
+    if (S.timers[k]) return toast("يوجد عداد نشط");
+    if (S.chips<c.cost) return toast("الرصيد غير كافٍ");
+    S.chips-=c.cost; S.timers[k]={start:Date.now(),end:Date.now()+c.days*DAY}; ops(); save(); renderAll(); toast("⏳ بدأ العداد");
+  };
+  $("clm_"+k).onclick = ()=>{
+    const t=S.timers[k]; if (!t||Date.now()<t.end) return toast("لم ينتهِ بعد");
+    const bonus=1+(S.level-1)*0.01+(S.assetsBonus/100);
+    const pay=c.cost+Math.round(c.cost*c.int*bonus*100)/100;
+    S.chips=Math.round((S.chips+pay)*100)/100; S.timers[k]=null; ops(); save(); renderAll(); toast(`💰 استلمت ${fmt(pay)}`);
+  };
+});
+
+/* ═══ العجلة ═══ */
+const WHEEL=[{t:"2.00$",c:"#facc15"},{t:"حظ أوفر",c:"#ef4444"},{t:"3.00$",c:"#22c55e"},{t:"كرر المحاولة",c:"#38bdf8"},{t:"4.00$",c:"#f97316"},{t:"5.00$",c:"#eab308"}];
+function drawWheel(){
+  const c=$("wheelCv"),x=c.getContext("2d"),cx=c.width/2,cy=c.height/2,r=cx-3,arc=Math.PI*2/WHEEL.length;
+  x.clearRect(0,0,c.width,c.height);
+  WHEEL.forEach((s,i)=>{
+    const a0=-Math.PI/2+i*arc;
+    x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a0,a0+arc);x.closePath();
+    x.fillStyle=s.c;x.fill();x.strokeStyle="#0f172a";x.lineWidth=2;x.stroke();
+    x.save();x.translate(cx,cy);x.rotate(a0+arc/2);x.textAlign="right";x.fillStyle="#0f172a";x.font="900 11px Cairo";x.fillText(s.t,r-10,0);x.restore();
+  });
+}
+drawWheel();
+$("btnSpin").onclick = async ()=>{
+  if (S.spinsUsed>=10) return toast("انتهت لفات اليوم");
+  if (S.chips<1) return toast("تحتاج 1.00$");
+  S.chips=Math.round((S.chips-1)*100)/100; S.spinsUsed++; save();
+  const i=Math.floor(Math.random()*WHEEL.length), deg=360/WHEEL.length, center=i*deg+deg/2;
+  const target=(360-(center%360))%360, cur=((S.wheelRot%360)+360)%360;
+  S.wheelRot += 6*360+((target-cur+360)%360);
+  $("wheelCv").style.transform=`rotate(${S.wheelRot}deg)`;
+  setTimeout(()=>{
+    const sl=WHEEL[i]; let out;
+    if (sl.t==="كرر المحاولة"){ S.spinsUsed=Math.max(0,S.spinsUsed-1); out="🔁 كرر المحاولة"; }
+    else if (sl.t==="حظ أوفر"){ adminProfit(1); out="🍀 حظ أوفر (1.00$ للإدارة)"; }
+    else { const r=parseFloat(sl.t); S.chips=Math.round((S.chips+r)*100)/100; ops(); out=`🎉 ربحت ${sl.t}`; }
+    S.wheelHistory.unshift(out); S.wheelHistory=S.wheelHistory.slice(0,6);
+    $("lblWheelResult").textContent=out; toast(out); save(); renderAll();
+  },4300);
+};
+
+/* ═══ التخمين ═══ */
+const RPS_META={rock:["حجرة","🪨"],paper:["ورقة","📄"],scissors:["مقص","✂️"]};
+$$("[data-rps]").forEach(b=> b.onclick = ()=>{
+  if (S.rpsUsed>=10) return toast("انتهت محاولات اليوم");
+  if (S.chips<1) return toast("تحتاج 1.00$");
+  const pick=b.dataset.rps, bot=["rock","paper","scissors"][Math.floor(Math.random()*3)];
+  $("rpsP").textContent=RPS_META[pick][1]; $("rpsB").textContent=RPS_META[bot][1];
+  S.chips=Math.round((S.chips-1)*100)/100; S.rpsUsed++; adminProfit(1);
+  let out;
+  if (pick===bot){ S.chips=Math.round((S.chips+1)*100)/100; out="🤝 تعادل — استرجاع"; }
+  else if ((pick==="rock"&&bot==="scissors")||(pick==="paper"&&bot==="rock")||(pick==="scissors"&&bot==="paper")){ S.chips=Math.round((S.chips+1.30)*100)/100; ops(); out="🎉 فوز! +0.30$ ربح"; }
+  else out="💔 خسارة — 1.00$ للإدارة";
+  S.rpsHistory.unshift(`${RPS_META[pick][0]} × ${RPS_META[bot][0]} — ${out}`); S.rpsHistory=S.rpsHistory.slice(0,6);
+  $("rpsStatus").textContent=out; toast(out); save(); renderAll();
+});
+
+/* ═══ المحيبس ═══ */
+$$(".meh-btn").forEach(b=> b.onclick = ()=>{
+  if (S.mehUsed>=5) return toast("انتهت محاولات اليوم");
+  if (S.chips<1) return toast("تحتاج 1.00$");
+  const cups=[$("cup0"),$("cup1"),$("cup2")];
+  S.chips=Math.round((S.chips-1)*100)/100; S.mehUsed++; adminProfit(1); save();
+  const sh=setInterval(()=>{ cups[Math.floor(Math.random()*3)].textContent="🔄"; },220);
+  $("mehStatus").textContent="⏳ جاري الخلط...";
+  setTimeout(()=>{
+    clearInterval(sh); cups.forEach(c=>c.textContent="🥤");
+    const ball=Math.floor(Math.random()*3), win=ball===Number(b.dataset.cup);
+    cups[ball].textContent="⚽";
+    let out;
+    if (win){ S.chips=Math.round((S.chips+2.50)*100)/100; ops(); out="🎉 فوز! +1.50$ ربح"; }
+    else out="💔 خسارة — الكرة في كوب آخر";
+    $("mehStatus").textContent=out; toast(out); save(); renderAll();
+  },1500);
+});
+
+/* ═══ ضربة الجزاء ═══ */
+const CORNERS={"left-top":"↖️","right-top":"↗️","center":"⬆️","left-bottom":"↙️","right-bottom":"↘️"};
+const PEN_KEYS=Object.keys(CORNERS);
+$$("[data-corner]").forEach(b=> b.onclick = ()=>{
+  if (S.penUsed>=5) return toast("انتهت محاولات اليوم");
+  if (S.chips<1) return toast("تحتاج 1.00$");
+  $("penP").textContent=CORNERS[b.dataset.corner]; $("penB").textContent="🏃";
+  $("penStatus").textContent="⚽ الكرة تنطلق...";
+  S.chips=Math.round((S.chips-1)*100)/100; S.penUsed++; adminProfit(1); save();
+  setTimeout(()=>{
+    const keeper=PEN_KEYS[Math.floor(Math.random()*PEN_KEYS.length)];
+    const saved=keeper===b.dataset.corner;
+    $("penB").textContent=saved?"🧤":"💨";
+    let out;
+    if (!saved){ S.chips=Math.round((S.chips+2.50)*100)/100; ops(); out="⚽ هدووول! +1.50$ ربح"; }
+    else out="🧤 تصدى الحارس! خسارة 1.00$";
+    $("penStatus").textContent=out; toast(out); save(); renderAll();
+  },900);
+});
+
+/* ═══ الأصول ═══ */
+const ASSETS=[
+  {id:"shop_kiosk",icon:"🏪",label:"محل إلكترونيات محلي",cost:6,bonus:3},
+  {id:"shop_mall",icon:"🏬",label:"معرض أجهزة متكامل",cost:14,bonus:6},
+  {id:"plant_chips",icon:"🔌",label:"مصنع إلكترونيات دقيق",cost:10,bonus:2},
+  {id:"plant_smart",icon:"🏗️",label:"مجمع صناعات تقنية",cost:22,bonus:10},
+  {id:"corp_dist",icon:"📦",label:"شركة توزيع إلكترونيات",cost:18,bonus:8},
+  {id:"corp_tech",icon:"🌐",label:"شركة تقنية إقليمية",cost:35,bonus:15},
+];
+$("gridAssets").innerHTML=ASSETS.map(a=>`<button id="as_${a.id}" class="btn btn-p" style="text-align:right;padding:12px">${a.icon} ${a.label}<br/><small>${fmt(a.cost)} • +${a.bonus}%</small></button>`).join("");
+ASSETS.forEach(a=>{
+  $("as_"+a.id).onclick=()=>{
+    if (S.ownedAssets[a.id]) return toast("مملوك بالفعل");
+    if (S.chips<a.cost) return toast("الرصيد غير كافٍ");
+    S.chips-=a.cost; S.ownedAssets[a.id]=true; S.assetsBonus+=a.bonus; ops();
+    save(); renderAll(); toast(`✅ أصبحت تملك: ${a.label}`);
+  };
+});
+
+/* ═══ التعدين ═══ */
+$$(".plan").forEach(b=> b.onclick = ()=>{
+  const usd=Number(b.dataset.usd);
+  if (S.subActive?.end>Date.now()) return toast("يوجد اشتراك نشط");
+  if (S.chips<usd) return toast("الرصيد غير كافٍ");
+  S.chips-=usd; S.subActive={principal:usd,lvl:S.level,start:Date.now(),end:Date.now()+20*DAY};
+  save(); renderAll(); toast("⏳ بدأ التعدين");
+});
+$("btnClaimMining").onclick = ()=>{
+  const sub=S.subActive; if (!sub||Date.now()<sub.end) return toast("لم يكتمل بعد");
+  const pay=Math.round(sub.principal*(1+0.02+Math.max(0,sub.lvl-1)*0.01)*100)/100;
+  S.chips+=pay; S.subActive=null; ops(); save(); renderAll(); toast(`💰 استلمت ${fmt(pay)}`);
+};
+
+/* ═══ البنك ═══ */
+$("btnSendReq").onclick = ()=>{
+  const type=$("selReqType").value, method=$("selReqMethod").value, amt=Number($("inReqAmt").value), ref=$("inReqRef").value.trim();
+  if (!(amt>=10)) return toast("الحد الأدنى 10$");
+  if (!ref) return toast("أدخل رقم المرجع");
+  S.requests.unshift({type,method,amount:amt,ref,status:"pending",ts:Date.now()});
+  S.requests=S.requests.slice(0,20);
+  $("inReqAmt").value=""; $("inReqRef").value="";
+  save(); renderAll(); toast("✅ تم إرسال الطلب — بانتظار الإدارة");
+};
+
+/* ═══ العرض ═══ */
+function renderAll(){
+  resetDaily();
+  $("hChips").textContent=fmt(S.chips);
+  $("hReal").textContent=fmt(S.realBalanceUsd);
+  $("hAdmin").textContent=fmt(S.adminWheelProfitUsd);
+  $("hLevel").textContent="م"+S.level;
+  $("lblAssetsBonus").textContent=S.assetsBonus;
+  const v=S.cryptoVault;
+  $("lblVault").innerHTML=`• USDT: <strong>${(v.USDT||0).toFixed(2)}</strong> • BTC: <strong>${(v.BTC||0).toFixed(6)}</strong> • ETH: <strong>${(v.ETH||0).toFixed(5)}</strong><br/>• SOL: <strong>${(v.SOL||0).toFixed(4)}</strong> • IQD: <strong>${Math.round(v.IQD||0)}</strong> • SAR: <strong>${(v.SAR||0).toFixed(2)}</strong> • AED: <strong>${(v.AED||0).toFixed(2)}</strong>`;
+  $("lblSpins").textContent=`${10-S.spinsUsed} / 10`;
+  $("lblRps").textContent=`${10-S.rpsUsed} / 10`;
+  $("lblMeh").textContent=`${5-S.mehUsed} / 5`;
+  $("lblPen").textContent=`${5-S.penUsed} / 5`;
+  $("boxFx").innerHTML=S.fxHistory.length?S.fxHistory.map(h=>`<div class="chip">${h.s} — عمولة: +${fmt(h.f)}</div>`).join(""):"لا توجد عمليات بعد.";
+  $("boxWheel").innerHTML=S.wheelHistory.map(h=>`<div class="chip">${h}</div>`).join("");
+  $("boxRps").innerHTML=S.rpsHistory.map(h=>`<div class="chip">${h}</div>`).join("");
+  $("boxReqs").innerHTML=S.requests.map(r=>`<div class="chip">${r.type==="deposit"?"📥 إيداع":"⚡ سحب"} • ${fmt(r.amount)} • ${r.method} — <strong>${r.status}</strong></div>`).join("");
+  Object.entries(SLOTS).forEach(([k,c])=>{
+    const t=S.timers[k], el=$("tmr_"+k), bar=$("bar_"+k), buy=$("buy_"+k), clm=$("clm_"+k);
+    if (!t){ el.className="tmr idle"; el.textContent="متاح"; bar.style.width="0%"; buy.disabled=false; clm.disabled=true; }
+    else{
+      const rem=t.end-Date.now(), pct=Math.min(100,(Date.now()-t.start)/(t.end-t.start)*100);
+      bar.style.width=pct.toFixed(1)+"%"; buy.disabled=true;
+      if (rem<=0){ el.className="tmr ready"; el.textContent="✅ جاهز للاستلام"; clm.disabled=false; }
+      else{ el.className="tmr"; el.textContent=`⏳ ${Math.floor(rem/DAY)}ي ${Math.floor(rem%DAY/3600000)}س ${Math.floor(rem%3600000/60000)}د`; clm.disabled=true; }
+    }
+  });
+  const sub=S.subActive;
+  if (!sub){ $("mStatus").textContent="لا يوجد اشتراك"; $("mRemain").textContent="—"; $("mPayout").textContent="0.00$"; $("mBar").style.width="0%"; $("btnClaimMining").disabled=true; }
+  else{
+    const rem=sub.end-Date.now(), eff=Math.min(20*DAY,Date.now()-sub.start);
+    $("mPayout").textContent=fmt(sub.principal*(1+0.02+Math.max(0,sub.lvl-1)*0.01));
+    $("mBar").style.width=((eff/(20*DAY))*100).toFixed(1)+"%";
+    $("mRemain").textContent=rem>0?Math.ceil(rem/DAY)+" يوم":"مكتمل";
+    $("mStatus").textContent=rem>0?"قيد التشغيل":"✅ مكتمل";
+    $("btnClaimMining").disabled=rem>0;
+  }
+}
+setInterval(()=>{ renderTimersOnly(); },1000);
+function renderTimersOnly(){ if (S.timers||S.subActive){ Object.entries(SLOTS).forEach(([k,c])=>{
+  const t=S.timers[k]; if (!t) return;
+  const rem=t.end-Date.now(), pct=Math.min(100,(Date.now()-t.start)/(t.end-t.start)*100);
+  $("bar_"+k).style.width=pct.toFixed(1)+"%";
+  const el=$("tmr_"+k);
+  if (rem<=0){ el.className="tmr ready"; el.textContent="✅ جاهز للاستلام"; $("clm_"+k).disabled=false; }
+  else el.textContent=`⏳ ${Math.floor(rem/DAY)}ي ${Math.floor(rem%DAY/3600000)}س ${Math.floor(rem%3600000/60000)}د`;
+}); const sub=S.subActive; if (sub){ const rem=sub.end-Date.now(); $("mBar").style.width=(Math.min(100,(Date.now()-sub.start)/(20*DAY)*100)).toFixed(1)+"%"; $("mRemain").textContent=rem>0?Math.ceil(rem/DAY)+" يوم":"مكتمل"; $("btnClaimMining").disabled=rem>0; } } }
+
+renderAll();
+</script>
 </body>
 </html>
