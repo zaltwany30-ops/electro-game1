@@ -1,0 +1,15 @@
+{
+  "name": "electrotycoon-cloud",
+  "version": "1.0.0",
+  "description": "ElectroTycoon 3D — خادم الحساب السحابي (Google OAuth + JWT + BSC USDT + سحوبات)",
+  "main": "index.js",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["game", "bsc", "usdt", "google-oauth", "jwt"],
+  "license": "MIT",
+  "dependencies": {}
+}
