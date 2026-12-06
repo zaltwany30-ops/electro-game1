@@ -411,3 +411,114 @@ exports.getAdminTreasurySummary = onCall(async (request) => {
     pendingWithdraws: pendingWithdrawsSnap.docs.map((d) => d.data())
   };
 });
+// 6. اعتماد أو رفض طلب سحب من قِبل الإدارة مع استرجاع تلقائي للرصيد عند الرفض
+exports.approveOrRejectWithdraw = onCall(async (request) => {
+  if (!isAdminUser(request.auth)) {
+    throw new HttpsError("permission-denied", "غير مصرح لك بتنفيذ هذا الإجراء.");
+  }
+
+  const requestId = String(request.data?.requestId || "").trim();
+  const decision = String(request.data?.decision || "").trim().toUpperCase();
+  const note = String(request.data?.note || "").trim();
+
+  if (!requestId) {
+    throw new HttpsError("invalid-argument", "رقم طلب السحب مطلوب.");
+  }
+  if (decision !== "APPROVED" && decision !== "REJECTED") {
+    throw new HttpsError("invalid-argument", "القرار يجب أن يكون APPROVED أو REJECTED.");
+  }
+
+  const withdrawRef = db.collection("withdraw_requests").doc(requestId);
+  const ledgerRef = db.collection("ledger_transactions").doc();
+  const treasuryRef = db.collection("admin_treasury").doc("main");
+
+  return db.runTransaction(async (tx) => {
+    const withdrawSnap = await tx.get(withdrawRef);
+    if (!withdrawSnap.exists) {
+      throw new HttpsError("not-found", "طلب السحب غير موجود.");
+    }
+
+    const wData = withdrawSnap.data() || {};
+    if (wData.status !== "PENDING_REVIEW") {
+      throw new HttpsError("failed-precondition", "تمت معالجة هذا الطلب مسبقاً.");
+    }
+
+    const uid = String(wData.uid || "");
+    const amountUsd = roundUsd(wData.amountUsd);
+    const userRef = db.collection("users").doc(uid);
+    const userSnap = await tx.get(userRef);
+
+    if (decision === "REJECTED") {
+      const currentRealUsd = roundUsd(userSnap.exists ? userSnap.data()?.realBalanceUsd : 0);
+      const restoredRealUsd = roundUsd(currentRealUsd + amountUsd);
+
+      if (userSnap.exists) {
+        tx.set(userRef, {
+          realBalanceUsd: restoredRealUsd,
+          updatedAt: FieldValue.serverTimestamp()
+        }, { merge: true });
+      }
+
+      tx.set(withdrawRef, {
+        status: "REJECTED",
+        reviewNote: note || "مرفوض من الإدارة وتم إرجاع الرصيد",
+        reviewedBy: request.auth.token?.email || request.auth.uid,
+        reviewedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      tx.set(ledgerRef, {
+        txId: ledgerRef.id,
+        uid,
+        type: "WITHDRAW_REFUND",
+        asset: "USD",
+        qty: amountUsd,
+        grossUsd: amountUsd,
+        netUsd: amountUsd,
+        feeUsd: 0,
+        requestId,
+        status: "SETTLED",
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      return {
+        ok: true,
+        requestId,
+        status: "REJECTED",
+        restoredRealUsd
+      };
+    }
+
+    // في حالة APPROVED: تثبيت السحب وتحديث إجمالي المسحوبات في الخزينة
+    tx.set(withdrawRef, {
+      status: "APPROVED",
+      reviewNote: note || "معتمد من الإدارة",
+      reviewedBy: request.auth.token?.email || request.auth.uid,
+      reviewedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    tx.set(treasuryRef, {
+      totalSettledWithdrawsUsd: FieldValue.increment(amountUsd),
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    tx.set(ledgerRef, {
+      txId: ledgerRef.id,
+      uid,
+      type: "WITHDRAW_APPROVED",
+      asset: "USD",
+      qty: amountUsd,
+      grossUsd: amountUsd,
+      netUsd: amountUsd,
+      feeUsd: 0,
+      requestId,
+      status: "SETTLED",
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return {
+      ok: true,
+      requestId,
+      status: "APPROVED"
+    };
+  });
+});
