@@ -830,3 +830,111 @@
 </script>
 </body>
 </html>
+(function () {
+  "use strict";
+
+  function notifyAdmin(msg) {
+    if (typeof window.showToastMsg === "function") {
+      window.showToastMsg(msg);
+    } else {
+      alert(msg);
+    }
+  }
+
+  // استدعاء دالة السيرفر approveOrRejectWithdraw
+  window.processServerWithdrawDecision = async function (requestId, decision) {
+    if (!window.firebase || !firebase.apps || !firebase.apps.length) {
+      return notifyAdmin("Firebase غير مهيأ.");
+    }
+    const auth = firebase.auth();
+    if (!auth.currentUser) {
+      return notifyAdmin("يرجى تسجيل الدخول بحساب الإدارة أولاً.");
+    }
+
+    const confirmText =
+      decision === "APPROVED"
+        ? "هل تأكدت من تحويل USDT إلى محفظة اللاعب وتريد اعتماد الطلب؟"
+        : "هل تريد رفض طلب السحب وإرجاع المبلغ إلى الرصيد الفعلي للاعب؟";
+
+    if (!confirm(confirmText)) return;
+
+    try {
+      const fn = firebase.app().functions("europe-west1").httpsCallable("approveOrRejectWithdraw");
+      const res = await fn({
+        requestId: requestId,
+        decision: decision,
+        note: decision === "APPROVED" ? "تم التحويل والاعتماد من لوحة الإدارة" : "مرفوض من الإدارة"
+      });
+
+      if (res && res.data && res.data.ok) {
+        notifyAdmin(
+          decision === "APPROVED"
+            ? "✅ تم اعتماد طلب السحب وتثبيته في السجل."
+            : "↩️ تم رفض الطلب وإرجاع الرصيد الفعلي للاعب تلقائياً."
+        );
+      }
+    } catch (err) {
+      notifyAdmin("❌ خطأ: " + (err && err.message ? err.message : "تعذر معالجة الطلب"));
+    }
+  };
+
+  // عرض طلبات السحب الحقيقية في لوحة الإدارة (#boxAdmReqs)
+  function initAdminWithdrawPanel() {
+    if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const ADM_EMAIL = "zaltwany30@gmail.com";
+
+    auth.onAuthStateChanged(function (user) {
+      if (!user || String(user.email || "").toLowerCase() !== ADM_EMAIL) return;
+
+      db.collection("withdraw_requests")
+        .where("status", "==", "PENDING_REVIEW")
+        .limit(50)
+        .onSnapshot(function (snap) {
+          const box = document.getElementById("boxAdmReqs");
+          if (!box) return;
+
+          const items = [];
+          snap.forEach(function (doc) {
+            items.push(Object.assign({ id: doc.id }, doc.data()));
+          });
+
+          if (!items.length) {
+            box.innerHTML = '<div class="empty">لا توجد طلبات سحب معلقة حالياً.</div>';
+            return;
+          }
+
+          box.innerHTML = items.map(function (req) {
+            const reqId = req.requestId || req.id;
+            const amt = Number(req.amountUsd || 0).toFixed(2);
+            const email = req.email || req.uid || "غير معروف";
+            const method = req.method || "USDT_BEP20";
+            const dest = req.destination || "—";
+
+            return (
+              '<div style="padding:12px;margin-top:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+                  '<div>' +
+                    '<div style="font-weight:900;font-size:14px;">📤 سحب ' + amt + '$ (' + method + ')</div>' +
+                    '<div style="font-size:12px;opacity:0.85;margin-top:2px;">اللاعب: ' + email + '</div>' +
+                    '<div style="font-size:12px;color:#6ee7b7;font-family:Rajdhani,monospace;word-break:break-all;margin-top:2px;">المحفظة: ' + dest + '</div>' +
+                  '</div>' +
+                  '<div style="display:flex;gap:8px;">' +
+                    '<button type="button" class="btn btn-s btn-sm" onclick="window.processServerWithdrawDecision(\'' + reqId + '\', \'APPROVED\')">✅ اعتماد</button>' +
+                    '<button type="button" class="btn btn-d btn-sm" onclick="window.processServerWithdrawDecision(\'' + reqId + '\', \'REJECTED\')">↩️ رفض وإرجاع</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAdminWithdrawPanel);
+  } else {
+    initAdminWithdrawPanel();
+  }
+})();
