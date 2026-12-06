@@ -6,22 +6,21 @@ if (!admin.apps.length) {
   admin.initializeApp();
 }
 
-setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
+setGlobalOptions({ region: "europe-west1", maxInstances: 10, cors: true });
 
 const db = admin.firestore();
 const { FieldValue } = admin.firestore;
 
-// إعدادات الخزينة والعقد الذكي على شبكة BNB Smart Chain
 const BSC_RPC_URL = "https://bsc-dataseed.binance.org/";
 const USDT_BEP20_CONTRACT = "0x55d398326f99059ff775485246999027b3197955";
 const PLATFORM_TREASURY_WALLET = (process.env.PLATFORM_WALLET || "").toLowerCase();
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "zaltwany30@gmail.com").toLowerCase();
 
-const FEE_RATE = 0.02; // عمولة الإدارة 2%
+const FEE_RATE = 0.02;
 const MIN_DEPOSIT_USD = 10;
 const MAX_DEPOSIT_USD = 1000;
 const MIN_WITHDRAW_USD = 10;
-const MAX_WITHDRAW_USD = 500;
+const MAX_WITHDRAW_USD = 5000;
 
 const DEFAULT_PRICES_USD = {
   BTC: 95000,
@@ -46,6 +45,17 @@ function isAdminUser(auth) {
   if (!auth) return false;
   if (auth.token?.admin === true) return true;
   return String(auth.token?.email || "").toLowerCase() === ADMIN_EMAIL;
+}
+
+function readRealBalance(userData) {
+  if (!userData) return 0;
+  if (typeof userData.realBalanceUsd === "number" && Number.isFinite(userData.realBalanceUsd)) {
+    return roundUsd(userData.realBalanceUsd);
+  }
+  if (typeof userData.real === "number" && Number.isFinite(userData.real)) {
+    return roundUsd(userData.real);
+  }
+  return 0;
 }
 
 function normalizePortfolio(raw) {
@@ -87,7 +97,6 @@ async function fetchLiveSpotPricesUsd() {
   return prices;
 }
 
-// 1. التحقق الآلي من إيداع USDT (BEP20) على شبكة BSC وإضافة الرصيد الفعلي
 exports.verifyBep20Deposit = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
   if (!PLATFORM_TREASURY_WALLET) {
@@ -100,7 +109,6 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "صيغة TxHash غير صحيحة.");
   }
 
-  // قراءة إيصال المعاملة من عقد BSC مباشرة
   const rpcRes = await fetch(BSC_RPC_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -118,7 +126,6 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "المعاملة غير مؤكدة على شبكة BSC بعد.");
   }
 
-  // توقيع حدث Transfer(address,address,uint256)
   const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
   const matchingLog = (receipt.logs || []).find((log) => {
     if (String(log.address || "").toLowerCase() !== USDT_BEP20_CONTRACT) return false;
@@ -131,7 +138,6 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "لم يُعثر على تحويل USDT (BEP20) إلى محفظة المنصة في هذه المعاملة.");
   }
 
-  // USDT على BSC يستخدم 18 خانة عشرية
   const rawWei = BigInt(matchingLog.data);
   const amountUsd = roundUsd(Number(rawWei) / 1e18);
 
@@ -151,7 +157,7 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     }
 
     const userSnap = await tx.get(userRef);
-    const currentRealUsd = roundUsd(userSnap.exists ? userSnap.data()?.realBalanceUsd : 0);
+    const currentRealUsd = readRealBalance(userSnap.exists ? userSnap.data() : null);
     const nextRealUsd = roundUsd(currentRealUsd + amountUsd);
 
     tx.set(usedTxRef, {
@@ -163,6 +169,7 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     });
 
     tx.set(userRef, {
+      real: nextRealUsd,
       realBalanceUsd: nextRealUsd,
       updatedAt: FieldValue.serverTimestamp()
     }, { merge: true });
@@ -190,7 +197,6 @@ exports.verifyBep20Deposit = onCall(async (request) => {
   });
 });
 
-// 2. تنفيذ شراء فوري (Spot Buy) مع عزل عمولة الإدارة 2%
 exports.executeSpotBuy = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
 
@@ -222,7 +228,7 @@ exports.executeSpotBuy = onCall(async (request) => {
     const userData = userSnap.data() || {};
     if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
 
-    const currentRealUsd = roundUsd(userData.realBalanceUsd);
+    const currentRealUsd = readRealBalance(userData);
     if (currentRealUsd < cleanUsd) throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ.");
 
     const portfolio = normalizePortfolio(userData.spotPortfolio);
@@ -230,12 +236,12 @@ exports.executeSpotBuy = onCall(async (request) => {
     portfolio[asset] = roundQty((portfolio[asset] || 0) + boughtQty);
 
     tx.set(userRef, {
+      real: nextRealUsd,
       realBalanceUsd: nextRealUsd,
       spotPortfolio: portfolio,
       updatedAt: FieldValue.serverTimestamp()
     }, { merge: true });
 
-    // نقل عمولة 2% إلى حقوق الإدارة
     tx.set(treasuryRef, {
       adminFeesProfitUsd: FieldValue.increment(feeUsd),
       updatedAt: FieldValue.serverTimestamp()
@@ -259,7 +265,6 @@ exports.executeSpotBuy = onCall(async (request) => {
   });
 });
 
-// 3. تنفيذ بيع فوري (Spot Sell)
 exports.executeSpotSell = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
 
@@ -294,11 +299,12 @@ exports.executeSpotSell = onCall(async (request) => {
     const portfolio = normalizePortfolio(userData.spotPortfolio);
     if ((portfolio[asset] || 0) < cleanQty) throw new HttpsError("failed-precondition", "الكمية غير كافية للبيع.");
 
-    const currentRealUsd = roundUsd(userData.realBalanceUsd);
+    const currentRealUsd = readRealBalance(userData);
     portfolio[asset] = roundQty(portfolio[asset] - cleanQty);
     const nextRealUsd = roundUsd(currentRealUsd + netCreditUsd);
 
     tx.set(userRef, {
+      real: nextRealUsd,
       realBalanceUsd: nextRealUsd,
       spotPortfolio: portfolio,
       updatedAt: FieldValue.serverTimestamp()
@@ -327,7 +333,6 @@ exports.executeSpotSell = onCall(async (request) => {
   });
 });
 
-// 4. تقديم طلب سحب آمن من الرصيد الفعلي (قفل المبلغ فوراً لمنع السحب المزدوج)
 exports.requestRealWithdraw = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
 
@@ -336,7 +341,7 @@ exports.requestRealWithdraw = onCall(async (request) => {
   const method = String(request.data?.method || "").trim();
   const destination = String(request.data?.destination || "").trim();
 
-  if (amountUsd < MIN_WITHDRAW_USD || amountUsd > MAX_WITHDRAW_USD) {
+  if (!Number.isFinite(amountUsd) || amountUsd < MIN_WITHDRAW_USD || amountUsd > MAX_WITHDRAW_USD) {
     throw new HttpsError("out-of-range", `مبلغ السحب المسموح بين ${MIN_WITHDRAW_USD}$ و ${MAX_WITHDRAW_USD}$.`);
   }
   if (!method || !destination) {
@@ -347,52 +352,60 @@ exports.requestRealWithdraw = onCall(async (request) => {
   const withdrawRef = db.collection("withdraw_requests").doc();
   const ledgerRef = db.collection("ledger_transactions").doc();
 
-  return db.runTransaction(async (tx) => {
-    const userSnap = await tx.get(userRef);
-    if (!userSnap.exists) throw new HttpsError("not-found", "محفظة المستخدم غير موجودة.");
+  try {
+    return await db.runTransaction(async (tx) => {
+      const userSnap = await tx.get(userRef);
+      const userData = userSnap.exists ? (userSnap.data() || {}) : {};
 
-    const userData = userSnap.data() || {};
-    if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
+      if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
 
-    const currentRealUsd = roundUsd(userData.realBalanceUsd);
-    if (currentRealUsd < amountUsd) throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ للسحب.");
+      const currentRealUsd = readRealBalance(userData);
+      if (currentRealUsd < amountUsd) {
+        throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ للسحب.");
+      }
 
-    const nextRealUsd = roundUsd(currentRealUsd - amountUsd);
+      const nextRealUsd = roundUsd(currentRealUsd - amountUsd);
 
-    tx.set(userRef, {
-      realBalanceUsd: nextRealUsd,
-      updatedAt: FieldValue.serverTimestamp()
-    }, { merge: true });
+      tx.set(userRef, {
+        email: request.auth.token?.email || userData.email || "",
+        real: nextRealUsd,
+        realBalanceUsd: nextRealUsd,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
 
-    tx.set(withdrawRef, {
-      requestId: withdrawRef.id,
-      uid,
-      email: request.auth.token?.email || "",
-      amountUsd,
-      method,
-      destination,
-      status: "PENDING_REVIEW",
-      createdAt: FieldValue.serverTimestamp()
+      tx.set(withdrawRef, {
+        requestId: withdrawRef.id,
+        uid,
+        email: request.auth.token?.email || "",
+        amountUsd,
+        method,
+        destination,
+        status: "PENDING_REVIEW",
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      tx.set(ledgerRef, {
+        txId: ledgerRef.id,
+        uid,
+        type: "WITHDRAW_LOCK",
+        asset: "USD",
+        qty: amountUsd,
+        grossUsd: amountUsd,
+        netUsd: amountUsd,
+        feeUsd: 0,
+        status: "PENDING",
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      return { ok: true, requestId: withdrawRef.id, realBalanceUsd: nextRealUsd };
     });
-
-    tx.set(ledgerRef, {
-      txId: ledgerRef.id,
-      uid,
-      type: "WITHDRAW_LOCK",
-      asset: "USD",
-      qty: amountUsd,
-      grossUsd: amountUsd,
-      netUsd: amountUsd,
-      feeUsd: 0,
-      status: "PENDING",
-      createdAt: FieldValue.serverTimestamp()
-    });
-
-    return { ok: true, requestId: withdrawRef.id, realBalanceUsd: nextRealUsd };
-  });
+  } catch (err) {
+    if (err instanceof HttpsError) throw err;
+    console.error("requestRealWithdraw error:", err);
+    throw new HttpsError("failed-precondition", err?.message || "تعذر تنفيذ طلب السحب.");
+  }
 });
 
-// 5. لوحة الإدارة المحمية (قراءة خزينة حقوق الإدارة وطلبات السحب)
 exports.getAdminTreasurySummary = onCall(async (request) => {
   if (!isAdminUser(request.auth)) {
     throw new HttpsError("permission-denied", "غير مصرح لك بالوصول إلى لوحة الإدارة.");
@@ -411,7 +424,7 @@ exports.getAdminTreasurySummary = onCall(async (request) => {
     pendingWithdraws: pendingWithdrawsSnap.docs.map((d) => d.data())
   };
 });
-// 6. اعتماد أو رفض طلب سحب من قِبل الإدارة مع استرجاع تلقائي للرصيد عند الرفض
+
 exports.approveOrRejectWithdraw = onCall(async (request) => {
   if (!isAdminUser(request.auth)) {
     throw new HttpsError("permission-denied", "غير مصرح لك بتنفيذ هذا الإجراء.");
@@ -449,11 +462,12 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
     const userSnap = await tx.get(userRef);
 
     if (decision === "REJECTED") {
-      const currentRealUsd = roundUsd(userSnap.exists ? userSnap.data()?.realBalanceUsd : 0);
+      const currentRealUsd = readRealBalance(userSnap.exists ? userSnap.data() : null);
       const restoredRealUsd = roundUsd(currentRealUsd + amountUsd);
 
       if (userSnap.exists) {
         tx.set(userRef, {
+          real: restoredRealUsd,
           realBalanceUsd: restoredRealUsd,
           updatedAt: FieldValue.serverTimestamp()
         }, { merge: true });
@@ -488,7 +502,6 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
       };
     }
 
-    // في حالة APPROVED: تثبيت السحب وتحديث إجمالي المسحوبات في الخزينة
     tx.set(withdrawRef, {
       status: "APPROVED",
       reviewNote: note || "معتمد من الإدارة",
