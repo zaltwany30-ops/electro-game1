@@ -572,10 +572,261 @@
   document.write('<script src="' + fbHost + 'firebase-app-compat.js"><\/script>');
   document.write('<script src="' + fbHost + 'firebase-auth-compat.js"><\/script>');
   document.write('<script src="' + fbHost + 'firebase-firestore-compat.js"><\/script>');
+  document.write('<script src="' + fbHost + 'firebase-functions-compat.js"><\/script>');
 </script>
 <script src="app.js"></script>
 <script src="firebase-sync.js"></script>
 <script src="game-features.js"></script>
-<script src="./wallet-bridge.js"></script>
+<script src="./wallet-bridge.js?v=2"></script>
+
+<script>
+(function () {
+  const PLATFORM_TREASURY_ADDRESS = "0x0000000000000000000000000000000000000000";
+  const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+  const BSC_CHAIN_ID_HEX = "0x38";
+  const BSC_NETWORK_PARAMS = {
+    chainId: BSC_CHAIN_ID_HEX,
+    chainName: "BNB Smart Chain",
+    nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+    rpcUrls: ["https://bsc-dataseed.binance.org/"],
+    blockExplorerUrls: ["https://bscscan.com/"]
+  };
+
+  const localWithdraws = [];
+
+  function notify(msg) {
+    if (typeof window.showToastMsg === "function") {
+      window.showToastMsg(msg);
+    } else {
+      alert(msg);
+    }
+  }
+
+  function renderWithdrawBox() {
+    const box = document.getElementById("withdrawHistoryBox");
+    if (!box || !localWithdraws.length) return;
+    box.innerHTML = localWithdraws.map((item) => `
+      <div style="padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-weight:800;">سحب ${Number(item.amountUsd || 0).toFixed(2)}$ (${item.method || "USDT_BEP20"})</div>
+          <div style="font-size:12px;opacity:0.85;">إلى: ${item.destination || "—"}</div>
+        </div>
+        <span style="padding:4px 10px;border-radius:6px;font-size:12px;background:rgba(255,255,255,0.08);">قيد المراجعة</span>
+      </div>
+    `).join("");
+  }
+
+  function getFirebaseContext() {
+    if (!window.firebase || !firebase.apps || !firebase.apps.length) {
+      return { auth: null, functions: null };
+    }
+    const auth = firebase.auth ? firebase.auth() : null;
+    const functions = firebase.app().functions ? firebase.app().functions("europe-west1") : null;
+    return { auth, functions };
+  }
+
+  window.ensureBscAndUsdtInMetaMask = window.ensureBscAndUsdtInMetaMask || async function () {
+    if (!window.ethereum) {
+      notify("لم يتم اكتشاف محفظة MetaMask / Web3 في المتصفح.");
+      return false;
+    }
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: BSC_CHAIN_ID_HEX }]
+      });
+    } catch (err) {
+      if (err && err.code === 4902) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [BSC_NETWORK_PARAMS]
+        });
+      } else {
+        throw err;
+      }
+    }
+    try {
+      await window.ethereum.request({
+        method: "wallet_watchAsset",
+        params: {
+          type: "ERC20",
+          options: { address: USDT_BEP20_CONTRACT, symbol: "USDT", decimals: 18 }
+        }
+      });
+    } catch (_) {}
+    return true;
+  };
+
+  window.verifyDepositTxHashOnServer = window.verifyDepositTxHashOnServer || async function (txHash, silentRetry = false) {
+    const { auth, functions } = getFirebaseContext();
+    if (!auth || !auth.currentUser) {
+      if (!silentRetry) notify("يرجى تسجيل الدخول أولاً.");
+      return null;
+    }
+    const cleanHash = String(txHash || "").trim();
+    if (!/^0x[a-fA-F0-9]{64}$/.test(cleanHash)) {
+      if (!silentRetry) notify("يرجى إدخال TxHash صحيح يبدأ بـ 0x.");
+      return null;
+    }
+    try {
+      const fn = functions.httpsCallable("verifyBep20Deposit");
+      const res = await fn({ txHash: cleanHash });
+      if (res && res.data && res.data.ok) {
+        if (window.state && typeof res.data.realBalanceUsd === "number") {
+          window.state.realBalanceUsd = Number(res.data.realBalanceUsd);
+          if (typeof window.saveAndRender === "function") window.saveAndRender(false);
+        }
+        notify(`✅ تمت إضافة ${Number(res.data.amountUsd || 0).toFixed(2)}$ إلى رصيدك الفعلي`);
+        return res.data;
+      }
+    } catch (err) {
+      if (!silentRetry) notify("⚠️ " + (err && err.message ? err.message : "المعاملة قيد التأكيد."));
+    }
+    return null;
+  };
+
+  window.depositDirectFromWeb3Wallet = window.depositDirectFromWeb3Wallet || async function (amountUsd) {
+    const { auth } = getFirebaseContext();
+    if (!auth || !auth.currentUser) {
+      return notify("يرجى تسجيل الدخول أولاً.");
+    }
+    if (!/^0x[a-fA-F0-9]{40}$/.test(PLATFORM_TREASURY_ADDRESS) || PLATFORM_TREASURY_ADDRESS.endsWith("000000")) {
+      return notify("يرجى ضبط عنوان خزينة المنصة الحقيقي أولاً.");
+    }
+    const cleanAmt = Number(amountUsd);
+    if (!Number.isFinite(cleanAmt) || cleanAmt < 10 || cleanAmt > 1000) {
+      return notify("مبلغ الإيداع المسموح بين 10$ و 1000$.");
+    }
+    try {
+      const ok = await window.ensureBscAndUsdtInMetaMask();
+      if (!ok) return null;
+
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const sender = accounts[0];
+      const methodId = "0xa9059cbb";
+      const paddedTo = PLATFORM_TREASURY_ADDRESS.toLowerCase().replace("0x", "").padStart(64, "0");
+      const weiAmount = BigInt(Math.round(cleanAmt * 1e6)) * BigInt(1e12);
+      const paddedValue = weiAmount.toString(16).padStart(64, "0");
+      const txParams = {
+        from: sender,
+        to: USDT_BEP20_CONTRACT,
+        data: methodId + paddedTo + paddedValue
+      };
+
+      try {
+        const est = await window.ethereum.request({ method: "eth_estimateGas", params: [txParams] });
+        if (est) txParams.gas = est;
+      } catch (_) {
+        txParams.gas = "0x15F90";
+      }
+
+      notify("⏳ أكّد تحويل USDT داخل MetaMask لإضافته إلى رصيدك الفعلي...");
+      const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [txParams] });
+
+      for (let i = 1; i <= 8; i++) {
+        await new Promise((r) => setTimeout(r, 3500));
+        const verified = await window.verifyDepositTxHashOnServer(txHash, true);
+        if (verified && verified.ok) return verified;
+      }
+      notify("⏳ المعاملة قيد التأكيد على الشبكة: " + txHash);
+      return { ok: false, pending: true, txHash };
+    } catch (err) {
+      notify("❌ تعذر إتمام الإيداع: " + (err && err.message ? err.message : "تم الإلغاء"));
+      return null;
+    }
+  };
+
+  window.submitSecureRealWithdraw = window.submitSecureRealWithdraw || async function ({ amountUsd, method = "USDT_BEP20", destination }) {
+    const { auth, functions } = getFirebaseContext();
+    if (!auth || !auth.currentUser) {
+      return notify("يرجى تسجيل الدخول أولاً.");
+    }
+    const cleanAmt = Number(amountUsd);
+    const cleanDest = String(destination || "").trim();
+    if (!Number.isFinite(cleanAmt) || cleanAmt < 10) {
+      return notify("أدخل مبلغ سحب صحيحاً (10$ على الأقل).");
+    }
+    if (!/^0x[a-fA-F0-9]{40}$/.test(cleanDest)) {
+      return notify("أدخل عنوان محفظة EVM صحيحاً يبدأ بـ 0x.");
+    }
+    try {
+      const fn = functions.httpsCallable("requestRealWithdraw");
+      const res = await fn({ amountUsd: cleanAmt, method, destination: cleanDest });
+      if (res && res.data && res.data.ok) {
+        if (window.state && typeof res.data.realBalanceUsd === "number") {
+          window.state.realBalanceUsd = Number(res.data.realBalanceUsd);
+          if (typeof window.saveAndRender === "function") window.saveAndRender(false);
+        }
+        localWithdraws.unshift({ amountUsd: cleanAmt, method, destination: cleanDest });
+        renderWithdrawBox();
+        notify(`✅ تم تسجيل طلب سحب ${cleanAmt.toFixed(2)}$ إلى ${cleanDest.slice(0, 8)}... (قيد المراجعة)`);
+        return res.data;
+      }
+    } catch (err) {
+      notify("❌ " + (err && err.message ? err.message : "تعذر تنفيذ طلب السحب."));
+    }
+    return null;
+  };
+
+  document.addEventListener("click", async (event) => {
+    const btn = event.target && event.target.closest
+      ? event.target.closest("button, [role='button'], input[type='submit']")
+      : null;
+    if (!btn) return;
+
+    const btnId = String(btn.id || "").toLowerCase();
+    const btnText = String(btn.innerText || btn.textContent || "").trim();
+    const reqType = String(document.getElementById("selReqType")?.value || "").toLowerCase();
+
+    if (btnId === "btnsetupmetamaskbsc") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+      await window.ensureBscAndUsdtInMetaMask();
+      return;
+    }
+
+    if (btnId === "btndirectweb3deposit" || btnText.includes("إيداع مباشر من المحفظة")) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+      const amt = Number(
+        document.getElementById("inpWeb3DepositAmount")?.value ||
+        document.getElementById("inReqAmt")?.value ||
+        10
+      );
+      await window.depositDirectFromWeb3Wallet(amt);
+      return;
+    }
+
+    const isWithdraw =
+      reqType === "withdraw" ||
+      btnId === "btnwithdrawchain" ||
+      btnId.includes("withdraw") ||
+      btnText.includes("سحب") ||
+      btnText.toLowerCase().includes("withdraw");
+
+    if (isWithdraw) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+
+      const amountUsd = Number(
+        document.getElementById("inWdAmt")?.value ||
+        document.getElementById("inReqAmt")?.value ||
+        0
+      );
+      const method = String(document.getElementById("selReqMethod")?.value || "USDT_BEP20").trim();
+      const destination = String(
+        document.getElementById("inWdTo")?.value ||
+        document.getElementById("inReqRef")?.value ||
+        ""
+      ).trim();
+
+      await window.submitSecureRealWithdraw({ amountUsd, method, destination });
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
