@@ -4,7 +4,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-aut
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
 // استبدل العنوان التالي بعنوان محفظة خزينة المنصة الحقيقي على شبكة BNB Smart Chain (0x...)
-const PLATFORM_TREASURY_ADDRESS = "0x0000000000000000000000000000000000000000";
+const PLATFORM_TREASURY_ADDRESS = "0x4f5259132bba1fee8dc293205c638d57a70205b3";
 const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const BSC_CHAIN_ID_HEX = "0x38"; // BNB Smart Chain Mainnet (56)
 
