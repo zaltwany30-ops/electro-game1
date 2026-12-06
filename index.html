@@ -136,7 +136,7 @@
     <div class="between">
       <div>
         <h2 class="p-title"><span class="bar"></span> المحفظة الحقيقية — BNB Smart Chain</h2>
-        <div class="p-sub">اتصال مباشر من متصفحك إلى الشبكة (بدون وسيط). نقرأ رصيد USDT (BEP20) و BNB من العقد الذكي مباشرة.</div>
+        <div class="p-sub">اتصال مباشر من متصفحك إلى الشبكة • إيداع من المحفظة إلى الرصيد الفعلي وسحب من الرصيد الفعلي إلى المحفظة.</div>
       </div>
       <span class="badge warn" id="badgeNet">⛓️ الشبكة: —</span>
     </div>
@@ -175,7 +175,10 @@
           <button class="w3-btn" data-wallet="injected"><span class="em">🌐</span>متصفح / أخرى<small id="st-injected">—</small></button>
         </div>
         <div id="w3Status" class="tmr idle" style="margin-top:12px">لم يتم ربط محفظة</div>
-        <button id="btnDisconnect" class="btn btn-k btn-block btn-sm hidden">🔌 قطع الاتصال</button>
+        <div class="g2" style="margin-top:8px">
+          <button id="btnSetupMetaMaskBsc" type="button" class="btn btn-s btn-sm">⚙️ تفعيل BSC + USDT</button>
+          <button id="btnDisconnect" class="btn btn-k btn-sm hidden">🔌 قطع الاتصال</button>
+        </div>
       </div>
     </div>
 
@@ -207,7 +210,7 @@
     <!-- Deposit / withdraw -->
     <div class="g2" style="margin-top:14px">
       <div class="card">
-        <div class="card-h">📥 إيداع USDT (BEP20)</div>
+        <div class="card-h">📥 إيداع USDT (BEP20) إلى الرصيد الفعلي</div>
         <div class="row" style="align-items:flex-start;gap:14px">
           <div class="qr" id="qrBox"><img id="qrImg" alt="QR"/></div>
           <div style="flex:1;min-width:170px">
@@ -216,19 +219,26 @@
             <button id="btnCopyDep" class="btn btn-s btn-block btn-sm" style="margin-top:8px">📋 نسخ العنوان</button>
           </div>
         </div>
+        <div style="margin-top:10px">
+          <label class="lbl">مبلغ الإيداع المباشر من المحفظة ($)</label>
+          <input id="inpWeb3DepositAmount" type="number" min="10" max="1000" step="0.01" placeholder="10.00"/>
+          <button id="btnDirectWeb3Deposit" type="button" class="btn btn-g btn-block" style="margin-top:8px">⚡ إيداع مباشر من المحفظة إلى الرصيد الفعلي</button>
+        </div>
         <div class="p-sub" style="margin-top:10px;font-size:10.5px">
-          ⚠️ الإرسال على شبكة أخرى (ERC20/TRC20) يؤدي إلى فقدان المبلغ. بعد التحويل أدخل الـ TxHash في قسم «الإيداع والسحب» ليُعتمد من الإدارة.
+          ⚠️ الإرسال على شبكة أخرى (ERC20/TRC20) يؤدي إلى فقدان المبلغ. بعد التحويل يُتحقق من TxHash ويُضاف إلى رصيدك الفعلي.
         </div>
       </div>
+
       <div class="card">
-        <div class="card-h">📤 سحب حقيقي من محفظتك</div>
+        <div class="card-h">📤 سحب من الرصيد الفعلي إلى المحفظة</div>
         <div class="g2">
-          <div><label class="lbl">المبلغ (USDT)</label><input id="inWdAmt" type="number" min="1" step="0.01" placeholder="10.00"/></div>
-          <div><label class="lbl">عنوان المستلم</label><input id="inWdTo" placeholder="0x…" style="font-family:Rajdhani,monospace"/></div>
+          <div><label class="lbl">المبلغ ($)</label><input id="inWdAmt" type="number" min="10" step="0.01" placeholder="10.00"/></div>
+          <div><label class="lbl">عنوان المحفظة المستلمة</label><input id="inWdTo" placeholder="0x…" style="font-family:Rajdhani,monospace"/></div>
         </div>
-        <button id="btnWithdrawChain" class="btn btn-d btn-block" style="margin-top:10px">⚡ توقيع وإرسال التحويل</button>
+        <button id="btnWithdrawChain" type="button" class="btn btn-d btn-block" style="margin-top:10px">📤 طلب سحب من الرصيد الفعلي</button>
+        <div id="withdrawHistoryBox" style="margin-top:12px"></div>
         <div class="p-sub" style="margin-top:8px;font-size:10.5px">
-          تُوقَّع المعاملة داخل محفظتك أنت — لا نرى مفاتيحك الخاصة أبداً. تُخصم رسوم شبكة BNB.
+          يُخصم المبلغ ويُسجّل طلب السحب عبر السيرفر إلى عنوان محفظتك دون فتح إرسال مباشر من حساب المحفظة.
         </div>
       </div>
     </div>
@@ -323,7 +333,7 @@
     <div class="g2" style="margin-top:12px;align-items:center">
       <div>
         <div class="prize-strip" style="justify-content:center;margin-bottom:14px"><span class="pz pz1">0.20$</span><span class="pz pz2">0.40$</span><span class="pz pz3">0.70$</span><span class="pz pz4">2.00$</span><span class="pz pz0">حظ أوفر</span><span class="pz pzr">أعد المحاولة</span></div>
-    <div class="wheel-wrap">
+        <div class="wheel-wrap">
           <div class="pointer"></div>
           <div class="wheel-ring">
             <canvas id="wheelCv" width="420" height="420"></canvas>
@@ -550,7 +560,7 @@
     <h3>الدخول التجريبي</h3>
     <p>لم يتم ضبط Google Client ID بعد. أدخل اسماً للمتابعة، أو اضبط المعرّف في <code>app.js</code> لتفعيل دخول جوجل الحقيقي.</p>
     <input id="inDemoName" placeholder="اسمك" style="text-align:center"/>
-            <div class="g2" style="margin-top:12px">
+    <div class="g2" style="margin-top:12px">
       <button id="btnDemoGo" class="btn btn-s">متابعة</button>
       <button id="btnDemoCancel" class="btn btn-k">إلغاء</button>
     </div>
@@ -566,12 +576,6 @@
 <script src="app.js"></script>
 <script src="firebase-sync.js"></script>
 <script src="game-features.js"></script>
+<script type="module" src="./wallet-bridge.js"></script>
 </body>
 </html>
-<script type="module" src="./wallet-bridge.js"></script>
-<button id="btnDirectWeb3Deposit" type="button" class="btn btn-success">⚡ إيداع مباشر من محفظة Web3 (BEP20)</button>
-<div id="realWalletBridgeControls" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
-  <button id="btnDirectWeb3Deposit" type="button">إيداع من MetaMask إلى الرصيد الفعلي</button>
-  <button id="btnSetupMetaMaskBsc" type="button">تفعيل BNB Chain + USDT في MetaMask</button>
-</div>
-<div id="withdrawHistoryBox" style="margin-top:12px;"></div>
