@@ -22,15 +22,20 @@
     lastCount: 0
   };
 
-  function getRealBalanceFromDoc(d) {
-    if (!d) return 0;
+  var userDocUnsub = null;
+  var userWithdrawsUnsub = null;
+  var adminReqsUnsub = null;
+  var adminWithdrawsUnsub = null;
+
+  function readRealFromDoc(d) {
+    if (!d) return null;
     if (typeof d.realBalanceUsd === "number" && Number.isFinite(d.realBalanceUsd)) {
       return Number(d.realBalanceUsd);
     }
     if (typeof d.real === "number" && Number.isFinite(d.real)) {
       return Number(d.real);
     }
-    return 0;
+    return null;
   }
 
   function applyBalancesToUi(chipsVal, realVal) {
@@ -52,21 +57,21 @@
     } catch (_) {}
 
     if (window.state) {
-      if (typeof chipsVal === "number") window.state.chips = chipsVal;
-      if (typeof realVal === "number") window.state.realBalanceUsd = realVal;
+      if (typeof chipsVal === "number" && Number.isFinite(chipsVal)) window.state.chips = chipsVal;
+      if (typeof realVal === "number" && Number.isFinite(realVal)) window.state.realBalanceUsd = realVal;
     }
 
-    if (document.getElementById("wReal")) {
-      document.getElementById("wReal").textContent = (Number(ld.realBalanceUsd) || 0).toFixed(2) + "$";
+    if (document.getElementById("wReal") && typeof realVal === "number" && Number.isFinite(realVal)) {
+      document.getElementById("wReal").textContent = realVal.toFixed(2) + "$";
     }
-    if (document.getElementById("hReal")) {
-      document.getElementById("hReal").textContent = (Number(ld.realBalanceUsd) || 0).toFixed(2) + "$";
+    if (document.getElementById("hReal") && typeof realVal === "number" && Number.isFinite(realVal)) {
+      document.getElementById("hReal").textContent = realVal.toFixed(2) + "$";
     }
-    if (document.getElementById("wChips")) {
-      document.getElementById("wChips").textContent = (Number(ld.chips) || 0).toFixed(2) + "$";
+    if (document.getElementById("wChips") && typeof chipsVal === "number" && Number.isFinite(chipsVal)) {
+      document.getElementById("wChips").textContent = chipsVal.toFixed(2) + "$";
     }
-    if (document.getElementById("hChips")) {
-      document.getElementById("hChips").textContent = (Number(ld.chips) || 0).toFixed(2) + "$";
+    if (document.getElementById("hChips") && typeof chipsVal === "number" && Number.isFinite(chipsVal)) {
+      document.getElementById("hChips").textContent = chipsVal.toFixed(2) + "$";
     }
   }
 
@@ -82,7 +87,7 @@
       PENDING_REVIEW: "قيد المراجعة",
       pending: "قيد المراجعة",
       APPROVED: "موافق عليه",
-      موافق: "موافق عليه",
+      "موافق عليه": "موافق عليه",
       REJECTED: "مرفوض (تم إرجاع الرصيد)",
       rejected: "مرفوض"
     };
@@ -106,6 +111,34 @@
     }).join("");
   }
 
+  function renderGoogleUserCard(user) {
+    var uBox = document.getElementById("googleUserBox");
+    if (!user) {
+      if (uBox) uBox.classList.add("hidden");
+      return;
+    }
+    if (uBox) uBox.classList.remove("hidden");
+    if (document.getElementById("gName")) {
+      document.getElementById("gName").textContent = user.displayName || "لاعب";
+    }
+    if (document.getElementById("gEmail")) {
+      document.getElementById("gEmail").textContent = user.email || "";
+    }
+    if (document.getElementById("gAvatar") && user.photoURL) {
+      document.getElementById("gAvatar").src = user.photoURL;
+    }
+    if (document.getElementById("hUser")) {
+      document.getElementById("hUser").textContent = user.displayName || user.email || "لاعب";
+    }
+  }
+
+  function cleanupListeners() {
+    if (typeof userDocUnsub === "function") { userDocUnsub(); userDocUnsub = null; }
+    if (typeof userWithdrawsUnsub === "function") { userWithdrawsUnsub(); userWithdrawsUnsub = null; }
+    if (typeof adminReqsUnsub === "function") { adminReqsUnsub(); adminReqsUnsub = null; }
+    if (typeof adminWithdrawsUnsub === "function") { adminWithdrawsUnsub(); adminWithdrawsUnsub = null; }
+  }
+
   if (window.CLOUD) {
     window.CLOUD.enabled = function () { return true; };
     window.CLOUD.badge = function () {};
@@ -118,11 +151,8 @@
         st = JSON.parse(localStorage.getItem("et3_state_v2") || "{}");
       } catch (_) {}
       var chipsNum = Math.max(0, Number(st.chips) || 0);
-      var realNum = Math.max(0, Number(st.realBalanceUsd != null ? st.realBalanceUsd : st.real) || 0);
       return db.collection("users").doc(u.uid).set({
         balance: chipsNum,
-        real: realNum,
-        realBalanceUsd: realNum,
         updatedAt: Date.now()
       }, { merge: true }).catch(function () {});
     };
@@ -130,7 +160,10 @@
 
   window._ET_LOGIN = function () {
     var p = new firebase.auth.GoogleAuthProvider();
-    return auth.signInWithPopup(p).then(function (r) { return r.user; }).catch(function (e) {
+    return auth.signInWithPopup(p).then(function (r) {
+      renderGoogleUserCard(r.user);
+      return r.user;
+    }).catch(function (e) {
       if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
         return auth.signInWithRedirect(p);
       }
@@ -139,18 +172,19 @@
   };
 
   auth.onAuthStateChanged(function (user) {
+    cleanupListeners();
     if (window._ET_UI) window._ET_UI();
-    if (!user) return;
 
-    var uBox = document.getElementById("googleUserBox");
-    if (uBox) uBox.classList.remove("hidden");
-    if (document.getElementById("gName")) document.getElementById("gName").textContent = user.displayName || "لاعب";
-    if (document.getElementById("gEmail")) document.getElementById("gEmail").textContent = user.email || "";
-    if (document.getElementById("gAvatar") && user.photoURL) document.getElementById("gAvatar").src = user.photoURL;
+    if (!user) {
+      renderGoogleUserCard(null);
+      return;
+    }
+
+    renderGoogleUserCard(user);
     if (window._ET_HISTORY) window._ET_HISTORY(user.uid);
 
     var uRef = db.collection("users").doc(user.uid);
-    uRef.onSnapshot(function (doc) {
+    uRef.get().then(function (doc) {
       var ld = {};
       try {
         ld = JSON.parse(localStorage.getItem("et3_state_v2") || "{}");
@@ -158,35 +192,34 @@
 
       if (!doc.exists) {
         var initChips = Math.min(5000, Math.max(0, Number(ld.chips) || 10));
-        var initReal = Math.max(0, Number(ld.realBalanceUsd != null ? ld.realBalanceUsd : ld.real) || 0);
         uRef.set({
           email: user.email || "",
           name: user.displayName || "",
           balance: initChips,
-          real: initReal,
-          realBalanceUsd: initReal,
+          real: 0,
+          realBalanceUsd: 0,
           wallet: ld.wallet || "",
           updatedAt: Date.now()
         }, { merge: true }).catch(function () {});
-        applyBalancesToUi(initChips, initReal);
+        applyBalancesToUi(initChips, 0);
       } else {
         var d = doc.data() || {};
-        var syncedReal = getRealBalanceFromDoc(d);
+        var syncedReal = readRealFromDoc(d);
         var syncedChips = typeof d.balance === "number" ? Number(d.balance) : (Number(ld.chips) || 0);
-
-        // توحيد الحقلين real و realBalanceUsd إذا كان أحدهما مفقوداً
-        if (typeof d.realBalanceUsd !== "number" || typeof d.real !== "number") {
-          uRef.set({
-            real: syncedReal,
-            realBalanceUsd: syncedReal
-          }, { merge: true }).catch(function () {});
-        }
-
-        applyBalancesToUi(syncedChips, syncedReal);
+        applyBalancesToUi(syncedChips, syncedReal !== null ? syncedReal : 0);
       }
-    });
+    }).catch(function () {});
 
-    db.collection("withdraw_requests")
+    userDocUnsub = uRef.onSnapshot(function (doc) {
+      if (!doc || !doc.exists) return;
+      var d = doc.data() || {};
+      var syncedReal = readRealFromDoc(d);
+      var syncedChips = typeof d.balance === "number" ? Number(d.balance) : null;
+      applyBalancesToUi(syncedChips, syncedReal);
+      renderGoogleUserCard(auth.currentUser || user);
+    }, function () {});
+
+    userWithdrawsUnsub = db.collection("withdraw_requests")
       .where("uid", "==", user.uid)
       .limit(20)
       .onSnapshot(function (snap) {
@@ -196,8 +229,8 @@
         renderUserWithdrawHistory(list);
       }, function () {});
 
-    if (user.email === ADM) {
-      db.collection("requests").where("status", "==", "pending").onSnapshot(function (snap) {
+    if (String(user.email || "").toLowerCase() === ADM) {
+      adminReqsUnsub = db.collection("requests").where("status", "==", "pending").onSnapshot(function (snap) {
         var list = [];
         snap.forEach(function (doc) { list.push({ id: doc.id, data: doc.data() }); });
         window._ET_FB.pendingReqs = list;
@@ -210,7 +243,7 @@
         }
         window._ET_FB.lastCount = list.length;
         if (window._ET_ADM_RENDER) window._ET_ADM_RENDER();
-      });
+      }, function () {});
     }
   });
 })();
