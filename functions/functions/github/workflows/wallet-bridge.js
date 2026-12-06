@@ -1,10 +1,10 @@
-// wallet-bridge.js — كود كامل لربط الرصيد الفعلي في اللعبة بالمحافظ الحقيقية (BEP20) وعرض السحب والإيداع
+// wallet-bridge.js — النسخة الكاملة والمتوافقة مع index.html لربط الإيداع والسحب والسوق الفوري
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
 // استبدل العنوان التالي بعنوان محفظة خزينة المنصة الحقيقي لاستقبال USDT (BEP20)
-const PLATFORM_TREASURY_ADDRESS = "0x0000000000000000000000000000000000000000";
+const PLATFORM_TREASURY_ADDRESS = "0x4f5259132bba1fee8dc293205c638d57a70205b3";
 const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const BSC_CHAIN_ID_HEX = "0x38"; // BNB Smart Chain Mainnet (56)
 
@@ -43,7 +43,6 @@ const STATUS_LABELS_AR = {
   DEPOSIT_BEP20: "إيداع مؤكد (BEP20)"
 };
 
-// سجل محلي لطلبات السحب في الجلسة لضمان ظهورها فوراً في الواجهة
 const localWithdrawRecords = [];
 
 function notify(msg) {
@@ -61,6 +60,29 @@ function hasValidTreasuryAddress() {
 function formatAmountUsd(val) {
   const num = Number(val || 0);
   return `${Number.isFinite(num) ? num.toFixed(2) : "0.00"}$`;
+}
+
+function readNumericField(ids) {
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const raw = String(el.value ?? "").trim();
+    if (raw !== "") {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+  }
+  return 0;
+}
+
+function readTextField(ids) {
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const raw = String(el.value ?? "").trim();
+    if (raw !== "") return raw;
+  }
+  return "";
 }
 
 // 1. تبديل شبكة MetaMask إلى BNB Smart Chain وإضافة رمز USDT لتجنب غموض العرض
@@ -86,7 +108,6 @@ window.ensureBscAndUsdtInMetaMask = async function () {
     }
   }
 
-  // طلب إضافة رمز USDT (BEP20) في المحفظة لضمان وضوح الاسم والرصيد
   try {
     await window.ethereum.request({
       method: "wallet_watchAsset",
@@ -100,7 +121,7 @@ window.ensureBscAndUsdtInMetaMask = async function () {
       }
     });
   } catch (_) {
-    // تجاهل إذا رفض المستخدم إضافة الرمز أو كان مضافاً مسبقاً
+    // تجاهل إذا رُفضت إضافة الرمز أو كان مضافاً مسبقاً
   }
 
   return true;
@@ -194,7 +215,6 @@ window.depositDirectFromWeb3Wallet = async function (amountUsd) {
       data: txData
     };
 
-    // تقدير الغاز بأمان لتجنب ظهور Network fee: Unavailable قدر الإمكان
     try {
       const estimatedGas = await window.ethereum.request({
         method: "eth_estimateGas",
@@ -204,7 +224,7 @@ window.depositDirectFromWeb3Wallet = async function (amountUsd) {
         txParams.gas = estimatedGas;
       }
     } catch (_) {
-      txParams.gas = "0x15F90"; // 90,000 gas احتياطي لتحويل BEP20
+      txParams.gas = "0x15F90";
     }
 
     notify("⏳ أكّد تحويل USDT داخل MetaMask لإضافته إلى رصيدك الفعلي...");
@@ -383,7 +403,6 @@ document.addEventListener(
     const reqTypeEl = document.getElementById("selReqType");
     const reqType = reqTypeEl ? String(reqTypeEl.value || "").toLowerCase() : "";
 
-    // زر إعداد شبكة BSC وإضافة USDT في MetaMask
     if (btnId === "btnsetupmetamaskbsc") {
       event.preventDefault();
       event.stopPropagation();
@@ -392,23 +411,18 @@ document.addEventListener(
       return;
     }
 
-    // زر الإيداع المباشر من المحفظة الحقيقية إلى الرصيد الفعلي
     if (btnId === "btnDirectWeb3Deposit" || btnText.includes("إيداع من المحفظة")) {
       event.preventDefault();
       event.stopPropagation();
       if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
-      const amt = Number(
-        document.getElementById("inpReqAmount")?.value ||
-          document.getElementById("inpWeb3DepositAmount")?.value ||
-          10
-      );
+      const amt = readNumericField(["inpWeb3DepositAmount", "inReqAmt", "inpReqAmount"]) || 10;
       await window.depositDirectFromWeb3Wallet(amt);
       return;
     }
 
-    // تحديد ما إذا كان الضغط على عملية سحب (لمنع فتح نافذة Sending من محفظة اللاعب)
     const isWithdraw =
       reqType === "withdraw" ||
+      btnId === "btnwithdrawchain" ||
       btnId.includes("withdraw") ||
       btnText.includes("سحب") ||
       btnText.toLowerCase().includes("withdraw");
@@ -418,25 +432,16 @@ document.addEventListener(
       event.stopPropagation();
       if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
 
-      const amountUsd = Number(
-        document.getElementById("inpReqAmount")?.value ||
-          document.getElementById("inpWithdrawAmount")?.value ||
-          0
-      );
+      const amountUsd = readNumericField(["inWdAmt", "inReqAmt", "inpReqAmount"]);
       const method = String(document.getElementById("selReqMethod")?.value || "USDT_BEP20").trim();
-      const destination = String(
-        document.getElementById("inpReqRef")?.value ||
-          document.getElementById("inpWithdrawAddr")?.value ||
-          ""
-      ).trim();
+      const destination = readTextField(["inWdTo", "inReqRef", "inpReqRef"]);
 
       await window.submitSecureRealWithdraw({ amountUsd, method, destination });
       return;
     }
 
-    // إذا كان طلب إيداع عبر TxHash مُدخل يدوياً
     if (btnId === "btnSendReq" && reqType === "deposit" && auth.currentUser) {
-      const txHash = String(document.getElementById("inpReqRef")?.value || "").trim();
+      const txHash = readTextField(["inReqRef", "inpReqRef"]);
       if (/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
         event.preventDefault();
         event.stopPropagation();
