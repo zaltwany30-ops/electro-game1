@@ -967,3 +967,24 @@
 </script>
 </body>
 </html>
+(function () {
+  const btnLogin = document.getElementById("btnGoogleFallback");
+  if (btnLogin) {
+    btnLogin.classList.remove("hidden");
+    btnLogin.style.display = "flex";
+    btnLogin.onclick = async function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        if (typeof window._ET_LOGIN === "function") {
+          await window._ET_LOGIN();
+        } else if (window.firebase && firebase.auth) {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          await firebase.auth().signInWithPopup(provider);
+        }
+      } catch (err) {
+        alert("تعذر تسجيل الدخول عبر Google: " + (err && err.message ? err.message : err));
+      }
+    };
+  }
+})();
