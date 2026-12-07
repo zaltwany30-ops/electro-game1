@@ -16,7 +16,7 @@ const BSC_RPC_URLS = [
 ];
 
 const USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955".toLowerCase();
-const TREASURY_WALLET = "0xYOUR_PLATFORM_TREASURY_ADDRESS".toLowerCase();
+const TREASURY_WALLET = "0x4f5259132bba1fee8dc293205c638d57a70205b3".toLowerCase();
 
 const transferInterface = new Interface([
   "event Transfer(address indexed from, address indexed to, uint256 value)"
