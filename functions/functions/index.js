@@ -618,3 +618,5 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
     return { ok: true, requestId, status: "APPROVED" };
   });
 });
+npx.cmd firebase-tools init functions
+npx.cmd firebase-tools deploy --only functions
