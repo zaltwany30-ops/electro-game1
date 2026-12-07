@@ -614,3 +614,22 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
     return { ok: true, requestId, status: "APPROVED" };
   });
 });
+const DEFAULT_USD_PER_UNIT = {
+  USDT: 1,
+  BTC: 95000,
+  ETH: 3200,
+  SOL: 210,
+  BNB: 650,
+  XRP: 2.2,
+  DOGE: 0.38,
+  TON: 5.8,
+  IQD: 1 / 1310,
+  SAR: 1 / 3.75,
+  AED: 1 / 3.6725,
+  EGP: 1 / 50.5,
+  KWD: 3.25,
+  JOD: 1 / 0.709,
+  TRY: 1 / 35.0,
+  EUR: 1.08,
+  GBP: 1.27
+};
