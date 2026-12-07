@@ -16,9 +16,8 @@ const USDT_BEP20_CONTRACT = "0x55d398326f99059ff775485246999027b3197955";
 const PLATFORM_TREASURY_WALLET = (process.env.PLATFORM_WALLET || "").toLowerCase();
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "zaltwany30@gmail.com").toLowerCase();
 
-// نسب العمولات والحدود المالية (قابلة للتعديل من متغيرات البيئة)
-const DEPOSIT_FEE_RATE = Number(process.env.DEPOSIT_FEE_RATE ?? 0.01); // 1% عمولة إيداع افتراضية
-const TRADE_FEE_RATE = Number(process.env.TRADE_FEE_RATE ?? 0.02);     // 2% عمولة بيع/شراء العملات
+const DEPOSIT_FEE_RATE = Number(process.env.DEPOSIT_FEE_RATE ?? 0.01);
+const TRADE_FEE_RATE = Number(process.env.TRADE_FEE_RATE ?? 0.02);
 const MIN_DEPOSIT_USD = Number(process.env.MIN_DEPOSIT_USD ?? 10);
 const MAX_DEPOSIT_USD = Number(process.env.MAX_DEPOSIT_USD ?? 5000);
 const MIN_WITHDRAW_USD = Number(process.env.MIN_WITHDRAW_USD ?? 10);
@@ -26,13 +25,15 @@ const MAX_WITHDRAW_USD = Number(process.env.MAX_WITHDRAW_USD ?? 5000);
 
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-// أسعار مرجعية بالدولار (1 وحدة من العملة = كم دولار USD)
 const DEFAULT_USD_PER_UNIT = {
   USDT: 1,
   BTC: 95000,
   ETH: 3200,
   SOL: 210,
   BNB: 650,
+  XRP: 2.2,
+  DOGE: 0.38,
+  TON: 5.8,
   IQD: 1 / 1310,
   SAR: 1 / 3.75,
   AED: 1 / 3.6725,
@@ -98,7 +99,7 @@ async function fetchLiveMarketRates() {
 
   try {
     const [cryptoRes, fiatRes] = await Promise.allSettled([
-      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,tether&vs_currencies=usd"),
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,tether,ripple,dogecoin,the-open-network&vs_currencies=usd"),
       fetch("https://open.er-api.com/v6/latest/USD")
     ]);
 
@@ -109,6 +110,9 @@ async function fetchLiveMarketRates() {
       if (c.solana?.usd > 0) usdPerUnit.SOL = Number(c.solana.usd);
       if (c.binancecoin?.usd > 0) usdPerUnit.BNB = Number(c.binancecoin.usd);
       if (c.tether?.usd > 0) usdPerUnit.USDT = Number(c.tether.usd);
+      if (c.ripple?.usd > 0) usdPerUnit.XRP = Number(c.ripple.usd);
+      if (c.dogecoin?.usd > 0) usdPerUnit.DOGE = Number(c.dogecoin.usd);
+      if (c["the-open-network"]?.usd > 0) usdPerUnit.TON = Number(c["the-open-network"].usd);
     }
 
     if (fiatRes.status === "fulfilled" && fiatRes.value.ok) {
@@ -614,22 +618,3 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
     return { ok: true, requestId, status: "APPROVED" };
   });
 });
-const DEFAULT_USD_PER_UNIT = {
-  USDT: 1,
-  BTC: 95000,
-  ETH: 3200,
-  SOL: 210,
-  BNB: 650,
-  XRP: 2.2,
-  DOGE: 0.38,
-  TON: 5.8,
-  IQD: 1 / 1310,
-  SAR: 1 / 3.75,
-  AED: 1 / 3.6725,
-  EGP: 1 / 50.5,
-  KWD: 3.25,
-  JOD: 1 / 0.709,
-  TRY: 1 / 35.0,
-  EUR: 1.08,
-  GBP: 1.27
-};
