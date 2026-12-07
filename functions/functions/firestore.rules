@@ -3,17 +3,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow create, update: if request.auth != null
-        && request.auth.uid == userId
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          "realBalanceUsd", "spotPortfolio", "adminWheelProfitUsd", "frozen"
-        ]);
+      allow write: if false; // التعديل حصري عبر Cloud Functions فقط
     }
-    match /ledger_transactions/{txId} {
-      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+    match /withdraw_requests/{reqId} {
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || request.auth.token.admin == true);
       allow write: if false;
     }
-    match /admin_treasury/{docId} {
+    match /processed_deposits/{txHash} {
       allow read, write: if false;
     }
   }
