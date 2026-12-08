@@ -1,207 +1,207 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Electro Game - المنصة المتكاملة</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: #fff; margin: 0; padding: 0; }
-        .header { background: #16213e; padding: 20px; text-align: center; border-bottom: 2px solid #0f3460; }
-        .nav-btn { background: #e94560; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
-        
-        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
-        .card { background: #16213e; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        
-        .balance-display { font-size: 28px; color: #4cd137; font-weight: bold; text-align: center; margin: 10px 0; }
-        
-        /* تنسيق الألعاب */
-        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        .game-box { background: #0f3460; padding: 15px; border-radius: 10px; text-align: center; }
-        .wheel { width: 150px; height: 150px; border-radius: 50%; border: 5px solid #e94560; margin: 10px auto; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-        
-        input { padding: 10px; width: 60%; border-radius: 5px; border: 1px solid #ccc; margin: 5px; }
-        button.action-btn { background: #4cd137; color: #000; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        
-        .admin-panel { display: none; border: 2px dashed #ffd54f; padding: 15px; margin-top: 20px; background: #2a2a2a; }
-        #status-msg { text-align: center; color: #aaa; margin-top: 10px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroTycoon 3D | منصة التداول الفوري والمحافظ الحقيقية</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #23304d;
+      --accent: #f0b90b;
+      --green: #0ecb81;
+      --red: #f6465d;
+      --text: #eaecef;
+      --muted: #848e9c;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    h3 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+    .stat-val { font-size: 1.6rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    input, select, button {
+      width: 100%; padding: 10px 12px; margin-top: 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0d1320; color: var(--text); font-size: 0.95rem;
+    }
+    button {
+      background: var(--accent); color: #000; font-weight: 700; cursor: pointer; border: none;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button.btn-green { background: var(--green); color: #000; }
+    button.btn-red { background: var(--red); color: #fff; }
+    button.btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); width: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    .wallet-box {
+      background: #0d1320; padding: 10px; border-radius: 8px; border: 1px dashed var(--accent);
+      word-break: break-all; font-family: monospace; font-size: 0.88rem; margin: 8px 0;
+    }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+    .badge-ok { background: rgba(14,203,129,0.15); color: var(--green); }
+    .badge-wait { background: rgba(240,185,11,0.15); color: var(--accent); }
+    #toast {
+      position: fixed; bottom: 20px; left: 20px; background: #1e293b; border-right: 4px solid var(--accent);
+      padding: 12px 18px; border-radius: 8px; display: none; z-index: 9999; max-width: 380px;
+    }
+  </style>
 </head>
 <body>
 
-<div class="header">
-    <h1>⚡ Electro Game Platform</h1>
-    <button class="nav-btn" onclick="connectWallet()">🔗 ربط المحفظة</button>
-    <div class="balance-display">الرصيد: <span id="player-balance">0.00</span> $</div>
-    <p id="status-msg">الحالة: بانتظار الربط...</p>
-</div>
+<header>
+  <div class="brand">⚡ ElectroTycoon 3D — التداول الفوري والمحافظ</div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span id="user-info" class="muted">غير مسجل الدخول</span>
+    <button id="btn-google-login" class="btn-outline" onclick="signInWithGoogle()">تسجيل الدخول عبر Google</button>
+    <button id="btn-logout" class="btn-outline" style="display:none;" onclick="signOutUser()">خروج</button>
+  </div>
+</header>
 
 <div class="container">
-
-    <!-- قسم الألعاب -->
+  <!-- ملخص الأرصدة -->
+  <div class="grid-3">
     <div class="card">
-        <h2>🎮 منطقة الألعاب</h2>
-        <div class="game-grid">
-            <!-- عجلة الحظ -->
-            <div class="game-box">
-                <h3>🎡 عجلة الحظ</h3>
-                <div class="wheel" id="wheel-display">?</div>
-                <button class="action-btn" onclick="spinWheel()">دوران (1$)</button>
-            </div>
-            
-            <!-- حجرة ورقة مقص -->
-            <div class="game-box">
-                <h3>✊ حجرة ورقة مقص</h3>
-                <p>الرهان: 1$ | الفوز: +0.30$</p>
-                <button class="action-btn" onclick="playRPS('rock')">حجرة</button>
-                <button class="action-btn" onclick="playRPS('paper')">ورقة</button>
-                <button class="action-btn" onclick="playRPS('scissors')">مقص</button>
-            </div>
-        </div>
+      <div class="muted">الرصيد المتاح (USDT حقيقي)</div>
+      <div class="stat-val" id="usdt-balance">0.00 USDT</div>
+      <div class="muted" id="fiat-equivalent">≈ 0.00 IQD</div>
     </div>
-
-    <!-- قسم السوق -->
     <div class="card">
-        <h2>📊 سوق العملات</h2>
-        <p>USDT = 1$ | BTC = 95,000$</p>
-        <input type="number" id="market-amount" placeholder="المبلغ بالدولار">
-        <button class="action-btn" onclick="buyCrypto()">شراء USDT</button>
+      <div class="muted">إجمالي قيمة المحفظة الفورية (Spot)</div>
+      <div class="stat-val" id="portfolio-value">0.00 USDT</div>
+      <div class="muted">تحديث لحظي حسب أسعار السوق</div>
+    </div>
+    <div class="card">
+      <div class="muted">رصيد اللعب والمكافآت (Game Points)</div>
+      <div class="stat-val" id="game-balance">0.00 ELC</div>
+      <button onclick="earnGameReward()" style="margin-top:10px;">⚡ تشغيل مولد الطاقة (+10 ELC)</button>
+    </div>
+  </div>
+
+  <!-- الإيداع والسحب الحقيقي -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>📥 إيداع حقيقي (USDT - شبكة BNB Smart Chain BEP20)</h3>
+      <div class="muted">أرسل USDT عبر شبكة <b>BEP20</b> فقط إلى عنوان خزينة المنصة:</div>
+      <div class="wallet-box" id="treasury-wallet-display">0x4f5259132bba1fee8dc293205c638d57a70205b3</div>
+      <button class="btn-outline" onclick="copyTreasuryWallet()">نسخ عنوان الإيداع</button>
+      <input type="text" id="deposit-txhash" placeholder="ألصق رمز المعاملة TxHash (يبدأ بـ 0x...)" />
+      <button class="btn-green" onclick="submitBep20Deposit()">تحقق وإضافة الرصيد فوراً</button>
+      <div class="muted" style="margin-top:6px;">يتم التحقق آلياً من البلوكشين وإضافة الصافي بعد عمولة الشبكة والمنصة.</div>
     </div>
 
-    <!-- قسم الإيداع والسحب الحقيقي -->
-    <div class="card" style="border: 1px solid #e94560;">
-        <h2>💰 المحفظة الحقيقية (BSC)</h2>
-        <input type="number" id="wallet-amount" placeholder="المبلغ (USDT)">
-        <br>
-        <button class="nav-btn" onclick="handleDeposit()">📥 إيداع حقيقي</button>
-        <button class="nav-btn" style="background: #f44336;" onclick="handleWithdraw()">📤 سحب حقيقي</button>
+    <div class="card">
+      <h3>📤 سحب حقيقي إلى محفظتك (USDT - BEP20)</h3>
+      <input type="text" id="withdraw-address" placeholder="عنوان محفظتك المستلمة على BEP20 (0x...)" />
+      <input type="number" id="withdraw-amount" placeholder="المبلغ بـ USDT (الحد الأدنى 10 USDT)" step="0.01" />
+      <button class="btn-red" onclick="submitRealWithdraw()">تأكيد طلب السحب</button>
+      <div class="muted" style="margin-top:6px;">يُقفل المبلغ فوراً في معاملة ذرية وتُراجع العملية أمنياً قبل الإرسال.</div>
+    </div>
+  </div>
+
+  <!-- التداول الفوري ومحول العملات -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>📈 التداول الفوري الحقيقي (Spot Trading - بدون رافعة)</h3>
+      <label class="muted">اختر العملة:</label>
+      <select id="trade-symbol" onchange="updateTradePreview()">
+        <option value="BTC">Bitcoin (BTC)</option>
+        <option value="ETH">Ethereum (ETH)</option>
+        <option value="BNB">BNB (BNB)</option>
+        <option value="SOL">Solana (SOL)</option>
+        <option value="XRP">Ripple (XRP)</option>
+        <option value="DOGE">Dogecoin (DOGE)</option>
+        <option value="TON">Toncoin (TON)</option>
+      </select>
+      <input type="number" id="trade-usdt-amount" placeholder="المبلغ بـ USDT" oninput="updateTradePreview()" step="0.01" />
+      <div class="muted" id="trade-preview" style="margin-top:8px;">السعر الحالي: -- | الكمية التقديرية: --</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+        <button class="btn-green" onclick="executeSpotOrder('BUY')">شراء فوري (BUY)</button>
+        <button class="btn-red" onclick="executeSpotOrder('SELL')">بيع فوري (SELL)</button>
+      </div>
     </div>
 
-    <!-- لوحة الإدارة (للمالك فقط) -->
-    <div class="admin-panel" id="admin-section">
-        <h3 style="color: #ffd54f;">🛡️ لوحة تحكم المدير</h3>
-        <input type="text" id="admin-addr" placeholder="عنوان محفظة اللاعب">
-        <input type="number" id="admin-amt" placeholder="المبلغ">
-        <button class="nav-btn" style="background: #ffd54f; color: black;" onclick="adminAddBalance()">➕ شحن رصيد</button>
+    <div class="card">
+      <h3>💱 محول العملات المحلية والعالمية</h3>
+      <input type="number" id="conv-amount" value="100" oninput="convertCurrency()" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <select id="conv-from" onchange="convertCurrency()">
+          <option value="USDT">USDT (دولار رقمي)</option>
+          <option value="USD">USD (دولار أمريكي)</option>
+          <option value="IQD">IQD (دينار عراقي)</option>
+          <option value="SAR">SAR (ريال سعودي)</option>
+          <option value="AED">AED (درهم إماراتي)</option>
+          <option value="EGP">EGP (جنيه مصري)</option>
+          <option value="TRY">TRY (ليرة تركية)</option>
+        </select>
+        <select id="conv-to" onchange="convertCurrency()">
+          <option value="IQD">IQD (دينار عراقي)</option>
+          <option value="USDT">USDT (دولار رقمي)</option>
+          <option value="USD">USD (دولار أمريكي)</option>
+          <option value="SAR">SAR (ريال سعودي)</option>
+          <option value="AED">AED (درهم إماراتي)</option>
+          <option value="EGP">EGP (جنيه مصري)</option>
+          <option value="TRY">TRY (ليرة تركية)</option>
+        </select>
+      </div>
+      <div class="stat-val" id="conv-result" style="margin-top:14px; font-size:1.3rem;">--</div>
+      <div class="muted" id="conv-rate-info">سعر الصرف اللحظي</div>
     </div>
+  </div>
 
+  <!-- جدول المحفظة والأسعار الحية -->
+  <div class="card">
+    <h3>💼 محفظة الأصول الفورية والأسعار المباشرة</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>العملة</th>
+          <th>السعر المباشر (USDT)</th>
+          <th>الكمية المملوكة</th>
+          <th>القيمة الحالية (USDT)</th>
+        </tr>
+      </thead>
+      <tbody id="market-table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- سجل العمليات -->
+  <div class="card">
+    <h3>🧾 سجل الإيداعات والسحوبات والصفقات</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>النوع</th>
+          <th>المبلغ / التفاصيل</th>
+          <th>المرجع</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="tx-history-body"></tbody>
+    </table>
+  </div>
 </div>
 
-<script>
-    // إعدادات العقد
-    const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138"; 
-    const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
-    let currentBalance = 0; // رصيد مؤقت للعبة
-    let provider, signer, contract, usdtContract;
+<div id="toast"></div>
 
-    const ABI = [
-        "function deposit(uint256 amount) external",
-        "function withdraw(uint256 amount) external",
-        "function playerBalances(address) external view returns (uint256)",
-        "function approve(address spender, uint256 amount) external",
-        "function addBalance(address player, uint256 amount) external",
-        "function owner() external view returns (address)"
-    ];
-
-    // 1. ربط المحفظة
-    async function connectWallet() {
-        if (!window.ethereum) return alert("يرجى تثبيت MetaMask!");
-        try {
-            provider = new ethers.BrowserProvider(window.ethereum);
-            signer = await provider.getSigner();
-            contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
-            usdtContract = new ethers.Contract(USDT_ADDR, ABI, signer);
-
-            const owner = await contract.owner();
-            const myAddr = await signer.getAddress();
-            
-            if (owner.toLowerCase() === myAddr.toLowerCase()) {
-                document.getElementById("admin-section").style.display = "block";
-                document.getElementById("status-msg").innerText = "✅ مرحباً أيها المدير!";
-            } else {
-                document.getElementById("status-msg").innerText = "✅ تم الربط كلاعب.";
-            }
-            updateRealBalance();
-        } catch (err) { console.error(err); }
-    }
-
-    // 2. دوال الألعاب (محاكاة داخلية)
-    function spinWheel() {
-        if (currentBalance < 1) return alert("رصيد اللعبة غير كافٍ!");
-        currentBalance -= 1;
-        const prizes = [0.2, 0.4, 0.7, 2.0, 0, 0.5];
-        const win = prizes[Math.floor(Math.random() * prizes.length)];
-        currentBalance += win;
-        document.getElementById("wheel-display").innerText = win > 0 ? `+${win}$` : "حظ أوفر";
-        updateUI();
-    }
-
-    function playRPS(choice) {
-        if (currentBalance < 1) return alert("رصيد اللعبة غير كافٍ!");
-        currentBalance -= 1;
-        // منطق بسيط للفوز
-        if (Math.random() > 0.5) {
-            currentBalance += 1.3;
-            alert("فزت! +0.30$");
-        } else {
-            alert("خسرت!");
-        }
-        updateUI();
-    }
-
-    function buyCrypto() {
-        const amt = parseFloat(document.getElementById("market-amount").value);
-        if (amt && currentBalance >= amt) {
-            currentBalance -= amt;
-            alert(`تم شراء ${amt} USDT بنجاح!`);
-            updateUI();
-        } else {
-            alert("رصيد غير كافٍ للشراء.");
-        }
-    }
-
-    // 3. دوال المال الحقيقي
-    async function handleDeposit() {
-        const amount = document.getElementById("wallet-amount").value;
-        if (!amount) return;
-        const amountWei = ethers.parseUnits(amount, 18);
-        
-        document.getElementById("status-msg").innerText = "⏳ جاري الإيداع...";
-        await usdtContract.approve(CONTRACT_ADDR, amountWei).then(t => t.wait());
-        await contract.deposit(amountWei).then(t => t.wait());
-        
-        alert("✅ تم الإيداع! سيتم تحديث رصيدك.");
-        updateRealBalance();
-    }
-
-    async function handleWithdraw() {
-        const amount = document.getElementById("wallet-amount").value;
-        if (!amount) return;
-        await contract.withdraw(ethers.parseUnits(amount, 18)).then(t => t.wait());
-        alert("✅ تم السحب لمحفظتك!");
-    }
-
-    async function adminAddBalance() {
-        const addr = document.getElementById("admin-addr").value;
-        const amt = document.getElementById("admin-amt").value;
-        if (!addr || !amt) return;
-        await contract.addBalance(addr, ethers.parseUnits(amt, 18)).then(t => t.wait());
-        alert("تم الشحن بنجاح!");
-    }
-
-    async function updateRealBalance() {
-        if (!contract) return;
-        const addr = await signer.getAddress();
-        const bal = await contract.playerBalances(addr);
-        const formatted = parseFloat(ethers.formatUnits(bal, 18));
-        currentBalance = formatted; // مزامنة الرصيد الحقيقي مع لعبة
-        updateUI();
-    }
-
-    function updateUI() {
-        document.getElementById("player-balance").innerText = currentBalance.toFixed(2);
-    }
-</script>
-
+<!-- Firebase SDKs v10 (Compat لسهولة الربط المباشر مع GitHub Pages) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="market-pro.js"></script>
 </body>
 </html>
