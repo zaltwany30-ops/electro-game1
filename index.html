@@ -2,82 +2,130 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Electro Game - نسخة التجربة</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electro Game - النظام المالي الحقيقي</title>
+    <!-- استدعاء مكتبة Ethers.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
     <style>
-        body { font-family: sans-serif; background: #1a1a2e; color: white; text-align: center; padding: 20px; }
-        .box { background: #16213e; padding: 20px; margin: 20px auto; max-width: 400px; border-radius: 10px; }
-        input { padding: 10px; width: 70%; margin: 5px; border-radius: 5px; border: none; }
-        button { padding: 10px 20px; background: #e94560; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        .admin { display: none; border-top: 2px dashed yellow; margin-top: 20px; padding-top: 10px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: white; text-align: center; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: #16213e; padding: 30px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        h1 { color: #e94560; }
+        .balance-box { background: #0f3460; padding: 20px; border-radius: 10px; margin: 20px 0; font-size: 24px; font-weight: bold; color: #4cd137; }
+        input { padding: 12px; width: 70%; margin: 10px 0; border-radius: 8px; border: none; text-align: center; }
+        button { padding: 12px 25px; background: #e94560; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin: 5px; transition: 0.3s; }
+        button:hover { background: #c0354e; transform: scale(1.05); }
+        .admin-panel { display: none; margin-top: 30px; border-top: 2px dashed #ffd54f; padding-top: 20px; }
+        .status { margin-top: 15px; color: #aaa; font-size: 14px; }
     </style>
 </head>
 <body>
 
-<div class="box">
-    <h1>⚡ Electro Game</h1>
-    <button onclick="login()">تسجيل الدخول كمدير/لاعب</button>
-    <h2>الرصيد: <span id="bal">0</span> $</h2>
+<div class="container">
+    <h1>⚡ Electro Game Project</h1>
+    <button onclick="connectWallet()">🔗 ربط المحفظة الحقيقية</button>
     
-    <input type="number" id="amt" placeholder="المبلغ">
-    <br>
-    <button onclick="deposit()">إيداع (محاكاة)</button>
-    <button onclick="withdraw()">سحب (محاكاة)</button>
-</div>
+    <div class="balance-box">
+        الرصيد: <span id="player-balance">0.00</span> USDT
+    </div>
 
-<!-- لوحة الإدارة -->
-<div class="box admin" id="adminPanel">
-    <h3>🛡️ لوحة الإدارة</h3>
-    <input type="text" id="pAddr" placeholder="عنوان اللاعب">
-    <input type="number" id="pAmt" placeholder="المبلغ">
-    <button onclick="addBal()">إضافة رصيد للاعب</button>
+    <input type="number" id="amount" placeholder="أدخل المبلغ">
+    <br>
+    <button onclick="handleDeposit()">💰 إيداع حقيقي</button>
+    <button onclick="handleWithdraw()">💸 سحب حقيقي</button>
+    
+    <p class="status" id="status-msg">الحالة: بانتظار الربط...</p>
+
+    <!-- لوحة الإدارة (تظهر فقط للمالك) -->
+    <div class="admin-panel" id="admin-section">
+        <h3 style="color: #ffd54f;">🛡️ لوحة تحكم المدير</h3>
+        <input type="text" id="admin-addr" placeholder="عنوان محفظة اللاعب">
+        <input type="number" id="admin-amt" placeholder="المبلغ للشحن">
+        <button onclick="adminAddBalance()" style="background: #ffd54f; color: black;">➕ شحن رصيد للاعب</button>
+    </div>
 </div>
 
 <script>
-    let balance = 0;
-    let isAdmin = false;
+    // ⚙️ عنوان عقدك الذي نشرته في Remix
+    const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138"; 
+    const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
 
-    function login() {
-        // محاكاة تسجيل الدخول
-        isAdmin = confirm("هل أنت المدير (Admin)؟\nاضغط OK للمدير، Cancel للاعب");
-        if(isAdmin) {
-            document.getElementById("adminPanel").style.display = "block";
-            alert("مرحباً أيها المدير! يمكنك الآن شحن أرصدة اللاعبين.");
-        } else {
-            alert("مرحباً بك في اللعبة!");
+    const ABI = [
+        "function deposit(uint256 amount) external",
+        "function withdraw(uint256 amount) external",
+        "function playerBalances(address) external view returns (uint256)",
+        "function approve(address spender, uint256 amount) external",
+        "function addBalance(address player, uint256 amount) external",
+        "function owner() external view returns (address)"
+    ];
+
+    let provider, signer, contract, usdtContract;
+
+    async function connectWallet() {
+        if (!window.ethereum) return alert("يرجى استخدام متصفح يدعم MetaMask!");
+        
+        try {
+            provider = new ethers.BrowserProvider(window.ethereum);
+            signer = await provider.getSigner();
+            
+            contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
+            usdtContract = new ethers.Contract(USDT_ADDR, ABI, signer);
+
+            // التحقق مما إذا كنت أنت المالك لإظهار لوحة الإدارة
+            const owner = await contract.owner();
+            const myAddr = await signer.getAddress();
+            
+            if (owner.toLowerCase() === myAddr.toLowerCase()) {
+                document.getElementById("admin-section").style.display = "block";
+                document.getElementById("status-msg").innerText = "✅ مرحباً أيها المدير! تم الربط بنجاح.";
+            } else {
+                document.getElementById("status-msg").innerText = "✅ تم الربط كلاعب.";
+            }
+            
+            updateBalance();
+        } catch (err) {
+            console.error(err);
+            document.getElementById("status-msg").innerText = "❌ فشل الاتصال.";
         }
     }
 
-    function deposit() {
-        let amount = parseFloat(document.getElementById("amt").value);
-        if(amount > 0) {
-            balance += amount;
-            updateUI();
-            alert("تم إيداع " + amount + "$ بنجاح!");
-        }
+    async function handleDeposit() {
+        const amount = document.getElementById("amount").value;
+        if (!amount) return;
+        const amountWei = ethers.parseUnits(amount, 18);
+        
+        document.getElementById("status-msg").innerText = "⏳ جاري الموافقة ثم الإيداع...";
+        await usdtContract.approve(CONTRACT_ADDR, amountWei).then(t => t.wait());
+        await contract.deposit(amountWei).then(t => t.wait());
+        
+        alert("✅ تم الإيداع بنجاح!");
+        updateBalance();
     }
 
-    function withdraw() {
-        let amount = parseFloat(document.getElementById("amt").value);
-        if(amount > 0 && amount <= balance) {
-            balance -= amount;
-            updateUI();
-            alert("تم سحب " + amount + "$ لمحفظتك!");
-        } else {
-            alert("رصيد غير كافٍ!");
-        }
+    async function handleWithdraw() {
+        const amount = document.getElementById("amount").value;
+        if (!amount) return;
+        
+        document.getElementById("status-msg").innerText = "⏳ جاري السحب...";
+        await contract.withdraw(ethers.parseUnits(amount, 18)).then(t => t.wait());
+        
+        alert("✅ تم السحب لمحفظتك!");
+        updateBalance();
     }
 
-    function addBal() {
-        let addr = document.getElementById("pAddr").value;
-        let amt = parseFloat(document.getElementById("pAmt").value);
-        if(addr && amt) {
-            alert(`تم إضافة ${amt}$ للمحفظة: ${addr}`);
-            // في النظام الحقيقي هنا يتم استدعاء العقد الذكي
-        }
+    async function adminAddBalance() {
+        const addr = document.getElementById("admin-addr").value;
+        const amt = document.getElementById("admin-amt").value;
+        if (!addr || !amt) return;
+        
+        await contract.addBalance(addr, ethers.parseUnits(amt, 18)).then(t => t.wait());
+        alert(`تم شحن ${amt}$ للاعب بنجاح!`);
     }
 
-    function updateUI() {
-        document.getElementById("bal").innerText = balance.toFixed(2);
+    async function updateBalance() {
+        if (!contract) return;
+        const addr = await signer.getAddress();
+        const bal = await contract.playerBalances(addr);
+        document.getElementById("player-balance").innerText = ethers.formatUnits(bal, 18);
     }
 </script>
 
