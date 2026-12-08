@@ -969,4 +969,20 @@
 <script src="market-pro.js"></script>
 <script src="game-features.js"></script>
 </body>
-</html>
+</html><!-- زر ربط المحفظة -->
+<button onclick="connectWallet()">🔗 ربط المحفظة</button>
+
+<!-- عرض الرصيد -->
+<p>رصيدك الحالي: <span id="player-balance">0.00 $</span></p>
+
+<!-- زر الإيداع -->
+<input type="number" id="deposit-amount" placeholder="المبلغ">
+<button onclick="depositGame(document.getElementById('deposit-amount').value)">💰 إيداع</button>
+
+<!-- زر السحب -->
+<input type="number" id="withdraw-amount" placeholder="المبلغ">
+<button onclick="withdrawGame(document.getElementById('withdraw-amount').value)">💸 سحب</button>
+
+<!-- لا تنس إضافة مكتبة Ethers.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script src="script.js"></script>
