@@ -2,148 +2,82 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Electro Game - النظام المالي الآمن</title>
-    <!-- مكتبة Ethers.js للتعامل مع البلوك تشين -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <title>Electro Game - نسخة التجربة</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: #e0e0e0; text-align: center; padding: 20px; }
-        .card { max-width: 500px; margin: auto; background: #1e1e1e; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }
-        h1 { color: #00d2ff; margin-bottom: 10px; }
-        .balance-display { background: #2a2a2a; padding: 15px; border-radius: 10px; margin: 20px 0; font-size: 22px; color: #4caf50; font-weight: bold; }
-        input { width: 80%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #444; background: #333; color: white; text-align: center; font-size: 16px; }
-        button { width: 90%; padding: 12px; margin: 5px 0; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.2s; }
-        .btn-connect { background: #00d2ff; color: #000; }
-        .btn-deposit { background: #4caf50; color: white; }
-        .btn-withdraw { background: #f44336; color: white; }
-        button:hover { opacity: 0.9; transform: translateY(-2px); }
-        #status { margin-top: 15px; font-size: 14px; color: #aaa; }
+        body { font-family: sans-serif; background: #1a1a2e; color: white; text-align: center; padding: 20px; }
+        .box { background: #16213e; padding: 20px; margin: 20px auto; max-width: 400px; border-radius: 10px; }
+        input { padding: 10px; width: 70%; margin: 5px; border-radius: 5px; border: none; }
+        button { padding: 10px 20px; background: #e94560; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .admin { display: none; border-top: 2px dashed yellow; margin-top: 20px; padding-top: 10px; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h1>⚡ Electro Game System</h1>
-    <p>نظام إيداع وسحب آمن عبر العقود الذكية (BSC)</p>
+<div class="box">
+    <h1>⚡ Electro Game</h1>
+    <button onclick="login()">تسجيل الدخول كمدير/لاعب</button>
+    <h2>الرصيد: <span id="bal">0</span> $</h2>
+    
+    <input type="number" id="amt" placeholder="المبلغ">
+    <br>
+    <button onclick="deposit()">إيداع (محاكاة)</button>
+    <button onclick="withdraw()">سحب (محاكاة)</button>
+</div>
 
-    <button class="btn-connect" onclick="connectWallet()">🔗 ربط المحفظة (MetaMask)</button>
-
-    <div class="balance-display">
-        الرصيد الحالي: <span id="player-balance">0.00</span> USDT
-    </div>
-
-    <hr style="border-color: #333;">
-
-    <h3>💰 إيداع أموال للعبة</h3>
-    <input type="number" id="dep-amount" placeholder="أدخل المبلغ (مثلاً 10)">
-    <button class="btn-deposit" onclick="handleDeposit()">تأكيد الإيداع</button>
-
-    <hr style="border-color: #333;">
-
-    <h3>💸 سحب الأرباح للمحفظة</h3>
-    <input type="number" id="with-amount" placeholder="أدخل المبلغ للسحب">
-    <button class="btn-withdraw" onclick="handleWithdraw()">طلب السحب الفوري</button>
-
-    <p id="status">الحالة: بانتظار الربط...</p>
+<!-- لوحة الإدارة -->
+<div class="box admin" id="adminPanel">
+    <h3>🛡️ لوحة الإدارة</h3>
+    <input type="text" id="pAddr" placeholder="عنوان اللاعب">
+    <input type="number" id="pAmt" placeholder="المبلغ">
+    <button onclick="addBal()">إضافة رصيد للاعب</button>
 </div>
 
 <script>
-    // ⚙️ إعدادات العقد الخاص بك
-    const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138";
-    const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
+    let balance = 0;
+    let isAdmin = false;
 
-    // واجهة العقد (ABI) - يجب أن تتطابق مع دوال العقد
-    const ABI = [
-        "function deposit(uint256 amount) external",
-        "function withdraw(uint256 amount) external",
-        "function playerBalances(address) external view returns (uint256)",
-        "function approve(address spender, uint256 amount) external",
-        "function allowance(address owner, address spender) external view returns (uint256)"
-    ];
-
-    let provider, signer, contract, usdtContract;
-
-    // 1. ربط المحفظة وتجهيز العقود
-    async function connectWallet() {
-        if (!window.ethereum) return alert("يرجى تثبيت MetaMask!");
-        
-        try {
-            provider = new ethers.BrowserProvider(window.ethereum);
-            signer = await provider.getSigner();
-            
-            // تجهيز عقد اللعبة وعقد USDT
-            contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
-            usdtContract = new ethers.Contract(USDT_ADDR, ABI, signer); 
-
-            document.getElementById("status").innerText = "✅ تم الاتصال بنجاح! جاري تحميل الرصيد...";
-            updateBalance();
-        } catch (err) {
-            console.error(err);
-            document.getElementById("status").innerText = "❌ فشل الاتصال.";
+    function login() {
+        // محاكاة تسجيل الدخول
+        isAdmin = confirm("هل أنت المدير (Admin)؟\nاضغط OK للمدير، Cancel للاعب");
+        if(isAdmin) {
+            document.getElementById("adminPanel").style.display = "block";
+            alert("مرحباً أيها المدير! يمكنك الآن شحن أرصدة اللاعبين.");
+        } else {
+            alert("مرحباً بك في اللعبة!");
         }
     }
 
-    // 2. عملية الإيداع (الموافقة ثم التحويل)
-    async function handleDeposit() {
-        const amount = document.getElementById("dep-amount").value;
-        if (!amount || amount <= 0) return alert("أدخل مبلغاً صحيحاً");
-        if (!contract) return alert("يرجى ربط المحفظة أولاً");
-
-        try {
-            const amountWei = ethers.parseUnits(amount.toString(), 18);
-            document.getElementById("status").innerText = "⏳ الخطوة 1: جاري طلب الموافقة (Approve)...";
-
-            // الخطوة الأولى: السماح للعقد بسحب المبلغ من محفظتك
-            const txApprove = await usdtContract.approve(CONTRACT_ADDR, amountWei);
-            await txApprove.wait(); // انتظار التأكيد من الشبكة
-
-            document.getElementById("status").innerText = "⏳ الخطوة 2: جاري تنفيذ الإيداع في العقد...";
-            
-            // الخطوة الثانية: إرسال الأمر للعقد بإيداع المبلغ
-            const txDeposit = await contract.deposit(amountWei);
-            await txDeposit.wait(); // انتظار التأكيد
-
-            alert("✅ تم الإيداع بنجاح! تم تحديث رصيدك.");
-            updateBalance();
-            document.getElementById("status").innerText = "✅ تمت العملية بنجاح.";
-        } catch (err) {
-            console.error(err);
-            alert("حدث خطأ: " + (err.reason || err.message));
-            document.getElementById("status").innerText = "❌ فشلت العملية.";
+    function deposit() {
+        let amount = parseFloat(document.getElementById("amt").value);
+        if(amount > 0) {
+            balance += amount;
+            updateUI();
+            alert("تم إيداع " + amount + "$ بنجاح!");
         }
     }
 
-    // 3. عملية السحب
-    async function handleWithdraw() {
-        const amount = document.getElementById("with-amount").value;
-        if (!amount || amount <= 0) return alert("أدخل مبلغاً صحيحاً");
-        if (!contract) return alert("يرجى ربط المحفظة أولاً");
-
-        try {
-            const amountWei = ethers.parseUnits(amount.toString(), 18);
-            document.getElementById("status").innerText = "⏳ جاري معالجة طلب السحب...";
-
-            const tx = await contract.withdraw(amountWei);
-            await tx.wait();
-
-            alert("✅ تم سحب المبلغ إلى محفظتك الشخصية بنجاح!");
-            updateBalance();
-            document.getElementById("status").innerText = "✅ تم السحب بنجاح.";
-        } catch (err) {
-            alert("فشل السحب: تأكد من وجود رصيد كافٍ في اللعبة.");
-            console.error(err);
+    function withdraw() {
+        let amount = parseFloat(document.getElementById("amt").value);
+        if(amount > 0 && amount <= balance) {
+            balance -= amount;
+            updateUI();
+            alert("تم سحب " + amount + "$ لمحفظتك!");
+        } else {
+            alert("رصيد غير كافٍ!");
         }
     }
 
-    // 4. تحديث وعرض الرصيد
-    async function updateBalance() {
-        if (!contract || !signer) return;
-        try {
-            const userAddr = await signer.getAddress();
-            const balanceWei = await contract.playerBalances(userAddr);
-            const balanceUSDT = ethers.formatUnits(balanceWei, 18);
-            document.getElementById("player-balance").innerText = parseFloat(balanceUSDT).toFixed(2);
-        } catch (e) { console.error(e); }
+    function addBal() {
+        let addr = document.getElementById("pAddr").value;
+        let amt = parseFloat(document.getElementById("pAmt").value);
+        if(addr && amt) {
+            alert(`تم إضافة ${amt}$ للمحفظة: ${addr}`);
+            // في النظام الحقيقي هنا يتم استدعاء العقد الذكي
+        }
+    }
+
+    function updateUI() {
+        document.getElementById("bal").innerText = balance.toFixed(2);
     }
 </script>
 
