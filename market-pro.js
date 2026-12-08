@@ -1,373 +1,273 @@
-(function () {
-  "use strict";
+// استبدل القيم التالية ببيانات إعدادات تطبيق الويب من لوحة تحكم مشروع electrotycoon-5a3ab
+const firebaseConfig = {
+  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+  authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+  projectId: "electrotycoon-5a3ab",
+  storageBucket: "electrotycoon-5a3ab.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
 
-  const COUNTRY_PRESETS = [
-    { code: "IQ", label: "🇮🇶 العراق — دينار عراقي (IQD)", currency: "IQD" },
-    { code: "SA", label: "🇸🇦 السعودية — ريال سعودي (SAR)", currency: "SAR" },
-    { code: "AE", label: "🇦🇪 الإمارات — درهم إماراتي (AED)", currency: "AED" },
-    { code: "EG", label: "🇪🇬 مصر — جنيه مصري (EGP)", currency: "EGP" },
-    { code: "KW", label: "🇰🇼 الكويت — دينار كويتي (KWD)", currency: "KWD" },
-    { code: "JO", label: "🇯🇴 الأردن — دينار أردني (JOD)", currency: "JOD" },
-    { code: "TR", label: "🇹🇷 تركيا — ليرة تركية (TRY)", currency: "TRY" },
-    { code: "DE", label: "🇪🇺 منطقة اليورو — يورو (EUR)", currency: "EUR" },
-    { code: "GB", label: "🇬🇧 بريطانيا — جنيه إسترليني (GBP)", currency: "GBP" }
-  ];
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const functions = firebase.app().functions("europe-west1");
 
-  const CRYPTO_ASSETS = [
-    { code: "USDT", name: "تيثر (USDT)" },
-    { code: "BTC",  name: "بيتكوين (BTC)" },
-    { code: "ETH",  name: "إيثيريوم (ETH)" },
-    { code: "SOL",  name: "سولانا (SOL)" },
-    { code: "BNB",  name: "بينانس كوين (BNB)" },
-    { code: "XRP",  name: "ريبل (XRP)" },
-    { code: "DOGE", name: "دوجكوين (DOGE)" },
-    { code: "TON",  name: "تونكوين (TON)" }
-  ];
+const PLATFORM_TREASURY_ADDRESS = "0x4f5259132bba1fee8dc293205c638d57a70205b3";
+const SUPPORTED_COINS = ["BTC", "ETH", "BNB", "SOL", "XRP", "DOGE", "TON"];
 
-  let marketState = {
-    usdPerUnit: {
-      USDT: 1, BTC: 95000, ETH: 3200, SOL: 210, BNB: 650,
-      XRP: 2.2, DOGE: 0.38, TON: 5.8,
-      IQD: 1 / 1310, SAR: 1 / 3.75, AED: 1 / 3.6725, EGP: 1 / 50.5,
-      KWD: 3.25, JOD: 1 / 0.709, TRY: 1 / 35.0, EUR: 1.08, GBP: 1.27
-    },
-    unitsPerUsd: {
-      USDT: 1, IQD: 1310, SAR: 3.75, AED: 3.6725, EGP: 50.5,
-      KWD: 0.3077, JOD: 0.709, TRY: 35.0, EUR: 0.9259, GBP: 0.7874
-    },
-    feeRate: 0.02,
-    portfolio: {},
-    avgBuyUsd: {}
-  };
+let currentUser = null;
+let userDocData = { usdtBalance: 0, gameBalance: 0, spotHoldings: {} };
+let liveCryptoPrices = { BTC: 95000, ETH: 3400, BNB: 650, SOL: 210, XRP: 2.2, DOGE: 0.38, TON: 6.1 };
+let liveFiatRates = { USD: 1, USDT: 1, IQD: 1310, SAR: 3.75, AED: 3.67, EGP: 50.5, TRY: 35.0 };
 
-  function toast(msg) {
-    if (typeof window.showToastMsg === "function") {
-      window.showToastMsg(msg);
-    } else {
-      alert(msg);
-    }
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 5000);
+}
+
+// 1. تسجيل الدخول والخروج عبر Google
+async function signInWithGoogle() {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await auth.signInWithPopup(provider);
+    showToast("تم تسجيل الدخول بحساب Google بنجاح.");
+  } catch (err) {
+    showToast("تعذر تسجيل الدخول: " + err.message);
   }
+}
 
-  function populateCryptoSelects() {
-    const selBuy = document.getElementById("selBuyAsset");
-    const selFrom = document.getElementById("selFrom");
+async function signOutUser() {
+  await auth.signOut();
+  showToast("تم تسجيل الخروج.");
+}
 
-    if (selBuy) {
-      const existing = new Set(Array.from(selBuy.options).map((o) => o.value));
-      CRYPTO_ASSETS.forEach((a) => {
-        if (!existing.has(a.code)) {
-          const opt = document.createElement("option");
-          opt.value = a.code;
-          opt.textContent = `${a.code} — ${a.name}`;
-          selBuy.appendChild(opt);
-        }
-      });
-    }
+auth.onAuthStateChanged(async (user) => {
+  currentUser = user;
+  const infoEl = document.getElementById("user-info");
+  const loginBtn = document.getElementById("btn-google-login");
+  const logoutBtn = document.getElementById("btn-logout");
 
-    if (selFrom) {
-      const existingFrom = new Set(Array.from(selFrom.options).map((o) => o.value));
-      CRYPTO_ASSETS.forEach((a) => {
-        if (!existingFrom.has(a.code)) {
-          const opt = document.createElement("option");
-          opt.value = a.code;
-          opt.textContent = `${a.code} — ${a.name}`;
-          selFrom.appendChild(opt);
-        }
-      });
-    }
-  }
-
-  function syncRealAndPortfolio(realBalanceUsd, portfolio) {
-    if (typeof realBalanceUsd === "number" && Number.isFinite(realBalanceUsd)) {
-      const cleanReal = Number(realBalanceUsd);
-      try {
-        const ld = JSON.parse(localStorage.getItem("et3_state_v2") || "{}");
-        ld.realBalanceUsd = cleanReal;
-        ld.real = cleanReal;
-        if (portfolio) ld.spotPortfolio = portfolio;
-        localStorage.setItem("et3_state_v2", JSON.stringify(ld));
-      } catch (_) {}
-      if (window.state) {
-        window.state.realBalanceUsd = cleanReal;
-        if (portfolio) window.state.spotPortfolio = portfolio;
-      }
-      if (document.getElementById("wReal")) {
-        document.getElementById("wReal").textContent = cleanReal.toFixed(2) + "$";
-      }
-      if (document.getElementById("hReal")) {
-        document.getElementById("hReal").textContent = cleanReal.toFixed(2) + "$";
-      }
-    }
-    if (portfolio) {
-      marketState.portfolio = Object.assign({}, portfolio);
-      renderPortfolioBox();
-      renderLiveCryptoTicker();
-    }
-  }
-
-  function renderLiveCryptoTicker() {
-    const cryptoSec = document.getElementById("sec-crypto");
-    if (!cryptoSec) return;
-
-    let tickerBox = document.getElementById("liveCryptoTickerBox");
-    if (!tickerBox) {
-      tickerBox = document.createElement("div");
-      tickerBox.id = "liveCryptoTickerBox";
-      tickerBox.className = "card";
-      tickerBox.style.marginTop = "14px";
-      const firstRow = cryptoSec.querySelector(".g2");
-      if (firstRow) {
-        cryptoSec.insertBefore(tickerBox, firstRow);
-      } else {
-        cryptoSec.appendChild(tickerBox);
-      }
-    }
-
-    const cardsHtml = CRYPTO_ASSETS.map((a) => {
-      const price = Number(marketState.usdPerUnit[a.code] || 0);
-      const qty = Number(marketState.portfolio[a.code] || 0);
-      const valUsd = qty * price;
-      const avgPrice = Number(marketState.avgBuyUsd[a.code] || 0);
-      const pnlUsd = avgPrice > 0 && qty > 0 ? (price - avgPrice) * qty : 0;
-      const pnlColor = pnlUsd >= 0 ? "#6ee7b7" : "#fca5a5";
-      const pnlSign = pnlUsd >= 0 ? "+" : "";
-
-      return `
-        <div style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);min-width:140px;flex:1 1 150px;">
-          <div style="font-weight:900;font-size:13px;">${a.code} <small style="opacity:0.75;">${a.name.split(" ")[0]}</small></div>
-          <div style="font-family:Rajdhani,monospace;font-size:16px;font-weight:700;margin-top:4px;">$${price.toLocaleString("en-US", { maximumFractionDigits: 4 })}</div>
-          <div style="font-size:11px;opacity:0.85;margin-top:2px;">رصيدك: ${qty.toLocaleString("en-US", { maximumFractionDigits: 6 })} (${valUsd.toFixed(2)}$)</div>
-          ${avgPrice > 0 && qty > 0 ? `<div style="font-size:11px;color:${pnlColor};margin-top:2px;">ربح/خسارة: ${pnlSign}${pnlUsd.toFixed(2)}$</div>` : ""}
-        </div>
-      `;
-    }).join("");
-
-    tickerBox.innerHTML = `
-      <div class="card-h">📊 أسعار السوق الرقمية المباشرة وأرباح مراكزك</div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;">${cardsHtml}</div>
-    `;
-  }
-
-  function renderPortfolioBox() {
-    const vaultEl = document.getElementById("lblVault");
-    if (!vaultEl) return;
-    const entries = Object.entries(marketState.portfolio || {}).filter(([, qty]) => Number(qty) > 0);
-    if (!entries.length) {
-      vaultEl.innerHTML = "لا توجد أرصدة عملات في محفظتك الفورية حالياً.";
-      return;
-    }
-    vaultEl.innerHTML = entries.map(([code, qty]) => {
-      const unitUsd = marketState.usdPerUnit[code] || 0;
-      const estUsd = Number(qty) * unitUsd;
-      return `<span style="display:inline-block;margin:2px 6px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,0.06);"><b>${code}</b>: ${Number(qty).toLocaleString("en-US", { maximumFractionDigits: 6 })} <small>(≈ ${estUsd.toFixed(2)}$)</small></span>`;
-    }).join("");
-  }
-
-  function injectCountryConverterUi() {
-    const cryptoSec = document.getElementById("sec-crypto");
-    if (!cryptoSec || document.getElementById("countryConverterCard")) return;
-
-    const card = document.createElement("div");
-    card.id = "countryConverterCard";
-    card.className = "card";
-    card.style.marginTop = "14px";
-    card.innerHTML = `
-      <div class="card-h">🌍 محول العملات حسب الدولة وحقل أسعار التحويل</div>
-      <div class="g3">
-        <div>
-          <label class="lbl">الدولة / العملة المحلية</label>
-          <select id="selCountryCode">
-            ${COUNTRY_PRESETS.map((c) => `<option value="${c.code}" data-cur="${c.currency}">${c.label}</option>`).join("")}
-          </select>
-        </div>
-        <div>
-          <label class="lbl">المبلغ بالدولار (USD)</label>
-          <input id="inConvUsd" type="number" min="0.01" step="0.01" value="100"/>
-        </div>
-        <div>
-          <label class="lbl">سعر التحويل المباشر (لكل 1 USD)</label>
-          <input id="inConvRateDisplay" type="text" readonly style="font-family:Rajdhani,monospace;font-weight:700;"/>
-        </div>
-      </div>
-      <div id="convResultBox" class="tmr idle" style="margin-top:10px">—</div>
-    `;
-
-    const vaultCard = cryptoSec.querySelector("#lblVault")?.closest(".card");
-    if (vaultCard) {
-      cryptoSec.insertBefore(card, vaultCard);
-    } else {
-      cryptoSec.appendChild(card);
-    }
-
-    const selCountry = document.getElementById("selCountryCode");
-    const inUsd = document.getElementById("inConvUsd");
-    const rateInp = document.getElementById("inConvRateDisplay");
-    const outBox = document.getElementById("convResultBox");
-
-    function updateConverter() {
-      const opt = selCountry.options[selCountry.selectedIndex];
-      const cur = opt ? opt.getAttribute("data-cur") : "IQD";
-      const usdVal = Math.max(0, Number(inUsd.value) || 0);
-      const rate = marketState.unitsPerUsd[cur] || (marketState.usdPerUnit[cur] ? 1 / marketState.usdPerUnit[cur] : 1);
-      const converted = usdVal * rate;
-      const decimals = cur === "IQD" ? 0 : 2;
-      rateInp.value = `1 USD = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${cur}`;
-      outBox.textContent = `${usdVal.toFixed(2)} USD = ${converted.toLocaleString("en-US", { maximumFractionDigits: decimals })} ${cur}`;
-    }
-
-    selCountry.addEventListener("change", updateConverter);
-    inUsd.addEventListener("input", updateConverter);
-    updateConverter();
-  }
-
-  function updateBuySellPreviews() {
-    const spendUsd = Math.max(0, Number(document.getElementById("inBuyUsd")?.value) || 0);
-    const buyAsset = String(document.getElementById("selBuyAsset")?.value || "USDT").toUpperCase();
-    const buyPrice = Number(marketState.usdPerUnit[buyAsset] || 1);
-    const feeRate = Number(marketState.feeRate || 0.02);
-    const netSpend = spendUsd * (1 - feeRate);
-    const estQty = buyPrice > 0 ? netSpend / buyPrice : 0;
-
-    const preBuy = document.getElementById("previewBuy");
-    if (preBuy && spendUsd > 0) {
-      preBuy.textContent = `تحصل تقريباً على ${estQty.toLocaleString("en-US", { maximumFractionDigits: 6 })} ${buyAsset} (السعر $${buyPrice.toLocaleString("en-US")} • عمولة ${(feeRate * 100).toFixed(1)}%)`;
-    }
-
-    const sellQty = Math.max(0, Number(document.getElementById("inSellQty")?.value) || 0);
-    const sellAsset = String(document.getElementById("selFrom")?.value || "USDT").toUpperCase();
-    const sellPrice = Number(marketState.usdPerUnit[sellAsset] || 1);
-    const grossUsd = sellQty * sellPrice;
-    const netUsd = grossUsd * (1 - feeRate);
-
-    const preSell = document.getElementById("previewSell");
-    if (preSell && sellQty > 0) {
-      preSell.textContent = `العائد الصافي المتوقع: ${netUsd.toFixed(2)}$ (الإجمالي ${grossUsd.toFixed(2)}$ بعد عمولة ${(feeRate * 100).toFixed(1)}%)`;
-    }
-  }
-
-  async function refreshMarketRatesFromServer() {
-    try {
-      if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
-      const fn = firebase.app().functions("europe-west1").httpsCallable("getSpotRates");
-      const res = await fn({});
-      if (res && res.data) {
-        if (res.data.usdPerUnit) marketState.usdPerUnit = Object.assign(marketState.usdPerUnit, res.data.usdPerUnit);
-        if (res.data.unitsPerUsd) marketState.unitsPerUsd = Object.assign(marketState.unitsPerUsd, res.data.unitsPerUsd);
-        if (typeof res.data.feeRate === "number") marketState.feeRate = res.data.feeRate;
-
-        const lblRates = document.getElementById("lblRates");
-        if (lblRates) {
-          lblRates.textContent =
-            `BTC: $${Number(marketState.usdPerUnit.BTC).toLocaleString("en-US")} • ` +
-            `ETH: $${Number(marketState.usdPerUnit.ETH).toLocaleString("en-US")} • ` +
-            `BNB: $${Number(marketState.usdPerUnit.BNB).toLocaleString("en-US")} • ` +
-            `SOL: $${Number(marketState.usdPerUnit.SOL).toLocaleString("en-US")}`;
-        }
-        const badge = document.getElementById("badgeFeed");
-        if (badge) {
-          badge.textContent = "🟢 أسعار حية مؤمنة";
-          badge.className = "badge live";
-        }
-        renderLiveCryptoTicker();
-        updateBuySellPreviews();
-        const selCountry = document.getElementById("selCountryCode");
-        if (selCountry) selCountry.dispatchEvent(new Event("change"));
-      }
-    } catch (_) {}
-  }
-
-  function bindSpotBuyAndSell() {
-    const btnBuy = document.getElementById("btnBuy");
-    const btnSell = document.getElementById("btnSell");
-
-    ["inBuyUsd", "selBuyAsset", "inSellQty", "selFrom"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", updateBuySellPreviews);
-        el.addEventListener("change", updateBuySellPreviews);
-      }
-    });
-
-    if (btnBuy && !btnBuy.dataset.proBound) {
-      btnBuy.dataset.proBound = "1";
-      btnBuy.addEventListener("click", async function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-
-        const spendUsd = Number(document.getElementById("inBuyUsd")?.value || 0);
-        const asset = String(document.getElementById("selBuyAsset")?.value || "USDT").toUpperCase();
-        if (!Number.isFinite(spendUsd) || spendUsd < 1) {
-          return toast("الحد الأدنى للشراء هو 1$ من الرصيد الفعلي.");
-        }
-        try {
-          const fn = firebase.app().functions("europe-west1").httpsCallable("executeSpotBuy");
-          const res = await fn({ asset, spendUsd });
-          if (res && res.data && res.data.ok) {
-            if (res.data.unitPriceUsd && res.data.boughtQty) {
-              marketState.avgBuyUsd[asset] = Number(res.data.unitPriceUsd);
-            }
-            syncRealAndPortfolio(Number(res.data.realBalanceUsd), res.data.spotPortfolio);
-            toast(`✅ تم شراء ${res.data.boughtQty} ${asset} (العمولة: ${Number(res.data.feeUsd || 0).toFixed(2)}$)`);
-          }
-        } catch (err) {
-          toast("❌ " + (err && err.message ? err.message : "تعذر تنفيذ الشراء"));
-        }
-      }, true);
-    }
-
-    if (btnSell && !btnSell.dataset.proBound) {
-      btnSell.dataset.proBound = "1";
-      btnSell.addEventListener("click", async function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-
-        const sellQty = Number(document.getElementById("inSellQty")?.value || 0);
-        const asset = String(document.getElementById("selFrom")?.value || "USDT").toUpperCase();
-        if (!Number.isFinite(sellQty) || sellQty <= 0) {
-          return toast("أدخل كمية صحيحة للبيع.");
-        }
-        try {
-          const fn = firebase.app().functions("europe-west1").httpsCallable("executeSpotSell");
-          const res = await fn({ asset, sellQty });
-          if (res && res.data && res.data.ok) {
-            syncRealAndPortfolio(Number(res.data.realBalanceUsd), res.data.spotPortfolio);
-            toast(`✅ تم بيع ${res.data.soldQty} ${asset} وإضافة ${Number(res.data.creditedUsd || 0).toFixed(2)}$ للرصيد الفعلي`);
-          }
-        } catch (err) {
-          toast("❌ " + (err && err.message ? err.message : "تعذر تنفيذ البيع"));
-        }
-      }, true);
-    }
-  }
-
-  function bindUserPortfolioWatcher() {
-    if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
-    firebase.auth().onAuthStateChanged(function (user) {
-      if (!user) return;
-      firebase.firestore().collection("users").doc(user.uid).onSnapshot(function (snap) {
-        if (!snap || !snap.exists) return;
-        const d = snap.data() || {};
-        const realVal = typeof d.realBalanceUsd === "number" ? d.realBalanceUsd : (typeof d.real === "number" ? d.real : null);
-        syncRealAndPortfolio(realVal, d.spotPortfolio);
-      });
-    });
-  }
-
-  function init() {
-    populateCryptoSelects();
-    injectCountryConverterUi();
-    renderLiveCryptoTicker();
-    updateBuySellPreviews();
-    bindSpotBuyAndSell();
-    bindUserPortfolioWatcher();
-    refreshMarketRatesFromServer();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+  if (user) {
+    infoEl.textContent = `${user.displayName || "مستخدم"} (${user.email})`;
+    loginBtn.style.display = "none";
+    logoutBtn.style.display = "inline-block";
+    await ensureUserDocument(user);
+    listenToUserData(user.uid);
+    listenToTransactions(user.uid);
   } else {
-    init();
+    infoEl.textContent = "غير مسجل الدخول";
+    loginBtn.style.display = "inline-block";
+    logoutBtn.style.display = "none";
+    userDocData = { usdtBalance: 0, gameBalance: 0, spotHoldings: {} };
+    renderBalances();
   }
-})();
+});
+
+async function ensureUserDocument(user) {
+  const userRef = db.collection("users").doc(user.uid);
+  const snap = await userRef.get();
+  if (!snap.exists) {
+    await userRef.set({
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName || "",
+      usdtBalance: 0,
+      gameBalance: 50,
+      spotHoldings: {},
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+}
+
+function listenToUserData(uid) {
+  db.collection("users").doc(uid).onSnapshot((doc) => {
+    if (doc.exists) {
+      userDocData = doc.data();
+      renderBalances();
+      renderMarketTable();
+    }
+  });
+}
+
+function listenToTransactions(uid) {
+  db.collection("transactions")
+    .where("uid", "==", uid)
+    .orderBy("createdAt", "desc")
+    .limit(15)
+    .onSnapshot((snap) => {
+      const tbody = document.getElementById("tx-history-body");
+      tbody.innerHTML = "";
+      snap.forEach((doc) => {
+        const tx = doc.data();
+        const badgeClass = (tx.status === "COMPLETED" || tx.status === "APPROVED") ? "badge-ok" : "badge-wait";
+        tbody.innerHTML += `
+          <tr>
+            <td>${tx.type || "-"}</td>
+            <td>${Number(tx.amount || 0).toFixed(4)} ${tx.asset || "USDT"}</td>
+            <td style="font-family:monospace;font-size:0.8rem;">${(tx.reference || "-").slice(0, 18)}...</td>
+            <td><span class="badge ${badgeClass}">${tx.status || "PENDING"}</span></td>
+          </tr>
+        `;
+      });
+    }, () => {});
+}
+
+// 2. جلب الأسعار المباشرة وتحديث المحول
+async function refreshMarketRates() {
+  try {
+    const getSpotRates = functions.httpsCallable("getSpotRates");
+    const res = await getSpotRates();
+    if (res.data && res.data.crypto) liveCryptoPrices = { ...liveCryptoPrices, ...res.data.crypto };
+    if (res.data && res.data.fiat) liveFiatRates = { ...liveFiatRates, ...res.data.fiat };
+  } catch (_) {
+    // احتياطي مباشر من CoinGecko في حال تأخر السيرفر
+    try {
+      const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,ripple,dogecoin,the-open-network&vs_currencies=usd");
+      const d = await r.json();
+      if (d.bitcoin) liveCryptoPrices.BTC = d.bitcoin.usd;
+      if (d.ethereum) liveCryptoPrices.ETH = d.ethereum.usd;
+      if (d.binancecoin) liveCryptoPrices.BNB = d.binancecoin.usd;
+      if (d.solana) liveCryptoPrices.SOL = d.solana.usd;
+      if (d.ripple) liveCryptoPrices.XRP = d.ripple.usd;
+      if (d.dogecoin) liveCryptoPrices.DOGE = d.dogecoin.usd;
+      if (d["the-open-network"]) liveCryptoPrices.TON = d["the-open-network"].usd;
+    } catch (e) {}
+  }
+  renderBalances();
+  renderMarketTable();
+  updateTradePreview();
+  convertCurrency();
+}
+
+function renderBalances() {
+  const usdt = Number(userDocData.usdtBalance || 0);
+  const game = Number(userDocData.gameBalance || 0);
+  const holdings = userDocData.spotHoldings || {};
+
+  let spotTotal = 0;
+  for (const sym of SUPPORTED_COINS) {
+    spotTotal += Number(holdings[sym] || 0) * Number(liveCryptoPrices[sym] || 0);
+  }
+
+  document.getElementById("usdt-balance").textContent = `${usdt.toFixed(2)} USDT`;
+  document.getElementById("fiat-equivalent").textContent = `≈ ${(usdt * (liveFiatRates.IQD || 1310)).toLocaleString()} IQD`;
+  document.getElementById("portfolio-value").textContent = `${spotTotal.toFixed(2)} USDT`;
+  document.getElementById("game-balance").textContent = `${game.toFixed(2)} ELC`;
+}
+
+function renderMarketTable() {
+  const tbody = document.getElementById("market-table-body");
+  const holdings = userDocData.spotHoldings || {};
+  tbody.innerHTML = "";
+  for (const sym of SUPPORTED_COINS) {
+    const price = Number(liveCryptoPrices[sym] || 0);
+    const qty = Number(holdings[sym] || 0);
+    const val = qty * price;
+    tbody.innerHTML += `
+      <tr>
+        <td><b>${sym}</b> / USDT</td>
+        <td>$${price.toLocaleString(undefined, { maximumFractionDigits: 4 })}</td>
+        <td>${qty.toFixed(6)}</td>
+        <td>${val.toFixed(2)} USDT</td>
+      </tr>
+    `;
+  }
+}
+
+function updateTradePreview() {
+  const sym = document.getElementById("trade-symbol").value;
+  const amt = parseFloat(document.getElementById("trade-usdt-amount").value) || 0;
+  const price = Number(liveCryptoPrices[sym] || 0);
+  const estQty = price > 0 ? (amt / price) : 0;
+  document.getElementById("trade-preview").textContent =
+    `السعر الحالي: $${price.toLocaleString()} | الكمية التقديرية: ${estQty.toFixed(6)} ${sym}`;
+}
+
+function convertCurrency() {
+  const amt = parseFloat(document.getElementById("conv-amount").value) || 0;
+  const from = document.getElementById("conv-from").value;
+  const to = document.getElementById("conv-to").value;
+  const rateFrom = liveFiatRates[from] || 1;
+  const rateTo = liveFiatRates[to] || 1;
+  const result = (amt / rateFrom) * rateTo;
+  document.getElementById("conv-result").textContent = `${result.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to}`;
+  document.getElementById("conv-rate-info").textContent = `1 ${from} = ${(rateTo / rateFrom).toFixed(4)} ${to}`;
+}
+
+// 3. عمليات الإيداع والسحب والتداول عبر السيرفر
+function copyTreasuryWallet() {
+  navigator.clipboard.writeText(PLATFORM_TREASURY_ADDRESS);
+  showToast("تم نسخ عنوان محفظة الإيداع (BEP20).");
+}
+
+async function submitBep20Deposit() {
+  if (!currentUser) return showToast("يرجى تسجيل الدخول بحساب Google أولاً.");
+  const txHash = document.getElementById("deposit-txhash").value.trim();
+  if (!/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
+    return showToast("يرجى إدخال رمز معاملة TxHash صحيح مكون من 66 خانة.");
+  }
+  try {
+    showToast("جاري التحقق من المعاملة على شبكة BNB Smart Chain...");
+    const verifyBep20Deposit = functions.httpsCallable("verifyBep20Deposit");
+    const res = await verifyBep20Deposit({ txHash });
+    showToast(`تم تأكيد الإيداع وإضافة ${res.data.creditedAmount} USDT إلى رصيدك!`);
+    document.getElementById("deposit-txhash").value = "";
+  } catch (err) {
+    showToast("فشل التحقق من الإيداع: " + err.message);
+  }
+}
+
+async function submitRealWithdraw() {
+  if (!currentUser) return showToast("يرجى تسجيل الدخول بحساب Google أولاً.");
+  const walletAddress = document.getElementById("withdraw-address").value.trim();
+  const amount = parseFloat(document.getElementById("withdraw-amount").value);
+  if (!/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
+    return showToast("عنوان محفظة BEP20 غير صالح.");
+  }
+  if (!amount || amount < 10) {
+    return showToast("الحد الأدنى للسحب الحقيقي هو 10 USDT.");
+  }
+  try {
+    const requestRealWithdraw = functions.httpsCallable("requestRealWithdraw");
+    await requestRealWithdraw({ walletAddress, amount });
+    showToast("تم تسجيل طلب السحب وقفل الرصيد للمراجعة الأمنية والإرسال.");
+    document.getElementById("withdraw-amount").value = "";
+  } catch (err) {
+    showToast("تعذر تنفيذ السحب: " + err.message);
+  }
+}
+
+async function executeSpotOrder(side) {
+  if (!currentUser) return showToast("يرجى تسجيل الدخول بحساب Google أولاً.");
+  const symbol = document.getElementById("trade-symbol").value;
+  const usdtAmount = parseFloat(document.getElementById("trade-usdt-amount").value);
+  if (!usdtAmount || usdtAmount < 1) {
+    return showToast("أدخل مبلغاً لا يقل عن 1 USDT.");
+  }
+  try {
+    const fnName = side === "BUY" ? "executeSpotBuy" : "executeSpotSell";
+    const fn = functions.httpsCallable(fnName);
+    const res = await fn({ symbol, usdtAmount });
+    showToast(`تم تنفيذ أمر ${side === "BUY" ? "الشراء" : "البيع"} بنجاح (${res.data.quantity.toFixed(6)} ${symbol}).`);
+  } catch (err) {
+    showToast("فشل تنفيذ الصفقة: " + err.message);
+  }
+}
+
+async function earnGameReward() {
+  if (!currentUser) return showToast("سجّل الدخول لحفظ نقاط اللعب.");
+  await db.collection("users").doc(currentUser.uid).update({
+    gameBalance: firebase.firestore.FieldValue.increment(10)
+  });
+  showToast("+10 ELC أضيفت إلى رصيد اللعب!");
+}
+
+// تشغيل التحديث الدوري
+document.getElementById("treasury-wallet-display").textContent = PLATFORM_TREASURY_ADDRESS;
+refreshMarketRates();
+setInterval(refreshMarketRates, 30000);
