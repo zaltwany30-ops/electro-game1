@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Electro Game - النظام المالي الآمن</title>
-    <!-- مكتبة Ethers.js -->
+    <!-- مكتبة Ethers.js للتعامل مع البلوك تشين -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: #e0e0e0; text-align: center; padding: 20px; }
@@ -52,7 +52,7 @@
     const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138";
     const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
 
-    // واجهة العقد (ABI)
+    // واجهة العقد (ABI) - يجب أن تتطابق مع دوال العقد
     const ABI = [
         "function deposit(uint256 amount) external",
         "function withdraw(uint256 amount) external",
@@ -73,7 +73,7 @@
             
             // تجهيز عقد اللعبة وعقد USDT
             contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
-            usdtContract = new ethers.Contract(USDT_ADDR, ABI, signer); // نستخدم نفس ABI للموافقة
+            usdtContract = new ethers.Contract(USDT_ADDR, ABI, signer); 
 
             document.getElementById("status").innerText = "✅ تم الاتصال بنجاح! جاري تحميل الرصيد...";
             updateBalance();
@@ -91,13 +91,13 @@
 
         try {
             const amountWei = ethers.parseUnits(amount.toString(), 18);
-            document.getElementById("status").innerText = "⏳ جاري طلب الموافقة (Approve)...";
+            document.getElementById("status").innerText = "⏳ الخطوة 1: جاري طلب الموافقة (Approve)...";
 
             // الخطوة الأولى: السماح للعقد بسحب المبلغ من محفظتك
             const txApprove = await usdtContract.approve(CONTRACT_ADDR, amountWei);
-            await txApprove.wait(); // انتظار التأكيد
+            await txApprove.wait(); // انتظار التأكيد من الشبكة
 
-            document.getElementById("status").innerText = "⏳ جاري تنفيذ الإيداع في العقد...";
+            document.getElementById("status").innerText = "⏳ الخطوة 2: جاري تنفيذ الإيداع في العقد...";
             
             // الخطوة الثانية: إرسال الأمر للعقد بإيداع المبلغ
             const txDeposit = await contract.deposit(amountWei);
@@ -141,4 +141,11 @@
         try {
             const userAddr = await signer.getAddress();
             const balanceWei = await contract.playerBalances(userAddr);
-            const balanceUS
+            const balanceUSDT = ethers.formatUnits(balanceWei, 18);
+            document.getElementById("player-balance").innerText = parseFloat(balanceUSDT).toFixed(2);
+        } catch (e) { console.error(e); }
+    }
+</script>
+
+</body>
+</html>
