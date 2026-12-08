@@ -1536,3 +1536,204 @@ window.CLOUD = CLOUD;
 })();
 
 })();
+// ═══════════════════════════════════════════════════════════════
+// 🔗 الربط الحقيقي بالعقد الذكي على BNB Smart Chain
+// ═══════════════════════════════════════════════════════════════
+
+const ELECTRO_CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138";
+const USDT_BEP20_ADDR = "0x55d398326f99059fF775485246999027B3197955";
+const BSC_CHAIN_ID = "0x38";
+
+const ELECTRO_ABI = [
+    "function deposit(uint256 amount) external",
+    "function withdraw(uint256 amount) external",
+    "function playerBalances(address) external view returns (uint256)",
+    "function approve(address spender, uint256 amount) external",
+    "function addBalance(address player, uint256 amount) external",
+    "function owner() external view returns (address)",
+    "function balanceOf(address account) external view returns (uint256)"
+];
+
+let electroProvider, electroSigner, electroContract, electroUsdt;
+
+// ═══════ إضافة مكتبة Ethers.js ديناميكياً ═══════
+(function loadEthers() {
+    if (window.ethers) return initElectroWallet();
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js";
+    s.onload = initElectroWallet;
+    document.head.appendChild(s);
+})();
+
+// ═══════ ربط المحفظة (MetaMask / Binance / Trust) ═══════
+async function initElectroWallet() {
+    if (!window.ethereum) return;
+    
+    try {
+        // التبديل إلى BSC
+        try {
+            await window.ethereum.request({
+                method: "wallet_switchEthereumChain",
+                params: [{ chainId: BSC_CHAIN_ID }]
+            });
+        } catch (e) {
+            if (e.code === 4902) {
+                await window.ethereum.request({
+                    method: "wallet_addEthereumChain",
+                    params: [{
+                        chainId: BSC_CHAIN_ID,
+                        chainName: "BNB Smart Chain",
+                        nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+                        rpcUrls: ["https://bsc-dataseed.binance.org/"],
+                        blockExplorerUrls: ["https://bscscan.com/"]
+                    }]
+                });
+            }
+        }
+
+        electroProvider = new ethers.BrowserProvider(window.ethereum);
+        electroSigner = await electroProvider.getSigner();
+        electroContract = new ethers.Contract(ELECTRO_CONTRACT_ADDR, ELECTRO_ABI, electroSigner);
+        electroUsdt = new ethers.Contract(USDT_BEP20_ADDR, ELECTRO_ABI, electroSigner);
+
+        const addr = await electroSigner.getAddress();
+        console.log("✅ متصل بالعقد الذكي:", addr);
+
+        // تحديث الواجهة
+        if (typeof window.showToastMsg === "function") {
+            window.showToastMsg("✅ تم ربط المحفظة بالعقد الذكي");
+        }
+
+        // تحديث الأرصدة في الواجهة
+        await updateElectroBalances(addr);
+
+        // ربط الأزرار
+        bindElectroButtons();
+
+    } catch (err) {
+        console.error("فشل الربط:", err);
+    }
+}
+
+// ═══════ تحديث الأرصدة ═══════
+async function updateElectroBalances(addr) {
+    try {
+        // رصيد USDT في المحفظة
+        const usdtBal = await electroUsdt.balanceOf(addr);
+        const usdtFormatted = parseFloat(ethers.formatUnits(usdtBal, 18)).toFixed(2);
+        if (document.getElementById("cUsdt")) {
+            document.getElementById("cUsdt").innerText = usdtFormatted;
+        }
+
+        // رصيد BNB
+        const bnbBal = await electroProvider.getBalance(addr);
+        const bnbFormatted = parseFloat(ethers.formatUnits(bnbBal, 18)).toFixed(4);
+        if (document.getElementById("cBnb")) {
+            document.getElementById("cBnb").innerText = bnbFormatted;
+        }
+
+        // رصيد اللعبة في العقد
+        const gameBal = await electroContract.playerBalances(addr);
+        const gameFormatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
+        
+        // تحديث جميع عناصر الرصيد في الواجهة
+        if (document.getElementById("wReal")) document.getElementById("wReal").innerText = gameFormatted + "$";
+        if (document.getElementById("hReal")) document.getElementById("hReal").innerText = gameFormatted + "$";
+        if (document.getElementById("game-balance")) document.getElementById("game-balance").innerText = gameFormatted + " $";
+
+        // تحديث عنوان المحفظة
+        if (document.getElementById("cAddrShort")) {
+            document.getElementById("cAddrShort").innerText = addr.slice(0,6) + "..." + addr.slice(-4);
+        }
+        if (document.getElementById("cAddrFull")) {
+            document.getElementById("cAddrFull").innerText = addr;
+        }
+
+    } catch (err) {
+        console.error("خطأ في تحديث الأرصدة:", err);
+    }
+}
+
+// ═══════ ربط الأزرار ═══════
+function bindElectroButtons() {
+    // زر الإيداع
+    const btnDeposit = document.getElementById("btnDirectWeb3Deposit");
+    if (btnDeposit) {
+        btnDeposit.onclick = async function() {
+            const amt = document.getElementById("inpWeb3DepositAmount")?.value;
+            if (!amt || amt <= 0) return alert("أدخل مبلغاً صحيحاً");
+            
+            try {
+                const wei = ethers.parseUnits(amt.toString(), 18);
+                
+                // 1. الموافقة (Approve)
+                if (typeof window.showToastMsg === "function") window.showToastMsg("⏳ جاري طلب الموافقة...");
+                const txApprove = await electroUsdt.approve(ELECTRO_CONTRACT_ADDR, wei);
+                await txApprove.wait();
+                
+                // 2. الإيداع
+                if (typeof window.showToastMsg === "function") window.showToastMsg("⏳ جاري الإيداع...");
+                const txDeposit = await electroContract.deposit(wei);
+                await txDeposit.wait();
+                
+                if (typeof window.showToastMsg === "function") window.showToastMsg("✅ تم الإيداع بنجاح!");
+                alert("✅ تم الإيداع بنجاح!");
+                
+                const addr = await electroSigner.getAddress();
+                await updateElectroBalances(addr);
+            } catch (err) {
+                alert("خطأ في الإيداع: " + (err.reason || err.message));
+            }
+        };
+    }
+
+    // زر السحب
+    const btnWithdraw = document.getElementById("btnWithdrawChain");
+    if (btnWithdraw) {
+        btnWithdraw.onclick = async function() {
+            const amt = document.getElementById("inWdAmt")?.value;
+            if (!amt || amt <= 0) return alert("أدخل مبلغاً صحيحاً");
+            
+            try {
+                const wei = ethers.parseUnits(amt.toString(), 18);
+                if (typeof window.showToastMsg === "function") window.showToastMsg("⏳ جاري السحب...");
+                
+                const tx = await electroContract.withdraw(wei);
+                await tx.wait();
+                
+                if (typeof window.showToastMsg === "function") window.showToastMsg("✅ تم السحب لمحفظتك!");
+                alert("✅ تم السحب لمحفظتك!");
+                
+                const addr = await electroSigner.getAddress();
+                await updateElectroBalances(addr);
+            } catch (err) {
+                alert("فشل السحب: " + (err.reason || err.message));
+            }
+        };
+    }
+
+    // زر ربط المحفظة في الهيدر
+    const btnConnect = document.getElementById("btnConnectTop");
+    if (btnConnect) {
+        btnConnect.onclick = async function() {
+            await initElectroWallet();
+            btnConnect.innerText = "🟢 متصل";
+        };
+    }
+
+    // زر شحن رصيد للاعب (للإدارة)
+    window.adminAddBalance = async function() {
+        const addr = document.getElementById("admin-addr")?.value;
+        const amt = document.getElementById("admin-amt")?.value;
+        if (!addr || !amt) return alert("أدخل البيانات كاملة");
+        
+        try {
+            const wei = ethers.parseUnits(amt.toString(), 18);
+            const tx = await electroContract.addBalance(addr, wei);
+            await tx.wait();
+            alert("✅ تم شحن الرصيد للاعب!");
+        } catch (err) {
+            alert("فشل الشحن: " + err.message);
+        }
+    };
+}
