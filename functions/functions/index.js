@@ -11,52 +11,26 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10, cors: true });
 const db = admin.firestore();
 const { FieldValue } = admin.firestore;
 
-const BSC_RPC_URL = process.env.BSC_RPC_URL || "https://bsc-dataseed.binance.org/";
+const BSC_RPC_URL = "https://bsc-dataseed.binance.org/";
 const USDT_BEP20_CONTRACT = "0x55d398326f99059ff775485246999027b3197955";
 const PLATFORM_TREASURY_WALLET = (process.env.PLATFORM_WALLET || "").toLowerCase();
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "zaltwany30@gmail.com").toLowerCase();
 
-const DEPOSIT_FEE_RATE = Number(process.env.DEPOSIT_FEE_RATE ?? 0.01);
-const TRADE_FEE_RATE = Number(process.env.TRADE_FEE_RATE ?? 0.02);
-const MIN_DEPOSIT_USD = Number(process.env.MIN_DEPOSIT_USD ?? 10);
-const MAX_DEPOSIT_USD = Number(process.env.MAX_DEPOSIT_USD ?? 5000);
-const MIN_WITHDRAW_USD = Number(process.env.MIN_WITHDRAW_USD ?? 10);
-const MAX_WITHDRAW_USD = Number(process.env.MAX_WITHDRAW_USD ?? 5000);
+const FEE_RATE = 0.02;
+const MIN_DEPOSIT_USD = 10;
+const MAX_DEPOSIT_USD = 1000;
+const MIN_WITHDRAW_USD = 10;
+const MAX_WITHDRAW_USD = 5000;
 
-const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-
-const DEFAULT_USD_PER_UNIT = {
-  USDT: 1,
+const DEFAULT_PRICES_USD = {
   BTC: 95000,
   ETH: 3200,
   SOL: 210,
   BNB: 650,
-  XRP: 2.2,
-  DOGE: 0.38,
-  TON: 5.8,
+  USDT: 1,
   IQD: 1 / 1310,
   SAR: 1 / 3.75,
-  AED: 1 / 3.6725,
-  EGP: 1 / 50.5,
-  KWD: 3.25,
-  JOD: 1 / 0.709,
-  TRY: 1 / 35.0,
-  EUR: 1.08,
-  GBP: 1.27
-};
-
-const COUNTRY_CURRENCY_MAP = {
-  IQ: "IQD",
-  SA: "SAR",
-  AE: "AED",
-  EG: "EGP",
-  KW: "KWD",
-  JO: "JOD",
-  TR: "TRY",
-  DE: "EUR",
-  FR: "EUR",
-  GB: "GBP",
-  US: "USDT"
+  AED: 1 / 3.6725
 };
 
 function roundUsd(v) {
@@ -86,66 +60,42 @@ function readRealBalance(userData) {
 
 function normalizePortfolio(raw) {
   const p = raw && typeof raw === "object" ? raw : {};
-  const out = {};
-  for (const code of Object.keys(DEFAULT_USD_PER_UNIT)) {
-    out[code] = Math.max(0, roundQty(p[code] || 0));
-  }
-  return out;
-}
-
-async function fetchLiveMarketRates() {
-  const usdPerUnit = Object.assign({}, DEFAULT_USD_PER_UNIT);
-  const unitsPerUsd = { USDT: 1 };
-
-  try {
-    const [cryptoRes, fiatRes] = await Promise.allSettled([
-      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,tether,ripple,dogecoin,the-open-network&vs_currencies=usd"),
-      fetch("https://open.er-api.com/v6/latest/USD")
-    ]);
-
-    if (cryptoRes.status === "fulfilled" && cryptoRes.value.ok) {
-      const c = await cryptoRes.value.json();
-      if (c.bitcoin?.usd > 0) usdPerUnit.BTC = Number(c.bitcoin.usd);
-      if (c.ethereum?.usd > 0) usdPerUnit.ETH = Number(c.ethereum.usd);
-      if (c.solana?.usd > 0) usdPerUnit.SOL = Number(c.solana.usd);
-      if (c.binancecoin?.usd > 0) usdPerUnit.BNB = Number(c.binancecoin.usd);
-      if (c.tether?.usd > 0) usdPerUnit.USDT = Number(c.tether.usd);
-      if (c.ripple?.usd > 0) usdPerUnit.XRP = Number(c.ripple.usd);
-      if (c.dogecoin?.usd > 0) usdPerUnit.DOGE = Number(c.dogecoin.usd);
-      if (c["the-open-network"]?.usd > 0) usdPerUnit.TON = Number(c["the-open-network"].usd);
-    }
-
-    if (fiatRes.status === "fulfilled" && fiatRes.value.ok) {
-      const f = await fiatRes.value.json();
-      const rates = f?.rates || {};
-      for (const code of ["IQD", "SAR", "AED", "EGP", "KWD", "JOD", "TRY", "EUR", "GBP"]) {
-        if (Number(rates[code]) > 0) {
-          unitsPerUsd[code] = Number(rates[code]);
-          usdPerUnit[code] = 1 / Number(rates[code]);
-        }
-      }
-    }
-  } catch (_) {}
-
-  for (const code of Object.keys(usdPerUnit)) {
-    if (!unitsPerUsd[code]) {
-      unitsPerUsd[code] = usdPerUnit[code] > 0 ? 1 / usdPerUnit[code] : 0;
-    }
-  }
-
   return {
-    usdPerUnit,
-    unitsPerUsd,
-    countryCurrencies: COUNTRY_CURRENCY_MAP,
-    feeRate: TRADE_FEE_RATE,
-    depositFeeRate: DEPOSIT_FEE_RATE,
-    updatedAt: Date.now()
+    BTC: Math.max(0, Number(p.BTC) || 0),
+    ETH: Math.max(0, Number(p.ETH) || 0),
+    SOL: Math.max(0, Number(p.SOL) || 0),
+    BNB: Math.max(0, Number(p.BNB) || 0),
+    USDT: Math.max(0, Number(p.USDT) || 0),
+    IQD: Math.max(0, Number(p.IQD) || 0),
+    SAR: Math.max(0, Number(p.SAR) || 0),
+    AED: Math.max(0, Number(p.AED) || 0)
   };
 }
 
-exports.getSpotRates = onCall(async () => {
-  return fetchLiveMarketRates();
-});
+async function fetchLiveSpotPricesUsd() {
+  const prices = Object.assign({}, DEFAULT_PRICES_USD);
+  try {
+    const [cryptoRes, fiatRes] = await Promise.allSettled([
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,tether&vs_currencies=usd"),
+      fetch("https://open.er-api.com/v6/latest/USD")
+    ]);
+    if (cryptoRes.status === "fulfilled" && cryptoRes.value.ok) {
+      const c = await cryptoRes.value.json();
+      if (c.bitcoin?.usd > 0) prices.BTC = Number(c.bitcoin.usd);
+      if (c.ethereum?.usd > 0) prices.ETH = Number(c.ethereum.usd);
+      if (c.solana?.usd > 0) prices.SOL = Number(c.solana.usd);
+      if (c.binancecoin?.usd > 0) prices.BNB = Number(c.binancecoin.usd);
+      if (c.tether?.usd > 0) prices.USDT = Number(c.tether.usd);
+    }
+    if (fiatRes.status === "fulfilled" && fiatRes.value.ok) {
+      const f = await fiatRes.value.json();
+      if (f.rates?.IQD > 0) prices.IQD = 1 / Number(f.rates.IQD);
+      if (f.rates?.SAR > 0) prices.SAR = 1 / Number(f.rates.SAR);
+      if (f.rates?.AED > 0) prices.AED = 1 / Number(f.rates.AED);
+    }
+  } catch (_) {}
+  return prices;
+}
 
 exports.verifyBep20Deposit = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
@@ -176,6 +126,7 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "المعاملة غير مؤكدة على شبكة BSC بعد.");
   }
 
+  const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
   const matchingLog = (receipt.logs || []).find((log) => {
     if (String(log.address || "").toLowerCase() !== USDT_BEP20_CONTRACT) return false;
     if (!Array.isArray(log.topics) || log.topics[0]?.toLowerCase() !== TRANSFER_TOPIC) return false;
@@ -188,14 +139,11 @@ exports.verifyBep20Deposit = onCall(async (request) => {
   }
 
   const rawWei = BigInt(matchingLog.data);
-  const grossUsd = roundUsd(Number(rawWei) / 1e18);
+  const amountUsd = roundUsd(Number(rawWei) / 1e18);
 
-  if (grossUsd < MIN_DEPOSIT_USD || grossUsd > MAX_DEPOSIT_USD) {
+  if (amountUsd < MIN_DEPOSIT_USD || amountUsd > MAX_DEPOSIT_USD) {
     throw new HttpsError("out-of-range", `مبلغ الإيداع المسموح بين ${MIN_DEPOSIT_USD}$ و ${MAX_DEPOSIT_USD}$.`);
   }
-
-  const feeUsd = roundUsd(grossUsd * Math.max(0, DEPOSIT_FEE_RATE));
-  const netCreditUsd = roundUsd(Math.max(0, grossUsd - feeUsd));
 
   const usedTxRef = db.collection("verified_deposits").doc(txHash);
   const userRef = db.collection("users").doc(uid);
@@ -209,35 +157,25 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     }
 
     const userSnap = await tx.get(userRef);
-    const userData = userSnap.exists ? (userSnap.data() || {}) : {};
-    if (userData.frozen === true) {
-      throw new HttpsError("permission-denied", "الحساب مجمّد.");
-    }
-
-    const currentRealUsd = readRealBalance(userData);
-    const nextRealUsd = roundUsd(currentRealUsd + netCreditUsd);
+    const currentRealUsd = readRealBalance(userSnap.exists ? userSnap.data() : null);
+    const nextRealUsd = roundUsd(currentRealUsd + amountUsd);
 
     tx.set(usedTxRef, {
       txHash,
       uid,
-      email: request.auth.token?.email || userData.email || "",
-      grossUsd,
-      feeUsd,
-      amountUsd: netCreditUsd,
+      amountUsd,
       network: "BSC_BEP20",
       verifiedAt: FieldValue.serverTimestamp()
     });
 
     tx.set(userRef, {
-      email: request.auth.token?.email || userData.email || "",
       real: nextRealUsd,
       realBalanceUsd: nextRealUsd,
       updatedAt: FieldValue.serverTimestamp()
     }, { merge: true });
 
     tx.set(treasuryRef, {
-      totalPlayersCustodyUsd: FieldValue.increment(netCreditUsd),
-      adminFeesProfitUsd: FieldValue.increment(feeUsd),
+      totalPlayersCustodyUsd: FieldValue.increment(amountUsd),
       updatedAt: FieldValue.serverTimestamp()
     }, { merge: true });
 
@@ -246,23 +184,16 @@ exports.verifyBep20Deposit = onCall(async (request) => {
       uid,
       type: "DEPOSIT_BEP20",
       asset: "USDT",
-      qty: netCreditUsd,
-      grossUsd,
-      netUsd: netCreditUsd,
-      feeUsd,
+      qty: amountUsd,
+      grossUsd: amountUsd,
+      netUsd: amountUsd,
+      feeUsd: 0,
       txHash,
       status: "SETTLED",
       createdAt: FieldValue.serverTimestamp()
     });
 
-    return {
-      ok: true,
-      grossUsd,
-      feeUsd,
-      amountUsd: netCreditUsd,
-      realBalanceUsd: nextRealUsd,
-      txId: ledgerRef.id
-    };
+    return { ok: true, amountUsd, realBalanceUsd: nextRealUsd, txId: ledgerRef.id };
   });
 });
 
@@ -271,23 +202,19 @@ exports.executeSpotBuy = onCall(async (request) => {
 
   const uid = request.auth.uid;
   const asset = String(request.data?.asset || "").toUpperCase();
-  const spendUsd = roundUsd(request.data?.spendUsd);
+  const cleanUsd = roundUsd(request.data?.spendUsd);
 
-  if (!Object.prototype.hasOwnProperty.call(DEFAULT_USD_PER_UNIT, asset)) {
-    throw new HttpsError("invalid-argument", "العملة غير مدعومة.");
+  if (!Object.prototype.hasOwnProperty.call(DEFAULT_PRICES_USD, asset)) {
+    throw new HttpsError("invalid-argument", "عملة غير مدعومة.");
   }
-  if (!Number.isFinite(spendUsd) || spendUsd < 1) {
+  if (!Number.isFinite(cleanUsd) || cleanUsd < 1) {
     throw new HttpsError("invalid-argument", "الحد الأدنى للشراء هو 1$.");
   }
 
-  const rates = await fetchLiveMarketRates();
-  const unitPriceUsd = rates.usdPerUnit[asset];
-  if (!unitPriceUsd || unitPriceUsd <= 0) {
-    throw new HttpsError("unavailable", "تعذر جلب سعر العملة حالياً.");
-  }
-
-  const feeUsd = roundUsd(spendUsd * Math.max(0, TRADE_FEE_RATE));
-  const netInvestUsd = roundUsd(Math.max(0, spendUsd - feeUsd));
+  const prices = await fetchLiveSpotPricesUsd();
+  const unitPriceUsd = prices[asset];
+  const feeUsd = roundUsd(cleanUsd * FEE_RATE);
+  const netInvestUsd = roundUsd(Math.max(0, cleanUsd - feeUsd));
   const boughtQty = roundQty(netInvestUsd / unitPriceUsd);
 
   const userRef = db.collection("users").doc(uid);
@@ -302,12 +229,10 @@ exports.executeSpotBuy = onCall(async (request) => {
     if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
 
     const currentRealUsd = readRealBalance(userData);
-    if (currentRealUsd < spendUsd) {
-      throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ لإتمام الشراء.");
-    }
+    if (currentRealUsd < cleanUsd) throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ.");
 
     const portfolio = normalizePortfolio(userData.spotPortfolio);
-    const nextRealUsd = roundUsd(currentRealUsd - spendUsd);
+    const nextRealUsd = roundUsd(currentRealUsd - cleanUsd);
     portfolio[asset] = roundQty((portfolio[asset] || 0) + boughtQty);
 
     tx.set(userRef, {
@@ -328,7 +253,7 @@ exports.executeSpotBuy = onCall(async (request) => {
       type: "SPOT_BUY",
       asset,
       qty: boughtQty,
-      grossUsd: spendUsd,
+      grossUsd: cleanUsd,
       netUsd: netInvestUsd,
       feeUsd,
       unitPriceUsd,
@@ -336,16 +261,7 @@ exports.executeSpotBuy = onCall(async (request) => {
       createdAt: FieldValue.serverTimestamp()
     });
 
-    return {
-      ok: true,
-      asset,
-      boughtQty,
-      feeUsd,
-      netInvestUsd,
-      unitPriceUsd,
-      realBalanceUsd: nextRealUsd,
-      spotPortfolio: portfolio
-    };
+    return { ok: true, boughtQty, feeUsd, realBalanceUsd: nextRealUsd, spotPortfolio: portfolio };
   });
 });
 
@@ -354,23 +270,19 @@ exports.executeSpotSell = onCall(async (request) => {
 
   const uid = request.auth.uid;
   const asset = String(request.data?.asset || "").toUpperCase();
-  const sellQty = roundQty(request.data?.sellQty);
+  const cleanQty = roundQty(request.data?.sellQty);
 
-  if (!Object.prototype.hasOwnProperty.call(DEFAULT_USD_PER_UNIT, asset)) {
-    throw new HttpsError("invalid-argument", "العملة غير مدعومة.");
+  if (!Object.prototype.hasOwnProperty.call(DEFAULT_PRICES_USD, asset)) {
+    throw new HttpsError("invalid-argument", "عملة غير مدعومة.");
   }
-  if (!Number.isFinite(sellQty) || sellQty <= 0) {
+  if (!Number.isFinite(cleanQty) || cleanQty <= 0) {
     throw new HttpsError("invalid-argument", "الكمية غير صحيحة.");
   }
 
-  const rates = await fetchLiveMarketRates();
-  const unitPriceUsd = rates.usdPerUnit[asset];
-  if (!unitPriceUsd || unitPriceUsd <= 0) {
-    throw new HttpsError("unavailable", "تعذر جلب سعر العملة حالياً.");
-  }
-
-  const grossUsd = roundUsd(sellQty * unitPriceUsd);
-  const feeUsd = roundUsd(grossUsd * Math.max(0, TRADE_FEE_RATE));
+  const prices = await fetchLiveSpotPricesUsd();
+  const unitPriceUsd = prices[asset];
+  const grossUsd = roundUsd(cleanQty * unitPriceUsd);
+  const feeUsd = roundUsd(grossUsd * FEE_RATE);
   const netCreditUsd = roundUsd(Math.max(0, grossUsd - feeUsd));
 
   const userRef = db.collection("users").doc(uid);
@@ -385,12 +297,10 @@ exports.executeSpotSell = onCall(async (request) => {
     if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
 
     const portfolio = normalizePortfolio(userData.spotPortfolio);
-    if ((portfolio[asset] || 0) < sellQty) {
-      throw new HttpsError("failed-precondition", "الكمية المتوفرة في محفظتك غير كافية للبيع.");
-    }
+    if ((portfolio[asset] || 0) < cleanQty) throw new HttpsError("failed-precondition", "الكمية غير كافية للبيع.");
 
     const currentRealUsd = readRealBalance(userData);
-    portfolio[asset] = roundQty(portfolio[asset] - sellQty);
+    portfolio[asset] = roundQty(portfolio[asset] - cleanQty);
     const nextRealUsd = roundUsd(currentRealUsd + netCreditUsd);
 
     tx.set(userRef, {
@@ -410,7 +320,7 @@ exports.executeSpotSell = onCall(async (request) => {
       uid,
       type: "SPOT_SELL",
       asset,
-      qty: sellQty,
+      qty: cleanQty,
       grossUsd,
       netUsd: netCreditUsd,
       feeUsd,
@@ -419,17 +329,7 @@ exports.executeSpotSell = onCall(async (request) => {
       createdAt: FieldValue.serverTimestamp()
     });
 
-    return {
-      ok: true,
-      asset,
-      soldQty: sellQty,
-      grossUsd,
-      feeUsd,
-      creditedUsd: netCreditUsd,
-      unitPriceUsd,
-      realBalanceUsd: nextRealUsd,
-      spotPortfolio: portfolio
-    };
+    return { ok: true, soldQty: cleanQty, creditedUsd: netCreditUsd, feeUsd, realBalanceUsd: nextRealUsd, spotPortfolio: portfolio };
   });
 });
 
@@ -438,66 +338,72 @@ exports.requestRealWithdraw = onCall(async (request) => {
 
   const uid = request.auth.uid;
   const amountUsd = roundUsd(request.data?.amountUsd);
-  const method = String(request.data?.method || "USDT_BEP20").trim();
+  const method = String(request.data?.method || "").trim();
   const destination = String(request.data?.destination || "").trim();
 
   if (!Number.isFinite(amountUsd) || amountUsd < MIN_WITHDRAW_USD || amountUsd > MAX_WITHDRAW_USD) {
     throw new HttpsError("out-of-range", `مبلغ السحب المسموح بين ${MIN_WITHDRAW_USD}$ و ${MAX_WITHDRAW_USD}$.`);
   }
-  if (!/^0x[a-fA-F0-9]{40}$/.test(destination)) {
-    throw new HttpsError("invalid-argument", "عنوان المحفظة المستلمة غير صالح.");
+  if (!method || !destination) {
+    throw new HttpsError("invalid-argument", "يرجى تحديد وسيلة السحب وعنوان الاستلام.");
   }
 
   const userRef = db.collection("users").doc(uid);
   const withdrawRef = db.collection("withdraw_requests").doc();
   const ledgerRef = db.collection("ledger_transactions").doc();
 
-  return db.runTransaction(async (tx) => {
-    const userSnap = await tx.get(userRef);
-    const userData = userSnap.exists ? (userSnap.data() || {}) : {};
+  try {
+    return await db.runTransaction(async (tx) => {
+      const userSnap = await tx.get(userRef);
+      const userData = userSnap.exists ? (userSnap.data() || {}) : {};
 
-    if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
+      if (userData.frozen === true) throw new HttpsError("permission-denied", "الحساب مجمّد.");
 
-    const currentRealUsd = readRealBalance(userData);
-    if (currentRealUsd < amountUsd) {
-      throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ للسحب.");
-    }
+      const currentRealUsd = readRealBalance(userData);
+      if (currentRealUsd < amountUsd) {
+        throw new HttpsError("failed-precondition", "الرصيد الفعلي غير كافٍ للسحب.");
+      }
 
-    const nextRealUsd = roundUsd(currentRealUsd - amountUsd);
+      const nextRealUsd = roundUsd(currentRealUsd - amountUsd);
 
-    tx.set(userRef, {
-      email: request.auth.token?.email || userData.email || "",
-      real: nextRealUsd,
-      realBalanceUsd: nextRealUsd,
-      updatedAt: FieldValue.serverTimestamp()
-    }, { merge: true });
+      tx.set(userRef, {
+        email: request.auth.token?.email || userData.email || "",
+        real: nextRealUsd,
+        realBalanceUsd: nextRealUsd,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
 
-    tx.set(withdrawRef, {
-      requestId: withdrawRef.id,
-      uid,
-      email: request.auth.token?.email || userData.email || "",
-      amountUsd,
-      method,
-      destination: destination.toLowerCase(),
-      status: "PENDING_REVIEW",
-      createdAt: FieldValue.serverTimestamp()
+      tx.set(withdrawRef, {
+        requestId: withdrawRef.id,
+        uid,
+        email: request.auth.token?.email || "",
+        amountUsd,
+        method,
+        destination,
+        status: "PENDING_REVIEW",
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      tx.set(ledgerRef, {
+        txId: ledgerRef.id,
+        uid,
+        type: "WITHDRAW_LOCK",
+        asset: "USD",
+        qty: amountUsd,
+        grossUsd: amountUsd,
+        netUsd: amountUsd,
+        feeUsd: 0,
+        status: "PENDING",
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      return { ok: true, requestId: withdrawRef.id, realBalanceUsd: nextRealUsd };
     });
-
-    tx.set(ledgerRef, {
-      txId: ledgerRef.id,
-      uid,
-      type: "WITHDRAW_LOCK",
-      asset: "USD",
-      qty: amountUsd,
-      grossUsd: amountUsd,
-      netUsd: amountUsd,
-      feeUsd: 0,
-      status: "PENDING",
-      createdAt: FieldValue.serverTimestamp()
-    });
-
-    return { ok: true, requestId: withdrawRef.id, realBalanceUsd: nextRealUsd };
-  });
+  } catch (err) {
+    if (err instanceof HttpsError) throw err;
+    console.error("requestRealWithdraw error:", err);
+    throw new HttpsError("failed-precondition", err?.message || "تعذر تنفيذ طلب السحب.");
+  }
 });
 
 exports.getAdminTreasurySummary = onCall(async (request) => {
@@ -514,9 +420,7 @@ exports.getAdminTreasurySummary = onCall(async (request) => {
 
   return {
     ok: true,
-    treasury: treasurySnap.exists
-      ? treasurySnap.data()
-      : { adminFeesProfitUsd: 0, totalPlayersCustodyUsd: 0, totalSettledWithdrawsUsd: 0 },
+    treasury: treasurySnap.exists ? treasurySnap.data() : { adminFeesProfitUsd: 0, totalPlayersCustodyUsd: 0 },
     pendingWithdraws: pendingWithdrawsSnap.docs.map((d) => d.data())
   };
 });
@@ -530,7 +434,9 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
   const decision = String(request.data?.decision || "").trim().toUpperCase();
   const note = String(request.data?.note || "").trim();
 
-  if (!requestId) throw new HttpsError("invalid-argument", "رقم طلب السحب مطلوب.");
+  if (!requestId) {
+    throw new HttpsError("invalid-argument", "رقم طلب السحب مطلوب.");
+  }
   if (decision !== "APPROVED" && decision !== "REJECTED") {
     throw new HttpsError("invalid-argument", "القرار يجب أن يكون APPROVED أو REJECTED.");
   }
@@ -541,7 +447,9 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
 
   return db.runTransaction(async (tx) => {
     const withdrawSnap = await tx.get(withdrawRef);
-    if (!withdrawSnap.exists) throw new HttpsError("not-found", "طلب السحب غير موجود.");
+    if (!withdrawSnap.exists) {
+      throw new HttpsError("not-found", "طلب السحب غير موجود.");
+    }
 
     const wData = withdrawSnap.data() || {};
     if (wData.status !== "PENDING_REVIEW") {
@@ -586,7 +494,12 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
         createdAt: FieldValue.serverTimestamp()
       });
 
-      return { ok: true, requestId, status: "REJECTED", restoredRealUsd };
+      return {
+        ok: true,
+        requestId,
+        status: "REJECTED",
+        restoredRealUsd
+      };
     }
 
     tx.set(withdrawRef, {
@@ -615,6 +528,10 @@ exports.approveOrRejectWithdraw = onCall(async (request) => {
       createdAt: FieldValue.serverTimestamp()
     });
 
-    return { ok: true, requestId, status: "APPROVED" };
+    return {
+      ok: true,
+      requestId,
+      status: "APPROVED"
+    };
   });
 });
