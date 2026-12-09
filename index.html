@@ -4,15 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#05070f"/>
-<meta name="description" content="ElectroTycoon 3D — مدينة التجارة الإلكترونية: ألعاب، أسواق، ومحفظة Web3 حقيقية على BNB Smart Chain."/>
 <title>ElectroTycoon 3D — مدينة التجارة الإلكترونية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23070b14'/%3E%3Ctext y='72' x='50' font-size='58' text-anchor='middle'%3E%F0%9F%8F%99%EF%B8%8F%3C/text%3E%3C/svg%3E"/>
 <link rel="stylesheet" href="styles.css"/>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<!-- مكتبة Ethers.js للربط الحقيقي -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
 </head>
 <body>
@@ -21,7 +17,6 @@
 <div class="grid-veil"></div>
 <canvas id="fx"></canvas>
 
-<!-- ══════════ HEADER ══════════ -->
 <header class="hdr">
   <div class="container hdr-in">
     <div class="brand">
@@ -48,7 +43,6 @@
 
 <main class="container">
 
-  <!-- ══════════ NAV ══════════ -->
   <nav class="nav" id="nav">
     <button data-tab="wallet"  class="tab is-active"><span class="ic">💠</span> الأرصدة</button>
     <button data-tab="web3"    class="tab"><span class="ic">🔗</span> المحفظة الحقيقية</button>
@@ -63,7 +57,6 @@
     <button data-tab="bank"    class="tab"><span class="ic">💳</span> الإيداع والسحب</button>
   </nav>
 
-  <!-- ══════════ WALLET ══════════ -->
   <section id="sec-wallet" class="sec panel">
     <div class="between">
       <div>
@@ -81,7 +74,7 @@
       </div>
       <div class="bal-card c2"><div class="halo"></div>
         <div class="lbl">✅ الرصيد الفعلي</div>
-        <div class="val" id="wReal">1000.00$</div>
+        <div class="val" id="wReal">500.00$</div>
         <div class="hint">قابل للسحب إلى محفظتك</div>
       </div>
       <div class="bal-card c3"><div class="halo"></div>
@@ -90,58 +83,21 @@
         <div class="hint">من رسوم السوق (2%) والألعاب</div>
       </div>
     </div>
-
-    <div class="card" style="margin-top:14px">
-      <div class="card-h">🔄 تحويل بين الأرصدة</div>
-      <div class="g3">
-        <div><label class="lbl">من</label>
-          <select id="selFromBal">
-            <option value="chips">🎮 رصيد اللعبة</option>
-            <option value="realBalanceUsd">✅ الرصيد الفعلي</option>
-            <option value="commissionUsd">💠 رصيد العمولات</option>
-          </select>
-        </div>
-        <div><label class="lbl">إلى</label>
-          <select id="selToBal">
-            <option value="realBalanceUsd">✅ الرصيد الفعلي</option>
-            <option value="chips">🎮 رصيد اللعبة</option>
-            <option value="commissionUsd">💠 رصيد العمولات</option>
-          </select>
-        </div>
-        <div><label class="lbl">المبلغ ($)</label>
-          <input id="inBalAmt" type="number" min="0.01" step="0.01" placeholder="0.00"/>
-        </div>
-      </div>
-      <button id="btnBalTransfer" class="btn btn-v btn-block" style="margin-top:10px">🔄 تنفيذ التحويل</button>
-    </div>
   </section>
 
-  <!-- ══════════ WEB3 ══════════ -->
   <section id="sec-web3" class="sec panel hidden">
     <div class="between">
       <div>
         <h2 class="p-title"><span class="bar"></span> المحفظة الحقيقية — BNB Smart Chain</h2>
-        <div class="p-sub">اتصال مباشر من متصفحك إلى الشبكة • إيداع من المحفظة إلى الرصيد الفعلي وسحب من الرصيد الفعلي إلى المحفظة.</div>
+        <div class="p-sub">اتصال مباشر بالعقد الذكي</div>
       </div>
       <span class="badge warn" id="badgeNet">⛓️ الشبكة: —</span>
     </div>
 
-    <div class="g2" style="margin-top:14px">
-      <div class="card">
-        <div class="card-h">🔗 ربط محفظة Web3</div>
-        <div class="w3-grid">
-          <button class="w3-btn" data-wallet="metamask"><span class="em">🦊</span>MetaMask<small id="st-metamask">—</small></button>
-          <button class="w3-btn" data-wallet="binance"><span class="em">🟡</span>Binance Wallet<small id="st-binance">—</small></button>
-          <button class="w3-btn" data-wallet="trust"><span class="em">🛡️</span>Trust Wallet<small id="st-trust">—</small></button>
-        </div>
-        <div id="w3Status" class="tmr idle" style="margin-top:12px">لم يتم ربط محفظة</div>
-      </div>
-    </div>
-
-    <!-- Live on-chain -->
     <div class="card hidden" id="chainCard" style="margin-top:14px">
       <div class="between">
         <div class="card-h" style="margin:0">📡 الأرصدة على الشبكة (مباشر)</div>
+        <button id="btnRefreshChain" class="btn btn-p btn-sm">🔄 تحديث</button>
       </div>
       <div class="g3" style="margin-top:12px">
         <div class="bal-card c2"><div class="halo"></div>
@@ -162,7 +118,6 @@
       </div>
     </div>
 
-    <!-- Deposit / withdraw -->
     <div class="g2" style="margin-top:14px">
       <div class="card">
         <div class="card-h">📥 إيداع USDT (BEP20) إلى الرصيد الفعلي</div>
@@ -181,51 +136,68 @@
         <button id="btnWithdrawChain" type="button" class="btn btn-d btn-block" style="margin-top:10px">📤 طلب سحب من الرصيد الفعلي</button>
       </div>
     </div>
+
+    <div id="admin-section" class="card hidden" style="margin-top:14px; border: 2px dashed #f59e0b;">
+        <h3 style="color:#f59e0b;">🛡️ لوحة تحكم المدير</h3>
+        <div class="g2">
+            <input id="admin-addr" placeholder="عنوان محفظة اللاعب"/>
+            <input id="admin-amt" type="number" placeholder="المبلغ"/>
+        </div>
+        <button onclick="adminAddBalance()" class="btn btn-k btn-block" style="margin-top:10px;">➕ شحن رصيد للاعب</button>
+    </div>
   </section>
 
-  <!-- ══════════ باقي الأقسام (مختصرة للحفاظ على الكود نظيفاً، وهي موجودة في ملفك الأصلي) ══════════ -->
-  <section id="sec-crypto" class="sec panel hidden"><div class="card"><h2>💱 سوق العملات</h2><p>محتوى السوق...</p></div></section>
-  <section id="sec-market" class="sec panel hidden"><div class="card"><h2>📱 شراء وبيع</h2><p>محتوى السوق...</p></div></section>
-  <section id="sec-wheel" class="sec panel hidden"><div class="card"><h2>🎡 عجلة الحظ</h2><p>محتوى العجلة...</p></div></section>
-  <section id="sec-rps" class="sec panel hidden"><div class="card"><h2>✂️ التخمين</h2><p>محتوى التخمين...</p></div></section>
-  <section id="sec-meh" class="sec panel hidden"><div class="card"><h2>🥤 المحيبس</h2><p>محتوى المحيبس...</p></div></section>
-  <section id="sec-penalty" class="sec panel hidden"><div class="card"><h2>⚽ ضربة جزاء</h2><p>محتوى الضربة...</p></div></section>
-  <section id="sec-assets" class="sec panel hidden"><div class="card"><h2>🏢 الأصول</h2><p>محتوى الأصول...</p></div></section>
-  <section id="sec-mining" class="sec panel hidden"><div class="card"><h2>⛏️ التعدين</h2><p>محتوى التعدين...</p></div></section>
-  <section id="sec-bank" class="sec panel hidden"><div class="card"><h2>💳 الإيداع والسحب</h2><p>محتوى البنك...</p></div></section>
-  <section id="sec-admin" class="sec panel hidden">
-      <div class="card">
-          <h2>🛡️ لوحة الإدارة</h2>
-          <div class="g2">
-              <input id="admin-addr" placeholder="عنوان محفظة اللاعب"/>
-              <input id="admin-amt" type="number" placeholder="المبلغ"/>
-          </div>
-          <button onclick="window.adminAddBalanceSafe()" class="btn btn-s btn-block" style="margin-top:10px">➕ شحن رصيد للاعب</button>
-      </div>
+  <section id="sec-crypto" class="sec panel hidden">
+    <div class="card"><h2>💱 سوق العملات</h2><p>محتوى السوق...</p></div>
+  </section>
+
+  <section id="sec-market" class="sec panel hidden">
+    <div class="card"><h2>📱 شراء وبيع</h2><p>محتوى السوق...</p></div>
+  </section>
+
+  <section id="sec-wheel" class="sec panel hidden">
+    <div class="card"><h2>🎡 عجلة الحظ</h2><p>محتوى العجلة...</p></div>
+  </section>
+
+  <section id="sec-rps" class="sec panel hidden">
+    <div class="card"><h2>✂️ التخمين</h2><p>محتوى التخمين...</p></div>
+  </section>
+
+  <section id="sec-meh" class="sec panel hidden">
+    <div class="card"><h2>🥤 المحيبس</h2><p>محتوى المحيبس...</p></div>
+  </section>
+
+  <section id="sec-penalty" class="sec panel hidden">
+    <div class="card"><h2>⚽ ضربة جزاء</h2><p>محتوى الضربة...</p></div>
+  </section>
+
+  <section id="sec-assets" class="sec panel hidden">
+    <div class="card"><h2>🏢 الأصول</h2><p>محتوى الأصول...</p></div>
+  </section>
+
+  <section id="sec-mining" class="sec panel hidden">
+    <div class="card"><h2>⛏️ التعدين</h2><p>محتوى التعدين...</p></div>
+  </section>
+
+  <section id="sec-bank" class="sec panel hidden">
+    <div class="card"><h2>💳 الإيداع والسحب</h2><p>محتوى البنك...</p></div>
   </section>
 
 </main>
 
 <div id="toast"></div>
 
-<!-- ══════════ السكربتات الأصلية ══════════ -->
-<script>
-  var fbHost = "https://www.gstatic" + ".com/firebasejs/11.1.0/";
-  document.write('<script src="' + fbHost + 'firebase-app-compat.js"><\/script>');
-  document.write('<script src="' + fbHost + 'firebase-auth-compat.js"><\/script>');
-  document.write('<script src="' + fbHost + 'firebase-firestore-compat.js"><\/script>');
-</script>
 <script src="app.js"></script>
 <script src="firebase-sync.js"></script>
 <script src="game-features.js"></script>
 
-<!-- ══════════ كود الربط الحقيقي الآمن (لا يفسد التصميم أبداً) ══════════ -->
 <script>
 (function() {
     'use strict';
     const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138";
     const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
     const BSC_CHAIN_ID = "0x38";
+    
     const ABI = [
         "function deposit(uint256 amount) external",
         "function withdraw(uint256 amount) external",
@@ -237,25 +209,14 @@
 
     let provider, signer, contract, usdtContract;
 
-    // دالة آمنة للربط لا توقف الصفحة إذا فشلت
     window.connectElectroWalletSafe = async function() {
         try {
             if (!window.ethereum) {
-                alert("⚠️ يرجى تثبيت MetaMask أو Binance Wallet");
-                return;
+                alert("⚠️ يرجى تثبيت MetaMask");
+                return false;
             }
             
-            // محاولة التبديل لـ BSC
-            try {
-                await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_ID }] });
-            } catch (e) {
-                if (e.code === 4902) {
-                    await window.ethereum.request({
-                        method: "wallet_addEthereumChain",
-                        params: [{ chainId: BSC_CHAIN_ID, chainName: "BNB Smart Chain", nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 }, rpcUrls: ["https://bsc-dataseed.binance.org/"], blockExplorerUrls: ["https://bscscan.com/"] }]
-                    });
-                }
-            }
+            await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_ID }] });
 
             provider = new ethers.BrowserProvider(window.ethereum);
             signer = await provider.getSigner();
@@ -264,123 +225,111 @@
 
             const addr = await signer.getAddress();
             
-            // تحديث الواجهة بأمان
-            const elChain = document.getElementById("hChain");
-            if(elChain) elChain.innerText = "متصل";
-            
-            const elBtn = document.getElementById("btnConnectTop");
-            if(elBtn) { elBtn.innerText = "🟢 متصل"; elBtn.style.background = "#10b981"; }
+            document.getElementById("hChain").innerText = "متصل";
+            document.getElementById("btnConnectTop").innerText = "🟢 متصل";
+            document.getElementById("chainCard").classList.remove("hidden");
+            document.getElementById("cAddrShort").innerText = addr.slice(0,6) + "..." + addr.slice(-4);
+            document.getElementById("cAddrFull").innerText = addr;
+            document.getElementById("admin-section").classList.remove("hidden");
 
-            const elStatus = document.getElementById("w3Status");
-            if(elStatus) elStatus.innerHTML = `<span style="color:#10b981">✅ متصل: ${addr.slice(0,6)}...${addr.slice(-4)}</span>`;
-
-            const elChainCard = document.getElementById("chainCard");
-            if(elChainCard) elChainCard.classList.remove("hidden");
-
-            const elAddrShort = document.getElementById("cAddrShort");
-            if(elAddrShort) elAddrShort.innerText = addr.slice(0,6) + "..." + addr.slice(-4);
-            
-            const elAddrFull = document.getElementById("cAddrFull");
-            if(elAddrFull) elAddrFull.innerText = addr;
-
-            // تحديث الأرصدة
-            await updateBalancesSafe(addr);
-            
-            // إظهار لوحة الإدارة للمطور
-            const adminSec = document.getElementById("sec-admin");
-            if(adminSec) adminSec.classList.remove("hidden");
-
+            await updateBalances(addr);
+            return true;
         } catch (err) {
-            console.error("فشل الربط الآمن:", err);
             alert("فشل الربط: " + err.message);
+            return false;
         }
     };
 
-    async function updateBalancesSafe(addr) {
+    async function updateBalances(addr) {
         try {
             const usdtBal = await usdtContract.balanceOf(addr);
-            const elUsdt = document.getElementById("cUsdt");
-            if(elUsdt) elUsdt.innerText = parseFloat(ethers.formatUnits(usdtBal, 18)).toFixed(2);
+            document.getElementById("cUsdt").innerText = parseFloat(ethers.formatUnits(usdtBal, 18)).toFixed(2);
 
             const bnbBal = await provider.getBalance(addr);
-            const elBnb = document.getElementById("cBnb");
-            if(elBnb) elBnb.innerText = parseFloat(ethers.formatUnits(bnbBal, 18)).toFixed(4);
+            document.getElementById("cBnb").innerText = parseFloat(ethers.formatUnits(bnbBal, 18)).toFixed(4);
 
             const gameBal = await contract.playerBalances(addr);
             const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
             
-            const elWReal = document.getElementById("wReal");
-            if(elWReal) elWReal.innerText = formatted + "$";
-            
-            const elHReal = document.getElementById("hReal");
-            if(elHReal) elHReal.innerText = formatted + "$";
+            document.getElementById("wReal").innerText = formatted + "$";
+            document.getElementById("hReal").innerText = formatted + "$";
 
-        } catch (err) { console.error("خطأ في تحديث الأرصدة:", err); }
+        } catch (err) {
+            console.error("خطأ في تحديث الأرصدة:", err);
+        }
     }
 
     window.depositElectroSafe = async function() {
         try {
-            const amt = document.getElementById("inpWeb3DepositAmount")?.value;
+            const amt = document.getElementById("inpWeb3DepositAmount").value;
             if (!amt || amt <= 0) return alert("أدخل مبلغاً صحيحاً");
             if (!contract) return alert("يرجى ربط المحفظة أولاً");
 
             const wei = ethers.parseUnits(amt.toString(), 18);
-            const elStatus = document.getElementById("w3Status");
-            if(elStatus) elStatus.innerText = "⏳ جاري الموافقة...";
             
-            await usdtContract.approve(CONTRACT_ADDR, wei).then(t => t.wait());
-            if(elStatus) elStatus.innerText = "⏳ جاري الإيداع...";
-            await contract.deposit(wei).then(t => t.wait());
+            const txApprove = await usdtContract.approve(CONTRACT_ADDR, wei);
+            await txApprove.wait();
+            
+            const txDeposit = await contract.deposit(wei);
+            await txDeposit.wait();
             
             alert("✅ تم الإيداع بنجاح!");
             const addr = await signer.getAddress();
-            await updateBalancesSafe(addr);
-        } catch (err) { alert("خطأ: " + (err.reason || err.message)); }
+            await updateBalances(addr);
+
+        } catch (err) {
+            alert("خطأ: " + (err.reason || err.message));
+        }
     };
 
     window.withdrawElectroSafe = async function() {
         try {
-            const amt = document.getElementById("inWdAmt")?.value;
+            const amt = document.getElementById("inWdAmt").value;
             if (!amt || amt <= 0) return alert("أدخل مبلغاً صحيحاً");
             if (!contract) return alert("يرجى ربط المحفظة أولاً");
 
             const wei = ethers.parseUnits(amt.toString(), 18);
-            const elStatus = document.getElementById("w3Status");
-            if(elStatus) elStatus.innerText = "⏳ جاري السحب...";
+            const tx = await contract.withdraw(wei);
+            await tx.wait();
             
-            await contract.withdraw(wei).then(t => t.wait());
             alert("✅ تم السحب لمحفظتك!");
             const addr = await signer.getAddress();
-            await updateBalancesSafe(addr);
-        } catch (err) { alert("فشل السحب: " + (err.reason || err.message)); }
+            await updateBalances(addr);
+
+        } catch (err) {
+            alert("فشل السحب: " + (err.reason || err.message));
+        }
     };
 
-    window.adminAddBalanceSafe = async function() {
+    window.adminAddBalance = async function() {
         try {
-            const addr = document.getElementById("admin-addr")?.value;
-            const amt = document.getElementById("admin-amt")?.value;
+            const addr = document.getElementById("admin-addr").value.trim();
+            const amt = document.getElementById("admin-amt").value;
             if (!addr || !amt) return alert("أدخل البيانات كاملة");
             if (!contract) return alert("يرجى ربط المحفظة أولاً");
 
-            await contract.addBalance(addr, ethers.parseUnits(amt.toString(), 18)).then(t => t.wait());
+            const wei = ethers.parseUnits(amt.toString(), 18);
+            const tx = await contract.addBalance(addr, wei);
+            await tx.wait();
+            
             alert("✅ تم شحن الرصيد بنجاح!");
-        } catch (err) { alert("فشل الشحن: " + err.message); }
+            const myAddr = await signer.getAddress();
+            await updateBalances(myAddr);
+
+        } catch (err) {
+            alert("فشل الشحن: " + err.message);
+        }
     };
 
-    // ربط الأزرار بأمان بعد تحميل الصفحة
     window.addEventListener('load', function() {
-        const btnConnect = document.getElementById("btnConnectTop");
-        if(btnConnect) btnConnect.addEventListener("click", window.connectElectroWalletSafe);
-
-        const btnDeposit = document.getElementById("btnDirectWeb3Deposit");
-        if(btnDeposit) btnDeposit.addEventListener("click", window.depositElectroSafe);
-
-        const btnWithdraw = document.getElementById("btnWithdrawChain");
-        if(btnWithdraw) btnWithdraw.addEventListener("click", window.withdrawElectroSafe);
-        
-        // ربط أزرار المحافظ الصغيرة أيضاً
-        document.querySelectorAll('.w3-btn').forEach(btn => {
-            btn.addEventListener("click", window.connectElectroWalletSafe);
+        document.getElementById("btnConnectTop").addEventListener("click", window.connectElectroWalletSafe);
+        document.getElementById("btnDirectWeb3Deposit").addEventListener("click", window.depositElectroSafe);
+        document.getElementById("btnWithdrawChain").addEventListener("click", window.withdrawElectroSafe);
+        document.getElementById("btnRefreshChain").addEventListener("click", async function() {
+            if (signer) {
+                const addr = await signer.getAddress();
+                await updateBalances(addr);
+            }
         });
     });
 })();
