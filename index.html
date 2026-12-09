@@ -965,15 +965,14 @@
   bindAdminWithdrawWatcher();
 })();
 </script>
-  <!-- ══════════ بداية كود الربط الآمن بالعقد الذكي (لا يمس هيكل اللعبة) ══════════ -->
+<!-- ══════════ بداية كود الربط الآمن بالعقد الذكي (النسخة المحدثة) ══════════ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
 <script>
 (function() {
     'use strict';
     
-    // ننتظر حتى ينتهي موقعك الأصلي من تحميل كل شيء (جوجل، الألعاب، الأقسام)
     window.addEventListener('load', function() {
-        console.log("✅ نظام Web3 جاهز في الخلفية بأمان");
+        console.log("✅ نظام Web3 المحدّث جاهز");
 
         const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138";
         const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
@@ -990,12 +989,11 @@
 
         let provider, signer, contract, usdtContract;
 
-        // 1. دالة ربط المحفظة بأمان
+        // دالة ربط المحفظة
         window.connectSafeWallet = async function() {
             try {
                 if (!window.ethereum) return alert("⚠️ يرجى تثبيت MetaMask أو Binance Wallet");
                 
-                // التبديل لشبكة BSC تلقائياً
                 try {
                     await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_ID }] });
                 } catch (e) {
@@ -1014,28 +1012,16 @@
 
                 const addr = await signer.getAddress();
                 
-                // تحديث الواجهة بأمان (فقط إذا كانت العناصر موجودة في تصميمك)
                 const elChain = document.getElementById("hChain");
                 if(elChain) elChain.innerText = "متصل";
                 
                 const elBtn = document.getElementById("btnConnectTop");
                 if(elBtn) { elBtn.innerText = "🟢 متصل"; elBtn.style.background = "#10b981"; }
 
-                // جلب وتحديث الأرصدة من العقد الذكي
-                const usdtBal = await usdtContract.balanceOf(addr);
-                const elUsdt = document.getElementById("cUsdt");
-                if(elUsdt) elUsdt.innerText = parseFloat(ethers.formatUnits(usdtBal, 18)).toFixed(2);
+                // تحديث الأرصدة فوراً
+                await updateBalancesFromContract(addr);
 
-                const gameBal = await contract.playerBalances(addr);
-                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
-                
-                const elWReal = document.getElementById("wReal");
-                if(elWReal) elWReal.innerText = formatted + "$";
-                
-                const elHReal = document.getElementById("hReal");
-                if(elHReal) elHReal.innerText = formatted + "$";
-
-                alert("✅ تم ربط المحفظة بنجاح وتحديث الأرصدة!");
+                alert("✅ تم ربط المحفظة بنجاح!");
 
             } catch (err) {
                 console.error("خطأ Web3:", err);
@@ -1043,7 +1029,54 @@
             }
         };
 
-        // 2. دالة الإيداع الآمنة
+        // دالة محدّثة: تقرأ الرصيد من العقد الذكي وتحديث localStorage مباشرة
+        async function updateBalancesFromContract(addr) {
+            try {
+                // جلب الرصيد من العقد الذكي
+                const gameBal = await contract.playerBalances(addr);
+                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
+                
+                console.log("الرصيد من العقد الذكي:", formatted, "$");
+                
+                // تحديث واجهة الموقع
+                const elWReal = document.getElementById("wReal");
+                if(elWReal) elWReal.innerText = formatted + "$";
+                
+                const elHReal = document.getElementById("hReal");
+                if(elHReal) elHReal.innerText = formatted + "$";
+
+                // تحديث localStorage (للتوافق مع Firebase)
+                try {
+                    const ld = JSON.parse(localStorage.getItem("et3_state_v2") || "{}");
+                    ld.realBalanceUsd = parseFloat(formatted);
+                    ld.real = parseFloat(formatted);
+                    localStorage.setItem("et3_state_v2", JSON.stringify(ld));
+                } catch (e) {
+                    console.log("خطأ في تحديث localStorage:", e);
+                }
+
+                // تحديث window.state إذا كان موجوداً
+                if (window.state) {
+                    window.state.realBalanceUsd = parseFloat(formatted);
+                    window.state.real = parseFloat(formatted);
+                }
+
+                // استدعاء دالة الحفظ والعرض الأصلية إذا كانت موجودة
+                if (typeof window.saveAndRender === "function") {
+                    window.saveAndRender(false);
+                }
+
+                // تحديث رصيد USDT في المحفظة
+                const usdtBal = await usdtContract.balanceOf(addr);
+                const elUsdt = document.getElementById("cUsdt");
+                if(elUsdt) elUsdt.innerText = parseFloat(ethers.formatUnits(usdtBal, 18)).toFixed(2);
+
+            } catch (err) {
+                console.error("خطأ في تحديث الأرصدة:", err);
+            }
+        }
+
+        // دالة الإيداع
         window.depositSafe = async function() {
             try {
                 const amt = document.getElementById("inpWeb3DepositAmount")?.value;
@@ -1052,29 +1085,26 @@
 
                 const wei = ethers.parseUnits(amt.toString(), 18);
                 
-                // الخطوة الأولى: الموافقة (Approve)
+                // الخطوة الأولى: الموافقة
                 const tx1 = await usdtContract.approve(CONTRACT_ADDR, wei);
                 await tx1.wait();
                 
-                // الخطوة الثانية: الإيداع الفعلي (Deposit)
+                // الخطوة الثانية: الإيداع
                 const tx2 = await contract.deposit(wei);
                 await tx2.wait();
                 
                 alert("✅ تم الإيداع بنجاح!");
                 
-                // تحديث الرصيد في الموقع فوراً بعد الإيداع
+                // تحديث الرصيد فوراً من العقد الذكي
                 const addr = await signer.getAddress();
-                const gameBal = await contract.playerBalances(addr);
-                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
-                if(document.getElementById("wReal")) document.getElementById("wReal").innerText = formatted + "$";
-                if(document.getElementById("hReal")) document.getElementById("hReal").innerText = formatted + "$";
+                await updateBalancesFromContract(addr);
 
             } catch (err) {
                 alert("❌ خطأ في الإيداع: " + (err.reason || err.message));
             }
         };
 
-        // 3. دالة السحب الآمنة
+        // دالة السحب
         window.withdrawSafe = async function() {
             try {
                 const amt = document.getElementById("inWdAmt")?.value;
@@ -1087,19 +1117,16 @@
                 
                 alert("✅ تم السحب لمحفظتك بنجاح!");
                 
-                // تحديث الرصيد في الموقع فوراً بعد السحب
+                // تحديث الرصيد فوراً من العقد الذكي
                 const addr = await signer.getAddress();
-                const gameBal = await contract.playerBalances(addr);
-                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
-                if(document.getElementById("wReal")) document.getElementById("wReal").innerText = formatted + "$";
-                if(document.getElementById("hReal")) document.getElementById("hReal").innerText = formatted + "$";
+                await updateBalancesFromContract(addr);
 
             } catch (err) {
                 alert("❌ فشل السحب: " + (err.reason || err.message));
             }
         };
 
-        // 4. ربط الأزرار الموجودة في موقعك بهذه الدوال الجديدة بأمان
+        // ربط الأزرار
         const btnConnect = document.getElementById("btnConnectTop");
         if (btnConnect) btnConnect.addEventListener("click", window.connectSafeWallet);
 
@@ -1112,6 +1139,8 @@
 })();
 </script>
 <!-- ══════════ نهاية كود الربط الآمن ══════════ -->
+</body>
+</html>
 </body>
 </html>
 </body>
