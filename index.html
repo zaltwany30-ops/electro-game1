@@ -965,5 +965,154 @@
   bindAdminWithdrawWatcher();
 })();
 </script>
+  <!-- ══════════ بداية كود الربط الآمن بالعقد الذكي (لا يمس هيكل اللعبة) ══════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script>
+(function() {
+    'use strict';
+    
+    // ننتظر حتى ينتهي موقعك الأصلي من تحميل كل شيء (جوجل، الألعاب، الأقسام)
+    window.addEventListener('load', function() {
+        console.log("✅ نظام Web3 جاهز في الخلفية بأمان");
+
+        const CONTRACT_ADDR = "0xd9145CCE52D386f254917e481eB44e9943F39138";
+        const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
+        const BSC_CHAIN_ID = "0x38";
+        
+        const ABI = [
+            "function deposit(uint256 amount) external",
+            "function withdraw(uint256 amount) external",
+            "function playerBalances(address) external view returns (uint256)",
+            "function approve(address spender, uint256 amount) external",
+            "function addBalance(address player, uint256 amount) external",
+            "function balanceOf(address account) external view returns (uint256)"
+        ];
+
+        let provider, signer, contract, usdtContract;
+
+        // 1. دالة ربط المحفظة بأمان
+        window.connectSafeWallet = async function() {
+            try {
+                if (!window.ethereum) return alert("⚠️ يرجى تثبيت MetaMask أو Binance Wallet");
+                
+                // التبديل لشبكة BSC تلقائياً
+                try {
+                    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_ID }] });
+                } catch (e) {
+                    if (e.code === 4902) {
+                        await window.ethereum.request({
+                            method: "wallet_addEthereumChain",
+                            params: [{ chainId: BSC_CHAIN_ID, chainName: "BNB Smart Chain", nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 }, rpcUrls: ["https://bsc-dataseed.binance.org/"], blockExplorerUrls: ["https://bscscan.com/"] }]
+                        });
+                    }
+                }
+
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner();
+                contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
+                usdtContract = new ethers.Contract(USDT_ADDR, ABI, signer);
+
+                const addr = await signer.getAddress();
+                
+                // تحديث الواجهة بأمان (فقط إذا كانت العناصر موجودة في تصميمك)
+                const elChain = document.getElementById("hChain");
+                if(elChain) elChain.innerText = "متصل";
+                
+                const elBtn = document.getElementById("btnConnectTop");
+                if(elBtn) { elBtn.innerText = "🟢 متصل"; elBtn.style.background = "#10b981"; }
+
+                // جلب وتحديث الأرصدة من العقد الذكي
+                const usdtBal = await usdtContract.balanceOf(addr);
+                const elUsdt = document.getElementById("cUsdt");
+                if(elUsdt) elUsdt.innerText = parseFloat(ethers.formatUnits(usdtBal, 18)).toFixed(2);
+
+                const gameBal = await contract.playerBalances(addr);
+                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
+                
+                const elWReal = document.getElementById("wReal");
+                if(elWReal) elWReal.innerText = formatted + "$";
+                
+                const elHReal = document.getElementById("hReal");
+                if(elHReal) elHReal.innerText = formatted + "$";
+
+                alert("✅ تم ربط المحفظة بنجاح وتحديث الأرصدة!");
+
+            } catch (err) {
+                console.error("خطأ Web3:", err);
+                alert("فشل الربط: " + err.message);
+            }
+        };
+
+        // 2. دالة الإيداع الآمنة
+        window.depositSafe = async function() {
+            try {
+                const amt = document.getElementById("inpWeb3DepositAmount")?.value;
+                if (!amt || amt <= 0) return alert("⚠️ أدخل مبلغاً صحيحاً");
+                if (!contract) return alert("⚠️ يرجى ربط المحفظة أولاً");
+
+                const wei = ethers.parseUnits(amt.toString(), 18);
+                
+                // الخطوة الأولى: الموافقة (Approve)
+                const tx1 = await usdtContract.approve(CONTRACT_ADDR, wei);
+                await tx1.wait();
+                
+                // الخطوة الثانية: الإيداع الفعلي (Deposit)
+                const tx2 = await contract.deposit(wei);
+                await tx2.wait();
+                
+                alert("✅ تم الإيداع بنجاح!");
+                
+                // تحديث الرصيد في الموقع فوراً بعد الإيداع
+                const addr = await signer.getAddress();
+                const gameBal = await contract.playerBalances(addr);
+                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
+                if(document.getElementById("wReal")) document.getElementById("wReal").innerText = formatted + "$";
+                if(document.getElementById("hReal")) document.getElementById("hReal").innerText = formatted + "$";
+
+            } catch (err) {
+                alert("❌ خطأ في الإيداع: " + (err.reason || err.message));
+            }
+        };
+
+        // 3. دالة السحب الآمنة
+        window.withdrawSafe = async function() {
+            try {
+                const amt = document.getElementById("inWdAmt")?.value;
+                if (!amt || amt <= 0) return alert("⚠️ أدخل مبلغاً صحيحاً");
+                if (!contract) return alert("⚠️ يرجى ربط المحفظة أولاً");
+
+                const wei = ethers.parseUnits(amt.toString(), 18);
+                const tx = await contract.withdraw(wei);
+                await tx.wait();
+                
+                alert("✅ تم السحب لمحفظتك بنجاح!");
+                
+                // تحديث الرصيد في الموقع فوراً بعد السحب
+                const addr = await signer.getAddress();
+                const gameBal = await contract.playerBalances(addr);
+                const formatted = parseFloat(ethers.formatUnits(gameBal, 18)).toFixed(2);
+                if(document.getElementById("wReal")) document.getElementById("wReal").innerText = formatted + "$";
+                if(document.getElementById("hReal")) document.getElementById("hReal").innerText = formatted + "$";
+
+            } catch (err) {
+                alert("❌ فشل السحب: " + (err.reason || err.message));
+            }
+        };
+
+        // 4. ربط الأزرار الموجودة في موقعك بهذه الدوال الجديدة بأمان
+        const btnConnect = document.getElementById("btnConnectTop");
+        if (btnConnect) btnConnect.addEventListener("click", window.connectSafeWallet);
+
+        const btnDeposit = document.getElementById("btnDirectWeb3Deposit");
+        if (btnDeposit) btnDeposit.addEventListener("click", window.depositSafe);
+
+        const btnWithdraw = document.getElementById("btnWithdrawChain");
+        if (btnWithdraw) btnWithdraw.addEventListener("click", window.withdrawSafe);
+    });
+})();
+</script>
+<!-- ══════════ نهاية كود الربط الآمن ══════════ -->
+</body>
+</html>
 </body>
 </html>
