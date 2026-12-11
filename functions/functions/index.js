@@ -17,10 +17,10 @@ const PLATFORM_TREASURY_WALLET = (process.env.PLATFORM_WALLET || "").toLowerCase
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "zaltwany30@gmail.com").toLowerCase();
 
 const FEE_RATE = 0.02;
-const MIN_DEPOSIT_USD = 10;
+const MIN_DEPOSIT_USD = 1;
 const MAX_DEPOSIT_USD = 1000;
-const MIN_WITHDRAW_USD = 10;
-const MAX_WITHDRAW_USD = 5000;
+const MIN_WITHDRAW_USD = 1;
+const MAX_WITHDRAW_USD = 50000;
 
 const DEFAULT_PRICES_USD = {
   BTC: 95000,
@@ -131,7 +131,7 @@ exports.verifyBep20Deposit = onCall(async (request) => {
     if (String(log.address || "").toLowerCase() !== USDT_BEP20_CONTRACT) return false;
     if (!Array.isArray(log.topics) || log.topics[0]?.toLowerCase() !== TRANSFER_TOPIC) return false;
     const toAddress = "0x" + String(log.topics[2] || "").slice(-40).toLowerCase();
-    return toAddress === PLATFORM_TREASURY_WALLET;
+    return toAddress === PLATFORM_TREASURY_WALLET;0xd9145CCE52D386f254917e481eB44e9943F39138
   });
 
   if (!matchingLog) {
