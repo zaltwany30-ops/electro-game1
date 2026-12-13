@@ -1,16 +1,46 @@
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if false; // التعديل حصري عبر Cloud Functions فقط
+// داخل دالة ربط المحفظة بعد الحصول على addr:
+const cleanWallet = addr.toLowerCase();
+if (window.firebase && typeof window.firebase.firestore === "function") {
+  window.firebase.firestore().collection("users").doc(cleanWallet).onSnapshot((doc) => {
+    const data = doc.exists ? doc.data() : {};
+    const bal = Number(data.realBalanceUsd ?? data.balance ?? 0);
+    if (typeof syncGameRealBalance === "function") {
+      syncGameRealBalance(bal);
+    } else {
+      const wReal = document.getElementById("wReal");
+      const hReal = document.getElementById("hReal");
+      if (wReal) wReal.innerText = bal.toFixed(2) + "$";
+      if (hReal) hReal.innerText = bal.toFixed(2) + "$";
     }
-    match /withdraw_requests/{reqId} {
-      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || request.auth.token.admin == true);
-      allow write: if false;
-    }
-    match /processed_deposits/{txHash} {
-      allow read, write: if false;
-    }
-  }
+  });
 }
+
+// ودالة إرسال TxHash بدون Google Auth:
+window.submitDepositTxHash = async function (customTxHash) {
+  if (!signer) {
+    alert("⚠️ اربط محفظتك أولاً من زر ربط المحفظة.");
+    return;
+  }
+  const walletAddress = await signer.getAddress();
+  const inputEl = document.getElementById("inpDepositTxHash") || document.getElementById("inpWeb3DepositAmount");
+  const rawHash = (customTxHash || (inputEl ? inputEl.value : "") || "").trim();
+
+  if (!/^0x[a-fA-F0-9]{64}$/.test(rawHash)) {
+    alert("⚠️ أدخل رمز معاملة (TxHash) صحيح يبدأ بـ 0x وطوله 66 حرفاً.");
+    return;
+  }
+
+  const res = await fetch(`${BACKEND_URL.replace(/\/+$/, "")}/api/verify-deposit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ txHash: rawHash, walletAddress })
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    alert("❌ " + (data.error || `خطأ ${res.status}`));
+    return;
+  }
+
+  alert(`✅ تمت إضافة ${data.creditedAmount} USDT إلى رصيدك الفعلي!`);
+};
