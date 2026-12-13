@@ -1,9 +1,16 @@
 {
-  "name": "functions",
-  "main": "index.js",
-  "engines": { "node": "20" },
+  "name": "electrotycoon-wallet-server",
+  "version": "1.0.0",
+  "description": "Backend server for ElectroTycoon 3D wallet deposit verification, balance sync, and withdrawals on BSC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
-    "firebase-admin": "^12.7.0",
-    "firebase-functions": "^6.1.0"
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2"
   }
 }
