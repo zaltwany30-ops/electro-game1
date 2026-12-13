@@ -990,8 +990,7 @@ function bindAdmin() {
    Wallet + Firestore + Backend Server Bridge (ethers v6)
    ═══════════════════════════════════════════════════════════ */
 (function () {
-  const BACKEND_URL = window.ELECTRO_BACKEND_URL || "https://YOUR-RENDER-SERVICE.onrender.com";
-
+const BACKEND_URL = window.ELECTRO_BACKEND_URL || "https://electro-game1.vercel.app";
   let browserProvider = null;
   let signer = null;
   let connectedWallet = "";
