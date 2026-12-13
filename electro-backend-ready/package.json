@@ -1,9 +1,0 @@
-﻿{
-  "name": "electro-tycoon-3d-backend",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "ethers": "^6.13.4",
-    "firebase-admin": "^12.7.0"
-  }
-}
