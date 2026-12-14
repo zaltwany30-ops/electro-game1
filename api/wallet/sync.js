@@ -1,21 +1,17 @@
 const admin = require("firebase-admin");
 
-function getFirestore() {
+function initFirebase() {
   if (!admin.apps.length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
     if (!raw) {
-      throw new Error("FIREBASE_SERVICE_ACCOUNT is missing");
+      throw new Error("Missing FIREBASE_SERVICE_ACCOUNT");
     }
     const serviceAccount = JSON.parse(raw);
     admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount)
+      credential: admin.credential.cert(serviceAccount),
     });
   }
   return admin.firestore();
-}
-
-function isValidAddress(addr) {
-  return typeof addr === "string" && /^0x[a-fA-F0-9]{40}$/.test(addr.trim());
 }
 
 module.exports = async function handler(req, res) {
@@ -32,51 +28,31 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const walletAddress = (body.walletAddress || "").trim().toLowerCase();
-
-    if (!isValidAddress(walletAddress)) {
-      return res.status(400).json({ error: "Invalid walletAddress" });
+    const { walletAddress } = req.body || {};
+    if (!walletAddress || !/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
+      return res.status(400).json({ error: "Invalid wallet address" });
     }
 
-    const db = getFirestore();
-    const userRef = db.collection("players").doc(walletAddress);
-    const snap = await userRef.get();
+    const db = initFirebase();
+    const docId = walletAddress.toLowerCase();
+    const ref = db.collection("users").doc(docId);
+    const snap = await ref.get();
 
     if (!snap.exists) {
       const initialData = {
-        walletAddress,
-        balance: Number(body.balance || 0),
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        walletAddress: docId,
+        realBalanceUsd: 0,
+        chips: 0,
+        commissionUsd: 0,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       };
-      await userRef.set(initialData);
-      return res.status(200).json({
-        ok: true,
-        walletAddress,
-        balance: initialData.balance
-      });
+      await ref.set(initialData);
+      return res.status(200).json({ ok: true, user: initialData });
     }
 
-    const current = snap.data() || {};
-    const updates = {
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    };
-
-    if (typeof body.balance === "number" && Number.isFinite(body.balance) && body.balance >= 0) {
-      updates.balance = body.balance;
-    }
-
-    await userRef.set(updates, { merge: true });
-    const latest = (await userRef.get()).data() || {};
-
-    return res.status(200).json({
-      ok: true,
-      walletAddress,
-      balance: Number(latest.balance || 0)
-    });
+    return res.status(200).json({ ok: true, user: snap.data() });
   } catch (err) {
-    console.error("wallet/sync error:", err);
+    console.error("sync error:", err);
     return res.status(500).json({ error: err.message || "Internal server error" });
   }
 };
