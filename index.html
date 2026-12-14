@@ -1169,7 +1169,176 @@
     });
 })();
 </script><script src="app.js?v=8"></script>
-  <script src="./wallet-withdraw-sync.js"></script>
+ <script src="./wallet-withdraw-sync.js"></script>
+  <script>
+(() => {
+  const BACKEND_BASE_URL = window.ELECTRO_BACKEND_URL || "http://localhost:8787";
+
+  const state = {
+    token: localStorage.getItem("electro_jwt") || "",
+    availableToWithdrawUsd: 0,
+    balanceUsd: 0,
+    pendingWithdrawalsUsd: 0,
+    walletAddress: ""
+  };
+
+  function authHeaders() {
+    return {
+      "Content-Type": "application/json",
+      ...(state.token ? { Authorization: `Bearer ${state.token}` } : {})
+    };
+  }
+
+  function renderUI() {
+    const amountEl = document.getElementById("real-withdrawable-amount");
+    const statusEl = document.getElementById("real-withdraw-status");
+    const walletInput = document.getElementById("real-withdraw-wallet-input");
+
+    if (amountEl) {
+      amountEl.textContent = state.token
+        ? `${Number(state.availableToWithdrawUsd || 0).toFixed(2)} USDT`
+        : "غير متصل بالخادم (0.00 USDT)";
+    }
+    if (statusEl) {
+      statusEl.textContent = state.token
+        ? `الرصيد الكلي: ${Number(state.balanceUsd || 0).toFixed(2)} | المعلّق: ${Number(state.pendingWithdrawalsUsd || 0).toFixed(2)}`
+        : "سجّل الدخول بالمحفظة لجلب الرصيد الحقيقي من الخادم";
+    }
+    if (walletInput && state.walletAddress && !walletInput.value) {
+      walletInput.value = state.walletAddress;
+    }
+  }
+
+  async function loginWithWallet(walletAddress) {
+    const cleanWallet = (walletAddress || "").trim();
+    const res = await fetch(`${BACKEND_BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ walletAddress: cleanWallet })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.token) {
+      throw new Error(data.error || "فشل تسجيل الدخول بالمحفظة");
+    }
+    state.token = data.token;
+    state.walletAddress = data.user?.walletAddress || cleanWallet.toLowerCase();
+    localStorage.setItem("electro_jwt", state.token);
+    await fetchRealWithdrawableBalance();
+    return data;
+  }
+
+  async function fetchRealWithdrawableBalance() {
+    if (!state.token) {
+      state.availableToWithdrawUsd = 0;
+      renderUI();
+      return null;
+    }
+    const res = await fetch(`${BACKEND_BASE_URL}/api/wallet/summary`, {
+      method: "GET",
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      state.availableToWithdrawUsd = 0;
+      renderUI();
+      throw new Error(data.error || "تعذر قراءة الرصيد من الخادم");
+    }
+    state.balanceUsd = Number(data.balanceUsd || 0);
+    state.pendingWithdrawalsUsd = Number(data.pendingWithdrawalsUsd || 0);
+    state.availableToWithdrawUsd = Number(data.availableToWithdrawUsd || 0);
+    state.walletAddress = data.walletAddress || state.walletAddress;
+    renderUI();
+    return data;
+  }
+
+  async function requestRealWithdrawal(amountUsd, destinationAddress) {
+    const cleanAmount = Number(amountUsd);
+    const targetWallet = (destinationAddress || state.walletAddress || "").trim();
+    if (!state.token) {
+      throw new Error("يجب تسجيل الدخول أولاً قبل السحب");
+    }
+    if (!Number.isFinite(cleanAmount) || cleanAmount <= 0) {
+      throw new Error("أدخل مبلغاً صحيحاً أكبر من صفر");
+    }
+    if (!/^0x[a-fA-F0-9]{40}$/.test(targetWallet)) {
+      throw new Error("أدخل عنوان محفظة BEP-20 صحيح يبدأ بـ 0x");
+    }
+    if (cleanAmount > state.availableToWithdrawUsd) {
+      throw new Error(`المبلغ المطلوب (${cleanAmount}) أكبر من المتاح فعلياً (${state.availableToWithdrawUsd})`);
+    }
+
+    const res = await fetch(`${BACKEND_BASE_URL}/api/withdraw`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        amountUsd: cleanAmount,
+        destinationAddress: targetWallet
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "فشل إرسال طلب السحب");
+    }
+    await fetchRealWithdrawableBalance();
+    return data;
+  }
+
+  function bindEvents() {
+    const btn = document.getElementById("real-withdraw-btn");
+    const amountInput = document.getElementById("real-withdraw-amount-input");
+    const walletInput = document.getElementById("real-withdraw-wallet-input");
+    const feedbackEl = document.getElementById("real-withdraw-feedback");
+
+    if (!btn || btn.dataset.ready === "1") return;
+    btn.dataset.ready = "1";
+
+    btn.addEventListener("click", async () => {
+      if (feedbackEl) {
+        feedbackEl.textContent = "جاري تنفيذ طلب السحب...";
+        feedbackEl.style.color = "#eab308";
+      }
+      btn.disabled = true;
+      try {
+        const res = await requestRealWithdrawal(
+          amountInput ? amountInput.value : "",
+          walletInput ? walletInput.value : ""
+        );
+        if (feedbackEl) {
+          feedbackEl.textContent = `تم إرسال طلب السحب بنجاح (${res?.withdrawal?.id || ""})`;
+          feedbackEl.style.color = "#22c55e";
+        }
+        if (amountInput) amountInput.value = "";
+      } catch (err) {
+        if (feedbackEl) {
+          feedbackEl.textContent = err.message || "فشل السحب";
+          feedbackEl.style.color = "#ef4444";
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  window.ElectroRealWithdraw = {
+    loginWithWallet,
+    fetchRealWithdrawableBalance,
+    requestRealWithdrawal,
+    getState: () => ({ ...state })
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      renderUI();
+      fetchRealWithdrawableBalance().catch(() => {});
+    });
+  } else {
+    bindEvents();
+    renderUI();
+    fetchRealWithdrawableBalance().catch(() => {});
+  }
+})();
+</script>
 <!-- ══════════ نهاية كود الربط الآمن ══════════ -->
 </body>
 </html>
