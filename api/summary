@@ -17,5 +17,64 @@ app.get("/api/wallet/summary", requireAuth, (req, res) => {
     balanceUsd,
     pendingWithdrawalsUsd,
     availableToWithdrawUsd
-  });
+ (() => {
+  function bindWithdrawControls() {
+    const amountInput = document.getElementById("real-withdraw-amount-input");
+    const walletInput = document.getElementById("real-withdraw-wallet-input");
+    const withdrawBtn = document.getElementById("real-withdraw-btn");
+    const feedbackEl = document.getElementById("real-withdraw-feedback");
+
+    if (!withdrawBtn || withdrawBtn.dataset.bound === "true") return;
+    withdrawBtn.dataset.bound = "true";
+
+    const currentState = window.ElectroRealWithdraw?.getState?.() || {};
+    const savedWallet =
+      currentState.walletAddress ||
+      localStorage.getItem("walletAddress") ||
+      localStorage.getItem("et_wallet") ||
+      "";
+    if (walletInput && savedWallet && !walletInput.value) {
+      walletInput.value = savedWallet;
+    }
+
+    withdrawBtn.addEventListener("click", async () => {
+      const amountVal = amountInput ? amountInput.value : "";
+      const walletVal = walletInput ? walletInput.value.trim() : "";
+
+      if (feedbackEl) {
+        feedbackEl.textContent = "جاري إرسال طلب السحب...";
+        feedbackEl.style.color = "#ccc";
+      }
+      withdrawBtn.disabled = true;
+
+      try {
+        if (!window.ElectroRealWithdraw?.requestRealWithdrawal) {
+          throw new Error("وحدة السحب غير محمّلة");
+        }
+        const result = await window.ElectroRealWithdraw.requestRealWithdrawal(amountVal, walletVal);
+        if (feedbackEl) {
+          const reqId = result?.withdrawal?.id || "";
+          feedbackEl.textContent = `تم تسجيل طلب السحب بنجاح${reqId ? ` (رقم الطلب: ${reqId})` : ""} — بانتظار الاعتماد.`;
+          feedbackEl.style.color = "#22c55e";
+        }
+        if (amountInput) amountInput.value = "";
+      } catch (err) {
+        if (feedbackEl) {
+          feedbackEl.textContent = err.message || "تعذر تنفيذ طلب السحب";
+          feedbackEl.style.color = "#ef4444";
+        }
+      } finally {
+        withdrawBtn.disabled = false;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindWithdrawControls);
+  } else {
+    bindWithdrawControls();
+  }
+})
+();
+});
 });
