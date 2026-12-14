@@ -1136,7 +1136,36 @@
         if (btnDeposit) btnDeposit.addEventListener("click", window.depositSafe);
 
         const btnWithdraw = document.getElementById("btnWithdrawChain");
-        if (btnWithdraw) btnWithdraw.addEventListener("click", window.withdrawSafe);
+   if (btnWithdraw) btnWithdraw.addEventListener("click", window.withdrawSafe);
+   <div id="real-withdraw-box" style="padding:12px;border:1px solid #333;border-radius:8px;margin:12px 0;">
+  <div>المبلغ الحقيقي القابل للسحب: <strong id="real-withdrawable-amount">0.00 USDT</strong></div>
+  <small id="real-withdraw-status" style="display:block;margin:4px 0 10px;"></small>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <input
+      id="real-withdraw-amount-input"
+      type="number"
+      step="0.01"
+      min="0.01"
+      placeholder="المبلغ (USDT)"
+      style="padding:6px 10px;width:140px;"
+    />
+    <input
+      id="real-withdraw-wallet-input"
+      type="text"
+      placeholder="عنوان محفظة BEP-20 (0x...)"
+      style="padding:6px 10px;min-width:240px;"
+    />
+    <button
+      id="real-withdraw-btn"
+      type="button"
+      style="padding:6px 14px;cursor:pointer;"
+    >
+      سحب إلى المحفظة
+    </button>
+  </div>
+  <div id="real-withdraw-feedback" style="margin-top:8px;font-size:13px;"></div>
+</div>
     });
 })();
 </script><script src="app.js?v=8"></script>
