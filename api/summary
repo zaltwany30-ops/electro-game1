@@ -1,0 +1,21 @@
+// إرجاع الملخص الحقيقي للرصيد والسحوبات المعلقة والمبلغ القابل للسحب فعلاً
+app.get("/api/wallet/summary", requireAuth, (req, res) => {
+  const db = loadDb();
+  const user = getOrCreateUser(db, req.userPayload.sub);
+
+  const pendingWithdrawalsUsd = db.withdrawals
+    .filter((w) => w.userId === user.id && w.status === "pending")
+    .reduce((sum, w) => sum + Number(w.amountUsd || 0), 0);
+
+  const balanceUsd = Number(user.balanceUsd || 0);
+  const availableToWithdrawUsd = Number(Math.max(0, balanceUsd - pendingWithdrawalsUsd).toFixed(6));
+
+  return res.json({
+    ok: true,
+    userId: user.id,
+    walletAddress: user.walletAddress,
+    balanceUsd,
+    pendingWithdrawalsUsd,
+    availableToWithdrawUsd
+  });
+});
