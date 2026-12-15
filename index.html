@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon 3D — إمبراطورية البرمجيات والمحافظ الحقيقية</title>
+  <title>ElectroTycoon 3D — إمبراطورية البرمجيات والسحب والإيداع المباشر</title>
   <style>
     :root {
       --bg: #120718;
@@ -209,13 +209,8 @@
       box-shadow: 0 14px 34px rgba(24, 4, 34, 0.45);
     }
 
-    .card-3d:nth-child(2n) {
-      animation-delay: -2.2s;
-    }
-
-    .card-3d:nth-child(3n) {
-      animation-delay: -4.1s;
-    }
+    .card-3d:nth-child(2n) { animation-delay: -2.2s; }
+    .card-3d:nth-child(3n) { animation-delay: -4.1s; }
 
     .card-3d:hover {
       animation-play-state: paused;
@@ -325,7 +320,7 @@
 
     .tx-log {
       margin-top: 10px;
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       font-size: 0.84rem;
       color: var(--muted);
@@ -367,7 +362,7 @@
     <nav class="nav-tabs" aria-label="أقسام اللعبة">
       <button type="button" class="nav-tab active" data-target="section-balances">💎 الأرصدة والشبكة</button>
       <button type="button" class="nav-tab" data-target="section-empire">🚀 إمبراطورية البرمجيات</button>
-      <button type="button" class="nav-tab" data-target="section-wallet-io">💳 الإيداع والسحب</button>
+      <button type="button" class="nav-tab" data-target="section-wallet-io">💳 الإيداع والسحب المباشر</button>
       <button type="button" class="nav-tab" data-target="section-transfer-log">🔄 التحويل والسجل</button>
       <button type="button" class="nav-tab" data-target="admin-payout-panel">🛡️ صرف السحوبات</button>
     </nav>
@@ -382,7 +377,7 @@
       <div class="card-3d">
         <h2><span>✅ الرصيد الفعلي</span><span class="badge badge-live">قابل للسحب</span></h2>
         <div id="realBalanceDisplay" class="bal-value bal-real">0.00$</div>
-        <div class="bal-sub">يُغذّى من إيداعات USDT (BEP20) المعتمدة وقابل للسحب</div>
+        <div class="bal-sub">يُغذّى من إيداعات USDT (BEP20) المعتمدة وقابل للسحب المباشر</div>
       </div>
       <div class="card-3d">
         <h2><span>💠 رصيد العمولات</span><span class="badge">2% رسوم</span></h2>
@@ -426,15 +421,15 @@
       <div id="empireUnitsGrid" class="empire-grid"></div>
     </section>
 
-    <!-- الإيداع المباشر والسحب -->
+    <!-- الإيداع المباشر والسحب المباشر -->
     <section id="section-wallet-io" class="grid-2">
       <div class="card-3d">
-        <h2><span>📥 إيداع حقيقي USDT (BEP20)</span></h2>
+        <h2><span>📥 إيداع مباشر USDT (BEP20)</span></h2>
         <p class="bal-sub" style="margin-bottom:12px;">
           تحويل مباشر من محفظتك إلى عنوان الخزينة على شبكة <strong>BSC فقط</strong> (الحد الأدنى 10$، الأقصى 1000$).
         </p>
         <div class="field">
-          <label>عنوان استقبال الخزينة (Treasury BEP20)</label>
+          <label>عنوان استقبال الخزينة المباشر (Treasury BEP20)</label>
           <input id="treasuryDisplay" class="mono" type="text" readonly />
         </div>
         <div class="field">
@@ -455,12 +450,12 @@
       </div>
 
       <div class="card-3d">
-        <h2><span>📤 سحب حقيقي من الرصيد الفعلي</span></h2>
+        <h2><span>📤 سحب مباشر USDT (BEP20)</span></h2>
         <p class="bal-sub" style="margin-bottom:12px;">
-          يُخصم المبلغ بأمان ويُسجّل طلب السحب فوراً لمعالجته وإرسال USDT إلى محفظتك.
+          يُخصم المبلغ بأمان ويُسجّل طلب السحب المباشر لحفظ <code>txHash</code> في حقل <code>ref</code> فور الصرف.
         </p>
         <div class="field">
-          <label for="withdrawMethod">وسيلة السحب</label>
+          <label for="withdrawMethod">وسيلة السحب المباشر</label>
           <select id="withdrawMethod">
             <option value="USDT_BEP20">USDT (BNB Smart Chain - BEP20)</option>
             <option value="ZAINCASH">زين كاش (ZainCash)</option>
@@ -476,7 +471,7 @@
           <label for="withdrawAddress">عنوان المحفظة المستلمة (0x...) أو رقم الحساب</label>
           <input id="withdrawAddress" class="mono" type="text" placeholder="يُملأ تلقائياً من محفظتك المتصلة" />
         </div>
-        <button id="btnWithdraw" type="button" class="btn-warning" style="width:100%;">📤 تنفيذ طلب السحب</button>
+        <button id="btnWithdraw" type="button" class="btn-warning" style="width:100%;">📤 تنفيذ سحب مباشر</button>
       </div>
     </section>
 
@@ -517,16 +512,14 @@
       </div>
     </section>
 
-    <!-- لوحة صرف السحوبات الإدارية عبر المحفظة -->
-    <import {
-  BrowserProvider, Contract, JsonRpcProvider, Interface, parseUnits, formatUnits, isAddress
-} from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.esm.min.js";>
+    <!-- لوحة صرف السحوبات المباشرة وحفظ txHash في ref -->
+    <section id="admin-payout-panel" class="card-3d" style="margin-bottom:18px;border-color:rgba(244,114,182,0.5);">
       <h2>
-        <span>🛡️ لوحة صرف السحوبات (USDT BEP-20)</span>
+        <span>🛡️ لوحة صرف السحوبات المباشرة (USDT BEP-20)</span>
         <button id="btnLoadWithdrawals" type="button" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">🔄 جلب الطلبات</button>
       </h2>
       <p class="bal-sub" style="margin-bottom:10px;">
-        افتح هذه اللوحة بمحفظتك على شبكة BSC لإرسال السحب إلى محفظة اللاعب وحفظ <code>txHash</code> في حقل <code>ref</code> تلقائياً.
+        أرسل السحوبات مباشرة من محفظتك على شبكة BSC إلى عنوان المستلم وحفظ <code>txHash</code> في حقل <code>ref</code> تلقائياً.
       </p>
       <div id="adminWithdrawalsList" class="tx-log">
         <div class="tx-item"><span>اضغط "جلب الطلبات" لعرض طلبات السحب المعلّقة أو المعتمدة.</span></div>
@@ -585,7 +578,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // حلقة أفق وردية ثلاثية الأبعاد
         const horizonY = h * 0.72 + pointerY * 14;
         const ringGrad = ctx.createRadialGradient(
           w * 0.5 + pointerX * 50,
@@ -601,7 +593,6 @@
         ctx.fillStyle = ringGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // شبكة أرضية 3D بمنظور متدرج
         ctx.save();
         ctx.strokeStyle = "rgba(244, 114, 182, 0.22)";
         ctx.lineWidth = 1;
@@ -622,7 +613,6 @@
         }
         ctx.restore();
 
-        // جسيمات وردية عائمة
         for (const p of particles) {
           p.x += p.vx + pointerX * 0.35 * p.z;
           p.y += p.vy;
@@ -639,7 +629,6 @@
           ctx.fill();
         }
 
-        // أبراج نيون وردية متحركة
         const baseY = h * 0.74 + pointerY * 12;
         for (const b of towers) {
           const span = w + 140;
@@ -659,7 +648,6 @@
       }
       drawPink3DScenery();
 
-      // إمالة ثلاثية الأبعاد تفاعلية للبطاقات
       document.querySelectorAll(".card-3d").forEach((card) => {
         card.addEventListener("mousemove", (e) => {
           const rect = card.getBoundingClientRect();
@@ -672,7 +660,6 @@
         });
       });
 
-      // تنقل سلس بين الأقسام
       document.querySelectorAll(".nav-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           document.querySelectorAll(".nav-tab").forEach((el) => el.classList.remove("active"));
@@ -684,7 +671,7 @@
     })();
   </script>
 
-  <!-- منطق Firebase وGoogle ومحفظة BSC والإيداع والسحب وحفظ txHash -->
+  <!-- منطق Firebase وGoogle ومحفظة BSC والإيداع والسحب المباشر وحفظ txHash -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -696,7 +683,7 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
     import {
       BrowserProvider, Contract, JsonRpcProvider, Interface, parseUnits, formatUnits, isAddress
-    } from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.min.js";
+    } from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.esm.min.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
@@ -716,7 +703,7 @@
         "https://bsc-dataseed1.ninicoin.io/"
       ],
       USDT_CONTRACT: "0x55d398326f99059fF775485246999027B3197955",
-      TREASURY_ADDRESS: "0x4f5259132bba1fee8dc293205c638d57a70205b3",
+      TREASURY_ADDRESS: "0x3d7116458C367660EC45B8Cd34A4b2AA384176E8",
       WITHDRAWALS_COLLECTION: "transactions",
       MIN_DEPOSIT: 10,
       MAX_DEPOSIT: 1000,
@@ -1160,7 +1147,7 @@
         const credited = await verifyDepositOnChain(receipt.hash);
         await refreshChainBalances();
         toast(`تم إيداع ${credited.toFixed(2)}$ بنجاح في الرصيد الفعلي!`, "success");
-        addLog(`إيداع USDT (${receipt.hash.slice(0, 8)}...)`, `+${credited.toFixed(2)}$`);
+        addLog(`إيداع مباشر (${receipt.hash.slice(0, 8)}...)`, `+${credited.toFixed(2)}$`);
       } catch (err) {
         const msg = err.code === 4001 || err.code === "ACTION_REJECTED"
           ? "تم إلغاء المعاملة من المحفظة."
@@ -1227,8 +1214,9 @@
         }
 
         document.getElementById("withdrawAmount").value = "";
-        toast(`تم خصم ${amount.toFixed(2)}$ وتسجيل طلب السحب بنجاح.`, "success");
-        addLog(`طلب سحب (${method}) → ${toAddress.slice(0, 10)}...`, `-${amount.toFixed(2)}$`);
+        toast(`تم خصم ${amount.toFixed(2)}$ وتسجيل طلب السحب المباشر بنجاح.`, "success");
+        addLog(`سحب مباشر (${method}) → ${toAddress.slice(0, 10)}...`, `-${amount.toFixed(2)}$`);
+        if (firebaseReady && db) await loadPendingWithdrawals();
       } catch (err) {
         toast("فشل تسجيل السحب: " + err.message, "error");
       } finally {
@@ -1289,7 +1277,7 @@
             <small class="mono">إلى: ${targetAddr || "⚠️ ينقصه toAddress"}</small>
           </div>
           <button type="button" class="btn-success" style="flex:0 0 auto;padding:7px 12px;">
-            ⚡ صرف وحفظ txHash
+            ⚡ صرف مباشر وحفظ txHash
           </button>
         `;
 
@@ -1300,7 +1288,7 @@
             await executeAutomatedPayout(id, targetAddr, amount);
             await loadPendingWithdrawals();
           } catch (err) {
-            toast(err.message || "فشل الصرف", "error");
+            toast(err.message || "فشل الصرف المباشر", "error");
           } finally {
             btn.disabled = false;
           }
@@ -1325,7 +1313,7 @@
       const usdt = new Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, state.signer);
       const amountUnits = parseUnits(amount.toString(), 18);
 
-      toast(`يرجى تأكيد إرسال ${amount} USDT في المحفظة...`, "info");
+      toast(`يرجى تأكيد إرسال ${amount} USDT مباشرة في المحفظة...`, "info");
       const tx = await usdt.transfer(toAddress, amountUnits);
       toast("تم إرسال المعاملة، بانتظار التأكيد على BSC...", "info");
 
@@ -1340,8 +1328,9 @@
         paidAt: Date.now()
       });
 
-      toast(`تم الصرف وحفظ txHash في ref: ${receipt.hash.slice(0, 12)}...`, "success");
-      addLog(`صرف سحب (${amount} USDT)`, receipt.hash.slice(0, 12) + "...");
+      await refreshChainBalances();
+      toast(`تم الصرف المباشر وحفظ txHash في ref: ${receipt.hash.slice(0, 12)}...`, "success");
+      addLog(`صرف مباشر (${amount} USDT)`, receipt.hash.slice(0, 12) + "...");
     }
 
     window.__etLoginGoogle = loginGoogle;
