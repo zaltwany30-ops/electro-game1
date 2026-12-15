@@ -6,15 +6,16 @@
   <title>ElectroTycoon 3D — إمبراطورية البرمجيات والمحافظ الحقيقية</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: rgba(17, 25, 44, 0.82);
-      --card-2: rgba(26, 37, 64, 0.88);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f8fafc;
-      --muted: #9fb0cc;
-      --primary: #3b82f6;
-      --cyan: #06b6d4;
-      --purple: #a855f7;
+      --bg: #120718;
+      --card: rgba(34, 14, 46, 0.78);
+      --card-2: rgba(52, 20, 68, 0.85);
+      --border: rgba(244, 114, 182, 0.24);
+      --text: #fdf4ff;
+      --muted: #e2b8d8;
+      --primary: #ec4899;
+      --pink: #f472b6;
+      --rose: #fb7185;
+      --purple: #c084fc;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -48,9 +49,9 @@
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12), transparent 50%);
+        radial-gradient(circle at 18% 18%, rgba(244, 114, 182, 0.22), transparent 44%),
+        radial-gradient(circle at 82% 22%, rgba(236, 72, 153, 0.19), transparent 46%),
+        radial-gradient(circle at 52% 86%, rgba(192, 132, 252, 0.16), transparent 52%);
     }
 
     .container {
@@ -66,19 +67,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      background: linear-gradient(135deg, rgba(19, 29, 52, 0.88), rgba(30, 41, 72, 0.8));
+      background: linear-gradient(135deg, rgba(58, 18, 76, 0.86), rgba(92, 24, 98, 0.78));
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       padding: 18px 22px;
       border-radius: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 42px rgba(24, 4, 34, 0.55);
     }
 
     .brand h1 {
       font-size: 1.45rem;
       font-weight: 900;
-      background: linear-gradient(90deg, #38bdf8, #a855f7, #34d399);
+      background: linear-gradient(90deg, #fbcfe8, #f472b6, #e879f9, #fda4af);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -87,7 +88,7 @@
     .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .badge {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(25, 9, 36, 0.8);
       border: 1px solid var(--border);
       padding: 7px 12px;
       border-radius: 12px;
@@ -96,8 +97,8 @@
     }
 
     .badge-live {
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #fbcfe8;
     }
 
     button, select, input {
@@ -109,19 +110,19 @@
     }
 
     input, select {
-      background: rgba(10, 15, 28, 0.86);
+      background: rgba(21, 8, 30, 0.88);
       color: var(--text);
       width: 100%;
     }
 
     input:focus, select:focus {
       outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
     }
 
     button {
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      background: linear-gradient(135deg, #ec4899, #a855f7);
       color: #fff;
       font-weight: 700;
       cursor: pointer;
@@ -131,17 +132,17 @@
 
     button:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.4);
       filter: brightness(1.06);
     }
     button:active { transform: translateY(0); }
     button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
     .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-warning { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
-    .btn-purple { background: linear-gradient(135deg, #a855f7, #ec4899); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #db2777); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #d946ef, #ec4899); }
     .btn-outline {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(29, 10, 42, 0.68);
       border: 1px solid var(--border);
       color: var(--text);
     }
@@ -161,12 +162,19 @@
       border-radius: 12px;
       font-weight: 700;
       font-size: 0.88rem;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      transform: translateY(-2px);
+      color: #fff;
     }
 
     .nav-tab.active {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(168, 85, 247, 0.25));
-      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.34), rgba(192, 132, 252, 0.32));
+      border-color: rgba(244, 114, 182, 0.75);
       color: #fff;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.25);
     }
 
     .grid-3 {
@@ -183,6 +191,11 @@
       margin-bottom: 18px;
     }
 
+    @keyframes panelFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
     .card-3d {
       background: var(--card);
       backdrop-filter: blur(14px);
@@ -190,13 +203,24 @@
       border-radius: 18px;
       padding: 18px;
       transform-style: preserve-3d;
+      will-change: transform;
+      animation: panelFloat 6.5s ease-in-out infinite;
       transition: transform 0.16s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 14px 34px rgba(24, 4, 34, 0.45);
+    }
+
+    .card-3d:nth-child(2n) {
+      animation-delay: -2.2s;
+    }
+
+    .card-3d:nth-child(3n) {
+      animation-delay: -4.1s;
     }
 
     .card-3d:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5);
+      animation-play-state: paused;
+      border-color: rgba(244, 114, 182, 0.65);
+      box-shadow: 0 24px 48px rgba(236, 72, 153, 0.24);
     }
 
     .card-3d h2 {
@@ -208,9 +232,9 @@
       gap: 8px;
     }
 
-    .bal-game { color: #38bdf8; }
+    .bal-game { color: #f472b6; }
     .bal-real { color: #34d399; }
-    .bal-comm { color: #f472b6; }
+    .bal-comm { color: #e879f9; }
 
     .bal-value { font-size: 1.7rem; font-weight: 900; margin: 6px 0; }
     .bal-sub { color: var(--muted); font-size: 0.83rem; }
@@ -239,6 +263,12 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .studio-unit:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244, 114, 182, 0.55);
     }
 
     .studio-top {
@@ -252,7 +282,7 @@
 
     .progress-track {
       height: 7px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 6px;
@@ -261,7 +291,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #06b6d4, #a855f7, #10b981);
+      background: linear-gradient(90deg, #f472b6, #e879f9, #fb7185);
       transition: width 0.25s ease;
     }
 
@@ -277,8 +307,8 @@
     }
 
     .toast {
-      background: rgba(19, 29, 52, 0.95);
-      border-right: 4px solid var(--primary);
+      background: rgba(45, 14, 62, 0.96);
+      border-right: 4px solid var(--pink);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       border-left: 1px solid var(--border);
@@ -286,7 +316,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       font-size: 0.88rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 25px rgba(20, 3, 28, 0.55);
     }
 
     .toast.success { border-right-color: var(--success); }
@@ -321,8 +351,8 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>🏙️ ElectroTycoon 3D — إمبراطورية البرمجيات</h1>
-        <p>أجواء مدينة برمجية 3D متحركة مع دخول Google ومحافظ BSC (USDT BEP20)</p>
+        <h1>🌸 ElectroTycoon 3D — إمبراطورية البرمجيات</h1>
+        <p>واجهة وردية 3D متحركة مع دخول Google ومحافظ BSC (USDT BEP20)</p>
       </div>
       <div class="header-actions">
         <span id="authStatusBadge" class="badge">الحساب: زائر محلي</span>
@@ -374,7 +404,7 @@
         </div>
         <div>
           <div class="bal-sub">رصيد USDT (BEP20) في المحفظة</div>
-          <div id="onchainUsdtBalance" class="bal-value" style="font-size:1.25rem;color:#38bdf8;">0.00 USDT</div>
+          <div id="onchainUsdtBalance" class="bal-value" style="font-size:1.25rem;color:#f472b6;">0.00 USDT</div>
         </div>
         <div>
           <div class="bal-sub">رصيد BNB (لرسوم الشبكة)</div>
@@ -487,8 +517,8 @@
       </div>
     </section>
 
-    <!-- لوحة صرف السحوبات الإدارية عبر MetaMask -->
-    <section id="admin-payout-panel" class="card-3d" style="margin-bottom:18px;border-color:rgba(245,158,11,0.45);">
+    <!-- لوحة صرف السحوبات الإدارية عبر المحفظة -->
+    <section id="admin-payout-panel" class="card-3d" style="margin-bottom:18px;border-color:rgba(244,114,182,0.5);">
       <h2>
         <span>🛡️ لوحة صرف السحوبات (USDT BEP-20)</span>
         <button id="btnLoadWithdrawals" type="button" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">🔄 جلب الطلبات</button>
@@ -504,7 +534,7 @@
 
   <div id="toastContainer" class="toast-box"></div>
 
-  <!-- أجواء ومناظر طبيعية 3D متحركة -->
+  <!-- واجهة وردية 3D متحركة خلف اللعبة + حركة الأقسام -->
   <script>
     (() => {
       const canvas = document.getElementById("sceneryCanvas");
@@ -517,79 +547,130 @@
         h = canvas.height = window.innerHeight;
       });
 
-      const stars = Array.from({ length: 65 }, () => ({
+      const particles = Array.from({ length: 75 }, () => ({
         x: Math.random() * w,
-        y: Math.random() * h * 0.65,
-        r: Math.random() * 1.8 + 0.5,
-        speed: Math.random() * 0.25 + 0.05
+        y: Math.random() * h,
+        z: Math.random() * 1.4 + 0.3,
+        r: Math.random() * 2.4 + 0.7,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -Math.random() * 0.45 - 0.12
       }));
 
-      const buildings = Array.from({ length: 22 }, (_, i) => ({
+      const towers = Array.from({ length: 24 }, (_, i) => ({
         x: i * (w / 20),
-        bw: 36 + (i % 4) * 14,
-        bh: 70 + ((i * 37) % 130),
-        hue: [195, 265, 155, 320][i % 4]
+        bw: 38 + (i % 4) * 14,
+        bh: 75 + ((i * 37) % 140),
+        depth: 0.55 + (i % 3) * 0.25,
+        hue: [325, 340, 292, 350][i % 4]
       }));
+
+      let pointerX = 0;
+      let pointerY = 0;
+      window.addEventListener("pointermove", (e) => {
+        pointerX = (e.clientX / Math.max(w, 1) - 0.5) * 2;
+        pointerY = (e.clientY / Math.max(h, 1) - 0.5) * 2;
+      });
 
       let t = 0;
-      function drawScenery() {
-        t += 0.012;
+      function drawPink3DScenery() {
+        t += 0.014;
         ctx.clearRect(0, 0, w, h);
 
-        const sky = ctx.createLinearGradient(0, 0, 0, h);
-        sky.addColorStop(0, "#070b14");
-        sky.addColorStop(0.55, "#101b36");
-        sky.addColorStop(1, "#091322");
+        const sky = ctx.createLinearGradient(0, 0, w, h);
+        sky.addColorStop(0, "#190722");
+        sky.addColorStop(0.5, "#360d42");
+        sky.addColorStop(1, "#1b0926");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        for (const s of stars) {
-          s.x -= s.speed;
-          if (s.x < 0) s.x = w;
+        // حلقة أفق وردية ثلاثية الأبعاد
+        const horizonY = h * 0.72 + pointerY * 14;
+        const ringGrad = ctx.createRadialGradient(
+          w * 0.5 + pointerX * 50,
+          horizonY - 40,
+          20,
+          w * 0.5,
+          horizonY - 40,
+          Math.max(w, h) * 0.55
+        );
+        ringGrad.addColorStop(0, "rgba(244, 114, 182, 0.28)");
+        ringGrad.addColorStop(0.55, "rgba(217, 70, 239, 0.12)");
+        ringGrad.addColorStop(1, "rgba(25, 7, 34, 0)");
+        ctx.fillStyle = ringGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // شبكة أرضية 3D بمنظور متدرج
+        ctx.save();
+        ctx.strokeStyle = "rgba(244, 114, 182, 0.22)";
+        ctx.lineWidth = 1;
+        const vanishingX = w * 0.5 + pointerX * 70;
+        for (let i = -12; i <= 12; i++) {
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
+          ctx.moveTo(vanishingX + i * 24, horizonY);
+          ctx.lineTo(w * 0.5 + i * (w * 0.14), h);
+          ctx.stroke();
+        }
+        for (let r = 1; r <= 8; r++) {
+          const ratio = Math.pow(r / 8, 1.55);
+          const yLine = horizonY + ratio * (h - horizonY);
+          ctx.beginPath();
+          ctx.moveTo(0, yLine);
+          ctx.lineTo(w, yLine);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // جسيمات وردية عائمة
+        for (const p of particles) {
+          p.x += p.vx + pointerX * 0.35 * p.z;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = h + 10;
+            p.x = Math.random() * w;
+          }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.z, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(251, 207, 232, ${(0.35 * p.z).toFixed(2)})`;
           ctx.fill();
         }
 
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 24) {
-          const y = h * 0.68 - Math.sin(x * 0.004 + t * 0.4) * 34 - Math.cos(x * 0.009 - t * 0.2) * 18;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(30, 41, 75, 0.45)";
-        ctx.fill();
+        // أبراج نيون وردية متحركة
+        const baseY = h * 0.74 + pointerY * 12;
+        for (const b of towers) {
+          const span = w + 140;
+          const rawX = (b.x - t * 10 * b.depth + pointerX * 22 * b.depth) % span;
+          const drawX = rawX < -70 ? rawX + span : rawX;
+          const lift = Math.sin(t * 1.4 + b.x * 0.01) * 6 * b.depth;
 
-        const baseY = h * 0.84;
-        for (const b of buildings) {
-          const bx = (b.x - t * 8) % (w + 120);
-          const drawX = bx < -60 ? bx + w + 120 : bx;
-          ctx.fillStyle = "rgba(13, 20, 38, 0.82)";
-          ctx.fillRect(drawX, baseY - b.bh, b.bw, b.bh + h * 0.2);
-          ctx.strokeStyle = `hsla(${b.hue}, 85%, 60%, 0.28)`;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(drawX, baseY - b.bh, b.bw, b.bh);
+          ctx.fillStyle = "rgba(38, 11, 52, 0.86)";
+          ctx.fillRect(drawX, baseY - b.bh + lift, b.bw, b.bh + h * 0.25);
+
+          ctx.strokeStyle = `hsla(${b.hue}, 92%, 70%, 0.42)`;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(drawX, baseY - b.bh + lift, b.bw, b.bh);
         }
 
-        requestAnimationFrame(drawScenery);
+        requestAnimationFrame(drawPink3DScenery);
       }
-      drawScenery();
+      drawPink3DScenery();
 
+      // إمالة ثلاثية الأبعاد تفاعلية للبطاقات
       document.querySelectorAll(".card-3d").forEach((card) => {
         card.addEventListener("mousemove", (e) => {
           const rect = card.getBoundingClientRect();
           const px = (e.clientX - rect.left) / rect.width - 0.5;
           const py = (e.clientY - rect.top) / rect.height - 0.5;
-          card.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg) translateY(-3px)`;
+          card.style.transform = `perspective(950px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg) translateY(-4px)`;
         });
         card.addEventListener("mouseleave", () => {
-          card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+          card.style.transform = "";
         });
       });
 
+      // تنقل سلس بين الأقسام
       document.querySelectorAll(".nav-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           document.querySelectorAll(".nav-tab").forEach((el) => el.classList.remove("active"));
@@ -601,7 +682,7 @@
     })();
   </script>
 
-  <!-- منطق اللعبة، دخول Google، محافظ BSC، الإيداع، السحب، وحفظ txHash -->
+  <!-- منطق Firebase وGoogle ومحفظة BSC والإيداع والسحب وحفظ txHash -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -615,14 +696,13 @@
       BrowserProvider, Contract, JsonRpcProvider, Interface, parseUnits, formatUnits, isAddress
     } from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.min.js";
 
-    // 1. ضع بيانات مشروع Firebase الحقيقية هنا لتفعيل المزامنة السحابية ودخول Google
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+      authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+      projectId: "electrotycoon-5a3ab",
+      storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
+      messagingSenderId: "956953704141",
+      appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
     };
 
     const CONFIG = {
@@ -651,21 +731,13 @@
     let firebaseReady = false;
     let auth = null, db = null;
 
-    const hasRealFirebaseConfig =
-      firebaseConfig.apiKey &&
-      !firebaseConfig.apiKey.startsWith("YOUR_") &&
-      firebaseConfig.projectId &&
-      !firebaseConfig.projectId.startsWith("YOUR_");
-
-    if (hasRealFirebaseConfig) {
-      try {
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        firebaseReady = true;
-      } catch (e) {
-        console.warn("Firebase init warning:", e.message);
-      }
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      firebaseReady = true;
+    } catch (e) {
+      console.warn("Firebase init warning:", e.message);
     }
 
     const state = {
@@ -830,16 +902,15 @@
       addLog("نشر دفعة فورية", `+${bonus.toFixed(2)}$`);
     });
 
-    // دخول Google ومزامنة Firestore
     async function loginGoogle() {
-      if (!firebaseReady) {
-        return toast("أدخل مفاتيح Firebase الحقيقية في الكود لتفعيل تسجيل الدخول.", "warning");
+      if (!firebaseReady || !auth) {
+        return toast("تعذر تهيئة Firebase، تحقق من إعدادات المشروع والنطاق.", "error");
       }
       try {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
         await signInWithPopup(auth, provider);
-        toast("تم تسجيل الدخول بنجاح.", "success");
+        toast("تم تسجيل الدخول عبر Google بنجاح.", "success");
       } catch (err) {
         toast("تعذر تسجيل الدخول: " + err.message, "error");
       }
@@ -903,7 +974,6 @@
       });
     }
 
-    // ربط محفظة BSC
     async function connectWallet() {
       if (!window.ethereum) {
         toast("افتح الصفحة داخل متصفح محفظة مثل MetaMask أو Trust Wallet.", "error");
@@ -986,7 +1056,6 @@
       }
     }
 
-    // التحقق من الإيداع على BSC وإضافة الرصيد الفعلي
     async function verifyDepositOnChain(txHash) {
       const cleanHash = (txHash || "").trim();
       if (!/^0x([A-Fa-f0-9]{64})$/.test(cleanHash)) {
@@ -1115,7 +1184,6 @@
       }
     }
 
-    // السحب الآمن (خصم فوري من الرصيد الفعلي + تسجيل الطلب بـ toAddress و ref فارغ لحفظ txHash لاحقاً)
     async function handleWithdraw() {
       if (state.busy) return toast("توجد عملية قيد التنفيذ.", "warning");
 
@@ -1166,7 +1234,6 @@
       }
     }
 
-    // التحويل الداخلي بين الأرصدة الثلاثة
     async function handleInternalTransfer() {
       const from = document.getElementById("transferFrom").value;
       const to = document.getElementById("transferTo").value;
@@ -1185,11 +1252,10 @@
       addLog(`تحويل (${from} → ${to})`, `${amount.toFixed(2)}$`);
     }
 
-    // صرف السحوبات وحفظ txHash في حقل ref تلقائياً
     async function loadPendingWithdrawals() {
       const listEl = document.getElementById("adminWithdrawalsList");
       if (!firebaseReady || !db) {
-        listEl.innerHTML = `<div class="tx-item"><span>فعّل Firebase أولاً لقراءة طلبات السحب من قاعدة البيانات.</span></div>`;
+        listEl.innerHTML = `<div class="tx-item"><span>تعذر تهيئة Firebase، تحقق من إعدادات المشروع.</span></div>`;
         return;
       }
 
@@ -1276,6 +1342,9 @@
       addLog(`صرف سحب (${amount} USDT)`, receipt.hash.slice(0, 12) + "...");
     }
 
+    window.__etLoginGoogle = loginGoogle;
+    window.__etConnectWallet = connectWallet;
+
     document.getElementById("btnGoogleLogin").addEventListener("click", loginGoogle);
     document.getElementById("btnLogout").addEventListener("click", logout);
     document.getElementById("btnConnectWallet").addEventListener("click", connectWallet);
@@ -1287,56 +1356,60 @@
     document.getElementById("btnLoadWithdrawals").addEventListener("click", () => {
       loadPendingWithdrawals().catch((e) => toast(e.message, "error"));
     });
- <script>
-  (() => {
-    const googleBtn = document.getElementById("btnGoogleLogin");
-    const walletBtn = document.getElementById("btnConnectWallet");
+  </script>
 
-    function showQuickNotice(text) {
-      const box = document.getElementById("toastContainer");
-      if (!box) return alert(text);
-      const div = document.createElement("div");
-      div.className = "toast warning";
-      div.textContent = text;
-      box.appendChild(div);
-      setTimeout(() => div.remove(), 4000);
-    }
+  <!-- ضمان استجابة فورية لأزرار Google والمحفظة حتى أثناء التحميل -->
+  <script>
+    (() => {
+      const googleBtn = document.getElementById("btnGoogleLogin");
+      const walletBtn = document.getElementById("btnConnectWallet");
 
-    if (googleBtn && !googleBtn.dataset.bound) {
-      googleBtn.dataset.bound = "1";
-      googleBtn.addEventListener("click", () => {
-        if (window.__etLoginGoogle) {
-          window.__etLoginGoogle();
-        } else {
-          showQuickNotice("جاري تحميل حزمة Firebase... تأكد من فتح الصفحة عبر https:// أو localhost ومن اتصال الإنترنت.");
-        }
-      });
-    }
+      function showQuickNotice(text) {
+        const box = document.getElementById("toastContainer");
+        if (!box) return alert(text);
+        const div = document.createElement("div");
+        div.className = "toast warning";
+        div.textContent = text;
+        box.appendChild(div);
+        setTimeout(() => div.remove(), 4000);
+      }
 
-    if (walletBtn && !walletBtn.dataset.bound) {
-      walletBtn.dataset.bound = "1";
-      walletBtn.addEventListener("click", async () => {
-        if (window.__etConnectWallet) {
-          window.__etConnectWallet();
-          return;
-        }
-        if (!window.ethereum) {
-          showQuickNotice("لم يتم اكتشاف محفظة Web3 في هذا المتصفح. افتح الرابط داخل متصفح MetaMask أو Trust Wallet.");
-          return;
-        }
-        try {
-          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-          if (accounts && accounts[0]) {
-            const short = `${accounts[0].slice(0, 6)}...${accounts[0].slice(-4)}`;
-            document.getElementById("walletStatusBadge").textContent = `المحفظة: ${short}`;
-            document.getElementById("walletFullAddress").textContent = accounts[0];
-            showQuickNotice(`تم الاتصال بالمحفظة: ${short}`);
+      if (googleBtn && !googleBtn.dataset.bound) {
+        googleBtn.dataset.bound = "1";
+        googleBtn.addEventListener("click", () => {
+          if (window.__etLoginGoogle) {
+            window.__etLoginGoogle();
+          } else {
+            showQuickNotice("جاري تهيئة Firebase... تأكد من فتح الصفحة عبر https:// أو localhost.");
           }
-        } catch (e) {
-          showQuickNotice(e.message || "تم رفض اتصال المحفظة.");
-        }
-      });
-    }
-  })
+        });
+      }
+
+      if (walletBtn && !walletBtn.dataset.bound) {
+        walletBtn.dataset.bound = "1";
+        walletBtn.addEventListener("click", async () => {
+          if (window.__etConnectWallet) {
+            window.__etConnectWallet();
+            return;
+          }
+          if (!window.ethereum) {
+            showQuickNotice("لم يتم اكتشاف محفظة Web3. افتح الصفحة داخل متصفح MetaMask أو Trust Wallet.");
+            return;
+          }
+          try {
+            const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+            if (accounts && accounts[0]) {
+              const short = `${accounts[0].slice(0, 6)}...${accounts[0].slice(-4)}`;
+              document.getElementById("walletStatusBadge").textContent = `المحفظة: ${short}`;
+              document.getElementById("walletFullAddress").textContent = accounts[0];
+              showQuickNotice(`تم الاتصال بالمحفظة: ${short}`);
+            }
+          } catch (e) {
+            showQuickNotice(e.message || "تم رفض اتصال المحفظة.");
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
