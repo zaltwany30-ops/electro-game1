@@ -518,7 +518,9 @@
     </section>
 
     <!-- لوحة صرف السحوبات الإدارية عبر المحفظة -->
-    <section id="admin-payout-panel" class="card-3d" style="margin-bottom:18px;border-color:rgba(244,114,182,0.5);">
+    <import {
+  BrowserProvider, Contract, JsonRpcProvider, Interface, parseUnits, formatUnits, isAddress
+} from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.esm.min.js";>
       <h2>
         <span>🛡️ لوحة صرف السحوبات (USDT BEP-20)</span>
         <button id="btnLoadWithdrawals" type="button" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">🔄 جلب الطلبات</button>
