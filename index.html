@@ -7,16 +7,14 @@
   <style>
     :root {
       --bg: #070b14;
-      --card: rgba(17, 25, 44, 0.78);
-      --card-2: rgba(26, 37, 64, 0.85);
+      --card: rgba(17, 25, 44, 0.82);
+      --card-2: rgba(26, 37, 64, 0.88);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #9fb0cc;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
       --cyan: #06b6d4;
       --purple: #a855f7;
-      --pink: #ec4899;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -35,7 +33,6 @@
       position: relative;
     }
 
-    /* طبقة المناظر الطبيعية والأجواء المتحركة المتداخلة */
     #sceneryCanvas {
       position: fixed;
       inset: 0;
@@ -69,7 +66,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      background: linear-gradient(135deg, rgba(19, 29, 52, 0.88), rgba(30, 41, 72, 0.78));
+      background: linear-gradient(135deg, rgba(19, 29, 52, 0.88), rgba(30, 41, 72, 0.8));
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       padding: 18px 22px;
@@ -90,7 +87,7 @@
     .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .badge {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid var(--border);
       padding: 7px 12px;
       border-radius: 12px;
@@ -112,7 +109,7 @@
     }
 
     input, select {
-      background: rgba(10, 15, 28, 0.85);
+      background: rgba(10, 15, 28, 0.86);
       color: var(--text);
       width: 100%;
     }
@@ -141,19 +138,14 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
     .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-success:hover { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35); }
     .btn-warning { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
-    .btn-warning:hover { box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); }
     .btn-purple { background: linear-gradient(135deg, #a855f7, #ec4899); }
-    .btn-purple:hover { box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35); }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
     .btn-outline {
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.6);
       border: 1px solid var(--border);
       color: var(--text);
     }
 
-    /* تبويبات حديثة مع الحفاظ على ظهور كل الأقسام بسهولة */
     .nav-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -191,7 +183,6 @@
       margin-bottom: 18px;
     }
 
-    /* بطاقات 3D تفاعلية */
     .card-3d {
       background: var(--card);
       backdrop-filter: blur(14px);
@@ -232,7 +223,6 @@
 
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; text-align: left; }
 
-    /* قسم إمبراطورية البرمجيات */
     .empire-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -305,20 +295,22 @@
 
     .tx-log {
       margin-top: 10px;
-      max-height: 200px;
+      max-height: 240px;
       overflow-y: auto;
       font-size: 0.84rem;
       color: var(--muted);
     }
 
     .tx-item {
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
       background: var(--card-2);
-      margin-bottom: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
     }
   </style>
 </head>
@@ -330,23 +322,24 @@
     <header>
       <div class="brand">
         <h1>🏙️ ElectroTycoon 3D — إمبراطورية البرمجيات</h1>
-        <p>أجواء مدينة برمجية 3D متحركة مع تكامل المحافظ الحقيقية (BNB Smart Chain - USDT BEP20)</p>
+        <p>أجواء مدينة برمجية 3D متحركة مع دخول Google ومحافظ BSC (USDT BEP20)</p>
       </div>
       <div class="header-actions">
         <span id="authStatusBadge" class="badge">الحساب: زائر محلي</span>
         <span id="walletStatusBadge" class="badge">المحفظة: غير متصلة</span>
-        <span id="incomeRateBadge" class="badge badge-live">⚡ دخل البرمجيات: +0.50$/ث</span>
-        <button id="btnGoogleLogin" class="btn-outline">🔐 دخول Google</button>
-        <button id="btnConnectWallet" class="btn-success">🔗 ربط المحفظة الحقيقية</button>
-        <button id="btnLogout" class="btn-outline" style="display:none;">خروج</button>
+        <span id="incomeRateBadge" class="badge badge-live">⚡ دخل البرمجيات: +1.00$/ث</span>
+        <button id="btnGoogleLogin" type="button" class="btn-outline">🔐 دخول Google</button>
+        <button id="btnConnectWallet" type="button" class="btn-success">🔗 ربط المحفظة</button>
+        <button id="btnLogout" type="button" class="btn-outline" style="display:none;">خروج</button>
       </div>
     </header>
 
     <nav class="nav-tabs" aria-label="أقسام اللعبة">
       <button type="button" class="nav-tab active" data-target="section-balances">💎 الأرصدة والشبكة</button>
       <button type="button" class="nav-tab" data-target="section-empire">🚀 إمبراطورية البرمجيات</button>
-      <button type="button" class="nav-tab" data-target="section-wallet-io">💳 الإيداع والسحب الحقيقي</button>
+      <button type="button" class="nav-tab" data-target="section-wallet-io">💳 الإيداع والسحب</button>
       <button type="button" class="nav-tab" data-target="section-transfer-log">🔄 التحويل والسجل</button>
+      <button type="button" class="nav-tab" data-target="admin-payout-panel">🛡️ صرف السحوبات</button>
     </nav>
 
     <!-- الأرصدة الثلاثة -->
@@ -364,7 +357,7 @@
       <div class="card-3d">
         <h2><span>💠 رصيد العمولات</span><span class="badge">2% رسوم</span></h2>
         <div id="commBalanceDisplay" class="bal-value bal-comm">0.00$</div>
-        <div class="bal-sub">أرباح العمولات من مشاريع البرمجيات والتحويل الفوري</div>
+        <div class="bal-sub">أرباح العمولات والتحويل الفوري بين الأرصدة</div>
       </div>
     </section>
 
@@ -372,7 +365,7 @@
     <section class="card-3d" style="margin-bottom:18px;">
       <h2>
         <span>⛓️ حالة محفظة Web3 على شبكة BNB Smart Chain (Chain ID: 56)</span>
-        <button id="btnRefreshChain" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">🔄 تحديث أرصدة الشبكة</button>
+        <button id="btnRefreshChain" type="button" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">🔄 تحديث أرصدة الشبكة</button>
       </h2>
       <div class="grid-3" style="margin-bottom:0;margin-top:10px;">
         <div>
@@ -390,26 +383,25 @@
       </div>
     </section>
 
-    <!-- قسم إمبراطورية البرمجيات -->
+    <!-- إمبراطورية البرمجيات -->
     <section id="section-empire" class="card-3d" style="margin-bottom:18px;">
       <h2>
         <span>🚀 إمبراطورية البرمجيات — وحدات التطوير والإنتاج</span>
-        <button id="btnBoostCycle" class="btn-purple" style="padding:7px 14px;font-size:0.84rem;">⚡ تسريع دورة التطوير (+نشر فوري)</button>
+        <button id="btnBoostCycle" type="button" class="btn-purple" style="padding:7px 14px;font-size:0.84rem;">⚡ نشر دفعة فورية</button>
       </h2>
-      <p class="bal-sub">طوّر استوديوهاتك البرمجية لزيادة الدخل التلقائي لرصيد اللعبة مع توليد عمولات (2%) في رصيد العمولات.</p>
+      <p class="bal-sub">طوّر استوديوهاتك لزيادة دخل رصيد اللعبة تلقائياً مع عمولة 2% في رصيد العمولات.</p>
       <div class="progress-track">
         <div id="cycleProgressBar" class="progress-fill"></div>
       </div>
       <div id="empireUnitsGrid" class="empire-grid"></div>
     </section>
 
-    <!-- الإيداع المباشر والسحب الآمن -->
+    <!-- الإيداع المباشر والسحب -->
     <section id="section-wallet-io" class="grid-2">
-      <!-- الإيداع -->
       <div class="card-3d">
         <h2><span>📥 إيداع حقيقي USDT (BEP20)</span></h2>
         <p class="bal-sub" style="margin-bottom:12px;">
-          تحويل مباشر من محفظتك إلى خزينة المنصة على شبكة <strong>BSC فقط</strong> (الحد الأدنى 10$، الأقصى 1000$).
+          تحويل مباشر من محفظتك إلى عنوان الخزينة على شبكة <strong>BSC فقط</strong> (الحد الأدنى 10$، الأقصى 1000$).
         </p>
         <div class="field">
           <label>عنوان استقبال الخزينة (Treasury BEP20)</label>
@@ -420,23 +412,22 @@
           <input id="depositAmount" type="number" min="10" max="1000" step="0.01" placeholder="مثال: 25" />
         </div>
         <div class="row-actions">
-          <button id="btnDepositDirect" class="btn-success">⚡ إرسال إيداع مباشر من المحفظة</button>
+          <button id="btnDepositDirect" type="button" class="btn-success">⚡ إرسال إيداع مباشر</button>
         </div>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
 
         <div class="field">
-          <label for="manualTxHash">تحقق عبر رقم المعاملة (TxHash) في حال التحويل اليدوي</label>
+          <label for="manualTxHash">تحقق عبر رقم المعاملة (TxHash)</label>
           <input id="manualTxHash" class="mono" type="text" placeholder="0x..." />
         </div>
-        <button id="btnVerifyTx" class="btn-outline" style="width:100%;">🔎 تحقق من TxHash وإضافة الرصيد</button>
+        <button id="btnVerifyTx" type="button" class="btn-outline" style="width:100%;">🔎 تحقق من TxHash وإضافة الرصيد</button>
       </div>
 
-      <!-- السحب -->
       <div class="card-3d">
         <h2><span>📤 سحب حقيقي من الرصيد الفعلي</span></h2>
         <p class="bal-sub" style="margin-bottom:12px;">
-          يتم خصم المبلغ بأمان وتسجيل طلب السحب إلى محفظتك أو وسيلتك المختارة (الحد الأدنى 10$، الأقصى 1000$).
+          يُخصم المبلغ بأمان ويُسجّل طلب السحب فوراً لمعالجته وإرسال USDT إلى محفظتك.
         </p>
         <div class="field">
           <label for="withdrawMethod">وسيلة السحب</label>
@@ -455,7 +446,7 @@
           <label for="withdrawAddress">عنوان المحفظة المستلمة (0x...) أو رقم الحساب</label>
           <input id="withdrawAddress" class="mono" type="text" placeholder="يُملأ تلقائياً من محفظتك المتصلة" />
         </div>
-        <button id="btnWithdraw" class="btn-warning" style="width:100%;">📤 تنفيذ طلب السحب الآمن</button>
+        <button id="btnWithdraw" type="button" class="btn-warning" style="width:100%;">📤 تنفيذ طلب السحب</button>
       </div>
     </section>
 
@@ -485,7 +476,7 @@
           <label for="transferAmount">المبلغ ($)</label>
           <input id="transferAmount" type="number" min="0.01" step="0.01" placeholder="10.00" />
         </div>
-        <button id="btnTransfer" style="width:100%;">🔄 تنفيذ التحويل</button>
+        <button id="btnTransfer" type="button" style="width:100%;">🔄 تنفيذ التحويل</button>
       </div>
 
       <div class="card-3d">
@@ -493,6 +484,20 @@
         <div id="txHistoryList" class="tx-log">
           <div class="tx-item"><span>لا توجد معاملات مسجلة في هذه الجلسة بعد.</span></div>
         </div>
+      </div>
+    </section>
+
+    <!-- لوحة صرف السحوبات الإدارية عبر MetaMask -->
+    <section id="admin-payout-panel" class="card-3d" style="margin-bottom:18px;border-color:rgba(245,158,11,0.45);">
+      <h2>
+        <span>🛡️ لوحة صرف السحوبات (USDT BEP-20)</span>
+        <button id="btnLoadWithdrawals" type="button" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">🔄 جلب الطلبات</button>
+      </h2>
+      <p class="bal-sub" style="margin-bottom:10px;">
+        افتح هذه اللوحة بمحفظتك على شبكة BSC لإرسال السحب إلى محفظة اللاعب وحفظ <code>txHash</code> في حقل <code>ref</code> تلقائياً.
+      </p>
+      <div id="adminWithdrawalsList" class="tx-log">
+        <div class="tx-item"><span>اضغط "جلب الطلبات" لعرض طلبات السحب المعلّقة أو المعتمدة.</span></div>
       </div>
     </section>
   </div>
@@ -531,7 +536,6 @@
         t += 0.012;
         ctx.clearRect(0, 0, w, h);
 
-        // سماء متدرجة بلمسة غسق نيون
         const sky = ctx.createLinearGradient(0, 0, 0, h);
         sky.addColorStop(0, "#070b14");
         sky.addColorStop(0.55, "#101b36");
@@ -539,7 +543,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // نجوم وجسيمات علوية
         for (const s of stars) {
           s.x -= s.speed;
           if (s.x < 0) s.x = w;
@@ -549,7 +552,6 @@
           ctx.fill();
         }
 
-        // سلسلة جبال خلفية متحركة
         ctx.beginPath();
         ctx.moveTo(0, h);
         for (let x = 0; x <= w; x += 24) {
@@ -561,7 +563,6 @@
         ctx.fillStyle = "rgba(30, 41, 75, 0.45)";
         ctx.fill();
 
-        // أفق مدينة برمجية مضيئة
         const baseY = h * 0.84;
         for (const b of buildings) {
           const bx = (b.x - t * 8) % (w + 120);
@@ -577,7 +578,6 @@
       }
       drawScenery();
 
-      // تأثير إمالة 3D ناعم للبطاقات
       document.querySelectorAll(".card-3d").forEach((card) => {
         card.addEventListener("mousemove", (e) => {
           const rect = card.getBoundingClientRect();
@@ -590,7 +590,6 @@
         });
       });
 
-      // تنقل سريع بين الأقسام دون إخفاء باقي الصفحة
       document.querySelectorAll(".nav-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           document.querySelectorAll(".nav-tab").forEach((el) => el.classList.remove("active"));
@@ -602,24 +601,21 @@
     })();
   </script>
 
+  <!-- منطق اللعبة، دخول Google، محافظ BSC، الإيداع، السحب، وحفظ txHash -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, getDoc, onSnapshot, serverTimestamp
+      getFirestore, doc, setDoc, getDoc, onSnapshot, serverTimestamp,
+      collection, addDoc, query, where, getDocs, updateDoc
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-    import {
-      getFunctions, httpsCallable
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-functions.js";
     import {
       BrowserProvider, Contract, JsonRpcProvider, Interface, parseUnits, formatUnits, isAddress
     } from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.min.js";
 
-    // ========================================================================
-    // 1. الإعدادات الرئيسية — ضع بيانات مشروعك الحقيقية هنا
-    // ========================================================================
+    // 1. ضع بيانات مشروع Firebase الحقيقية هنا لتفعيل المزامنة السحابية ودخول Google
     const firebaseConfig = {
       apiKey: "YOUR_FIREBASE_API_KEY",
       authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
@@ -630,7 +626,7 @@
     };
 
     const CONFIG = {
-      CHAIN_ID_HEX: "0x38", // 56 - BNB Smart Chain Mainnet
+      CHAIN_ID_HEX: "0x38",
       CHAIN_ID_DEC: 56,
       RPC_URLS: [
         "https://bsc-dataseed.binance.org/",
@@ -639,6 +635,7 @@
       ],
       USDT_CONTRACT: "0x55d398326f99059fF775485246999027B3197955",
       TREASURY_ADDRESS: "0x4f5259132bba1fee8dc293205c638d57a70205b3",
+      WITHDRAWALS_COLLECTION: "transactions",
       MIN_DEPOSIT: 10,
       MAX_DEPOSIT: 1000,
       MIN_WITHDRAW: 10,
@@ -651,12 +648,8 @@
       "event Transfer(address indexed from, address indexed to, uint256 value)"
     ];
 
-    // ========================================================================
-    // 2. تهيئة آمنة لـ Firebase
-    // ========================================================================
     let firebaseReady = false;
-    let auth = null, db = null, functions = null;
-    let fnLinkWallet = null, fnVerifyDeposit = null, fnRequestWithdrawal = null, fnTransferBalance = null;
+    let auth = null, db = null;
 
     const hasRealFirebaseConfig =
       firebaseConfig.apiKey &&
@@ -669,20 +662,12 @@
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
-        functions = getFunctions(app);
-        fnLinkWallet = httpsCallable(functions, "linkVerifiedWallet");
-        fnVerifyDeposit = httpsCallable(functions, "verifyDeposit");
-        fnRequestWithdrawal = httpsCallable(functions, "requestWithdrawal");
-        fnTransferBalance = httpsCallable(functions, "transferInternalBalance");
         firebaseReady = true;
       } catch (e) {
         console.warn("Firebase init warning:", e.message);
       }
     }
 
-    // ========================================================================
-    // 3. حالة التطبيق وأقسام إمبراطورية البرمجيات
-    // ========================================================================
     const state = {
       user: null,
       walletAddress: null,
@@ -737,6 +722,24 @@
       document.getElementById("incomeRateBadge").textContent = `⚡ دخل البرمجيات: +${getTotalIncomePerSec().toFixed(2)}$/ث`;
     }
 
+    async function persistBalances() {
+      if (firebaseReady && db && state.user) {
+        await setDoc(doc(db, "users", state.user.uid), {
+          email: state.user.email || "",
+          walletAddress: state.walletAddress || "",
+          gameBalance: Number(state.balances.game || 0),
+          realBalance: Number(state.balances.real || 0),
+          commissionBalance: Number(state.balances.commission || 0),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } else {
+        sessionStorage.setItem("et_session_state", JSON.stringify({
+          balances: state.balances,
+          units: state.units
+        }));
+      }
+    }
+
     function renderEmpireUnits() {
       const grid = document.getElementById("empireUnitsGrid");
       grid.innerHTML = "";
@@ -760,7 +763,7 @@
       });
     }
 
-    function upgradeUnit(unitId) {
+    async function upgradeUnit(unitId) {
       const unit = state.units.find((x) => x.id === unitId);
       if (!unit) return;
       const cost = getUnitUpgradeCost(unit);
@@ -773,23 +776,14 @@
       unit.level += 1;
       renderBalances();
       renderEmpireUnits();
-      saveLocalSession();
+      await persistBalances();
       toast(`تمت ترقية ${unit.name} إلى المستوى ${unit.level} (+${bonusComm}$ عمولة).`, "success");
       addLog(`ترقية ${unit.name} (Lv.${unit.level})`, `-${cost.toFixed(2)}$`);
     }
 
-    function saveLocalSession() {
-      if (!firebaseReady || !state.user) {
-        sessionStorage.setItem("et_session_state", JSON.stringify({
-          balances: state.balances,
-          units: state.units
-        }));
-      }
-    }
-
     function loadLocalSession() {
       try {
-        const raw = sessionStorage.getItem("et_session_state") || sessionStorage.getItem("et_session_bal");
+        const raw = sessionStorage.getItem("et_session_state");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.balances) {
@@ -797,12 +791,6 @@
               game: Number(parsed.balances.game ?? 10),
               real: Number(parsed.balances.real ?? 0),
               commission: Number(parsed.balances.commission ?? 0)
-            };
-          } else {
-            state.balances = {
-              game: Number(parsed.game ?? 10),
-              real: Number(parsed.real ?? 0),
-              commission: Number(parsed.commission ?? 0)
             };
           }
           if (Array.isArray(parsed.units) && parsed.units.length) {
@@ -816,10 +804,8 @@
 
     loadLocalSession();
 
-    // دورة دخل مستمرة خفيفة (كل 2 ثانية) مع شريط تقدم
     setInterval(() => {
-      const stepSec = 2;
-      const earnedGame = Number((getTotalIncomePerSec() * stepSec).toFixed(2));
+      const earnedGame = Number((getTotalIncomePerSec() * 2).toFixed(2));
       const earnedComm = Number((earnedGame * 0.02).toFixed(2));
       if (earnedGame > 0) {
         state.balances.game = Number((state.balances.game + earnedGame).toFixed(2));
@@ -831,7 +817,7 @@
       if (bar) bar.style.width = `${state.cycleProgress || 100}%`;
     }, 2000);
 
-    document.getElementById("btnBoostCycle").addEventListener("click", () => {
+    document.getElementById("btnBoostCycle").addEventListener("click", async () => {
       const bonus = Number((getTotalIncomePerSec() * 10).toFixed(2));
       const comm = Number((bonus * 0.02).toFixed(2));
       state.balances.game = Number((state.balances.game + bonus).toFixed(2));
@@ -839,18 +825,15 @@
       state.cycleProgress = 100;
       document.getElementById("cycleProgressBar").style.width = "100%";
       renderBalances();
-      saveLocalSession();
-      toast(`تم نشر دفعة برمجية فورية: +${bonus}$ للعبة و +${comm}$ للعمولات!`, "success");
-      addLog("نشر دفعة برمجية فورية", `+${bonus.toFixed(2)}$`);
+      await persistBalances();
+      toast(`تم نشر دفعة فورية: +${bonus}$ للعبة و +${comm}$ للعمولات!`, "success");
+      addLog("نشر دفعة فورية", `+${bonus.toFixed(2)}$`);
     });
 
-    // ========================================================================
-    // 4. تسجيل الدخول عبر Google ومزامنة Firestore
-    // ========================================================================
+    // دخول Google ومزامنة Firestore
     async function loginGoogle() {
       if (!firebaseReady) {
-        toast("أدخل مفاتيح Firebase الحقيقية في الكود لتفعيل تسجيل الدخول السحابي.", "warning");
-        return;
+        return toast("أدخل مفاتيح Firebase الحقيقية في الكود لتفعيل تسجيل الدخول.", "warning");
       }
       try {
         const provider = new GoogleAuthProvider();
@@ -896,6 +879,7 @@
           const snap = await getDoc(userRef);
           if (!snap.exists()) {
             await setDoc(userRef, {
+              email: user.email || "",
               gameBalance: 10,
               realBalance: 0,
               commissionBalance: 0,
@@ -906,9 +890,9 @@
           state.unsubDoc = onSnapshot(userRef, (docSnap) => {
             if (docSnap.exists()) {
               const d = docSnap.data();
-              state.balances.game = Number(d.gameBalance || 0);
-              state.balances.real = Number(d.realBalance || 0);
-              state.balances.commission = Number(d.commissionBalance || 0);
+              state.balances.game = Number(d.gameBalance ?? state.balances.game);
+              state.balances.real = Number(d.realBalance ?? state.balances.real);
+              state.balances.commission = Number(d.commissionBalance ?? state.balances.commission);
               renderBalances();
             }
           });
@@ -919,15 +903,12 @@
       });
     }
 
-    // ========================================================================
-    // 5. ربط المحفظة الحقيقية (BSC / MetaMask / Trust Wallet / Binance Wallet)
-    // ========================================================================
+    // ربط محفظة BSC
     async function connectWallet() {
       if (!window.ethereum) {
-        toast("لم يتم العثور على محفظة Web3. افتح الرابط داخل متصفح MetaMask أو Trust Wallet أو Binance Wallet.", "error");
+        toast("افتح الصفحة داخل متصفح محفظة مثل MetaMask أو Trust Wallet.", "error");
         return null;
       }
-
       try {
         let provider = new BrowserProvider(window.ethereum);
         await provider.send("eth_requestAccounts", []);
@@ -960,18 +941,6 @@
 
         const signer = await provider.getSigner();
         const address = await signer.getAddress();
-
-        const msg = `ElectroTycoon 3D Wallet Verification\nAddress: ${address}\nTime: ${Date.now()}`;
-        const signature = await signer.signMessage(msg);
-
-        if (firebaseReady && state.user && fnLinkWallet) {
-          try {
-            await fnLinkWallet({ address, signature, message: msg });
-          } catch (fnErr) {
-            console.warn("linkVerifiedWallet fallback:", fnErr.message);
-          }
-        }
-
         state.provider = provider;
         state.signer = signer;
         state.walletAddress = address;
@@ -979,27 +948,26 @@
         const short = `${address.slice(0, 6)}...${address.slice(-4)}`;
         document.getElementById("walletStatusBadge").textContent = `المحفظة: ${short}`;
         document.getElementById("walletFullAddress").textContent = address;
-
         const addrInput = document.getElementById("withdrawAddress");
         if (!addrInput.value.trim()) addrInput.value = address;
 
+        await persistBalances();
         await refreshChainBalances();
-        toast(`تم ربط المحفظة بنجاح: ${short}`, "success");
+        toast(`تم ربط المحفظة: ${short}`, "success");
         addLog("ربط محفظة BSC", short);
         return address;
       } catch (err) {
-        const m = err.code === 4001 || err.code === "ACTION_REJECTED"
+        const msg = err.code === 4001 || err.code === "ACTION_REJECTED"
           ? "تم إلغاء الطلب من المحفظة."
           : (err.shortMessage || err.message || "فشل ربط المحفظة.");
-        toast(m, "error");
+        toast(msg, "error");
         return null;
       }
     }
 
     async function refreshChainBalances() {
       if (!state.provider || !state.walletAddress) {
-        toast("اربط المحفظة أولاً لتحديث أرصدة الشبكة.", "warning");
-        return null;
+        return toast("اربط المحفظة أولاً لتحديث أرصدة الشبكة.", "warning");
       }
       try {
         const usdt = new Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, state.provider);
@@ -1009,7 +977,6 @@
         ]);
         const usdtNum = Number(formatUnits(rawUsdt, 18));
         const bnbNum = Number(formatUnits(rawBnb, 18));
-
         document.getElementById("onchainUsdtBalance").textContent = `${usdtNum.toFixed(2)} USDT`;
         document.getElementById("onchainBnbBalance").textContent = `${bnbNum.toFixed(4)} BNB`;
         return { usdt: usdtNum, bnb: bnbNum };
@@ -1019,18 +986,16 @@
       }
     }
 
-    // ========================================================================
-    // 6. فحص معاملة الإيداع على البلوكشين
-    // ========================================================================
+    // التحقق من الإيداع على BSC وإضافة الرصيد الفعلي
     async function verifyDepositOnChain(txHash) {
       const cleanHash = (txHash || "").trim();
       if (!/^0x([A-Fa-f0-9]{64})$/.test(cleanHash)) {
         throw new Error("صيغة TxHash غير صحيحة.");
       }
 
-      if (firebaseReady && state.user && fnVerifyDeposit) {
-        const res = await fnVerifyDeposit({ txHash: cleanHash });
-        return Number(res.data.credited || 0);
+      const usedKey = `et_tx_${cleanHash.toLowerCase()}`;
+      if (sessionStorage.getItem(usedKey)) {
+        throw new Error("تمت معالجة رقم المعاملة هذا مسبقاً.");
       }
 
       const iface = new Interface(ERC20_ABI);
@@ -1056,18 +1021,27 @@
           }
 
           if (totalUsdt < CONFIG.MIN_DEPOSIT) {
-            throw new Error(`لم يتم العثور على تحويل USDT بقيمة ${CONFIG.MIN_DEPOSIT}$ أو أكثر إلى الخزينة.`);
+            throw new Error(`لم يُعثر على تحويل USDT بقيمة ${CONFIG.MIN_DEPOSIT}$ أو أكثر إلى الخزينة.`);
           }
 
-          const usedKey = `et_tx_${cleanHash.toLowerCase()}`;
-          if (sessionStorage.getItem(usedKey)) {
-            throw new Error("تمت معالجة رقم المعاملة هذا مسبقاً في الجلسة.");
-          }
           sessionStorage.setItem(usedKey, "1");
-
-          state.balances.real = Number(state.balances.real || 0) + totalUsdt;
+          state.balances.real = Number((Number(state.balances.real || 0) + totalUsdt).toFixed(2));
           renderBalances();
-          saveLocalSession();
+          await persistBalances();
+
+          if (firebaseReady && db) {
+            await addDoc(collection(db, CONFIG.WITHDRAWALS_COLLECTION), {
+              type: "deposit",
+              status: "completed",
+              amount: totalUsdt,
+              ref: cleanHash,
+              walletAddress: state.walletAddress || "",
+              uid: state.user ? state.user.uid : "guest",
+              email: state.user ? (state.user.email || "") : "",
+              createdAt: Date.now()
+            });
+          }
+
           return totalUsdt;
         } catch (e) {
           if (e.message.includes("فشلت") || e.message.includes("خزينة") || e.message.includes("مسبقاً")) {
@@ -1080,12 +1054,10 @@
 
     async function handleDirectDeposit() {
       if (state.busy) return toast("توجد معاملة قيد التنفيذ حالياً.", "warning");
-
       const amount = Number(document.getElementById("depositAmount").value);
       if (isNaN(amount) || amount < CONFIG.MIN_DEPOSIT || amount > CONFIG.MAX_DEPOSIT) {
         return toast(`مبلغ الإيداع يجب أن يكون بين ${CONFIG.MIN_DEPOSIT}$ و ${CONFIG.MAX_DEPOSIT}$.`, "error");
       }
-
       if (!state.signer || !state.walletAddress) {
         const addr = await connectWallet();
         if (!addr) return;
@@ -1108,8 +1080,8 @@
         const tx = await usdtContract.transfer(CONFIG.TREASURY_ADDRESS, amountWei);
         document.getElementById("manualTxHash").value = tx.hash;
 
-        toast("تم إرسال المعاملة. بانتظار تأكيد الشبكة...", "info");
-        const receipt = await tx.wait(2);
+        toast("تم إرسال المعاملة. بانتظار التأكيد على BSC...", "info");
+        const receipt = await tx.wait(1);
         if (!receipt || receipt.status !== 1) {
           throw new Error("فشلت المعاملة أثناء التأكيد على الشبكة.");
         }
@@ -1143,9 +1115,7 @@
       }
     }
 
-    // ========================================================================
-    // 7. السحب الآمن والتحويل الداخلي
-    // ========================================================================
+    // السحب الآمن (خصم فوري من الرصيد الفعلي + تسجيل الطلب بـ toAddress و ref فارغ لحفظ txHash لاحقاً)
     async function handleWithdraw() {
       if (state.busy) return toast("توجد عملية قيد التنفيذ.", "warning");
 
@@ -1168,23 +1138,35 @@
 
       state.busy = true;
       try {
-        if (firebaseReady && state.user && fnRequestWithdrawal) {
-          const res = await fnRequestWithdrawal({ amount, toAddress, method });
-          toast(`تم تسجيل طلب السحب بنجاح. رقم المرجع: ${res.data.requestId}`, "success");
-        } else {
-          state.balances.real = Number((state.balances.real - amount).toFixed(2));
-          renderBalances();
-          saveLocalSession();
-          toast(`تم تسجيل طلب السحب بمبلغ ${amount.toFixed(2)}$ (${method}).`, "success");
+        state.balances.real = Number((state.balances.real - amount).toFixed(2));
+        renderBalances();
+        await persistBalances();
+
+        if (firebaseReady && db) {
+          await addDoc(collection(db, CONFIG.WITHDRAWALS_COLLECTION), {
+            type: "withdraw",
+            status: "pending",
+            method,
+            amount,
+            toAddress,
+            ref: "",
+            uid: state.user ? state.user.uid : "guest",
+            email: state.user ? (state.user.email || "") : "",
+            createdAt: Date.now()
+          });
         }
-        addLog(`سحب (${method}) إلى ${toAddress.slice(0, 10)}...`, `-${amount.toFixed(2)}$`);
+
+        document.getElementById("withdrawAmount").value = "";
+        toast(`تم خصم ${amount.toFixed(2)}$ وتسجيل طلب السحب بنجاح.`, "success");
+        addLog(`طلب سحب (${method}) → ${toAddress.slice(0, 10)}...`, `-${amount.toFixed(2)}$`);
       } catch (err) {
-        toast("فشل طلب السحب: " + err.message, "error");
+        toast("فشل تسجيل السحب: " + err.message, "error");
       } finally {
         state.busy = false;
       }
     }
 
+    // التحويل الداخلي بين الأرصدة الثلاثة
     async function handleInternalTransfer() {
       const from = document.getElementById("transferFrom").value;
       const to = document.getElementById("transferTo").value;
@@ -1194,25 +1176,106 @@
       if (isNaN(amount) || amount <= 0) return toast("أدخل مبلغاً صحيحاً أكبر من صفر.", "error");
       if (amount > state.balances[from]) return toast("الرصيد المصدر غير كافٍ.", "error");
 
-      try {
-        if (firebaseReady && state.user && fnTransferBalance) {
-          await fnTransferBalance({ from, to, amount });
-        } else {
-          state.balances[from] = Number((state.balances[from] - amount).toFixed(2));
-          state.balances[to] = Number((state.balances[to] + amount).toFixed(2));
-          renderBalances();
-          saveLocalSession();
-          toast(`تم تحويل ${amount.toFixed(2)}$ بنجاح.`, "success");
-        }
-        addLog(`تحويل (${from} → ${to})`, `${amount.toFixed(2)}$`);
-      } catch (err) {
-        toast("فشل التحويل: " + err.message, "error");
-      }
+      state.balances[from] = Number((state.balances[from] - amount).toFixed(2));
+      state.balances[to] = Number((state.balances[to] + amount).toFixed(2));
+      renderBalances();
+      await persistBalances();
+      document.getElementById("transferAmount").value = "";
+      toast(`تم تحويل ${amount.toFixed(2)}$ بنجاح.`, "success");
+      addLog(`تحويل (${from} → ${to})`, `${amount.toFixed(2)}$`);
     }
 
-    // ========================================================================
-    // 8. ربط الأحداث
-    // ========================================================================
+    // صرف السحوبات وحفظ txHash في حقل ref تلقائياً
+    async function loadPendingWithdrawals() {
+      const listEl = document.getElementById("adminWithdrawalsList");
+      if (!firebaseReady || !db) {
+        listEl.innerHTML = `<div class="tx-item"><span>فعّل Firebase أولاً لقراءة طلبات السحب من قاعدة البيانات.</span></div>`;
+        return;
+      }
+
+      listEl.innerHTML = `<div class="tx-item"><span>جاري تحميل طلبات السحب...</span></div>`;
+      const q = query(
+        collection(db, CONFIG.WITHDRAWALS_COLLECTION),
+        where("type", "==", "withdraw"),
+        where("status", "in", ["pending", "approved"])
+      );
+
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        listEl.innerHTML = `<div class="tx-item"><span>لا توجد طلبات سحب معلّقة أو معتمدة حالياً.</span></div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const id = docSnap.id;
+        const targetAddr = d.toAddress || d.walletAddress || "";
+        const amount = Number(d.amount || 0);
+
+        const row = document.createElement("div");
+        row.className = "tx-item";
+        row.innerHTML = `
+          <div>
+            <strong>${amount} USDT</strong> — <span>${d.email || d.uid || "مستخدم"}</span><br/>
+            <small class="mono">إلى: ${targetAddr || "⚠️ ينقصه toAddress"}</small>
+          </div>
+          <button type="button" class="btn-success" style="flex:0 0 auto;padding:7px 12px;">
+            ⚡ صرف وحفظ txHash
+          </button>
+        `;
+
+        row.querySelector("button").addEventListener("click", async (ev) => {
+          const btn = ev.currentTarget;
+          btn.disabled = true;
+          try {
+            await executeAutomatedPayout(id, targetAddr, amount);
+            await loadPendingWithdrawals();
+          } catch (err) {
+            toast(err.message || "فشل الصرف", "error");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    async function executeAutomatedPayout(docId, toAddress, amount) {
+      if (!isAddress(toAddress)) {
+        throw new Error("عنوان محفظة المستلم (toAddress) غير صالح أو مفقود في المستند.");
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("مبلغ السحب غير صالح.");
+      }
+      if (!state.signer) {
+        const connected = await connectWallet();
+        if (!connected) return;
+      }
+
+      const usdt = new Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, state.signer);
+      const amountUnits = parseUnits(amount.toString(), 18);
+
+      toast(`يرجى تأكيد إرسال ${amount} USDT في المحفظة...`, "info");
+      const tx = await usdt.transfer(toAddress, amountUnits);
+      toast("تم إرسال المعاملة، بانتظار التأكيد على BSC...", "info");
+
+      const receipt = await tx.wait(1);
+      if (!receipt || receipt.status !== 1) {
+        throw new Error("فشلت المعاملة على شبكة BSC.");
+      }
+
+      await updateDoc(doc(db, CONFIG.WITHDRAWALS_COLLECTION, docId), {
+        ref: receipt.hash,
+        status: "completed",
+        paidAt: Date.now()
+      });
+
+      toast(`تم الصرف وحفظ txHash في ref: ${receipt.hash.slice(0, 12)}...`, "success");
+      addLog(`صرف سحب (${amount} USDT)`, receipt.hash.slice(0, 12) + "...");
+    }
+
     document.getElementById("btnGoogleLogin").addEventListener("click", loginGoogle);
     document.getElementById("btnLogout").addEventListener("click", logout);
     document.getElementById("btnConnectWallet").addEventListener("click", connectWallet);
@@ -1221,105 +1284,9 @@
     document.getElementById("btnVerifyTx").addEventListener("click", handleManualVerify);
     document.getElementById("btnWithdraw").addEventListener("click", handleWithdraw);
     document.getElementById("btnTransfer").addEventListener("click", handleInternalTransfer);
-  </import {
-  collection, query, where, getDocs, updateDoc, doc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-// غيّر اسم المجموعة إذا كان اسمها مختلفاً لديك في Firestore (مثل "withdrawals" أو "transactions")
-const WITHDRAWALS_COLLECTION = "transactions";
-
-async function loadPendingWithdrawals() {
-  const listEl = document.getElementById("adminWithdrawalsList");
-  if (!firebaseReady || !db) {
-    listEl.innerHTML = `<div class="tx-item"><span>Firebase غير مهيأ بعد.</span></div>`;
-    return;
-  }
-
-  listEl.innerHTML = `<div class="tx-item"><span>جاري تحميل طلبات السحب...</span></div>`;
-  const q = query(
-    collection(db, WITHDRAWALS_COLLECTION),
-    where("type", "==", "withdraw"),
-    where("status", "in", ["pending", "approved"])
-  );
-
-  const snap = await getDocs(q);
-  if (snap.empty) {
-    listEl.innerHTML = `<div class="tx-item"><span>لا توجد طلبات سحب معلّقة حالياً.</span></div>`;
-    return;
-  }
-
-  listEl.innerHTML = "";
-  snap.forEach((docSnap) => {
-    const d = docSnap.data();
-    const id = docSnap.id;
-    const targetAddr = d.toAddress || d.walletAddress || "";
-    const amount = Number(d.amount || 0);
-
-    const row = document.createElement("div");
-    row.className = "tx-item";
-    row.style.alignItems = "center";
-    row.innerHTML = `
-      <div>
-        <strong>${amount} USDT</strong> — <span>${d.email || d.uid || ""}</span><br/>
-        <small class="mono">إلى: ${targetAddr || "⚠️ لا يوجد عنوان مستلم (toAddress)"}</small>
-      </div>
-      <button type="button" class="btn-success" style="flex:0 0 auto;padding:7px 12px;">
-        ⚡ صرف وحفظ txHash
-      </button>
-    `;
-
-    row.querySelector("button").addEventListener("click", async (ev) => {
-      const btn = ev.currentTarget;
-      btn.disabled = true;
-      try {
-        await executeAutomatedPayout(id, targetAddr, amount);
-        await loadPendingWithdrawals();
-      } finally {
-        btn.disabled = false;
-      }
+    document.getElementById("btnLoadWithdrawals").addEventListener("click", () => {
+      loadPendingWithdrawals().catch((e) => toast(e.message, "error"));
     });
-
-    listEl.appendChild(row);
-  });
-}
-
-async function executeAutomatedPayout(docId, toAddress, amount) {
-  if (!isAddress(toAddress)) {
-    throw new Error("عنوان محفظة المستلم (toAddress) غير صالح أو مفقود في المستند.");
-  }
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error("مبلغ السحب غير صالح.");
-  }
-  if (!state.signer) {
-    const connected = await connectWallet();
-    if (!connected) return;
-  }
-
-  const usdt = new Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, state.signer);
-  const amountUnits = parseUnits(amount.toString(), 18);
-
-  toast(`يرجى تأكيد إرسال ${amount} USDT في MetaMask...`, "info");
-  const tx = await usdt.transfer(toAddress, amountUnits);
-  toast("تم إرسال المعاملة، بانتظار التأكيد على BSC...", "info");
-
-  const receipt = await tx.wait(1);
-  if (!receipt || receipt.status !== 1) {
-    throw new Error("فشلت المعاملة على شبكة BSC.");
-  }
-
-  // حفظ txHash الحقيقي في حقل ref تلقائياً
-  await updateDoc(doc(db, WITHDRAWALS_COLLECTION, docId), {
-    ref: receipt.hash,
-    status: "completed",
-    paidAt: serverTimestamp()
-  });
-
-  toast(`تم الصرف وحفظ txHash في ref: ${receipt.hash.slice(0, 12)}...`, "success");
-  addLog(`صرف تلقائي (${amount} USDT)`, receipt.hash.slice(0, 12) + "...");
-}
-
-document.getElementById("btnLoadWithdrawals")?.addEventListener("click", () => {
-  loadPendingWithdrawals().catch((e) => toast(e.message, "error"));
-});>
+  </script>
 </body>
 </html>
