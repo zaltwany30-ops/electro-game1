@@ -1287,13 +1287,57 @@
     document.getElementById("btnLoadWithdrawals").addEventListener("click", () => {
       loadPendingWithdrawals().catch((e) => toast(e.message, "error"));
     });
-  </const firebaseConfig = {
-  apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-  authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-  projectId: "electrotycoon-5a3ab",
-  storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
-  messagingSenderId: "956953704141",
-  appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
-};>
+ <script>
+  (() => {
+    const googleBtn = document.getElementById("btnGoogleLogin");
+    const walletBtn = document.getElementById("btnConnectWallet");
+
+    function showQuickNotice(text) {
+      const box = document.getElementById("toastContainer");
+      if (!box) return alert(text);
+      const div = document.createElement("div");
+      div.className = "toast warning";
+      div.textContent = text;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 4000);
+    }
+
+    if (googleBtn && !googleBtn.dataset.bound) {
+      googleBtn.dataset.bound = "1";
+      googleBtn.addEventListener("click", () => {
+        if (window.__etLoginGoogle) {
+          window.__etLoginGoogle();
+        } else {
+          showQuickNotice("جاري تحميل حزمة Firebase... تأكد من فتح الصفحة عبر https:// أو localhost ومن اتصال الإنترنت.");
+        }
+      });
+    }
+
+    if (walletBtn && !walletBtn.dataset.bound) {
+      walletBtn.dataset.bound = "1";
+      walletBtn.addEventListener("click", async () => {
+        if (window.__etConnectWallet) {
+          window.__etConnectWallet();
+          return;
+        }
+        if (!window.ethereum) {
+          showQuickNotice("لم يتم اكتشاف محفظة Web3 في هذا المتصفح. افتح الرابط داخل متصفح MetaMask أو Trust Wallet.");
+          return;
+        }
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          if (accounts && accounts[0]) {
+            const short = `${accounts[0].slice(0, 6)}...${accounts[0].slice(-4)}`;
+            document.getElementById("walletStatusBadge").textContent = `المحفظة: ${short}`;
+            document.getElementById("walletFullAddress").textContent = accounts[0];
+            showQuickNotice(`تم الاتصال بالمحفظة: ${short}`);
+          }
+        } catch (e) {
+          showQuickNotice(e.message || "تم رفض اتصال المحفظة.");
+        }
+      });
+    }
+  })();
+</script>
 </body>
 </html>
