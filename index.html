@@ -1,3 +1,4 @@
+<!-- بداية مربع الإيداع المباشر عبر MetaMask -->
 <div id="bsc-direct-deposit-box" style="max-width:440px;margin:16px auto;padding:16px;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:12px;font-family:sans-serif;direction:rtl;">
   <h3 style="margin:0 0 10px;font-size:17px;">إيداع مباشر عبر MetaMask (USDT - BEP20)</h3>
 
@@ -33,12 +34,9 @@
 
 <script>
 (() => {
-  // غيّر هذا العنوان إلى محفظة الاستلام الخاصة بك على شبكة BSC
-  const RECEIVER_ADDRESS = "0x4f5259132bba1fee8dc293205c638d57a70205b3";
-
-  // عقد USDT الرسمي على شبكة BNB Smart Chain (BEP-20)
+  const RECEIVER_ADDRESS = "0xعنوان_محفظة_الاستلام_الخاص_بك";
   const USDT_CONTRACT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955";
-  const BSC_CHAIN_ID_HEX = "0x38"; // 56
+  const BSC_CHAIN_ID_HEX = "0x38";
 
   const $ = (id) => document.getElementById(id);
   let activeAccount = "";
@@ -54,17 +52,14 @@
     return typeof addr === "string" && /^0x[a-fA-F0-9]{40}$/.test(addr.trim());
   }
 
-  // تشفير عنوان 20-byte إلى 32-byte ABI
   function encodeAddressArg(addr) {
     return addr.trim().toLowerCase().replace(/^0x/, "").padStart(64, "0");
   }
 
-  // تشفير رقم BigInt إلى 32-byte ABI uint256
   function encodeUint256Arg(bigIntVal) {
     return bigIntVal.toString(16).padStart(64, "0");
   }
 
-  // تحويل مبلغ عشري نصي (مثل "12.5") إلى وحدات التوكن حسب decimals دون أخطاء الفاصلة العائمة
   function parseUnitsDecimal(amountStr, decimals) {
     const clean = String(amountStr || "").trim();
     if (!/^\d+(\.\d+)?$/.test(clean)) {
@@ -77,16 +72,13 @@
 
   async function ensureBscNetwork() {
     const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
-    if (currentChainId && currentChainId.toLowerCase() === BSC_CHAIN_ID_HEX) {
-      return;
-    }
+    if (currentChainId && currentChainId.toLowerCase() === BSC_CHAIN_ID_HEX) return;
     try {
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: BSC_CHAIN_ID_HEX }]
       });
     } catch (switchErr) {
-      // في حال لم تكن شبكة BSC مضافة في MetaMask
       if (switchErr.code === 4902) {
         await window.ethereum.request({
           method: "wallet_addEthereumChain",
@@ -105,7 +97,6 @@
   }
 
   async function getUsdtDecimals() {
-    // selector of decimals() => 0x313ce567
     const hexResult = await window.ethereum.request({
       method: "eth_call",
       params: [{ to: USDT_CONTRACT_ADDRESS, data: "0x313ce567" }, "latest"]
@@ -115,13 +106,9 @@
   }
 
   async function connectMetaMask() {
-    if (!window.ethereum) {
-      throw new Error("MetaMask غير مثبت في هذا المتصفح");
-    }
+    if (!window.ethereum) throw new Error("MetaMask غير مثبت في هذا المتصفح");
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-    if (!accounts || !accounts[0]) {
-      throw new Error("لم يتم اختيار أي حساب في MetaMask");
-    }
+    if (!accounts || !accounts[0]) throw new Error("لم يتم اختيار أي حساب في MetaMask");
     activeAccount = accounts[0];
     $("mm-account-label").textContent = `متصل: ${activeAccount.slice(0, 6)}...${activeAccount.slice(-4)}`;
     await ensureBscNetwork();
@@ -132,26 +119,20 @@
     if (!isValidAddr(RECEIVER_ADDRESS)) {
       throw new Error("عدّل RECEIVER_ADDRESS في الكود إلى عنوان محفظة الاستلام الخاصة بك");
     }
-    if (!activeAccount) {
-      await connectMetaMask();
-    } else {
-      await ensureBscNetwork();
-    }
+    if (!activeAccount) await connectMetaMask();
+    else await ensureBscNetwork();
 
     const amountVal = $("mm-amount-input").value;
     const decimals = await getUsdtDecimals();
     const amountUnits = parseUnitsDecimal(amountVal, decimals);
-    if (amountUnits <= 0n) {
-      throw new Error("يجب أن يكون المبلغ أكبر من صفر");
-    }
+    if (amountUnits <= 0n) throw new Error("يجب أن يكون المبلغ أكبر من صفر");
 
-    // selector of transfer(address,uint256) => 0xa9059cbb
     const callData =
       "0xa9059cbb" +
       encodeAddressArg(RECEIVER_ADDRESS) +
       encodeUint256Arg(amountUnits);
 
-    const txHash = await window.ethereum.request({
+    return await window.ethereum.request({
       method: "eth_sendTransaction",
       params: [{
         from: activeAccount,
@@ -160,8 +141,6 @@
         value: "0x0"
       }]
     });
-
-    return txHash;
   }
 
   $("mm-connect-btn").addEventListener("click", async () => {
@@ -198,3 +177,4 @@
   }
 })();
 </script>
+<!-- نهاية مربع الإيداع المباشر عبر MetaMask -->
