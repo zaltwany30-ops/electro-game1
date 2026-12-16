@@ -923,6 +923,90 @@
         renderAllKpis();
       });
     });
-  </script>
+  </async function syncMarket() {
+  const asset = getCurrentAssetMeta();
+  let livePrice = state.prices[asset.id] || asset.basePrice;
+  let sourceUsed = "محاكاة احتياطية";
+  let isLiveQuote = false;
+
+  const cleanBackend = String(state.backendBase || "").replace(/\/+$/, "");
+
+  // 1) أولوية لخادم الوسيط الخلفي إذا كان مضبوطاً (يدعم العملات والسلع والأسهم والمؤشرات)
+  if (cleanBackend) {
+    try {
+      const qUrl = `${cleanBackend}/api/market/quote?symbol=${encodeURIComponent(asset.id)}&tf=${encodeURIComponent(state.timeframe)}`;
+      const qRes = await fetch(qUrl);
+      if (qRes.ok) {
+        const qData = await qRes.json();
+        const p = Number(qData?.price ?? qData?.lastPrice ?? qData?.ticker?.lastPrice);
+        if (Number.isFinite(p) && p > 0) {
+          livePrice = p;
+          isLiveQuote = true;
+          sourceUsed = "خادم الوسيط المباشر";
+          if (Array.isArray(qData?.candles) && qData.candles.length > 0) {
+            state.candles = qData.candles.map((r) => ({
+              open: Number(r.open ?? r[1]),
+              high: Number(r.high ?? r[2]),
+              low: Number(r.low ?? r[3]),
+              close: Number(r.close ?? r[4])
+            })).filter((c) => Number.isFinite(c.close));
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 2) للعملات الرقمية: جلب مباشر من Binance إذا لم يرد الخادم الخلفي
+  if (!isLiveQuote && asset.binanceSymbol) {
+    try {
+      const [tRes, kRes] = await Promise.all([
+        fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${asset.binanceSymbol}`),
+        fetch(`https://api.binance.com/api/v3/klines?symbol=${asset.binanceSymbol}&interval=${state.timeframe}&limit=48`)
+      ]);
+      if (tRes.ok && kRes.ok) {
+        const tData = await tRes.json();
+        const kData = await kRes.json();
+        const p = Number(tData?.price);
+        if (Number.isFinite(p) && p > 0 && Array.isArray(kData) && kData.length > 0) {
+          livePrice = p;
+          isLiveQuote = true;
+          sourceUsed = "Binance مباشر";
+          state.candles = kData.map((r) => ({
+            open: Number(r[1]),
+            high: Number(r[2]),
+            low: Number(r[3]),
+            close: Number(r[4])
+          }));
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 3) في وضع المحاكاة فقط: توليد أو تحريك الشموع محلياً
+  if (!isLiveQuote) {
+    if (!state.candles.length) {
+      livePrice = synthCandles(livePrice);
+    } else {
+      const last = state.candles[state.candles.length - 1];
+      livePrice = Number(Math.max(0.01, last.close + (Math.random() - 0.49) * last.close * 0.0012).toFixed(2));
+      last.close = livePrice;
+      last.high = Math.max(last.high, livePrice);
+      last.low = Math.min(last.low, livePrice);
+    }
+  } else if (state.candles.length > 0) {
+    const last = state.candles[state.candles.length - 1];
+    last.close = livePrice;
+    last.high = Math.max(last.high, livePrice);
+    last.low = Math.min(last.low, livePrice);
+  }
+
+  state.prices[asset.id] = livePrice;
+  state.marketSourceLabel = sourceUsed;
+  $("kpiActiveAssetSub").textContent = `${asset.id} • ${state.timeframe}`;
+  $("liveAssetBadge").textContent = `${asset.id}: ${livePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
+  drawChart();
+  renderAllKpis();
+}
+>
 </body>
 </html>
