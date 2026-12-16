@@ -274,3 +274,6 @@ app.post("/api/admin/withdrawals/:id/decision", requireAdmin, async (req, res) =
 app.listen(PORT, () => {
   console.log(`Standalone server running on http://localhost:${PORT}`);
 });
+app.post("/api/trade/order", async (req, res) => {
+  // معالجة الطلب وإرجاع JSON
+});
