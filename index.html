@@ -109,7 +109,6 @@
     }
     .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
     .choice-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 7px 0; }
-    .choice-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 7px 0; }
     button {
       border: none; border-radius: 11px; padding: 8px 12px;
       font-weight: 800; font-size: 0.82rem; cursor: pointer;
@@ -136,7 +135,6 @@
     }
     .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .b-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-    .b-wait { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .mono { font-family: monospace; font-size: 0.76rem; color: #cbd5e1; word-break: break-all; }
 
     #walletModal {
@@ -172,11 +170,11 @@
         <button id="btnCloseBrokerCfg" type="button" class="btn-ghost" style="padding:5px 10px;">✕</button>
       </div>
       <div class="field">
-        <label for="cfgBackendBase">رابط خادم الوسيط الخلفي (اختياري للعمليات الحقيقية)</label>
+        <label for="cfgBackendBase">رابط خادم الوسيط الخلفي (اختياري)</label>
         <input id="cfgBackendBase" type="text" placeholder="مثال: https://your-backend.example.com" />
       </div>
       <div class="field">
-        <label for="cfgUsdToLocalRate">سعر صرف 1 USD بالعملة المحلية (مثال: IQD)</label>
+        <label for="cfgUsdToLocalRate">سعر صرف 1 USD بالعملة المحلية (IQD)</label>
         <input id="cfgUsdToLocalRate" type="number" step="1" min="1" value="1310" />
       </div>
       <div class="field">
@@ -203,7 +201,7 @@
       </div>
       <div class="kpi">
         <div class="kpi-label">الرصيد المحلي (IQD)</div>
-        <div id="kpiLocalIqd" class="kpi-val" style="color:#4ade80;">0 د.ع</div>
+        <div id="kpiLocalIqd" class="kpi-val" style="color:#4ade80;">131,000 د.ع</div>
         <div id="kpiFxRateSub" class="kpi-sub">1$ = 1,310 د.ع</div>
       </div>
       <div class="kpi">
@@ -218,7 +216,6 @@
       </div>
     </section>
 
-    <!-- غرفة التداول والأسواق المتعددة -->
     <section class="trade-grid">
       <div class="panel b-trade">
         <div class="panel-head">
@@ -275,7 +272,6 @@
       </div>
     </section>
 
-    <!-- السحب والإيداع + التحويل بالأسعار المحلية والمحفظة الحقيقية -->
     <section class="grid-2">
       <div class="panel b-shop">
         <div class="panel-head"><div class="panel-title" style="color:var(--c-shop-bright);"><span>💳 إيداع وسحب بعمولة الوسيط</span></div></div>
@@ -316,9 +312,7 @@
       </div>
     </section>
 
-    <!-- الألعاب الأربعة: من 0.01$ إلى 1.00$ ومشاركة مفتوحة بـ 1.00$ -->
     <section class="grid-2">
-      <!-- 1. عجلة الحظ -->
       <div class="panel b-shop">
         <div class="panel-head">
           <div class="panel-title" style="color:var(--c-shop-bright);"><span>🎡 1. عجلة الحظ (0.01$ - 1.00$)</span></div>
@@ -333,7 +327,6 @@
         <div id="wheelOut" class="result-box">جاهز للعب — قيمة الجولة 0.01$ إلى 1.00$.</div>
       </div>
 
-      <!-- 2. لعبة المحيبس -->
       <div class="panel b-arcade">
         <div class="panel-head">
           <div class="panel-title" style="color:#f472b6;"><span>💍 2. لعبة المحيبس (0.01$ - 1.00$)</span></div>
@@ -352,7 +345,6 @@
         <div id="mahabisOut" class="result-box">اختر القبضة التي تخفي المحبس.</div>
       </div>
 
-      <!-- 3. ضربات الجزاء -->
       <div class="panel b-success">
         <div class="panel-head">
           <div class="panel-title" style="color:#4ade80;"><span>⚽ 3. ضربات الجزاء (0.01$ - 1.00$)</span></div>
@@ -371,7 +363,6 @@
         <div id="penaltyOut" class="result-box">اختر زاوية التسديد لتجاوز الحارس.</div>
       </div>
 
-      <!-- 4. حجر ورقة مقص -->
       <div class="panel b-hq">
         <div class="panel-head">
           <div class="panel-title" style="color:var(--c-hq);"><span>✂️ 4. حجر ورقة مقص (0.01$ - 1.00$)</span></div>
@@ -391,7 +382,6 @@
       </div>
     </section>
 
-    <!-- سجل العمليات والعمولات -->
     <section class="panel b-shop">
       <div class="panel-head">
         <div class="panel-title" style="color:var(--c-shop-bright);"><span>📜 سجل التداول والعمولات والألعاب</span></div>
@@ -442,8 +432,10 @@
       prices: {},
       candles: [],
       openTrade: null,
-      marketSourceLabel: "محاكاة احتياطية"
+      marketSourceLabel: "محاكاة نشطة"
     };
+
+    let isSyncingMarket = false;
 
     function $(id) { return document.getElementById(id); }
     function onClick(id, fn) { const el = $(id); if (el) el.addEventListener("click", fn); }
@@ -512,7 +504,7 @@
       let p = Number(basePrice) || 100;
       state.candles = Array.from({ length: 48 }, () => {
         const open = p;
-        const delta = (Math.random() - 0.49) * p * 0.0025;
+        const delta = (Math.random() - 0.49) * p * 0.002;
         const close = Number(Math.max(0.01, open + delta).toFixed(2));
         const high = Number((Math.max(open, close) + Math.abs(close - open) * 0.65).toFixed(2));
         const low = Number(Math.max(0.01, Math.min(open, close) - Math.abs(close - open) * 0.65).toFixed(2));
@@ -523,56 +515,96 @@
     }
 
     async function syncMarket() {
-      const asset = getCurrentAssetMeta();
-      let livePrice = state.prices[asset.id] || asset.basePrice;
-      let sourceUsed = "محاكاة نشطة";
+      if (isSyncingMarket) return;
+      isSyncingMarket = true;
 
-      if (asset.binanceSymbol) {
-        try {
-          const [tRes, kRes] = await Promise.all([
-            fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${asset.binanceSymbol}`),
-            fetch(`https://api.binance.com/api/v3/klines?symbol=${asset.binanceSymbol}&interval=${state.timeframe}&limit=48`)
-          ]);
-          if (tRes.ok && kRes.ok) {
-            const tData = await tRes.json();
-            const kData = await kRes.json();
-            const p = Number(tData?.price);
-            if (Number.isFinite(p) && p > 0 && Array.isArray(kData) && kData.length > 0) {
-              livePrice = p;
-              state.candles = kData.map((r) => ({
-                open: Number(r[1]),
-                high: Number(r[2]),
-                low: Number(r[3]),
-                close: Number(r[4])
-              }));
-              const last = state.candles[state.candles.length - 1];
-              last.close = livePrice;
-              last.high = Math.max(last.high, livePrice);
-              last.low = Math.min(last.low, livePrice);
-              sourceUsed = "Binance مباشر";
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+      try {
+        const asset = getCurrentAssetMeta();
+        let livePrice = state.prices[asset.id] || asset.basePrice;
+        let sourceUsed = "محاكاة نشطة";
+        let isLiveQuote = false;
+
+        const cleanBackend = String(state.backendBase || "").replace(/\/+$/, "");
+
+        if (cleanBackend) {
+          try {
+            const qUrl = `${cleanBackend}/api/market/quote?symbol=${encodeURIComponent(asset.id)}&tf=${encodeURIComponent(state.timeframe)}`;
+            const qRes = await fetch(qUrl, { signal: controller.signal });
+            if (qRes.ok) {
+              const qData = await qRes.json();
+              const p = Number(qData?.price ?? qData?.lastPrice ?? qData?.ticker?.lastPrice);
+              if (Number.isFinite(p) && p > 0) {
+                livePrice = p;
+                isLiveQuote = true;
+                sourceUsed = "خادم الوسيط المباشر";
+                if (Array.isArray(qData?.candles) && qData.candles.length > 0) {
+                  state.candles = qData.candles.map((r) => ({
+                    open: Number(r.open ?? r[1]),
+                    high: Number(r.high ?? r[2]),
+                    low: Number(r.low ?? r[3]),
+                    close: Number(r.close ?? r[4])
+                  })).filter((c) => Number.isFinite(c.close));
+                }
+              }
             }
-          }
-        } catch (_) {}
-      }
+          } catch (_) {}
+        }
 
-      if (sourceUsed !== "Binance مباشر") {
-        if (!state.candles.length) {
-          livePrice = synthCandles(livePrice);
-        } else {
+        if (!isLiveQuote && asset.binanceSymbol) {
+          try {
+            const [tRes, kRes] = await Promise.all([
+              fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${asset.binanceSymbol}`, { signal: controller.signal }),
+              fetch(`https://api.binance.com/api/v3/klines?symbol=${asset.binanceSymbol}&interval=${state.timeframe}&limit=48`, { signal: controller.signal })
+            ]);
+            if (tRes.ok && kRes.ok) {
+              const tData = await tRes.json();
+              const kData = await kRes.json();
+              const p = Number(tData?.price);
+              if (Number.isFinite(p) && p > 0 && Array.isArray(kData) && kData.length > 0) {
+                livePrice = p;
+                isLiveQuote = true;
+                sourceUsed = "Binance مباشر";
+                state.candles = kData.map((r) => ({
+                  open: Number(r[1]),
+                  high: Number(r[2]),
+                  low: Number(r[3]),
+                  close: Number(r[4])
+                }));
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!isLiveQuote) {
+          if (!state.candles.length) {
+            livePrice = synthCandles(livePrice);
+          } else {
+            const last = state.candles[state.candles.length - 1];
+            livePrice = Number(Math.max(0.01, last.close + (Math.random() - 0.49) * last.close * 0.0012).toFixed(2));
+            last.close = livePrice;
+            last.high = Math.max(last.high, livePrice);
+            last.low = Math.min(last.low, livePrice);
+          }
+        } else if (state.candles.length > 0) {
           const last = state.candles[state.candles.length - 1];
-          livePrice = Number(Math.max(0.01, last.close + (Math.random() - 0.49) * last.close * 0.0018).toFixed(2));
           last.close = livePrice;
           last.high = Math.max(last.high, livePrice);
           last.low = Math.min(last.low, livePrice);
         }
-      }
 
-      state.prices[asset.id] = livePrice;
-      state.marketSourceLabel = sourceUsed;
-      $("kpiActiveAssetSub").textContent = `${asset.id} • ${state.timeframe}`;
-      $("liveAssetBadge").textContent = `${asset.id}: ${livePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
-      drawChart();
-      renderAllKpis();
+        state.prices[asset.id] = livePrice;
+        state.marketSourceLabel = sourceUsed;
+        $("kpiActiveAssetSub").textContent = `${asset.id} • ${state.timeframe}`;
+        $("liveAssetBadge").textContent = `${asset.id}: ${livePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
+        drawChart();
+        renderAllKpis();
+      } finally {
+        clearTimeout(timeoutId);
+        isSyncingMarket = false;
+      }
     }
 
     function drawChart() {
@@ -677,8 +709,11 @@
 
     function playGameRound(gameName, rawStake, won) {
       const stake = clampGameStake(rawStake);
-      if (stake === null) return;
-      if (state.gameUsd < stake) return toast("رصيد اللعب غير كافٍ", "error");
+      if (stake === null) return null;
+      if (state.gameUsd < stake) {
+        toast("رصيد اللعب غير كافٍ", "error");
+        return null;
+      }
 
       const fee = Number(Math.max(0.005, stake * 0.05).toFixed(3));
       const netStake = Number(Math.max(0, stake - fee).toFixed(3));
@@ -725,6 +760,7 @@
         state.commissionPct = Math.max(0, Number($("cfgCommissionPct").value) || 1.5);
         $("walletModal").classList.remove("active");
         renderAllKpis();
+        syncMarket();
         toast("تم حفظ إعدادات الوسيط والصرف المحلي", "success");
       });
 
@@ -842,7 +878,6 @@
         renderAllKpis();
       });
 
-      // أزرار المشاركة المفتوحة بـ 1.00$
       const joinOpen1 = (gameTitle) => {
         const res = playGameRound(`${gameTitle} (مشاركة مفتوحة 1$)`, 1.0, Math.random() >= 0.48);
         if (res) {
@@ -855,7 +890,6 @@
       onClick("btnJoinPenalty1", () => joinOpen1("ضربات الجزاء"));
       onClick("btnJoinRps1", () => joinOpen1("حجر ورقة مقص"));
 
-      // 1. عجلة الحظ
       onClick("btnSpinWheel", () => {
         const res = playGameRound("عجلة الحظ", $("wheelStake").value, Math.random() >= 0.5);
         if (!res) return;
@@ -865,7 +899,6 @@
         renderAllKpis();
       });
 
-      // 2. المحيبس
       document.querySelectorAll("#mahabisCups .pick-btn").forEach((b) => {
         b.addEventListener("click", () => {
           document.querySelectorAll("#mahabisCups .pick-btn").forEach((x) => x.classList.remove("active"));
@@ -883,7 +916,6 @@
         renderAllKpis();
       });
 
-      // 3. ضربات الجزاء
       document.querySelectorAll("#penaltyDirs .pick-btn").forEach((b) => {
         b.addEventListener("click", () => {
           document.querySelectorAll("#penaltyDirs .pick-btn").forEach((x) => x.classList.remove("active"));
@@ -902,7 +934,6 @@
         renderAllKpis();
       });
 
-      // 4. حجر ورقة مقص
       document.querySelectorAll("#rpsChoices .pick-btn").forEach((b) => {
         b.addEventListener("click", () => {
           document.querySelectorAll("#rpsChoices .pick-btn").forEach((x) => x.classList.remove("active"));
@@ -923,90 +954,6 @@
         renderAllKpis();
       });
     });
-  </async function syncMarket() {
-  const asset = getCurrentAssetMeta();
-  let livePrice = state.prices[asset.id] || asset.basePrice;
-  let sourceUsed = "محاكاة احتياطية";
-  let isLiveQuote = false;
-
-  const cleanBackend = String(state.backendBase || "").replace(/\/+$/, "");
-
-  // 1) أولوية لخادم الوسيط الخلفي إذا كان مضبوطاً (يدعم العملات والسلع والأسهم والمؤشرات)
-  if (cleanBackend) {
-    try {
-      const qUrl = `${cleanBackend}/api/market/quote?symbol=${encodeURIComponent(asset.id)}&tf=${encodeURIComponent(state.timeframe)}`;
-      const qRes = await fetch(qUrl);
-      if (qRes.ok) {
-        const qData = await qRes.json();
-        const p = Number(qData?.price ?? qData?.lastPrice ?? qData?.ticker?.lastPrice);
-        if (Number.isFinite(p) && p > 0) {
-          livePrice = p;
-          isLiveQuote = true;
-          sourceUsed = "خادم الوسيط المباشر";
-          if (Array.isArray(qData?.candles) && qData.candles.length > 0) {
-            state.candles = qData.candles.map((r) => ({
-              open: Number(r.open ?? r[1]),
-              high: Number(r.high ?? r[2]),
-              low: Number(r.low ?? r[3]),
-              close: Number(r.close ?? r[4])
-            })).filter((c) => Number.isFinite(c.close));
-          }
-        }
-      }
-    } catch (_) {}
-  }
-
-  // 2) للعملات الرقمية: جلب مباشر من Binance إذا لم يرد الخادم الخلفي
-  if (!isLiveQuote && asset.binanceSymbol) {
-    try {
-      const [tRes, kRes] = await Promise.all([
-        fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${asset.binanceSymbol}`),
-        fetch(`https://api.binance.com/api/v3/klines?symbol=${asset.binanceSymbol}&interval=${state.timeframe}&limit=48`)
-      ]);
-      if (tRes.ok && kRes.ok) {
-        const tData = await tRes.json();
-        const kData = await kRes.json();
-        const p = Number(tData?.price);
-        if (Number.isFinite(p) && p > 0 && Array.isArray(kData) && kData.length > 0) {
-          livePrice = p;
-          isLiveQuote = true;
-          sourceUsed = "Binance مباشر";
-          state.candles = kData.map((r) => ({
-            open: Number(r[1]),
-            high: Number(r[2]),
-            low: Number(r[3]),
-            close: Number(r[4])
-          }));
-        }
-      }
-    } catch (_) {}
-  }
-
-  // 3) في وضع المحاكاة فقط: توليد أو تحريك الشموع محلياً
-  if (!isLiveQuote) {
-    if (!state.candles.length) {
-      livePrice = synthCandles(livePrice);
-    } else {
-      const last = state.candles[state.candles.length - 1];
-      livePrice = Number(Math.max(0.01, last.close + (Math.random() - 0.49) * last.close * 0.0012).toFixed(2));
-      last.close = livePrice;
-      last.high = Math.max(last.high, livePrice);
-      last.low = Math.min(last.low, livePrice);
-    }
-  } else if (state.candles.length > 0) {
-    const last = state.candles[state.candles.length - 1];
-    last.close = livePrice;
-    last.high = Math.max(last.high, livePrice);
-    last.low = Math.min(last.low, livePrice);
-  }
-
-  state.prices[asset.id] = livePrice;
-  state.marketSourceLabel = sourceUsed;
-  $("kpiActiveAssetSub").textContent = `${asset.id} • ${state.timeframe}`;
-  $("liveAssetBadge").textContent = `${asset.id}: ${livePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
-  drawChart();
-  renderAllKpis();
-}
->
+  </script>
 </body>
 </html>
