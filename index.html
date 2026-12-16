@@ -2728,6 +2728,10 @@
       refreshChainBalances().catch(() => {});
       startCity();
     });
-  </script>
+  </function onClick(id, handler) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("click", handler);
+}
+>
 </body>
 </html>
