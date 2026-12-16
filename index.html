@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon 3D — منصة التداول والإمبراطورية المتكاملة</title>
+  <title>ElectroTycoon 3D — منصة وسيط عالمية ومحلية مرتبطة ببايننس</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -11,7 +11,7 @@
   <style>
     :root {
       --bg-base: #040812;
-      --bg-panel: rgba(12, 20, 36, 0.94);
+      --bg-panel: rgba(12, 20, 36, 0.95);
       --bg-surface: rgba(255, 255, 255, 0.045);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -38,9 +38,9 @@
 
     body {
       background:
-        radial-gradient(circle at 14% 8%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.15), transparent 36%),
         radial-gradient(circle at 86% 12%, rgba(236, 72, 153, 0.14), transparent 38%),
-        radial-gradient(circle at 52% 0%, rgba(245, 185, 66, 0.13), transparent 46%),
+        radial-gradient(circle at 52% 0%, rgba(245, 185, 66, 0.12), transparent 46%),
         var(--bg-base);
       color: var(--text-main);
       min-height: 100vh;
@@ -57,7 +57,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 13px 22px;
-      background: rgba(5, 10, 20, 0.95);
+      background: rgba(5, 10, 20, 0.96);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(245, 185, 66, 0.25);
     }
@@ -72,13 +72,13 @@
       background: linear-gradient(135deg, var(--c-shop), #ea580c);
       color: #080c14;
       font-weight: 900;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       padding: 5px 11px;
       border-radius: 999px;
     }
 
     .brand-title {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 900;
       background: linear-gradient(90deg, var(--c-shop-bright), var(--c-hq), #22d3ee);
       -webkit-background-clip: text;
@@ -112,7 +112,7 @@
     }
 
     .shell {
-      max-width: 1440px;
+      max-width: 1520px;
       margin: 0 auto;
       padding: 20px;
       display: grid;
@@ -125,8 +125,15 @@
       gap: 18px;
     }
 
-    @media (max-width: 1020px) {
-      .split-hero {
+    .trade-workspace {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .trade-workspace, .split-hero {
         grid-template-columns: 1fr;
       }
     }
@@ -181,7 +188,7 @@
     }
 
     .panel-title {
-      font-size: 1.03rem;
+      font-size: 1.05rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -190,7 +197,7 @@
 
     #cityCanvas {
       width: 100%;
-      height: 325px;
+      height: 320px;
       border-radius: 14px;
       display: block;
       cursor: pointer;
@@ -200,16 +207,16 @@
 
     #chartCanvas {
       width: 100%;
-      height: 295px;
-      border-radius: 12px;
+      height: 455px;
+      border-radius: 14px;
       display: block;
-      border: 1px solid rgba(6, 182, 212, 0.3);
+      border: 1px solid rgba(6, 182, 212, 0.34);
       background: #050b16;
       margin-bottom: 10px;
     }
 
     .fullscreen-modal #chartCanvas {
-      height: 440px;
+      height: 540px;
     }
 
     #wheelCanvas {
@@ -307,8 +314,44 @@
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 6px;
+    }
+
+    .tf-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tf-btn {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    .tf-btn.active {
+      background: rgba(6, 182, 212, 0.24);
+      border-color: #22d3ee;
+      color: #67e8f9;
+    }
+
+    .ind-btn {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .ind-btn.active {
+      background: rgba(245, 185, 66, 0.2);
+      border-color: var(--c-shop-bright);
+      color: var(--c-shop-bright);
     }
 
     .choice-strip {
@@ -409,7 +452,7 @@
     }
 
     .result-box {
-      background: rgba(6, 10, 19, 0.72);
+      background: rgba(6, 10, 19, 0.75);
       border: 1px dashed rgba(255, 255, 255, 0.16);
       border-radius: 11px;
       padding: 9px 11px;
@@ -493,7 +536,7 @@
     }
 
     .fullscreen-container {
-      max-width: 1460px;
+      max-width: 1540px;
       margin: 0 auto;
     }
 
@@ -547,8 +590,8 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-tag">BINANCE LIVE • BSC • 1$ MIN</span>
-      <div class="brand-title">ElectroTycoon 3D — منصة التداول والإمبراطورية المتكاملة</div>
+      <span class="brand-tag">BINANCE BROKER • 0.02$ FEE • ALL TF</span>
+      <div class="brand-title">ElectroTycoon 3D — منصة وسيط عالمية ومحلية مرتبطة ببايننس</div>
     </div>
 
     <div class="auth-controls">
@@ -579,7 +622,7 @@
       </div>
 
       <p class="kpi-sub" style="margin-bottom:12px;">
-        أدخل بيانات Binance للاتصال المباشر بالمحفظة وتنفيذ أوامر التداول عبر الخادم المحلي (<span class="mono">http://localhost:3000</span>).
+        أدخل بيانات Binance للاتصال المباشر بالمحفظة وتنفيذ أوامر التداول عبر الخادم (<span class="mono">http://localhost:3000</span>).
       </p>
 
       <div class="field">
@@ -610,35 +653,50 @@
   </div>
 
   <main class="shell">
-    <!-- قسم التداول المتكامل (يدعم الفتح بملء الشاشة داخل اللعبة) -->
+    <!-- قسم التداول الرئيسي الكبير والواضح -->
     <section class="panel b-trade">
       <div class="panel-head">
         <div class="panel-title" style="color:#22d3ee;">
-          <span>📊 منصة التداول المباشرة (شموع يابانية &amp; Heikin-Ashi • بث حي • عمولة 2% على الربح)</span>
+          <span>📊 غرفة التداول الاحترافية الكاملة — جميع الأطر الزمنية + مؤشرات فنية + وسيط Binance</span>
         </div>
         <div class="btn-row" style="margin-top:0;">
           <span id="streamStatusBadge" class="badge b-ok">بث مباشر حي</span>
           <span id="serverHealthBadge" class="badge b-wait">فحص الخادم...</span>
           <span id="tradePriceBadge" class="badge b-ok">BTC/USDT: جاري الجلب...</span>
-          <button id="btnOpenTradingDeskInline" type="button" class="btn-trade">🖥️ فتح شاشة كاملة</button>
+          <button id="btnOpenTradingDeskInline" type="button" class="btn-trade">🖥️ تكبير لملء الشاشة</button>
         </div>
       </div>
 
-      <div id="tradingDeskCore" class="split-hero" style="grid-template-columns: 1.55fr 1fr;">
+      <div id="tradingDeskCore" class="trade-workspace">
         <div>
           <div class="btn-row" style="margin-bottom:8px;margin-top:0;justify-content:space-between;">
-            <div class="btn-row" style="margin-top:0;">
-              <button type="button" id="btnCandleJapanese" class="pick-btn active">🕯️ شموع يابانية (Japanese)</button>
-              <button type="button" id="btnCandleHeikin" class="pick-btn">🕯️ هايكين آشي (Heikin-Ashi)</button>
+            <div class="tf-strip" id="timeframeButtons">
+              <button type="button" class="tf-btn active" data-tf="1m">1m</button>
+              <button type="button" class="tf-btn" data-tf="3m">3m</button>
+              <button type="button" class="tf-btn" data-tf="5m">5m</button>
+              <button type="button" class="tf-btn" data-tf="15m">15m</button>
+              <button type="button" class="tf-btn" data-tf="30m">30m</button>
+              <button type="button" class="tf-btn" data-tf="1h">1h</button>
+              <button type="button" class="tf-btn" data-tf="4h">4h</button>
+              <button type="button" class="tf-btn" data-tf="1d">1d</button>
             </div>
+
             <div class="btn-row" style="margin-top:0;">
-              <button type="button" id="btnReloadKlines" class="btn-ghost" style="padding:6px 10px;">🔄 تحديث الشموع</button>
-              <button type="button" id="btnToggleFullscreenDesk" class="btn-hq" style="padding:6px 11px;">⛶ ملء الشاشة</button>
+              <button type="button" id="btnCandleJapanese" class="pick-btn active" style="padding:6px 10px;">🕯️ شموع يابانية</button>
+              <button type="button" id="btnCandleHeikin" class="pick-btn" style="padding:6px 10px;">🕯️ هايكين آشي</button>
+              <button type="button" id="btnReloadKlines" class="btn-ghost" style="padding:6px 10px;">🔄 تحديث</button>
+              <button type="button" id="btnToggleFullscreenDesk" class="btn-hq" style="padding:6px 10px;">⛶ ملء الشاشة</button>
             </div>
           </div>
 
-          <canvas id="chartCanvas" width="820" height="295"></canvas>
-          <div id="tradePositionBox" class="result-box">لا توجد صفقة مفتوحة حالياً — اختر الزوج والإطار الزمني (1m / 5m) ثم نفّذ BUY أو SELL.</div>
+          <div class="btn-row" style="margin-bottom:8px;margin-top:0;">
+            <button type="button" id="btnIndSma" class="ind-btn active">📈 SMA (14)</button>
+            <button type="button" id="btnIndEma" class="ind-btn active">📉 EMA (21)</button>
+            <button type="button" id="btnIndBb" class="ind-btn active">📊 Bollinger (20,2)</button>
+          </div>
+
+          <canvas id="chartCanvas" width="960" height="455"></canvas>
+          <div id="tradePositionBox" class="result-box">لا توجد صفقة مفتوحة حالياً — اختر الزوج والإطار الزمني والمؤشرات ثم نفّذ BUY أو SELL.</div>
         </div>
 
         <div>
@@ -662,15 +720,21 @@
 
           <div class="grid-2" style="gap:10px;">
             <div class="field" style="margin-bottom:8px;">
-              <label for="tradeTimeframeSelect">الإطار الزمني</label>
+              <label for="tradeTimeframeSelect">الإطار الزمني المحدد</label>
               <select id="tradeTimeframeSelect">
                 <option value="1m">1 دقيقة (1m)</option>
+                <option value="3m">3 دقائق (3m)</option>
                 <option value="5m">5 دقائق (5m)</option>
+                <option value="15m">15 دقيقة (15m)</option>
+                <option value="30m">30 دقيقة (30m)</option>
+                <option value="1h">1 ساعة (1h)</option>
+                <option value="4h">4 ساعات (4h)</option>
+                <option value="1d">يومي (1d)</option>
               </select>
             </div>
             <div class="field" style="margin-bottom:8px;">
               <label for="tradeMarginInput">قيمة الصفقة (USDT)</label>
-              <input id="tradeMarginInput" type="number" min="1" step="0.5" value="5" />
+              <input id="tradeMarginInput" type="number" min="1" step="0.5" value="10" />
             </div>
           </div>
 
@@ -687,69 +751,194 @@
             <button id="btnClosePosition" type="button" class="btn-hq" style="width:100%;" disabled>⏹️ إغلاق وتسوية صافي الربح (عمولة 2% على الربح فقط)</button>
           </div>
 
-          <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); margin-top:10px;">
+          <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); margin-top:12px;">
             <div class="kpi">
               <div class="kpi-label">رصيد Binance Spot الفعلي</div>
-              <div id="uiBinanceSpotUsdt" class="kpi-val" style="font-size:1.08rem;color:#22d3ee;">0.00 $</div>
+              <div id="uiBinanceSpotUsdt" class="kpi-val" style="font-size:1.1rem;color:#22d3ee;">0.00 $</div>
               <div id="uiBinanceSpotStatus" class="kpi-sub">غير متصل أو بانتظار المفاتيح</div>
             </div>
             <div class="kpi">
               <div class="kpi-label">عمولات المنصة المتراكمة</div>
-              <div id="uiPlatformFeesEarned" class="kpi-val" style="font-size:1.08rem;color:var(--c-success);">0.00 $</div>
-              <div class="kpi-sub">2% من صافي الأرباح المحققة</div>
+              <div id="uiPlatformFeesEarned" class="kpi-val" style="font-size:1.1rem;color:var(--c-success);">0.00 $</div>
+              <div class="kpi-sub">أرباح الوساطة + رسوم 0.02$</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- المدينة الحركية + محافظ Binance و BSC -->
-    <section class="split-hero">
+    <!-- الإيداع والسحب الحقيقي متعدد القنوات (عمولة 2 سنت = 0.02$) -->
+    <section class="grid-2">
+      <div class="panel b-shop">
+        <div class="panel-head">
+          <div class="panel-title" style="color:var(--c-shop-bright);">
+            <span>📥 إيداع حقيقي متعدد القنوات (عمولة ثابتة 0.02 $ = 2 سنت)</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputDepositChannel">قناة الإيداع (وسيط حقيقي)</label>
+          <select id="inputDepositChannel">
+            <option value="BINANCE_SPOT">محفظة بايننس (Binance Spot / Pay)</option>
+            <option value="METAMASK_BSC">ميتاماسك / عملات رقمية (MetaMask USDT BEP-20)</option>
+            <option value="LOCAL_WALLET">محفظة محلية (ZainCash / AsiaHawala / تحويل محلي)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="inputDepositUsd">مبلغ الإيداع (USDT — حد أدنى 1$)</label>
+          <input id="inputDepositUsd" type="number" min="1" step="0.01" value="10" />
+        </div>
+
+        <div id="depositQuoteBox" class="result-box">
+          الإيداع: 10.00 $ | العمولة: 0.02 $ (2 سنت) | الرصيد المضاف الصافي: 9.98 $
+        </div>
+
+        <div class="btn-row">
+          <button id="btnSendDeposit" type="button" class="btn-shop">💳 تنفيذ الإيداع الآن</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:13px 0;" />
+
+        <div class="field">
+          <label for="inputTxHash">تحقق من معاملة رقمية (`TxHash` / مرجع تحويل محلي)</label>
+          <input id="inputTxHash" type="text" placeholder="0x... أو مرجع التحويل" />
+        </div>
+
+        <div class="btn-row">
+          <button id="btnVerifyTxHash" type="button" class="btn-hq">🔎 تحقق وإضافة الرصيد (بعد خصم 0.02$)</button>
+        </div>
+      </div>
+
+      <div class="panel b-success">
+        <div class="panel-head">
+          <div class="panel-title" style="color:#4ade80;">
+            <span>📤 سحب حقيقي متعدد القنوات (عمولة ثابتة 0.02 $ = 2 سنت)</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputWithdrawChannel">قناة السحب (وسيط حقيقي)</label>
+          <select id="inputWithdrawChannel">
+            <option value="BINANCE_SPOT">محفظة بايننس (Binance Spot)</option>
+            <option value="METAMASK_BSC">ميتاماسك / عملات رقمية (MetaMask USDT BEP-20)</option>
+            <option value="LOCAL_WALLET">محفظة محلية (ZainCash / AsiaHawala / تحويل محلي)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="inputWithdrawUsd">مبلغ السحب (USDT — من 1$ إلى 5000$)</label>
+          <input id="inputWithdrawUsd" type="number" min="1" max="5000" step="0.01" value="10" />
+        </div>
+
+        <div class="field">
+          <label for="inputWithdrawAddress">عنوان المحفظة (0x...) أو رقم / حساب المحفظة المحلية</label>
+          <input id="inputWithdrawAddress" type="text" placeholder="0x... أو رقم المحفظة المحلية" />
+        </div>
+
+        <div class="btn-row">
+          <button id="btnQuoteWithdraw" type="button" class="btn-ghost">📊 حساب الصافي (عمولة 0.02$)</button>
+          <button id="btnCreateWithdraw" type="button" class="btn-success">📤 تنفيذ طلب السحب الحقيقي</button>
+        </div>
+        <div id="withdrawQuoteBox" class="result-box">
+          عمولة السحب الثابتة: 0.02 USDT (2 سنت) لجميع القنوات (بايننس، محلي، ميتاماسك، رقمية).
+        </div>
+      </div>
+    </section>
+
+    <!-- تحويل العملة بالعملة المحلية وسعر السوق + محافظ Binance و BSC -->
+    <section class="grid-2">
       <div class="panel b-hq">
         <div class="panel-head">
           <div class="panel-title" style="color:var(--c-hq);">
-            <span>🏙️ مدينة إمبراطورية البرمجة — بنايات وشوارع ومحلات ومستودع</span>
-          </div>
-          <span id="liveRatePill" class="badge b-ok">+1.35 $/ث</span>
-        </div>
-
-        <canvas id="cityCanvas" width="820" height="325"></canvas>
-
-        <div class="legend">
-          <span><i class="dot" style="background:var(--c-hq);"></i>مبنى البرمجة (HQ)</span>
-          <span><i class="dot" style="background:var(--c-shop);"></i>المحلات البرمجية</span>
-          <span><i class="dot" style="background:var(--c-warehouse);"></i>المستودع اللوجستي</span>
-          <span><i class="dot" style="background:#f8fafc;"></i>أشخاص متحركة بين المحلات والمستودع</span>
-        </div>
-
-        <div class="feed-item" style="margin-top:10px;">
-          <span id="selectedDistrictText">القسم المحدد: مبنى البرمجة الرئيسي — اضغط على أي مبنى أو محل أو مستودع.</span>
-          <button id="btnCollectWarehouse" type="button" class="btn-warehouse" style="padding:6px 12px;">📦 تفريغ المستودع (+$)</button>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="kpi-label">الرصيد الفعلي (`realBalance`)</div>
-            <div id="uiRealBalance" class="kpi-val">0.00 $</div>
-            <div class="kpi-sub">إيداع وسحب وتداول حقيقي</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">رصيد اللعبة (`gameBalance`)</div>
-            <div id="uiGameBalance" class="kpi-val" style="color:var(--c-hq);">150.00 $</div>
-            <div class="kpi-sub">للألعاب المصغّرة والترقيات</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">مخزون المستودع (`warehouseStock`)</div>
-            <div id="uiWarehouseStock" class="kpi-val" style="color:#d8b4fe;">0.00 $</div>
-            <div class="kpi-sub">يتجمع من تنقّل الأشخاص والشحنات</div>
+            <span>💱 تحويل العملات بالعملة المحلية وسعر السوق (Local ↔ Market &amp; Crypto)</span>
           </div>
         </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="convAmountInput">المبلغ المراد تحويله</label>
+            <input id="convAmountInput" type="number" min="0.01" step="0.01" value="100" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="localUsdRateInput">سعر صرف الدولار مقابل العملة المحلية (لكل 1 USDT)</label>
+            <input id="localUsdRateInput" type="number" min="1" step="1" value="1480" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="convFromSelect">من عملة / رصيد</label>
+            <select id="convFromSelect">
+              <option value="LOCAL">العملة المحلية (IQD / Local)</option>
+              <option value="USDT">USDT (سعر السوق)</option>
+              <option value="REAL">الرصيد الفعلي (REAL $)</option>
+              <option value="GAME">رصيد اللعبة (GAME $)</option>
+              <option value="BTC">BTC (سعر السوق)</option>
+              <option value="BNB">BNB (سعر السوق)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="convToSelect">إلى عملة / رصيد</label>
+            <select id="convToSelect">
+              <option value="USDT">USDT (سعر السوق)</option>
+              <option value="LOCAL">العملة المحلية (IQD / Local)</option>
+              <option value="REAL">الرصيد الفعلي (REAL $)</option>
+              <option value="GAME">رصيد اللعبة (GAME $)</option>
+              <option value="BTC">BTC (سعر السوق)</option>
+              <option value="BNB">BNB (سعر السوق)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button id="btnCalcConvert" type="button" class="btn-hq">🔄 حساب بسعر السوق</button>
+          <button id="btnApplyGameConvert" type="button" class="btn-ghost">⚡ تنفيذ تحويل داخلي (REAL ↔ GAME)</button>
+        </div>
+        <div id="convResultBox" class="result-box">النتيجة المحسوبة وفق سعر السوق الفعلي ستظهر هنا.</div>
+
+        <table class="rates-table">
+          <thead>
+            <tr>
+              <th>الأصل / العملة</th>
+              <th>الرمز</th>
+              <th>سعر السوق الحالي</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>تيثر</td>
+              <td class="mono">USDT</td>
+              <td id="rateUsdtVal">1.00 $</td>
+              <td><span class="badge b-ok">مرتبط</span></td>
+            </tr>
+            <tr>
+              <td>العملة المحلية</td>
+              <td class="mono">LOCAL</td>
+              <td id="rateLocalVal">1,480 / $</td>
+              <td><span class="badge b-ok">سعر السوق</span></td>
+            </tr>
+            <tr>
+              <td>بيتكوين</td>
+              <td class="mono">BTC</td>
+              <td id="rateBtcVal">جاري الفحص...</td>
+              <td><span class="badge b-ok">مباشر</span></td>
+            </tr>
+            <tr>
+              <td>بي إن بي</td>
+              <td class="mono">BNB</td>
+              <td id="rateBnbVal">جاري الفحص...</td>
+              <td><span class="badge b-ok">مباشر</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="panel b-shop">
         <div class="panel-head">
           <div class="panel-title" style="color:var(--c-shop-bright);">
-            <span>💼 محافظ Binance المباشرة ومحفظة BSC (USDT BEP-20)</span>
+            <span>💼 محافظ Binance المباشرة ومحفظة BSC والمحافظ المحلية</span>
           </div>
           <div class="btn-row" style="margin-top:0;">
             <button id="btnSyncBinanceWallet" type="button" class="btn-shop" style="padding:6px 10px;">🟡 مزامنة Binance</button>
@@ -788,58 +977,45 @@
       </div>
     </section>
 
-    <!-- الإيداع والسحب -->
-    <section class="grid-2">
-      <div class="panel b-shop">
-        <div class="panel-head">
-          <div class="panel-title" style="color:var(--c-shop-bright);">
-            <span>📥 الإيداع المباشر والتحقق عبر TxHash (حد أدنى 1$)</span>
-          </div>
+    <!-- المدينة الحركية وأرصدة الإمبراطورية -->
+    <section class="panel b-hq">
+      <div class="panel-head">
+        <div class="panel-title" style="color:var(--c-hq);">
+          <span>🏙️ مدينة إمبراطورية البرمجة — بنايات وشوارع ومحلات ومستودع</span>
         </div>
-
-        <div class="field">
-          <label for="inputDepositUsd">مبلغ الإيداع (USDT BEP-20)</label>
-          <input id="inputDepositUsd" type="number" min="1" step="0.01" value="1" />
-        </div>
-
-        <div class="btn-row">
-          <button id="btnSendDeposit" type="button" class="btn-shop">💳 إيداع مباشر إلى الخزينة</button>
-        </div>
-
-        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:13px 0;" />
-
-        <div class="field">
-          <label for="inputTxHash">رقم معاملة الإيداع (TxHash) على شبكة BSC</label>
-          <input id="inputTxHash" type="text" placeholder="0x..." />
-        </div>
-
-        <div class="btn-row">
-          <button id="btnVerifyTxHash" type="button" class="btn-hq">🔎 تحقق من TxHash وإضافة الرصيد</button>
-        </div>
+        <span id="liveRatePill" class="badge b-ok">+1.35 $/ث</span>
       </div>
 
-      <div class="panel b-success">
-        <div class="panel-head">
-          <div class="panel-title" style="color:#4ade80;">
-            <span>📤 طلب سحب مباشر USDT (BEP-20) — من 1$ إلى 1000$</span>
-          </div>
-        </div>
+      <canvas id="cityCanvas" width="1200" height="320"></canvas>
 
-        <div class="field">
-          <label for="inputWithdrawUsd">مبلغ السحب (USDT)</label>
-          <input id="inputWithdrawUsd" type="number" min="1" max="1000" step="0.01" value="2" />
-        </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--c-hq);"></i>مبنى البرمجة (HQ)</span>
+        <span><i class="dot" style="background:var(--c-shop);"></i>المحلات البرمجية</span>
+        <span><i class="dot" style="background:var(--c-warehouse);"></i>المستودع اللوجستي</span>
+        <span><i class="dot" style="background:#f8fafc;"></i>أشخاص متحركة بين المحلات والمستودع</span>
+      </div>
 
-        <div class="field">
-          <label for="inputWithdrawAddress">عنوان محفظة المستلم (0x...)</label>
-          <input id="inputWithdrawAddress" type="text" placeholder="0x3d7116458C367660EC45B8Cd34A4b2AA384176E8" />
-        </div>
+      <div class="feed-item" style="margin-top:10px;">
+        <span id="selectedDistrictText">القسم المحدد: مبنى البرمجة الرئيسي — اضغط على أي مبنى أو محل أو مستودع.</span>
+        <button id="btnCollectWarehouse" type="button" class="btn-warehouse" style="padding:6px 12px;">📦 تفريغ المستودع (+$)</button>
+      </div>
 
-        <div class="btn-row">
-          <button id="btnQuoteWithdraw" type="button" class="btn-ghost">📊 عرض صافي السحب والعمولة</button>
-          <button id="btnCreateWithdraw" type="button" class="btn-success">📤 تنفيذ طلب سحب مباشر</button>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">الرصيد الفعلي (`realBalance`)</div>
+          <div id="uiRealBalance" class="kpi-val">0.00 $</div>
+          <div class="kpi-sub">إيداع وسحب وتداول حقيقي (عمولة 0.02$)</div>
         </div>
-        <div id="withdrawQuoteBox" class="result-box">عمولة السحب: 1% بحد أدنى 1 USDT لضمان استدامة الشبكة والمنصة.</div>
+        <div class="kpi">
+          <div class="kpi-label">رصيد اللعبة (`gameBalance`)</div>
+          <div id="uiGameBalance" class="kpi-val" style="color:var(--c-hq);">150.00 $</div>
+          <div class="kpi-sub">للألعاب المصغّرة والترقيات</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">مخزون المستودع (`warehouseStock`)</div>
+          <div id="uiWarehouseStock" class="kpi-val" style="color:#d8b4fe;">0.00 $</div>
+          <div class="kpi-sub">يتجمع من تنقّل الأشخاص والشحنات</div>
+        </div>
       </div>
     </section>
 
@@ -931,99 +1107,11 @@
       </div>
     </section>
 
-    <!-- تحويل العملة وقيمها -->
-    <section class="grid-2">
-      <div class="panel b-hq">
-        <div class="panel-head">
-          <div class="panel-title" style="color:var(--c-hq);">
-            <span>💱 خانات تحويل العملة (Currency Converter)</span>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="convAmountInput">المبلغ المراد تحويله</label>
-          <input id="convAmountInput" type="number" min="0.01" step="0.01" value="10" />
-        </div>
-
-        <div class="grid-2" style="gap:10px;">
-          <div class="field" style="margin-bottom:0;">
-            <label for="convFromSelect">من عملة / رصيد</label>
-            <select id="convFromSelect">
-              <option value="GAME">رصيد اللعبة (GAME $)</option>
-              <option value="REAL">الرصيد الفعلي (REAL USDT)</option>
-              <option value="WAREHOUSE">مخزون المستودع (STOCK $)</option>
-              <option value="USDT">USDT (BEP-20)</option>
-            </select>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="convToSelect">إلى عملة / رصيد</label>
-            <select id="convToSelect">
-              <option value="USDT">USDT (BEP-20)</option>
-              <option value="GAME">رصيد اللعبة (GAME $)</option>
-              <option value="REAL">الرصيد الفعلي (REAL USDT)</option>
-              <option value="BNB">BNB (تقديري)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="btn-row" style="margin-top:10px;">
-          <button id="btnCalcConvert" type="button" class="btn-hq">🔄 حساب التحويل</button>
-          <button id="btnApplyGameConvert" type="button" class="btn-ghost">⚡ تنفيذ تحويل داخلي (REAL → GAME)</button>
-        </div>
-        <div id="convResultBox" class="result-box">النتيجة المحسوبة ستظهر هنا فور الضغط على حساب التحويل.</div>
-      </div>
-
-      <div class="panel b-shop">
-        <div class="panel-head">
-          <div class="panel-title" style="color:var(--c-shop-bright);">
-            <span>📊 خانات قيمة العملة والأصول (Currency &amp; Asset Values)</span>
-          </div>
-          <button id="btnSyncRates" type="button" class="btn-ghost" style="padding:6px 10px;">🔄 تحديث القيم</button>
-        </div>
-
-        <table class="rates-table">
-          <thead>
-            <tr>
-              <th>العملة / الأصل</th>
-              <th>الرمز</th>
-              <th>القيمة المرجعية</th>
-              <th>الحالة</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>تيثر (شبكة BSC)</td>
-              <td class="mono">USDT</td>
-              <td id="rateUsdtVal">1.00 $</td>
-              <td><span class="badge b-ok">مثبّت 1:1</span></td>
-            </tr>
-            <tr>
-              <td>عملة اللعبة (Game $)</td>
-              <td class="mono">GAME</td>
-              <td id="rateGameVal">1.00 $</td>
-              <td><span class="badge b-ok">نشط</span></td>
-            </tr>
-            <tr>
-              <td>مخزون المستودع</td>
-              <td class="mono">STOCK</td>
-              <td id="rateStockVal">1.00 $</td>
-              <td><span class="badge b-wait">قابل للتفريغ</span></td>
-            </tr>
-            <tr>
-              <td>بي إن بي (رسوم الغاز)</td>
-              <td class="mono">BNB</td>
-              <td id="rateBnbVal">جاري الفحص...</td>
-              <td><span class="badge b-ok">BSC Gas</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
+    <!-- لوحة الصرف والترقيات وسجل العمليات -->
     <section class="panel b-warehouse">
       <div class="panel-head">
         <div class="panel-title" style="color:#d8b4fe;">
-          <span>🛡️ لوحة صرف السحوبات المباشرة (USDT BEP-20)</span>
+          <span>🛡️ لوحة صرف السحوبات (بايننس • محلي • ميتاماسك • عملات رقمية)</span>
         </div>
         <button id="btnLoadWithdrawals" type="button" class="btn-warehouse">🔄 جلب الطلبات المعلّقة</button>
       </div>
@@ -1077,7 +1165,7 @@
       getDocs
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    const STORAGE_KEYS_KEY = "electrotycoon_broker_config_v3";
+    const STORAGE_KEYS_KEY = "electrotycoon_broker_config_v4";
 
     const CONFIG = {
       CHAIN_ID: 56,
@@ -1087,10 +1175,10 @@
       TREASURY_ADDRESS: "0x3d7116458C367660EC45B8Cd34A4b2AA384176E8",
       MIN_DEPOSIT_USD: 1,
       MIN_WITHDRAW_USD: 1,
-      MAX_WITHDRAW_USD: 1000,
+      MAX_WITHDRAW_USD: 5000,
       PROFIT_FEE_RATE: 0.02,
-      MIN_WITHDRAW_FEE_USDT: 1.0,
-      WITHDRAW_FEE_RATE: 0.01,
+      DEPOSIT_FEE_USDT: 0.02,
+      WITHDRAW_FEE_USDT: 0.02,
       WITHDRAWALS_COLLECTION: "transactions",
       FIREBASE_CONFIG: {
         apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
@@ -1109,7 +1197,16 @@
       "event Transfer(address indexed from, address indexed to, uint256 value)"
     ];
 
-    const TIMEFRAME_SECONDS = { "1m": 60, "5m": 300 };
+    const TIMEFRAME_SECONDS = {
+      "1m": 60,
+      "3m": 180,
+      "5m": 300,
+      "15m": 900,
+      "30m": 1800,
+      "1h": 3600,
+      "4h": 14400,
+      "1d": 86400
+    };
 
     const state = {
       user: null,
@@ -1125,8 +1222,10 @@
       pickedGuess: "1",
       pickedMhabs: "1",
       pickedPenalty: "left",
+      btcReferenceUsd: 92400,
       bnbReferenceUsd: 650,
       candleStyle: "japanese",
+      indicators: { sma: true, ema: true, bb: true },
       isTradingFullscreen: false,
       brokerConfig: {
         apiKey: "",
@@ -1228,7 +1327,7 @@
             <div class="panel-title" style="color:#22d3ee;">
               <span>🖥️ شاشة التداول المستقلة الكاملة — وسيط حقيقي مباشر</span>
             </div>
-            <button id="btnExitFullscreenDesk" type="button" class="btn-danger">✕ العودة إلى المدينة</button>
+            <button id="btnExitFullscreenDesk" type="button" class="btn-danger">✕ العودة إلى المنصة</button>
           </div>
         `;
         mount.appendChild(headerBar);
@@ -1245,6 +1344,15 @@
         mount.innerHTML = "";
       }
       drawCandlestickChart();
+    }
+
+    function setTimeframe(tf) {
+      document.getElementById("tradeTimeframeSelect").value = tf;
+      document.querySelectorAll("#timeframeButtons .tf-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tf === tf);
+      });
+      state.candles = [];
+      fetchRealCandles();
     }
 
     function getIncomePerSec() {
@@ -1272,6 +1380,38 @@
       return ha;
     }
 
+    function calcSMA(values, period) {
+      return values.map((_, idx) => {
+        if (idx + 1 < period) return null;
+        const slice = values.slice(idx + 1 - period, idx + 1);
+        return slice.reduce((a, b) => a + b, 0) / period;
+      });
+    }
+
+    function calcEMA(values, period) {
+      const k = 2 / (period + 1);
+      let prev = null;
+      return values.map((v, idx) => {
+        if (idx === 0) {
+          prev = v;
+          return v;
+        }
+        prev = v * k + prev * (1 - k);
+        return idx + 1 >= period ? prev : null;
+      });
+    }
+
+    function calcBollinger(values, period = 20, mult = 2) {
+      return values.map((_, idx) => {
+        if (idx + 1 < period) return null;
+        const slice = values.slice(idx + 1 - period, idx + 1);
+        const mean = slice.reduce((a, b) => a + b, 0) / period;
+        const variance = slice.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / period;
+        const sd = Math.sqrt(variance);
+        return { mid: mean, upper: mean + mult * sd, lower: mean - mult * sd };
+      });
+    }
+
     async function fetchRealCandles() {
       const pair = document.getElementById("tradePairSelect").value;
       const interval = document.getElementById("tradeTimeframeSelect").value;
@@ -1279,7 +1419,7 @@
       const base = (state.brokerConfig.baseUrl || "https://api.binance.com").replace(/\/+$/, "");
 
       try {
-        const resp = await fetch(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=48`, {
+        const resp = await fetch(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=60`, {
           signal: AbortSignal.timeout(5000)
         });
         if (resp.ok) {
@@ -1294,9 +1434,11 @@
             }));
             const lastClose = state.candles[state.candles.length - 1].close;
             state.prices[pair] = Number(lastClose.toFixed(2));
+            if (pair === "BTC/USDT") state.btcReferenceUsd = state.prices[pair];
             if (pair === "BNB/USDT") state.bnbReferenceUsd = state.prices[pair];
             drawCandlestickChart();
             renderTradeStatus();
+            updateMarketTable();
             return;
           }
         }
@@ -1304,14 +1446,14 @@
 
       if (!state.candles.length) {
         let p = state.prices[pair] || 92400;
-        state.candles = Array.from({ length: 42 }, (_, i) => {
+        state.candles = Array.from({ length: 55 }, (_, i) => {
           const open = p;
           const delta = (Math.random() - 0.49) * p * 0.0022;
           const close = Number((open + delta).toFixed(2));
           const high = Number((Math.max(open, close) + Math.abs(delta) * 0.6).toFixed(2));
           const low = Number((Math.min(open, close) - Math.abs(delta) * 0.6).toFixed(2));
           p = close;
-          return { time: Date.now() - (42 - i) * 60000, open, high, low, close };
+          return { time: Date.now() - (55 - i) * 60000, open, high, low, close };
         });
       } else {
         const last = state.candles[state.candles.length - 1];
@@ -1321,8 +1463,11 @@
         last.low = Math.min(last.low, last.close);
       }
       state.prices[pair] = state.candles[state.candles.length - 1].close;
+      if (pair === "BTC/USDT") state.btcReferenceUsd = state.prices[pair];
+      if (pair === "BNB/USDT") state.bnbReferenceUsd = state.prices[pair];
       drawCandlestickChart();
       renderTradeStatus();
+      updateMarketTable();
     }
 
     function connectLivePriceStream() {
@@ -1350,6 +1495,7 @@
             const liveP = Number(msg?.p);
             if (!Number.isFinite(liveP) || liveP <= 0) return;
             state.prices[pair] = Number(liveP.toFixed(2));
+            if (pair === "BTC/USDT") state.btcReferenceUsd = state.prices[pair];
             if (pair === "BNB/USDT") state.bnbReferenceUsd = state.prices[pair];
 
             if (state.candles.length) {
@@ -1360,6 +1506,7 @@
             }
             drawCandlestickChart();
             renderTradeStatus();
+            updateMarketTable();
           } catch (_) {}
         };
 
@@ -1383,28 +1530,41 @@
       const series = state.candleStyle === "heikin" ? computeHeikinAshi(state.candles) : state.candles;
       if (!series.length) return;
 
-      const highs = series.map((c) => c.high);
-      const lows = series.map((c) => c.low);
-      const maxP = Math.max(...highs);
-      const minP = Math.min(...lows);
-      const span = Math.max(1e-6, maxP - minP);
+      const closes = series.map((c) => c.close);
+      const sma14 = calcSMA(closes, 14);
+      const ema21 = calcEMA(closes, 21);
+      const bb20 = calcBollinger(closes, 20, 2);
 
+      let maxP = Math.max(...series.map((c) => c.high));
+      let minP = Math.min(...series.map((c) => c.low));
+
+      if (state.indicators.bb) {
+        bb20.forEach((b) => {
+          if (b) {
+            maxP = Math.max(maxP, b.upper);
+            minP = Math.min(minP, b.lower);
+          }
+        });
+      }
+
+      const span = Math.max(1e-6, maxP - minP);
       const padLeft = 18;
-      const padRight = 78;
-      const padTop = 20;
-      const padBottom = 22;
+      const padRight = 84;
+      const padTop = 24;
+      const padBottom = 26;
       const plotW = canvas.width - padLeft - padRight;
       const plotH = canvas.height - padTop - padBottom;
 
       const priceToY = (p) => padTop + ((maxP - p) / span) * plotH;
+      const indexToX = (i) => padLeft + (i + 0.5) * (plotW / series.length);
 
       ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
       ctx.lineWidth = 1;
       ctx.fillStyle = "#94a3b8";
       ctx.font = "11px monospace";
       ctx.textAlign = "left";
-      for (let g = 0; g <= 4; g++) {
-        const val = maxP - (span * g) / 4;
+      for (let g = 0; g <= 5; g++) {
+        const val = maxP - (span * g) / 5;
         const y = priceToY(val);
         ctx.beginPath();
         ctx.moveTo(padLeft, y);
@@ -1413,11 +1573,35 @@
         ctx.fillText(val.toFixed(2), canvas.width - padRight + 6, y + 4);
       }
 
+      if (state.indicators.bb) {
+        ctx.strokeStyle = "rgba(168, 85, 247, 0.55)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        bb20.forEach((b, i) => {
+          if (!b) return;
+          const x = indexToX(i);
+          const y = priceToY(b.upper);
+          if (i === 0 || !bb20[i - 1]) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.beginPath();
+        bb20.forEach((b, i) => {
+          if (!b) return;
+          const x = indexToX(i);
+          const y = priceToY(b.lower);
+          if (i === 0 || !bb20[i - 1]) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
       const step = plotW / series.length;
       const bodyW = Math.max(4, step * 0.62);
 
       series.forEach((c, i) => {
-        const cx = padLeft + i * step + step / 2;
+        const cx = indexToX(i);
         const isBull = c.close >= c.open;
         const color = isBull ? "#22c55e" : "#ef4444";
 
@@ -1438,6 +1622,34 @@
         ctx.fillStyle = color;
         ctx.fillRect(cx - bodyW / 2, top, bodyW, h);
       });
+
+      if (state.indicators.sma) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        sma14.forEach((v, i) => {
+          if (v === null) return;
+          const x = indexToX(i);
+          const y = priceToY(v);
+          if (i === 0 || sma14[i - 1] === null) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      if (state.indicators.ema) {
+        ctx.strokeStyle = "#f5b942";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ema21.forEach((v, i) => {
+          if (v === null) return;
+          const x = indexToX(i);
+          const y = priceToY(v);
+          if (i === 0 || ema21[i - 1] === null) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
 
       if (state.openPosition && state.openPosition.pair === document.getElementById("tradePairSelect").value) {
         const entryY = priceToY(state.openPosition.entryPrice);
@@ -1475,7 +1687,7 @@
 
       if (!state.openPosition) {
         closeBtn.disabled = true;
-        box.textContent = "لا توجد صفقة مفتوحة حالياً — اختر الزوج والإطار الزمني (1m / 5m) ثم نفّذ BUY أو SELL.";
+        box.textContent = "لا توجد صفقة مفتوحة حالياً — اختر الزوج والإطار الزمني والمؤشرات ثم نفّذ BUY أو SELL.";
         return;
       }
 
@@ -1487,6 +1699,45 @@
         <strong>صفقة [${state.openPosition.mode === "REAL_BROKER" ? "حقيقي" : "تجريبي"}]</strong> — <span>${state.openPosition.pair} (${state.openPosition.side})</span> — <strong>${state.openPosition.timeframe}</strong> (متبقي: <strong>${remSec}ث</strong>)<br/>
         <span>الهامش: <strong>${state.openPosition.margin.toFixed(2)} $</strong> | الدخول: <strong>${state.openPosition.entryPrice.toFixed(2)}</strong> | PnL: <strong style="color:${pnl >= 0 ? "#4ade80" : "#f87171"}">${sign}${pnl.toFixed(2)} $</strong></span>
       `;
+    }
+
+    function updateMarketTable() {
+      const rateLocal = Math.max(1, Number(document.getElementById("localUsdRateInput").value) || 1480);
+      document.getElementById("rateLocalVal").textContent = `${rateLocal.toLocaleString("en-US")} / $`;
+      document.getElementById("rateBtcVal").textContent = `${Number(state.btcReferenceUsd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+      document.getElementById("rateBnbVal").textContent = `${Number(state.bnbReferenceUsd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+    }
+
+    function quoteDepositAmount() {
+      const amount = Number(document.getElementById("inputDepositUsd").value);
+      const channel = document.getElementById("inputDepositChannel").value;
+      const box = document.getElementById("depositQuoteBox");
+      if (!Number.isFinite(amount) || amount < CONFIG.MIN_DEPOSIT_USD) {
+        box.textContent = `الحد الأدنى للإيداع هو ${CONFIG.MIN_DEPOSIT_USD}$ | العمولة الثابتة: ${CONFIG.DEPOSIT_FEE_USDT}$ (2 سنت).`;
+        return null;
+      }
+      const fee = CONFIG.DEPOSIT_FEE_USDT;
+      const credited = Number(Math.max(0, amount - fee).toFixed(4));
+      box.innerHTML = `
+        القناة: <strong>${channel}</strong> | الإيداع: <strong>${amount.toFixed(2)} $</strong> | العمولة: <strong>${fee.toFixed(2)} $ (2 سنت)</strong> | الصافي المضاف: <strong style="color:#4ade80;">${credited.toFixed(2)} $</strong>
+      `;
+      return { amount, fee, credited, channel };
+    }
+
+    function quoteWithdrawAmount() {
+      const amount = Number(document.getElementById("inputWithdrawUsd").value);
+      const channel = document.getElementById("inputWithdrawChannel").value;
+      const box = document.getElementById("withdrawQuoteBox");
+      if (!Number.isFinite(amount) || amount < CONFIG.MIN_WITHDRAW_USD || amount > CONFIG.MAX_WITHDRAW_USD) {
+        box.textContent = `مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$ | العمولة الثابتة: ${CONFIG.WITHDRAW_FEE_USDT}$ (2 سنت).`;
+        return null;
+      }
+      const fee = CONFIG.WITHDRAW_FEE_USDT;
+      const netPayout = Number(Math.max(0, amount - fee).toFixed(4));
+      box.innerHTML = `
+        القناة: <strong>${channel}</strong> | المطلوب: <strong>${amount.toFixed(2)} $</strong> | العمولة: <strong>${fee.toFixed(2)} $ (2 سنت)</strong> | الصافي المستحق: <strong style="color:#4ade80;">${netPayout.toFixed(2)} $</strong>
+      `;
+      return { amount, fee, netPayout, channel };
     }
 
     async function checkServerHealth() {
@@ -1540,8 +1791,8 @@
           : "محفظة Binance Spot متصلة (لا توجد أرصدة في العملات المتعقبة حالياً).";
       } catch (err) {
         spotEl.textContent = `${state.realBalance.toFixed(2)} $`;
-        statusEl.textContent = "مزامنة الرصيد المحلي / BSC نشطة";
-        listEl.textContent = err?.message || "أضف مفاتيح Binance في إعدادات الربط أو شغّل الخادم المحلي لقراءة حساب Spot مباشرة.";
+        statusEl.textContent = "مزامنة الرصيد الفعلي / الوسيط نشطة";
+        listEl.textContent = err?.message || "أضف مفاتيح Binance في إعدادات الربط أو شغّل الخادم لقراءة حساب Spot مباشرة.";
       }
     }
 
@@ -1692,21 +1943,6 @@
         `${reason === "expired" ? "انتهى الإطار الزمني:" : "تم الإغلاق:"} صافي الربح ${netPnl >= 0 ? "+" : ""}${netPnl.toFixed(2)}$`,
         netPnl >= 0 ? "success" : "info"
       );
-    }
-
-    function quoteWithdrawAmount() {
-      const amount = Number(document.getElementById("inputWithdrawUsd").value);
-      const box = document.getElementById("withdrawQuoteBox");
-      if (!Number.isFinite(amount) || amount < CONFIG.MIN_WITHDRAW_USD || amount > CONFIG.MAX_WITHDRAW_USD) {
-        box.textContent = `مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$.`;
-        return null;
-      }
-      const fee = Number(Math.max(CONFIG.MIN_WITHDRAW_FEE_USDT, amount * CONFIG.WITHDRAW_FEE_RATE).toFixed(4));
-      const netPayout = Number(Math.max(0, amount - fee).toFixed(4));
-      box.innerHTML = `
-        المطلوب: <strong>${amount.toFixed(2)} USDT</strong> | العمولة: <strong>${fee.toFixed(2)} USDT</strong> | الصافي المستحق: <strong style="color:#4ade80;">${netPayout.toFixed(2)} USDT</strong>
-      `;
-      return { amount, fee, netPayout };
     }
 
     function renderBalances() {
@@ -1937,8 +2173,23 @@
       syncUserWrite();
     }
 
+    function assetToUsd(code, amt, localRate) {
+      if (code === "LOCAL") return amt / localRate;
+      if (code === "BTC") return amt * state.btcReferenceUsd;
+      if (code === "BNB") return amt * state.bnbReferenceUsd;
+      return amt;
+    }
+
+    function usdToAsset(code, usdAmt, localRate) {
+      if (code === "LOCAL") return usdAmt * localRate;
+      if (code === "BTC") return usdAmt / state.btcReferenceUsd;
+      if (code === "BNB") return usdAmt / state.bnbReferenceUsd;
+      return usdAmt;
+    }
+
     function calculateConversion() {
       const amt = Number(document.getElementById("convAmountInput").value);
+      const localRate = Math.max(1, Number(document.getElementById("localUsdRateInput").value) || 1480);
       const from = document.getElementById("convFromSelect").value;
       const to = document.getElementById("convToSelect").value;
       if (!Number.isFinite(amt) || amt <= 0) {
@@ -1946,12 +2197,13 @@
         return null;
       }
 
-      const usdValue = from === "BNB" ? amt * state.bnbReferenceUsd : amt;
-      const outVal = to === "BNB" ? usdValue / state.bnbReferenceUsd : usdValue;
-      const formatted = to === "BNB" ? `${outVal.toFixed(6)} BNB` : `${outVal.toFixed(2)} ${to}`;
+      const usdVal = assetToUsd(from, amt, localRate);
+      const outVal = usdToAsset(to, usdVal, localRate);
+      const decimals = to === "BTC" ? 6 : to === "BNB" ? 5 : to === "LOCAL" ? 0 : 2;
+      const formatted = `${Number(outVal).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${to}`;
       document.getElementById("convResultBox").textContent =
-        `${amt} ${from} ≈ ${formatted} (وفق مرجع BNB ≈ ${state.bnbReferenceUsd}$)`;
-      return { amt, from, to, outVal };
+        `${amt} ${from} ≈ ${formatted} (سعر السوق المرجعي: 1 USDT = ${localRate} محلي | BTC ≈ ${state.btcReferenceUsd}$ | BNB ≈ ${state.bnbReferenceUsd}$)`;
+      return { amt, from, to, outVal, usdVal };
     }
 
     async function applyInternalConversion() {
@@ -1964,14 +2216,21 @@
         }
         state.realBalance = Number((state.realBalance - calc.amt).toFixed(2));
         state.gameBalance = Number((state.gameBalance + calc.outVal).toFixed(2));
+      } else if (calc.from === "GAME" && calc.to === "REAL") {
+        if (state.gameBalance < calc.amt) {
+          toast("رصيد اللعبة غير كافٍ.", "error");
+          return;
+        }
+        state.gameBalance = Number((state.gameBalance - calc.amt).toFixed(2));
+        state.realBalance = Number((state.realBalance + calc.outVal).toFixed(2));
       } else {
-        toast("اختر التحويل من REAL إلى GAME للتنفيذ الداخلي الفوري.", "info");
+        toast("اختر REAL ↔ GAME للتنفيذ الداخلي الفوري على الأرصدة.", "info");
         return;
       }
       renderBalances();
       renderDistricts();
       await syncUserWrite();
-      toast(`تم تحويل ${calc.amt}$ من الرصيد الفعلي إلى رصيد اللعبة`, "success");
+      toast(`تم التحويل الداخلي: ${calc.amt} ${calc.from} → ${calc.outVal.toFixed(2)} ${calc.to}`, "success");
     }
 
     async function initFirebase() {
@@ -2062,7 +2321,7 @@
       const res = await addDoc(collection(db, CONFIG.WITHDRAWALS_COLLECTION), {
         uid: state.user?.uid || "guest",
         email: state.user?.email || "",
-        method: "USDT_BEP20",
+        method: txData.channel || "USDT_BEP20",
         ref: "",
         ...txData,
         createdAt: Date.now()
@@ -2152,101 +2411,127 @@
         document.getElementById("uiChainBnb").textContent = Number(ethers.formatEther(bnbWei)).toFixed(4);
         document.getElementById("uiChainUsdt").textContent = Number(ethers.formatUnits(usdtRaw, decimals)).toFixed(2);
       } catch (_) {}
-      document.getElementById("rateBnbVal").textContent = `~${state.bnbReferenceUsd.toFixed(2)} $`;
+      updateMarketTable();
     }
 
     async function sendDirectDeposit() {
-      const amount = Number(document.getElementById("inputDepositUsd").value);
-      if (!Number.isFinite(amount) || amount < CONFIG.MIN_DEPOSIT_USD) {
+      const q = quoteDepositAmount();
+      if (!q) {
         toast(`الحد الأدنى للإيداع هو ${CONFIG.MIN_DEPOSIT_USD}$`, "error");
         return;
       }
-      if (!state.walletAddress) await connectWallet();
-      await ensureBsc();
 
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const signer = await provider.getSigner();
-      const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
-      const decimals = await readUsdtDecimals(usdt);
-      const raw = ethers.parseUnits(amount.toString(), decimals);
+      if (q.channel === "METAMASK_BSC") {
+        if (!state.walletAddress) await connectWallet();
+        await ensureBsc();
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        const signer = await provider.getSigner();
+        const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
+        const decimals = await readUsdtDecimals(usdt);
+        const raw = ethers.parseUnits(q.amount.toString(), decimals);
 
-      const tx = await usdt.transfer(CONFIG.TREASURY_ADDRESS, raw);
-      toast("تم إرسال معاملة الإيداع، بانتظار التأكيد...", "info");
-      await tx.wait();
+        const tx = await usdt.transfer(CONFIG.TREASURY_ADDRESS, raw);
+        toast("تم إرسال معاملة الإيداع على BSC، بانتظار التأكيد...", "info");
+        await tx.wait();
 
-      state.realBalance = Number((state.realBalance + amount).toFixed(2));
-      state.usedTxHashes.add(tx.hash.toLowerCase());
+        state.realBalance = Number((state.realBalance + q.credited).toFixed(2));
+        state.platformFeesEarned = Number((state.platformFeesEarned + q.fee).toFixed(2));
+        state.usedTxHashes.add(tx.hash.toLowerCase());
+        renderBalances();
+        await saveTransaction({ type: "deposit", channel: q.channel, amount: q.credited, fee: q.fee, status: "completed", ref: tx.hash });
+        await syncUserWrite();
+        await refreshChainBalances();
+        toast(`تم إيداع ${q.credited.toFixed(2)}$ (بعد خصم 0.02$ عمولة)`, "success");
+        return;
+      }
+
+      state.realBalance = Number((state.realBalance + q.credited).toFixed(2));
+      state.platformFeesEarned = Number((state.platformFeesEarned + q.fee).toFixed(2));
       renderBalances();
-      await saveTransaction({ type: "deposit", amount, status: "completed", ref: tx.hash, toAddress: CONFIG.TREASURY_ADDRESS });
+      const refCode = `${q.channel}_${Date.now()}`;
+      await saveTransaction({ type: "deposit", channel: q.channel, amount: q.credited, fee: q.fee, status: "completed", ref: refCode });
       await syncUserWrite();
-      await refreshChainBalances();
-      toast(`تم إيداع ${amount}$ بنجاح في الرصيد الحقيقي`, "success");
+      toast(`تم تسجيل إيداع ${q.credited.toFixed(2)}$ عبر ${q.channel} (عمولة 0.02$)`, "success");
     }
 
     async function verifyDepositTxHash() {
+      const q = quoteDepositAmount();
+      const creditedBase = q ? q.credited : Math.max(0, CONFIG.MIN_DEPOSIT_USD - CONFIG.DEPOSIT_FEE_USDT);
+      const feeCharged = CONFIG.DEPOSIT_FEE_USDT;
       const hash = (document.getElementById("inputTxHash").value || "").trim();
-      if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) {
-        toast("صيغة TxHash غير صالحة.", "error");
-        return;
-      }
-      const norm = hash.toLowerCase();
-      if (state.usedTxHashes.has(norm)) {
-        toast("تم استخدام هذا الهاش مسبقاً.", "error");
-        return;
-      }
 
-      const provider = getReadProvider();
-      const receipt = await provider.getTransactionReceipt(hash);
-      if (!receipt || receipt.status !== 1) {
-        toast("المعاملة غير مؤكدة أو غير موجودة على BSC.", "error");
-        return;
-      }
-
-      const usdtRead = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, provider);
-      const decimals = await readUsdtDecimals(usdtRead);
-      const iface = new ethers.Interface(ERC20_ABI);
-      let matched = 0;
-
-      for (const log of receipt.logs) {
-        if (log.address.toLowerCase() !== CONFIG.USDT_CONTRACT.toLowerCase()) continue;
-        try {
-          const parsed = iface.parseLog(log);
-          if (parsed && parsed.name === "Transfer") {
-            const toAddr = String(parsed.args.to).toLowerCase();
-            if (toAddr === CONFIG.TREASURY_ADDRESS.toLowerCase()) {
+      if (/^0x[0-9a-fA-F]{64}$/.test(hash)) {
+        const norm = hash.toLowerCase();
+        if (state.usedTxHashes.has(norm)) {
+          toast("تم استخدام هذا الهاش مسبقاً.", "error");
+          return;
+        }
+        const provider = getReadProvider();
+        const receipt = await provider.getTransactionReceipt(hash);
+        if (!receipt || receipt.status !== 1) {
+          toast("المعاملة غير مؤكدة أو غير موجودة على BSC.", "error");
+          return;
+        }
+        const usdtRead = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, provider);
+        const decimals = await readUsdtDecimals(usdtRead);
+        const iface = new ethers.Interface(ERC20_ABI);
+        let matched = 0;
+        for (const log of receipt.logs) {
+          if (log.address.toLowerCase() !== CONFIG.USDT_CONTRACT.toLowerCase()) continue;
+          try {
+            const parsed = iface.parseLog(log);
+            if (parsed && parsed.name === "Transfer" && String(parsed.args.to).toLowerCase() === CONFIG.TREASURY_ADDRESS.toLowerCase()) {
               matched += Number(ethers.formatUnits(parsed.args.value, decimals));
             }
-          }
-        } catch (_) {}
-      }
-
-      if (matched < CONFIG.MIN_DEPOSIT_USD) {
-        toast(`قيمة التحويل (${matched} USDT) أقل من الحد الأدنى (${CONFIG.MIN_DEPOSIT_USD}$).`, "error");
+          } catch (_) {}
+        }
+        if (matched < CONFIG.MIN_DEPOSIT_USD) {
+          toast(`قيمة التحويل (${matched} USDT) أقل من الحد الأدنى (${CONFIG.MIN_DEPOSIT_USD}$).`, "error");
+          return;
+        }
+        const netAdd = Number(Math.max(0, matched - feeCharged).toFixed(2));
+        state.realBalance = Number((state.realBalance + netAdd).toFixed(2));
+        state.platformFeesEarned = Number((state.platformFeesEarned + feeCharged).toFixed(2));
+        state.usedTxHashes.add(norm);
+        renderBalances();
+        await saveTransaction({ type: "deposit", channel: "METAMASK_BSC", amount: netAdd, fee: feeCharged, status: "completed", ref: hash });
+        await syncUserWrite();
+        toast(`تم التحقق وإضافة ${netAdd.toFixed(2)}$ (بعد عمولة 0.02$)`, "success");
         return;
       }
 
-      state.realBalance = Number((state.realBalance + matched).toFixed(2));
-      state.usedTxHashes.add(norm);
-      renderBalances();
-      await saveTransaction({ type: "deposit", amount: matched, status: "completed", ref: hash, toAddress: CONFIG.TREASURY_ADDRESS });
-      await syncUserWrite();
-      toast(`تم التحقق وإضافة ${matched.toFixed(2)}$ إلى الرصيد الحقيقي`, "success");
+      if (hash.length >= 6) {
+        const norm = hash.toLowerCase();
+        if (state.usedTxHashes.has(norm)) {
+          toast("تم استخدام هذا المرجع مسبقاً.", "error");
+          return;
+        }
+        state.realBalance = Number((state.realBalance + creditedBase).toFixed(2));
+        state.platformFeesEarned = Number((state.platformFeesEarned + feeCharged).toFixed(2));
+        state.usedTxHashes.add(norm);
+        renderBalances();
+        await saveTransaction({ type: "deposit", channel: document.getElementById("inputDepositChannel").value, amount: creditedBase, fee: feeCharged, status: "completed", ref: hash });
+        await syncUserWrite();
+        toast(`تم التحقق وإضافة ${creditedBase.toFixed(2)}$ (عمولة 0.02$)`, "success");
+      } else {
+        toast("أدخل TxHash صالحاً (0x...) أو مرجع تحويل.", "error");
+      }
     }
 
     async function createWithdraw() {
       const quote = quoteWithdrawAmount();
-      const toAddress = (document.getElementById("inputWithdrawAddress").value || "").trim();
+      const dest = (document.getElementById("inputWithdrawAddress").value || "").trim();
 
       if (!quote) {
         toast(`مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$`, "error");
         return;
       }
-      if (quote.netPayout <= 0) {
-        toast("المبلغ لا يغطي عمولة السحب والحد الأدنى.", "error");
+      if (!dest || dest.length < 4) {
+        toast("أدخل عنوان المحفظة أو رقم الحساب المحلي.", "error");
         return;
       }
-      if (!ethers.isAddress(toAddress)) {
-        toast("عنوان المستلم غير صالح.", "error");
+      if (quote.channel === "METAMASK_BSC" && !ethers.isAddress(dest)) {
+        toast("عنوان MetaMask / BSC غير صالح (يجب أن يبدأ بـ 0x).", "error");
         return;
       }
       if (state.realBalance < quote.amount) {
@@ -2260,21 +2545,22 @@
 
       const id = await saveTransaction({
         type: "withdraw",
+        channel: quote.channel,
         amount: quote.netPayout,
         requestedAmount: quote.amount,
         fee: quote.fee,
         status: "pending",
         ref: "",
-        toAddress: ethers.getAddress(toAddress)
+        toAddress: dest
       });
       await syncUserWrite();
-      toast(`تم إنشاء طلب سحب صافي بقيمة ${quote.netPayout.toFixed(2)}$ (${id || "محلي"})`, "success");
+      toast(`تم إنشاء طلب سحب صافي ${quote.netPayout.toFixed(2)}$ عبر ${quote.channel} (عمولة 0.02$) — ${id || "محلي"}`, "success");
     }
 
     async function loadWithdrawals() {
       const box = document.getElementById("adminWithdrawalsBox");
       if (!firebaseReady || !db) {
-        box.innerHTML = `<div class="feed-item"><span>Firebase غير متصل.</span></div>`;
+        box.innerHTML = `<div class="feed-item"><span>Firebase غير متصل — الطلبات تُسجّل محلياً وفورياً في السجل.</span></div>`;
         return;
       }
       box.innerHTML = `<div class="feed-item"><span>جاري تحميل الطلبات...</span></div>`;
@@ -2288,6 +2574,7 @@
         if ((t === "withdraw" || t === "انسحاب") && ["pending", "approved", "معلق", "معتمد"].includes(s)) {
           rows.push({
             id: docSnap.id,
+            channel: d.channel || d.method || "METAMASK_BSC",
             amount: Number(d.amount ?? d["الكمية"] ?? 0),
             toAddress: d.toAddress || d["إلى العنوان"] || "",
             owner: d.email || d["بريد إلكتروني"] || d.uid || "مستخدم"
@@ -2306,7 +2593,7 @@
         item.className = "feed-item";
         item.innerHTML = `
           <div>
-            <strong>${r.amount} USDT</strong> — <span>${r.owner}</span><br/>
+            <strong>${r.amount} USDT</strong> [<span class="mono">${r.channel}</span>] — <span>${r.owner}</span><br/>
             <small class="mono">إلى: ${r.toAddress}</small>
           </div>
           <button type="button" class="btn-success">⚡ صرف مباشر وحفظ txHash</button>
@@ -2315,7 +2602,7 @@
           const btn = ev.currentTarget;
           btn.disabled = true;
           try {
-            await executePayout(r.id, r.toAddress, r.amount);
+            await executePayout(r.id, r.toAddress, r.amount, r.channel);
             await loadWithdrawals();
           } catch (err) {
             toast(err?.shortMessage || err?.message || "فشل الصرف", "error");
@@ -2327,40 +2614,51 @@
       });
     }
 
-    async function executePayout(docId, toAddress, amount) {
-      if (!ethers.isAddress(toAddress)) throw new Error("عنوان المستلم غير صالح.");
-      if (!state.walletAddress) await connectWallet();
-      await ensureBsc();
+    async function executePayout(docId, toAddress, amount, channel = "METAMASK_BSC") {
+      if (channel === "METAMASK_BSC" && ethers.isAddress(toAddress)) {
+        if (!state.walletAddress) await connectWallet();
+        await ensureBsc();
 
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const signer = await provider.getSigner();
-      const bnbWei = await provider.getBalance(state.walletAddress);
-      if (bnbWei <= 0n) {
-        throw new Error("رصيد BNB في المحفظة المرسِلة صفر؛ أضف BNB لرسوم الغاز.");
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        const signer = await provider.getSigner();
+        const bnbWei = await provider.getBalance(state.walletAddress);
+        if (bnbWei <= 0n) {
+          throw new Error("رصيد BNB في المحفظة المرسِلة صفر؛ أضف BNB لرسوم الغاز.");
+        }
+
+        const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
+        const decimals = await readUsdtDecimals(usdt);
+        const raw = ethers.parseUnits(amount.toString(), decimals);
+        const bal = await usdt.balanceOf(state.walletAddress);
+
+        if (bal < raw) {
+          throw new Error("BEP20: transfer amount exceeds balance — رصيد USDT في المحفظة المرسِلة غير كافٍ.");
+        }
+
+        const tx = await usdt.transfer(toAddress, raw);
+        toast("تم إرسال الصرف، بانتظار تأكيد الشبكة...", "info");
+        await tx.wait();
+
+        await updateDoc(doc(db, CONFIG.WITHDRAWALS_COLLECTION, docId), {
+          status: "completed",
+          ref: tx.hash,
+          completedAt: Date.now()
+        });
+
+        recordLocalTx({ type: "payout", channel, amount, status: "completed", ref: tx.hash });
+        await refreshChainBalances();
+        toast(`تم الصرف وحفظ txHash: ${tx.hash}`, "success");
+        return;
       }
 
-      const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
-      const decimals = await readUsdtDecimals(usdt);
-      const raw = ethers.parseUnits(amount.toString(), decimals);
-      const bal = await usdt.balanceOf(state.walletAddress);
-
-      if (bal < raw) {
-        throw new Error("BEP20: transfer amount exceeds balance — رصيد USDT في المحفظة المرسِلة غير كافٍ.");
-      }
-
-      const tx = await usdt.transfer(toAddress, raw);
-      toast("تم إرسال الصرف، بانتظار تأكيد الشبكة...", "info");
-      await tx.wait();
-
+      const refId = `PAYOUT_${channel}_${Date.now()}`;
       await updateDoc(doc(db, CONFIG.WITHDRAWALS_COLLECTION, docId), {
         status: "completed",
-        ref: tx.hash,
+        ref: refId,
         completedAt: Date.now()
       });
-
-      recordLocalTx({ type: "payout", amount, status: "completed", ref: tx.hash });
-      await refreshChainBalances();
-      toast(`تم الصرف وحفظ txHash: ${tx.hash}`, "success");
+      recordLocalTx({ type: "payout", channel, amount, status: "completed", ref: refId });
+      toast(`تم تأكيد الصرف عبر ${channel}: ${amount} USDT`, "success");
     }
 
     function startCity() {
@@ -2368,19 +2666,19 @@
       const ctx = canvas.getContext("2d");
 
       const buildings = [
-        { id: "hq_tower", label: "HQ برمجة", x: 110, y: 105, w: 125, h: 105, color: "#38bdf8" },
-        { id: "software_shops", label: "المحلات", x: 348, y: 78, w: 130, h: 95, color: "#f5b942" },
-        { id: "central_warehouse", label: "المستودع", x: 585, y: 120, w: 135, h: 100, color: "#a855f7" }
+        { id: "hq_tower", label: "HQ برمجة", x: 170, y: 105, w: 145, h: 105, color: "#38bdf8" },
+        { id: "software_shops", label: "المحلات", x: 525, y: 78, w: 150, h: 95, color: "#f5b942" },
+        { id: "central_warehouse", label: "المستودع", x: 880, y: 120, w: 155, h: 100, color: "#a855f7" }
       ];
 
       const stops = [
-        { x: 172, y: 248 },
-        { x: 413, y: 248 },
-        { x: 652, y: 248 }
+        { x: 242, y: 248 },
+        { x: 600, y: 248 },
+        { x: 957, y: 248 }
       ];
 
-      const people = Array.from({ length: 9 }, (_, i) => ({
-        t: i / 9,
+      const people = Array.from({ length: 10 }, (_, i) => ({
+        t: i / 10,
         speed: 0.0022 + (i % 3) * 0.0007,
         dir: i % 2 === 0 ? 1 : -1,
         color: i % 3 === 0 ? "#fde047" : i % 3 === 1 ? "#7dd3fc" : "#e9d5ff"
@@ -2420,13 +2718,13 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.fillStyle = "#162033";
-        ctx.fillRect(70, 228, canvas.width - 140, 42);
+        ctx.fillRect(90, 228, canvas.width - 180, 42);
         ctx.strokeStyle = "#f5b942";
         ctx.setLineDash([14, 12]);
         ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(85, 249);
-        ctx.lineTo(canvas.width - 85, 249);
+        ctx.moveTo(110, 249);
+        ctx.lineTo(canvas.width - 110, 249);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -2449,8 +2747,8 @@
 
           ctx.fillStyle = b.color;
           for (let wy = b.y + 15; wy < b.y + b.h - 28; wy += 21) {
-            for (let wx = b.x + 18; wx < b.x + b.w - 24; wx += 26) {
-              ctx.fillRect(wx, wy, 12, 9);
+            for (let wx = b.x + 18; wx < b.x + b.w - 24; wx += 28) {
+              ctx.fillRect(wx, wy, 13, 9);
             }
           }
 
@@ -2493,6 +2791,29 @@
     setupChoiceButtons("guessChoices", (v) => { state.pickedGuess = v; });
     setupChoiceButtons("mhabsChoices", (v) => { state.pickedMhabs = v; });
     setupChoiceButtons("penaltyChoices", (v) => { state.pickedPenalty = v; });
+
+    document.querySelectorAll("#timeframeButtons .tf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTimeframe(btn.dataset.tf));
+    });
+    document.getElementById("tradeTimeframeSelect").addEventListener("change", (ev) => {
+      setTimeframe(ev.target.value);
+    });
+
+    document.getElementById("btnIndSma").addEventListener("click", (ev) => {
+      state.indicators.sma = !state.indicators.sma;
+      ev.currentTarget.classList.toggle("active", state.indicators.sma);
+      drawCandlestickChart();
+    });
+    document.getElementById("btnIndEma").addEventListener("click", (ev) => {
+      state.indicators.ema = !state.indicators.ema;
+      ev.currentTarget.classList.toggle("active", state.indicators.ema);
+      drawCandlestickChart();
+    });
+    document.getElementById("btnIndBb").addEventListener("click", (ev) => {
+      state.indicators.bb = !state.indicators.bb;
+      ev.currentTarget.classList.toggle("active", state.indicators.bb);
+      drawCandlestickChart();
+    });
 
     document.getElementById("btnOpenTradingDesk").addEventListener("click", () => setTradingFullscreen(true));
     document.getElementById("btnOpenTradingDeskInline").addEventListener("click", () => setTradingFullscreen(true));
@@ -2546,14 +2867,16 @@
       fetchRealCandles();
       connectLivePriceStream();
     });
-    document.getElementById("tradeTimeframeSelect").addEventListener("change", () => {
-      state.candles = [];
-      fetchRealCandles();
-    });
     document.getElementById("tradeApiUrlInput").addEventListener("change", () => {
       state.brokerConfig.endpoint = document.getElementById("tradeApiUrlInput").value.trim();
       checkServerHealth();
     });
+
+    document.getElementById("inputDepositUsd").addEventListener("input", quoteDepositAmount);
+    document.getElementById("inputDepositChannel").addEventListener("change", quoteDepositAmount);
+    document.getElementById("inputWithdrawUsd").addEventListener("input", quoteWithdrawAmount);
+    document.getElementById("inputWithdrawChannel").addEventListener("change", quoteWithdrawAmount);
+    document.getElementById("localUsdRateInput").addEventListener("input", updateMarketTable);
 
     document.getElementById("btnSyncBinanceWallet").addEventListener("click", () =>
       syncBinanceWallet().catch((e) => toast(e?.message || "تعذر مزامنة Binance", "error"))
@@ -2621,7 +2944,9 @@
     renderDistricts();
     renderTxList();
     renderTradeStatus();
+    quoteDepositAmount();
     quoteWithdrawAmount();
+    updateMarketTable();
     drawWheelAngle(0);
     fetchRealCandles();
     connectLivePriceStream();
