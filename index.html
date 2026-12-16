@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroTycoon 3D — إمبراطورية البرمجة</title>
+  <title>ElectroTycoon 3D — إمبراطورية البرمجة الكاملة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <style>
     :root {
-      --bg-base: #060a14;
-      --bg-panel: rgba(13, 21, 38, 0.88);
-      --bg-surface: rgba(255, 255, 255, 0.04);
+      --bg-base: #050913;
+      --bg-panel: rgba(13, 21, 38, 0.9);
+      --bg-surface: rgba(255, 255, 255, 0.045);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
 
@@ -20,6 +20,8 @@
       --c-shop: #f5b942;
       --c-shop-bright: #fde047;
       --c-warehouse: #a855f7;
+      --c-arcade: #ec4899;
+      --c-sport: #10b981;
       --c-success: #22c55e;
       --c-warning: #f59e0b;
       --c-danger: #ef4444;
@@ -35,8 +37,8 @@
 
     body {
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(236, 72, 153, 0.13), transparent 38%),
         radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.12), transparent 45%),
         var(--bg-base);
       color: var(--text-main);
@@ -54,7 +56,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 13px 22px;
-      background: rgba(7, 12, 24, 0.9);
+      background: rgba(6, 11, 22, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(245, 185, 66, 0.25);
     }
@@ -62,23 +64,22 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-tag {
       background: linear-gradient(135deg, var(--c-shop), #ea580c);
       color: #080c14;
       font-weight: 900;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       padding: 5px 11px;
       border-radius: 999px;
-      letter-spacing: 0.3px;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 900;
-      background: linear-gradient(90deg, var(--c-shop-bright), var(--c-hq));
+      background: linear-gradient(90deg, var(--c-shop-bright), var(--c-hq), #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -98,7 +99,7 @@
       border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .profile-chip img {
@@ -109,22 +110,46 @@
       border: 1px solid var(--c-shop);
     }
 
-    .app-shell {
-      max-width: 1380px;
+    .shell {
+      max-width: 1400px;
       margin: 0 auto;
       padding: 20px;
       display: grid;
       gap: 18px;
     }
 
-    .top-split {
+    .split-hero {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 18px;
     }
 
     @media (max-width: 1020px) {
-      .top-split {
+      .split-hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .grid-3 {
         grid-template-columns: 1fr;
       }
     }
@@ -137,10 +162,12 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
     }
 
-    .panel-hq { border-top: 3px solid var(--c-hq); }
-    .panel-shop { border-top: 3px solid var(--c-shop); }
-    .panel-warehouse { border-top: 3px solid var(--c-warehouse); }
-    .panel-success { border-top: 3px solid var(--c-success); }
+    .b-hq { border-top: 3px solid var(--c-hq); }
+    .b-shop { border-top: 3px solid var(--c-shop); }
+    .b-warehouse { border-top: 3px solid var(--c-warehouse); }
+    .b-arcade { border-top: 3px solid var(--c-arcade); }
+    .b-sport { border-top: 3px solid var(--c-sport); }
+    .b-success { border-top: 3px solid var(--c-success); }
 
     .panel-head {
       display: flex;
@@ -148,11 +175,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
-    .panel-heading {
-      font-size: 1.05rem;
+    .panel-title {
+      font-size: 1.03rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -161,7 +188,7 @@
 
     #cityCanvas {
       width: 100%;
-      height: 350px;
+      height: 330px;
       border-radius: 14px;
       display: block;
       cursor: pointer;
@@ -169,7 +196,17 @@
       background: #050912;
     }
 
-    .legend-bar {
+    #wheelCanvas {
+      width: 190px;
+      height: 190px;
+      display: block;
+      margin: 8px auto 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 185, 66, 0.45);
+      background: #070d1b;
+    }
+
+    .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -186,103 +223,64 @@
       margin-left: 5px;
     }
 
-    .kpi-row {
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 14px;
+      gap: 11px;
+      margin-top: 12px;
     }
 
     @media (max-width: 640px) {
-      .kpi-row {
+      .kpi-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .kpi-card {
+    .kpi {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 13px;
+      padding: 11px 13px;
     }
 
     .kpi-label {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
     }
 
-    .kpi-num {
-      font-size: 1.25rem;
+    .kpi-val {
+      font-size: 1.2rem;
       font-weight: 900;
-      margin-top: 4px;
+      margin-top: 3px;
       color: var(--c-shop-bright);
     }
 
-    .kpi-note {
-      font-size: 0.74rem;
+    .kpi-sub {
+      font-size: 0.73rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-
-    @media (max-width: 920px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .district-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-
-    @media (max-width: 900px) {
-      .district-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .district-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 15px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .district-card.is-shop { border-color: rgba(245, 185, 66, 0.35); }
-    .district-card.is-warehouse { border-color: rgba(168, 85, 247, 0.4); }
-    .district-card.is-hq { border-color: rgba(56, 189, 248, 0.38); }
-
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
+      margin-bottom: 11px;
     }
 
     label {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
     input, select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 11px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(6, 10, 19, 0.88);
       color: var(--text-main);
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
 
     input:focus, select:focus {
@@ -290,25 +288,40 @@
       border-color: var(--c-shop);
     }
 
-    .btn-group {
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px;
+      gap: 8px;
       margin-top: 6px;
+    }
+
+    .choice-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+
+    .choice-strip.four-cols {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .choice-strip.three-cols {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     button {
       border: none;
       border-radius: 11px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     button:hover:not(:disabled) {
-      filter: brightness(1.06);
+      filter: brightness(1.07);
     }
 
     button:active:not(:disabled) {
@@ -335,34 +348,86 @@
       color: #ffffff;
     }
 
+    .btn-arcade {
+      background: linear-gradient(135deg, var(--c-arcade), #be185d);
+      color: #ffffff;
+    }
+
+    .btn-sport {
+      background: linear-gradient(135deg, var(--c-sport), #047857);
+      color: #041810;
+    }
+
     .btn-success {
       background: linear-gradient(135deg, var(--c-success), #15803d);
       color: #05180d;
     }
 
-    .btn-muted {
+    .btn-ghost {
       background: var(--bg-surface);
       color: var(--text-main);
       border: 1px solid var(--border-soft);
     }
 
+    .pick-btn {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      padding: 8px 6px;
+    }
+
+    .pick-btn.active {
+      border-color: var(--c-shop-bright);
+      background: rgba(245, 185, 66, 0.22);
+      color: var(--c-shop-bright);
+    }
+
+    .result-box {
+      background: rgba(6, 10, 19, 0.72);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin-top: 8px;
+      min-height: 38px;
+    }
+
+    .rates-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+
+    .rates-table th, .rates-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: right;
+    }
+
+    .rates-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
     .mono {
       font-family: monospace;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       word-break: break-all;
       color: #cbd5e1;
     }
 
-    .feed-list {
+    .feed {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 290px;
+      max-height: 270px;
       overflow-y: auto;
       margin-top: 10px;
     }
 
-    .feed-row {
+    .feed-item {
       background: var(--bg-surface);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
@@ -375,41 +440,41 @@
       font-size: 0.84rem;
     }
 
-    .pill {
+    .badge {
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
     }
 
-    .pill-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-    .pill-wait { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .pill-err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .b-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .b-wait { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .b-err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
 
-    #toastStack {
+    #toastArea {
       position: fixed;
       bottom: 20px;
       left: 20px;
-      z-index: 100;
+      z-index: 120;
       display: flex;
       flex-direction: column;
       gap: 8px;
       max-width: 390px;
     }
 
-    .toast-msg {
+    .toast {
       padding: 11px 14px;
       border-radius: 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
     }
 
-    .toast-msg.success { border-color: var(--c-success); color: #86efac; }
-    .toast-msg.error { border-color: var(--c-danger); color: #fca5a5; }
-    .toast-msg.info { border-color: var(--c-hq); color: #7dd3fc; }
+    .toast.success { border-color: var(--c-success); color: #86efac; }
+    .toast.error { border-color: var(--c-danger); color: #fca5a5; }
+    .toast.info { border-color: var(--c-hq); color: #7dd3fc; }
   </style>
 </head>
 <body>
@@ -424,60 +489,61 @@
         <span>غير مسجّل دخول</span>
       </div>
       <button id="btnGoogleSignIn" type="button" class="btn-shop">🔐 دخول بحساب Google</button>
-      <button id="btnGoogleSignOut" type="button" class="btn-muted" style="display:none;">خروج</button>
+      <button id="btnGoogleSignOut" type="button" class="btn-ghost" style="display:none;">خروج</button>
       <button id="btnConnectWallet" type="button" class="btn-hq">🦊 ربط المحفظة (BSC)</button>
     </div>
   </header>
 
-  <main class="app-shell">
-    <section class="top-split">
-      <div class="panel panel-hq">
+  <main class="shell">
+    <!-- المدينة الحركية + محفظة BSC -->
+    <section class="split-hero">
+      <div class="panel b-hq">
         <div class="panel-head">
-          <div class="panel-heading" style="color:var(--c-hq);">
-            <span>🏙️ مدينة إمبراطورية البرمجة — شوارع ومباني ومستودع</span>
+          <div class="panel-title" style="color:var(--c-hq);">
+            <span>🏙️ مدينة إمبراطورية البرمجة — بنايات وشوارع ومحلات ومستودع</span>
           </div>
-          <span id="liveIncomeBadge" class="pill pill-ok">+1.25 $/ث</span>
+          <span id="liveRatePill" class="badge b-ok">+1.35 $/ث</span>
         </div>
 
-        <canvas id="cityCanvas" width="820" height="350"></canvas>
+        <canvas id="cityCanvas" width="820" height="330"></canvas>
 
-        <div class="legend-bar">
+        <div class="legend">
           <span><i class="dot" style="background:var(--c-hq);"></i>مبنى البرمجة (HQ)</span>
-          <span><i class="dot" style="background:var(--c-shop);"></i>المحلات البرمجية (Shops)</span>
-          <span><i class="dot" style="background:var(--c-warehouse);"></i>المستودع اللوجستي (Warehouse)</span>
+          <span><i class="dot" style="background:var(--c-shop);"></i>المحلات البرمجية</span>
+          <span><i class="dot" style="background:var(--c-warehouse);"></i>المستودع اللوجستي</span>
           <span><i class="dot" style="background:#f8fafc;"></i>أشخاص متحركة بين المحلات والمستودع</span>
         </div>
 
-        <div id="selectedZoneBanner" class="feed-row" style="margin-top:10px;">
-          <span id="selectedZoneText">القسم المحدد: اضغط على أي مبنى أو محل أو مستودع في الخريطة لاستعراض حالته.</span>
-          <button id="btnCollectStock" type="button" class="btn-warehouse" style="padding:6px 12px;">📦 تفريغ شحنة المستودع (+$)</button>
+        <div class="feed-item" style="margin-top:10px;">
+          <span id="selectedDistrictText">القسم المحدد: مبنى البرمجة الرئيسي — اضغط على أي مبنى أو محل أو مستودع.</span>
+          <button id="btnCollectWarehouse" type="button" class="btn-warehouse" style="padding:6px 12px;">📦 تفريغ المستودع (+$)</button>
         </div>
 
-        <div class="kpi-row">
-          <div class="kpi-card">
+        <div class="kpi-grid">
+          <div class="kpi">
             <div class="kpi-label">الرصيد الفعلي (`realBalance`)</div>
-            <div id="uiRealBal" class="kpi-num">0.00 $</div>
-            <div class="kpi-note">إيداع وسحب حقيقي (حد أدنى 1$)</div>
+            <div id="uiRealBalance" class="kpi-val">0.00 $</div>
+            <div class="kpi-sub">إيداع وسحب حقيقي (حد أدنى 1$)</div>
           </div>
-          <div class="kpi-card">
+          <div class="kpi">
             <div class="kpi-label">رصيد اللعبة (`gameBalance`)</div>
-            <div id="uiGameBal" class="kpi-num" style="color:var(--c-hq);">120.00 $</div>
-            <div class="kpi-note">لتطوير المحلات والمستودع والبرمجة</div>
+            <div id="uiGameBalance" class="kpi-val" style="color:var(--c-hq);">150.00 $</div>
+            <div class="kpi-sub">للألعاب المصغّرة والترقيات</div>
           </div>
-          <div class="kpi-card">
+          <div class="kpi">
             <div class="kpi-label">مخزون المستودع (`warehouseStock`)</div>
-            <div id="uiWarehouseBal" class="kpi-num" style="color:#d8b4fe;">0.00 $</div>
-            <div class="kpi-note">يتجمع من حركة الأشخاص والشحنات</div>
+            <div id="uiWarehouseStock" class="kpi-val" style="color:#d8b4fe;">0.00 $</div>
+            <div class="kpi-sub">يتجمع من تنقّل الأشخاص والشحنات</div>
           </div>
         </div>
       </div>
 
-      <div class="panel panel-shop">
+      <div class="panel b-shop">
         <div class="panel-head">
-          <div class="panel-heading" style="color:var(--c-shop-bright);">
+          <div class="panel-title" style="color:var(--c-shop-bright);">
             <span>⛓️ محفظة BSC وأرصدة العقد (USDT BEP-20)</span>
           </div>
-          <button id="btnRefreshChain" type="button" class="btn-muted" style="padding:6px 11px;">🔄 تحديث الأرصدة</button>
+          <button id="btnRefreshChain" type="button" class="btn-ghost" style="padding:6px 11px;">🔄 تحديث الأرصدة</button>
         </div>
 
         <div class="field">
@@ -490,27 +556,209 @@
           <div id="uiTreasuryAddr" class="mono">0x3d7116458C367660EC45B8Cd34A4b2AA384176E8</div>
         </div>
 
-        <div class="kpi-row" style="grid-template-columns: repeat(2, 1fr); margin-top:6px;">
-          <div class="kpi-card">
+        <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); margin-top:6px;">
+          <div class="kpi">
             <div class="kpi-label">USDT (BEP-20)</div>
-            <div id="uiChainUsdt" class="kpi-num" style="font-size:1.1rem;">0.00</div>
+            <div id="uiChainUsdt" class="kpi-val" style="font-size:1.1rem;">0.00</div>
           </div>
-          <div class="kpi-card">
+          <div class="kpi">
             <div class="kpi-label">BNB (رسوم الغاز)</div>
-            <div id="uiChainBnb" class="kpi-num" style="font-size:1.1rem;color:var(--c-hq);">0.0000</div>
+            <div id="uiChainBnb" class="kpi-val" style="font-size:1.1rem;color:var(--c-hq);">0.0000</div>
           </div>
         </div>
 
-        <div class="btn-group" style="margin-top:14px;">
-          <button id="btnConvertToGame" type="button" class="btn-muted">🎮 تحويل 1$ من الفعلي إلى رصيد اللعبة</button>
+        <div class="btn-row" style="margin-top:13px;">
+          <button id="btnRealToGame" type="button" class="btn-ghost">🎮 تحويل 1$ من الرصيد الفعلي إلى اللعبة</button>
         </div>
       </div>
     </section>
 
+    <!-- ألعاب التخمين والعجلة والمحيبس وضربات الجزاء -->
     <section class="grid-2">
-      <div class="panel panel-shop">
+      <!-- قسم التخمين -->
+      <div class="panel b-arcade">
         <div class="panel-head">
-          <div class="panel-heading" style="color:var(--c-shop-bright);">
+          <div class="panel-title" style="color:#f472b6;">
+            <span>🎯 قسم التخمين (Guess Vault — 1.85x)</span>
+          </div>
+          <span class="badge b-wait">1 من 5</span>
+        </div>
+
+        <div class="field">
+          <label for="guessBetInput">قيمة الرهان من رصيد اللعبة ($)</label>
+          <input id="guessBetInput" type="number" min="1" step="1" value="10" />
+        </div>
+
+        <div class="choice-strip" id="guessChoices">
+          <button type="button" class="pick-btn active" data-val="1">1</button>
+          <button type="button" class="pick-btn" data-val="2">2</button>
+          <button type="button" class="pick-btn" data-val="3">3</button>
+          <button type="button" class="pick-btn" data-val="4">4</button>
+          <button type="button" class="pick-btn" data-val="5">5</button>
+        </div>
+
+        <button id="btnPlayGuess" type="button" class="btn-arcade" style="width:100%;">🎲 تأكيد التخمين</button>
+        <div id="guessResultBox" class="result-box">اختر رقماً من 1 إلى 5 ثم اضغط تأكيد التخمين.</div>
+      </div>
+
+      <!-- قسم العجلة -->
+      <div class="panel b-shop">
+        <div class="panel-head">
+          <div class="panel-title" style="color:var(--c-shop-bright);">
+            <span>🎡 عجلة الحظ والترقيات (Fortune Wheel)</span>
+          </div>
+          <span class="badge b-ok">تكلفة اللفة: 10 $</span>
+        </div>
+
+        <canvas id="wheelCanvas" width="190" height="190"></canvas>
+        <button id="btnSpinWheel" type="button" class="btn-shop" style="width:100%;">🎡 تدوير العجلة الآن (10 $)</button>
+        <div id="wheelResultBox" class="result-box">جوائز العجلة: +25$ لعبة، +15$ مستودع، أو مضاعف سرعة الإنتاج.</div>
+      </div>
+
+      <!-- قسم المحيبس -->
+      <div class="panel b-warehouse">
+        <div class="panel-head">
+          <div class="panel-title" style="color:#d8b4fe;">
+            <span>💍 لعبة المحيبس (Mhabs Ring — 2.2x)</span>
+          </div>
+          <span class="badge b-wait">1 من 4</span>
+        </div>
+
+        <div class="field">
+          <label for="mhabsBetInput">قيمة الرهان من رصيد اللعبة ($)</label>
+          <input id="mhabsBetInput" type="number" min="1" step="1" value="10" />
+        </div>
+
+        <div class="choice-strip four-cols" id="mhabsChoices">
+          <button type="button" class="pick-btn active" data-val="1">يد 1</button>
+          <button type="button" class="pick-btn" data-val="2">يد 2</button>
+          <button type="button" class="pick-btn" data-val="3">يد 3</button>
+          <button type="button" class="pick-btn" data-val="4">يد 4</button>
+        </div>
+
+        <button id="btnPlayMhabs" type="button" class="btn-warehouse" style="width:100%;">💍 كشف المحبس</button>
+        <div id="mhabsResultBox" class="result-box">اختر اليد المخبأ فيها المحبس ثم اضغط كشف المحبس.</div>
+      </div>
+
+      <!-- قسم ضربات الجزاء -->
+      <div class="panel b-sport">
+        <div class="panel-head">
+          <div class="panel-title" style="color:#34d399;">
+            <span>⚽ ضربات الجزاء (Penalty Shootout — 1.9x)</span>
+          </div>
+          <span class="badge b-ok">هدف = ربح</span>
+        </div>
+
+        <div class="field">
+          <label for="penaltyBetInput">قيمة الرهان من رصيد اللعبة ($)</label>
+          <input id="penaltyBetInput" type="number" min="1" step="1" value="10" />
+        </div>
+
+        <div class="choice-strip three-cols" id="penaltyChoices">
+          <button type="button" class="pick-btn active" data-val="left">يسار المرمى</button>
+          <button type="button" class="pick-btn" data-val="center">وسط المرمى</button>
+          <button type="button" class="pick-btn" data-val="right">يمين المرمى</button>
+        </div>
+
+        <button id="btnPlayPenalty" type="button" class="btn-sport" style="width:100%;">⚽ تسديد ركلة الجزاء</button>
+        <div id="penaltyResultBox" class="result-box">اختر زاوية التسديد لتجاوز الحارس وكسب الجائزة.</div>
+      </div>
+    </section>
+
+    <!-- خانات تحويل العملة وخانات قيمة العملة -->
+    <section class="grid-2">
+      <div class="panel b-hq">
+        <div class="panel-head">
+          <div class="panel-title" style="color:var(--c-hq);">
+            <span>💱 خانات تحويل العملة (Currency Converter)</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="convAmountInput">المبلغ المراد تحويله</label>
+          <input id="convAmountInput" type="number" min="0.01" step="0.01" value="10" />
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="convFromSelect">من عملة / رصيد</label>
+            <select id="convFromSelect">
+              <option value="GAME">رصيد اللعبة (GAME $)</option>
+              <option value="REAL">الرصيد الفعلي (REAL USDT)</option>
+              <option value="WAREHOUSE">مخزون المستودع (STOCK $)</option>
+              <option value="USDT">USDT (BEP-20)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="convToSelect">إلى عملة / رصيد</label>
+            <select id="convToSelect">
+              <option value="USDT">USDT (BEP-20)</option>
+              <option value="GAME">رصيد اللعبة (GAME $)</option>
+              <option value="REAL">الرصيد الفعلي (REAL USDT)</option>
+              <option value="BNB">BNB (تقديري)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button id="btnCalcConvert" type="button" class="btn-hq">🔄 حساب التحويل</button>
+          <button id="btnApplyGameConvert" type="button" class="btn-ghost">⚡ تنفيذ تحويل داخلي (REAL ↔ GAME)</button>
+        </div>
+        <div id="convResultBox" class="result-box">النتيجة المحسوبة ستظهر هنا فور الضغط على حساب التحويل.</div>
+      </div>
+
+      <div class="panel b-shop">
+        <div class="panel-head">
+          <div class="panel-title" style="color:var(--c-shop-bright);">
+            <span>📊 خانات قيمة العملة والأصول (Currency &amp; Asset Values)</span>
+          </div>
+          <button id="btnSyncRates" type="button" class="btn-ghost" style="padding:6px 10px;">🔄 تحديث القيم</button>
+        </div>
+
+        <table class="rates-table">
+          <thead>
+            <tr>
+              <th>العملة / الأصل</th>
+              <th>الرمز</th>
+              <th>القيمة المرجعية</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>تيثر (شبكة BSC)</td>
+              <td class="mono">USDT</td>
+              <td id="rateUsdtVal">1.00 $</td>
+              <td><span class="badge b-ok">مثبّت 1:1</span></td>
+            </tr>
+            <tr>
+              <td>عملة اللعبة (Game $)</td>
+              <td class="mono">GAME</td>
+              <td id="rateGameVal">1.00 $</td>
+              <td><span class="badge b-ok">نشط</span></td>
+            </tr>
+            <tr>
+              <td>مخزون المستودع</td>
+              <td class="mono">STOCK</td>
+              <td id="rateStockVal">1.00 $</td>
+              <td><span class="badge b-wait">قابل للتفريغ</span></td>
+            </tr>
+            <tr>
+              <td>بي إن بي (رسوم الغاز)</td>
+              <td class="mono">BNB</td>
+              <td id="rateBnbVal">جاري الفحص...</td>
+              <td><span class="badge b-ok">BSC Gas</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- الإيداع والسحب (1$ أدنى حد) ولوحة الصرف -->
+    <section class="grid-2">
+      <div class="panel b-shop">
+        <div class="panel-head">
+          <div class="panel-title" style="color:var(--c-shop-bright);">
             <span>📥 الإيداع المباشر والتحقق عبر TxHash (حد أدنى 1$)</span>
           </div>
         </div>
@@ -520,34 +768,27 @@
           <input id="inputDepositUsd" type="number" min="1" step="0.01" value="1" />
         </div>
 
-        <div class="btn-group">
+        <div class="btn-row">
           <button id="btnSendDeposit" type="button" class="btn-shop">💳 إيداع مباشر إلى الخزينة</button>
         </div>
 
-        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:14px 0;" />
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:13px 0;" />
 
         <div class="field">
           <label for="inputTxHash">رقم معاملة الإيداع (TxHash) على شبكة BSC</label>
           <input id="inputTxHash" type="text" placeholder="0x..." />
         </div>
 
-        <div class="btn-group">
+        <div class="btn-row">
           <button id="btnVerifyTxHash" type="button" class="btn-hq">🔎 تحقق من TxHash وإضافة الرصيد</button>
         </div>
       </div>
 
-      <div class="panel panel-success">
+      <div class="panel b-success">
         <div class="panel-head">
-          <div class="panel-heading" style="color:#4ade80;">
+          <div class="panel-title" style="color:#4ade80;">
             <span>📤 طلب سحب مباشر USDT (BEP-20) — من 1$ إلى 1000$</span>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="selectWithdrawMethod">وسيلة السحب</label>
-          <select id="selectWithdrawMethod">
-            <option value="USDT_BEP20">USDT (BNB Smart Chain - BEP20)</option>
-          </select>
         </div>
 
         <div class="field">
@@ -560,49 +801,46 @@
           <input id="inputWithdrawAddress" type="text" placeholder="0x3d7116458C367660EC45B8Cd34A4b2AA384176E8" />
         </div>
 
-        <div class="btn-group">
+        <div class="btn-row">
           <button id="btnCreateWithdraw" type="button" class="btn-success">📤 تنفيذ طلب سحب مباشر</button>
         </div>
       </div>
     </section>
 
-    <section class="panel panel-warehouse">
+    <section class="panel b-warehouse">
       <div class="panel-head">
-        <div class="panel-heading" style="color:#d8b4fe;">
+        <div class="panel-title" style="color:#d8b4fe;">
           <span>🛡️ لوحة صرف السحوبات المباشرة (USDT BEP-20)</span>
         </div>
         <button id="btnLoadWithdrawals" type="button" class="btn-warehouse">🔄 جلب الطلبات المعلّقة</button>
       </div>
-      <p style="font-size:0.84rem;color:var(--text-muted);">
-        تتحقق اللوحة تلقائياً من رصيد <strong>BNB</strong> لتغطية رسوم الشبكة ومن رصيد <strong>USDT</strong> في المحفظة المرسِلة، ثم تُحدّث <code>status</code> و<code>ref</code> في Firestore فور تأكيد المعاملة على BSC.
-      </p>
-      <div id="adminWithdrawalsBox" class="feed-list">
-        <div class="feed-row"><span>اضغط "جلب الطلبات المعلّقة" لعرض طلبات السحب.</span></div>
+      <div id="adminWithdrawalsBox" class="feed">
+        <div class="feed-item"><span>اضغط "جلب الطلبات المعلّقة" لعرض طلبات السحب.</span></div>
       </div>
     </section>
 
-    <section class="panel panel-hq">
+    <section class="panel b-hq">
       <div class="panel-head">
-        <div class="panel-heading" style="color:var(--c-hq);">
-          <span>🏗️ أقسام المدينة: المحلات، المستودع، ومبنى البرمجة</span>
+        <div class="panel-title" style="color:var(--c-hq);">
+          <span>🏗️ ترقية أقسام الإمبراطورية</span>
         </div>
       </div>
-      <div id="districtsContainer" class="district-grid"></div>
+      <div id="districtsGrid" class="grid-3"></div>
     </section>
 
-    <section class="panel panel-shop">
+    <section class="panel b-shop">
       <div class="panel-head">
-        <div class="panel-heading" style="color:var(--c-shop-bright);">
+        <div class="panel-title" style="color:var(--c-shop-bright);">
           <span>📜 سجل العمليات والمعاملات</span>
         </div>
       </div>
-      <div id="txHistoryBox" class="feed-list">
-        <div class="feed-row"><span>لا توجد معاملات مسجلة بعد.</span></div>
+      <div id="txHistoryBox" class="feed">
+        <div class="feed-item"><span>لا توجد معاملات مسجلة بعد.</span></div>
       </div>
     </section>
   </main>
 
-  <div id="toastStack"></div>
+  <div id="toastArea"></div>
 
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -657,40 +895,18 @@
       user: null,
       walletAddress: null,
       realBalance: 0,
-      gameBalance: 120,
+      gameBalance: 150,
       warehouseStock: 0,
-      selectedZoneId: "hq_tower",
+      boostMultiplier: 1,
+      selectedDistrict: "hq_tower",
+      pickedGuess: "1",
+      pickedMhabs: "1",
+      pickedPenalty: "left",
+      bnbReferenceUsd: 650,
       districts: [
-        {
-          id: "hq_tower",
-          kind: "hq",
-          color: "#38bdf8",
-          title: "مبنى البرمجة الرئيسي (Code HQ)",
-          desc: "تطوير المحركات البرمجية والأنظمة السحابية.",
-          level: 1,
-          baseCost: 30,
-          ratePerSec: 0.45
-        },
-        {
-          id: "software_shops",
-          kind: "shop",
-          color: "#f5b942",
-          title: "المحلات البرمجية (Software Shops)",
-          desc: "متاجر بيع التراخيص والأدوات الرقمية للعملاء.",
-          level: 1,
-          baseCost: 45,
-          ratePerSec: 0.50
-        },
-        {
-          id: "central_warehouse",
-          kind: "warehouse",
-          color: "#a855f7",
-          title: "المستودع اللوجستي (Warehouse)",
-          desc: "تخزين العتاد والشحنات وتغذية المحلات عبر الشوارع.",
-          level: 1,
-          baseCost: 60,
-          ratePerSec: 0.30
-        }
+        { id: "hq_tower", kind: "hq", color: "#38bdf8", title: "مبنى البرمجة الرئيسي", desc: "تطوير المحركات والمنصات الرقمية.", level: 1, baseCost: 30, ratePerSec: 0.50 },
+        { id: "software_shops", kind: "shop", color: "#f5b942", title: "المحلات البرمجية", desc: "منافذ بيع التراخيص والأدوات للعملاء.", level: 1, baseCost: 45, ratePerSec: 0.55 },
+        { id: "central_warehouse", kind: "warehouse", color: "#a855f7", title: "المستودع اللوجستي", desc: "تخزين الإمدادات وتزويد المحلات.", level: 1, baseCost: 60, ratePerSec: 0.30 }
       ],
       transactions: [],
       usedTxHashes: new Set()
@@ -699,118 +915,294 @@
     let firebaseReady = false;
     let auth = null;
     let db = null;
-    let cachedUsdtDecimals = null;
+    let cachedDecimals = null;
 
-    function notify(msg, type = "info") {
-      const stack = document.getElementById("toastStack");
+    function toast(msg, type = "info") {
+      const area = document.getElementById("toastArea");
       const el = document.createElement("div");
-      el.className = `toast-msg ${type}`;
+      el.className = `toast ${type}`;
       el.textContent = msg;
-      stack.appendChild(el);
+      area.appendChild(el);
       setTimeout(() => el.remove(), 4500);
     }
 
-    function getTotalRatePerSec() {
-      return state.districts.reduce((acc, d) => acc + d.level * d.ratePerSec, 0);
+    function getIncomePerSec() {
+      return state.districts.reduce((sum, d) => sum + d.level * d.ratePerSec, 0) * state.boostMultiplier;
     }
 
-    async function getUsdtDecimals(contract) {
-      if (typeof cachedUsdtDecimals === "number") return cachedUsdtDecimals;
-      const dec = await contract.decimals();
-      cachedUsdtDecimals = Number(dec);
-      return cachedUsdtDecimals;
+    async function readUsdtDecimals(contract) {
+      if (typeof cachedDecimals === "number") return cachedDecimals;
+      const d = await contract.decimals();
+      cachedDecimals = Number(d);
+      return cachedDecimals;
     }
 
-    function renderStats() {
-      document.getElementById("uiRealBal").textContent = `${state.realBalance.toFixed(2)} $`;
-      document.getElementById("uiGameBal").textContent = `${state.gameBalance.toFixed(2)} $`;
-      document.getElementById("uiWarehouseBal").textContent = `${state.warehouseStock.toFixed(2)} $`;
-      document.getElementById("liveIncomeBadge").textContent = `+${getTotalRatePerSec().toFixed(2)} $/ث`;
+    function renderBalances() {
+      document.getElementById("uiRealBalance").textContent = `${state.realBalance.toFixed(2)} $`;
+      document.getElementById("uiGameBalance").textContent = `${state.gameBalance.toFixed(2)} $`;
+      document.getElementById("uiWarehouseStock").textContent = `${state.warehouseStock.toFixed(2)} $`;
+      document.getElementById("liveRatePill").textContent = `+${getIncomePerSec().toFixed(2)} $/ث`;
 
-      const zone = state.districts.find((d) => d.id === state.selectedZoneId) || state.districts[0];
-      document.getElementById("selectedZoneText").textContent =
-        `القسم المحدد: ${zone.title} — المستوى ${zone.level} — الإنتاج: +${(zone.level * zone.ratePerSec).toFixed(2)} $/ث`;
+      const active = state.districts.find((d) => d.id === state.selectedDistrict) || state.districts[0];
+      document.getElementById("selectedDistrictText").textContent =
+        `القسم المحدد: ${active.title} — المستوى ${active.level} — الإنتاج: +${(active.level * active.ratePerSec * state.boostMultiplier).toFixed(2)} $/ث`;
     }
 
     function renderDistricts() {
-      const container = document.getElementById("districtsContainer");
-      container.innerHTML = "";
-
-      state.districts.forEach((d, index) => {
-        const upgradeCost = Number((d.baseCost * Math.pow(1.42, d.level - 1)).toFixed(2));
-        const cardClass =
-          d.kind === "shop" ? "is-shop" : d.kind === "warehouse" ? "is-warehouse" : "is-hq";
-        const btnClass =
-          d.kind === "shop" ? "btn-shop" : d.kind === "warehouse" ? "btn-warehouse" : "btn-hq";
-
+      const grid = document.getElementById("districtsGrid");
+      grid.innerHTML = "";
+      state.districts.forEach((d, idx) => {
+        const cost = Number((d.baseCost * Math.pow(1.42, d.level - 1)).toFixed(2));
+        const btnCls = d.kind === "shop" ? "btn-shop" : d.kind === "warehouse" ? "btn-warehouse" : "btn-hq";
         const card = document.createElement("div");
-        card.className = `district-card ${cardClass}`;
+        card.className = "kpi";
+        card.style.borderColor = `${d.color}55`;
         card.innerHTML = `
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <strong style="color:${d.color};font-size:0.98rem;">${d.title}</strong>
-              <span class="pill pill-ok">Lv.${d.level}</span>
-            </div>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;">${d.desc}</p>
-            <div class="kpi-note" style="margin-top:8px;color:#e2e8f0;">
-              الإنتاج الحالي: <strong>+${(d.level * d.ratePerSec).toFixed(2)} $/ث</strong>
-            </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:${d.color};">${d.title}</strong>
+            <span class="badge b-ok">Lv.${d.level}</span>
           </div>
-          <button type="button" class="${btnClass}" ${state.gameBalance < upgradeCost ? "disabled" : ""}>
-            ترقية القسم (${upgradeCost} $ من رصيد اللعبة)
+          <p class="kpi-sub" style="margin:6px 0 8px;">${d.desc}</p>
+          <button type="button" class="${btnCls}" style="width:100%;" ${state.gameBalance < cost ? "disabled" : ""}>
+            ترقية (${cost} $ من رصيد اللعبة)
           </button>
         `;
-
         card.querySelector("button").addEventListener("click", async () => {
-          if (state.gameBalance < upgradeCost) return;
-          state.gameBalance = Number((state.gameBalance - upgradeCost).toFixed(2));
+          if (state.gameBalance < cost) return;
+          state.gameBalance = Number((state.gameBalance - cost).toFixed(2));
           state.districts[index].level += 1;
-          state.selectedZoneId = d.id;
-          renderStats();
+          state.selectedDistrict = d.id;
+          renderBalances();
           renderDistricts();
-          addLocalTx({
-            type: "upgrade",
-            amount: upgradeCost,
-            status: "completed",
-            ref: `${d.id}_lv${state.districts[index].level}`
-          });
-          await saveUserProfile();
-          notify(`تمت ترقية ${d.title} إلى المستوى ${state.districts[index].level}`, "success");
+          recordLocalTx({ type: "upgrade", amount: cost, status: "completed", ref: `${d.id}_lv${state.districts[index].level}` });
+          await syncUserWrite();
+          toast(`تمت ترقية ${d.title} إلى المستوى ${state.districts[index].level}`, "success");
         });
-
-        container.appendChild(card);
+        grid.appendChild(card);
       });
     }
 
-    function addLocalTx(item) {
-      state.transactions.unshift({
-        createdAt: Date.now(),
-        ...item
-      });
+    function recordLocalTx(entry) {
+      state.transactions.unshift({ createdAt: Date.now(), ...entry });
       renderTxList();
     }
 
     function renderTxList() {
       const box = document.getElementById("txHistoryBox");
       if (!state.transactions.length) {
-        box.innerHTML = `<div class="feed-row"><span>لا توجد معاملات مسجلة بعد.</span></div>`;
+        box.innerHTML = `<div class="feed-item"><span>لا توجد معاملات مسجلة بعد.</span></div>`;
         return;
       }
       box.innerHTML = "";
       state.transactions.slice(0, 25).forEach((t) => {
-        const cls =
-          t.status === "completed" ? "pill-ok" : t.status === "failed" ? "pill-err" : "pill-wait";
+        const cls = t.status === "completed" ? "b-ok" : t.status === "failed" ? "b-err" : "b-wait";
         const row = document.createElement("div");
-        row.className = "feed-row";
+        row.className = "feed-item";
         row.innerHTML = `
           <div>
             <strong>${t.type}</strong> — <span>${Number(t.amount || 0).toFixed(2)} USDT</span><br/>
             <small class="mono">ref: ${t.ref || "—"}</small>
           </div>
-          <span class="pill ${cls}">${t.status}</span>
+          <span class="badge ${cls}">${t.status}</span>
         `;
         box.appendChild(row);
       });
+    }
+
+    function setupChoiceButtons(containerId, setter) {
+      const wrap = document.getElementById(containerId);
+      wrap.querySelectorAll(".pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          wrap.querySelectorAll(".pick-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          setter(btn.dataset.val);
+        });
+      });
+    }
+
+    function playGuess() {
+      const bet = Number(document.getElementById("guessBetInput").value);
+      if (!Number.isFinite(bet) || bet < 1 || state.gameBalance < bet) {
+        toast("تأكد من إدخال رهان صالح لا يتجاوز رصيد اللعبة.", "error");
+        return;
+      }
+      state.gameBalance = Number((state.gameBalance - bet).toFixed(2));
+      const winningNum = String(Math.floor(Math.random() * 5) + 1);
+      const box = document.getElementById("guessResultBox");
+      if (state.pickedGuess === winningNum) {
+        const reward = Number((bet * 1.85).toFixed(2));
+        state.gameBalance = Number((state.gameBalance + reward).toFixed(2));
+        box.textContent = `مبروك! الرقم الصحيح هو ${winningNum} — ربحت ${reward} $ في رصيد اللعبة.`;
+        toast(`ربحت ${reward}$ في التخمين!`, "success");
+      } else {
+        box.textContent = `خسرت ${bet} $ — الرقم الصحيح كان ${winningNum} (اختيارك: ${state.pickedGuess}).`;
+      }
+      renderBalances();
+      renderDistricts();
+      syncUserWrite();
+    }
+
+    function playMhabs() {
+      const bet = Number(document.getElementById("mhabsBetInput").value);
+      if (!Number.isFinite(bet) || bet < 1 || state.gameBalance < bet) {
+        toast("تأكد من إدخال رهان صالح لا يتجاوز رصيد اللعبة.", "error");
+        return;
+      }
+      state.gameBalance = Number((state.gameBalance - bet).toFixed(2));
+      const hiddenHand = String(Math.floor(Math.random() * 4) + 1);
+      const box = document.getElementById("mhabsResultBox");
+      if (state.pickedMhabs === hiddenHand) {
+        const reward = Number((bet * 2.2).toFixed(2));
+        state.gameBalance = Number((state.gameBalance + reward).toFixed(2));
+        box.textContent = `أصبت المحبس في اليد ${hiddenHand}! ربحت ${reward} $ في رصيد اللعبة.`;
+        toast(`ربحت ${reward}$ في المحيبس!`, "success");
+      } else {
+        box.textContent = `المحبس كان في اليد ${hiddenHand} — خسرت ${bet} $.`;
+      }
+      renderBalances();
+      renderDistricts();
+      syncUserWrite();
+    }
+
+    function playPenalty() {
+      const bet = Number(document.getElementById("penaltyBetInput").value);
+      if (!Number.isFinite(bet) || bet < 1 || state.gameBalance < bet) {
+        toast("تأكد من إدخال رهان صالح لا يتجاوز رصيد اللعبة.", "error");
+        return;
+      }
+      state.gameBalance = Number((state.gameBalance - bet).toFixed(2));
+      const dirs = ["left", "center", "right"];
+      const labels = { left: "يسار المرمى", center: "وسط المرمى", right: "يمين المرمى" };
+      const keeperSave = dirs[Math.floor(Math.random() * dirs.length)];
+      const box = document.getElementById("penaltyResultBox");
+      if (state.pickedPenalty !== keeperSave) {
+        const reward = Number((bet * 1.9).toFixed(2));
+        state.gameBalance = Number((state.gameBalance + reward).toFixed(2));
+        box.textContent = `هدف رائع! سدّدت نحو ${labels[state.pickedPenalty]} والحارس ذهب إلى ${labels[keeperSave]} — ربحت ${reward} $.`;
+        toast(`هدف وربح ${reward}$!`, "success");
+      } else {
+        box.textContent = `تصدّى الحارس للكرة في ${labels[keeperSave]} — خسرت ${bet} $.`;
+      }
+      renderBalances();
+      renderDistricts();
+      syncUserWrite();
+    }
+
+    function drawWheelAngle(angleRad) {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const slices = [
+        { label: "+25$ لعبة", color: "#38bdf8" },
+        { label: "+15$ مستودع", color: "#a855f7" },
+        { label: "+40$ لعبة", color: "#f5b942" },
+        { label: "سرعة 1.5x", color: "#22c55e" },
+        { label: "+10$ لعبة", color: "#ec4899" },
+        { label: "+30$ مستودع", color: "#eab308" }
+      ];
+      const arc = (Math.PI * 2) / slices.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = 88;
+
+      slices.forEach((s, i) => {
+        const start = angleRad + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = s.color;
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.fillStyle = "#060a13";
+        ctx.font = "bold 10px Cairo, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(s.label, r - 10, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+    }
+
+    function spinFortuneWheel() {
+      const spinCost = 10;
+      if (state.gameBalance < spinCost) {
+        toast("تحتاج إلى 10$ في رصيد اللعبة لتدوير العجلة.", "error");
+        return;
+      }
+      state.gameBalance = Number((state.gameBalance - spinCost).toFixed(2));
+      const outcome = Math.floor(Math.random() * 4);
+      const targetAngle = Math.random() * Math.PI * 2;
+      drawWheelAngle(targetAngle);
+
+      const box = document.getElementById("wheelResultBox");
+      if (outcome === 0) {
+        state.gameBalance = Number((state.gameBalance + 25).toFixed(2));
+        box.textContent = "ربحت +25$ في رصيد اللعبة!";
+        toast("ربحت +25$ من العجلة!", "success");
+      } else if (outcome === 1) {
+        state.warehouseStock = Number((state.warehouseStock + 20).toFixed(2));
+        box.textContent = "أُضيفت +20$ إلى مخزون المستودع!";
+        toast("أُضيفت +20$ إلى المستودع!", "success");
+      } else if (outcome === 2) {
+        state.gameBalance = Number((state.gameBalance + 40).toFixed(2));
+        box.textContent = "جائزة كبرى: +40$ في رصيد اللعبة!";
+        toast("جائزة كبرى +40$!", "success");
+      } else {
+        state.boostMultiplier = Number((state.boostMultiplier + 0.25).toFixed(2));
+        box.textContent = `ارتفع مضاعف سرعة الإنتاج إلى ${state.boostMultiplier}x!`;
+        toast(`مضاعف الإنتاج أصبح ${state.boostMultiplier}x`, "success");
+      }
+      renderBalances();
+      renderDistricts();
+      syncUserWrite();
+    }
+
+    function calculateConversion() {
+      const amt = Number(document.getElementById("convAmountInput").value);
+      const from = document.getElementById("convFromSelect").value;
+      const to = document.getElementById("convToSelect").value;
+      if (!Number.isFinite(amt) || amt <= 0) {
+        toast("أدخل مبلغاً صحيحاً أكبر من صفر.", "error");
+        return null;
+      }
+
+      const usdValue = from === "BNB" ? amt * state.bnbReferenceUsd : amt;
+      const outVal = to === "BNB" ? usdValue / state.bnbReferenceUsd : usdValue;
+      const formatted = to === "BNB" ? `${outVal.toFixed(6)} BNB` : `${outVal.toFixed(2)} ${to}`;
+      document.getElementById("convResultBox").textContent =
+        `${amt} ${from} ≈ ${formatted} (وفق مرجع BNB ≈ ${state.bnbReferenceUsd}$)`;
+      return { amt, from, to, outVal };
+    }
+
+    async function applyInternalConversion() {
+      const calc = calculateConversion();
+      if (!calc) return;
+      if (calc.from === "REAL" && calc.to === "GAME") {
+        if (state.realBalance < calc.amt) {
+          toast("الرصيد الفعلي غير كافٍ.", "error");
+          return;
+        }
+        state.realBalance = Number((state.realBalance - calc.amt).toFixed(2));
+        state.gameBalance = Number((state.gameBalance + calc.outVal).toFixed(2));
+      } else if (calc.from === "GAME" && calc.to === "REAL") {
+        toast("تحويل رصيد اللعبة إلى الرصيد الفعلي غير متاح مباشرة؛ استخدم الإيداع أو الألعاب.", "info");
+        return;
+      } else {
+        toast("اختر التحويل من REAL إلى GAME للتنفيذ الداخلي الفوري.", "info");
+        return;
+      }
+      renderBalances();
+      renderDistricts();
+      await syncUserWrite();
+      toast(`تم تحويل ${calc.amt}$ من الرصيد الفعلي إلى رصيد اللعبة`, "success");
     }
 
     async function initFirebase() {
@@ -823,32 +1215,25 @@
 
         try {
           await getRedirectResult(auth);
-        } catch (err) {
-          console.warn("Redirect check:", err?.message || err);
-        }
+        } catch (_) {}
 
         onAuthStateChanged(auth, async (user) => {
           state.user = user || null;
-          renderAuthBar();
-          if (user) {
-            await loadUserProfile(user);
-          }
+          renderUserBar();
+          if (user) await loadUserState(user);
         });
       } catch (err) {
-        console.warn("Firebase init warning:", err?.message || err);
+        console.warn("Firebase init:", err?.message || err);
       }
     }
 
-    function renderAuthBar() {
+    function renderUserBar() {
       const chip = document.getElementById("userChip");
       const btnIn = document.getElementById("btnGoogleSignIn");
       const btnOut = document.getElementById("btnGoogleSignOut");
-
       if (state.user) {
-        const avatar = state.user.photoURL
-          ? `<img src="${state.user.photoURL}" alt="user avatar" />`
-          : "";
-        chip.innerHTML = `${avatar}<span>${state.user.email || state.user.displayName || state.user.uid}</span>`;
+        const img = state.user.photoURL ? `<img src="${state.user.photoURL}" alt="avatar" />` : "";
+        chip.innerHTML = `${img}<span>${state.user.email || state.user.displayName || state.user.uid}</span>`;
         btnIn.style.display = "none";
         btnOut.style.display = "inline-block";
       } else {
@@ -858,35 +1243,34 @@
       }
     }
 
-    async function loadUserProfile(user) {
+    async function loadUserState(user) {
       if (!firebaseReady || !db || !user) return;
       const refDoc = doc(db, "users", user.uid);
       const snap = await getDoc(refDoc);
       if (snap.exists()) {
-        const data = snap.data();
-        if (typeof data.realBalance === "number") state.realBalance = data.realBalance;
-        if (typeof data.gameBalance === "number") state.gameBalance = data.gameBalance;
-        if (typeof data.warehouseStock === "number") state.warehouseStock = data.warehouseStock;
-        if (Array.isArray(data.districts) && data.districts.length) {
-          state.districts = data.districts;
-        }
+        const d = snap.data();
+        if (typeof d.realBalance === "number") state.realBalance = d.realBalance;
+        if (typeof d.gameBalance === "number") state.gameBalance = d.gameBalance;
+        if (typeof d.warehouseStock === "number") state.warehouseStock = d.warehouseStock;
+        if (typeof d.boostMultiplier === "number") state.boostMultiplier = d.boostMultiplier;
+        if (Array.isArray(d.districts) && d.districts.length) state.districts = d.districts;
       } else {
         await setDoc(refDoc, {
           uid: user.uid,
           email: user.email || "",
-          displayName: user.displayName || "",
           realBalance: state.realBalance,
           gameBalance: state.gameBalance,
           warehouseStock: state.warehouseStock,
+          boostMultiplier: state.boostMultiplier,
           districts: state.districts,
           updatedAt: Date.now()
         }, { merge: true });
       }
-      renderStats();
+      renderBalances();
       renderDistricts();
     }
 
-    async function saveUserProfile() {
+    async function syncUserWrite() {
       if (!firebaseReady || !db || !state.user) return;
       await setDoc(doc(db, "users", state.user.uid), {
         uid: state.user.uid,
@@ -894,40 +1278,38 @@
         realBalance: state.realBalance,
         gameBalance: state.gameBalance,
         warehouseStock: state.warehouseStock,
+        boostMultiplier: state.boostMultiplier,
         districts: state.districts,
         updatedAt: Date.now()
       }, { merge: true });
     }
 
-    async function writeTransaction(payload) {
-      addLocalTx(payload);
+    async function saveTransaction(txData) {
+      recordLocalTx(txData);
       if (!firebaseReady || !db) return null;
       const res = await addDoc(collection(db, CONFIG.WITHDRAWALS_COLLECTION), {
         uid: state.user?.uid || "guest",
         email: state.user?.email || "",
         method: "USDT_BEP20",
         ref: "",
-        ...payload,
+        ...txData,
         createdAt: Date.now()
       });
       return res.id;
     }
 
     async function signInGoogle() {
-      if (!firebaseReady || !auth) {
-        notify("تهيئة Firebase غير جاهزة.", "error");
-        return;
-      }
+      if (!firebaseReady || !auth) return;
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       try {
         await signInWithPopup(auth, provider);
-        notify("تم ربط حساب Google بنجاح", "success");
+        toast("تم تسجيل الدخول بحساب Google", "success");
       } catch (err) {
         if (err?.code === "auth/popup-blocked" || err?.code === "auth/popup-closed-by-user") {
           await signInWithRedirect(auth, provider);
         } else {
-          notify(err?.message || "فشل الدخول عبر Google", "error");
+          toast(err?.message || "فشل تسجيل الدخول عبر Google", "error");
         }
       }
     }
@@ -936,20 +1318,18 @@
       if (!firebaseReady || !auth) return;
       await signOut(auth);
       state.user = null;
-      renderAuthBar();
-      notify("تم تسجيل الخروج", "info");
+      renderUserBar();
+      toast("تم تسجيل الخروج", "info");
     }
 
-    function getRpcProvider() {
+    function getReadProvider() {
       return new ethers.JsonRpcProvider(CONFIG.RPC_URL);
     }
 
-    async function switchToBsc() {
-      if (!window.ethereum) {
-        throw new Error("لم يتم العثور على محفظة Web3 (MetaMask).");
-      }
-      const chainIdHex = await window.ethereum.request({ method: "eth_chainId" });
-      if (parseInt(chainIdHex, 16) !== CONFIG.CHAIN_ID) {
+    async function ensureBsc() {
+      if (!window.ethereum) throw new Error("لم يتم العثور على محفظة Web3 (MetaMask).");
+      const hex = await window.ethereum.request({ method: "eth_chainId" });
+      if (parseInt(hex, 16) !== CONFIG.CHAIN_ID) {
         try {
           await window.ethereum.request({
             method: "wallet_switchEthereumChain",
@@ -974,96 +1354,85 @@
       }
     }
 
-    async function connectBscWallet() {
-      await switchToBsc();
+    async function connectWallet() {
+      await ensureBsc();
       const provider = new ethers.BrowserProvider(window.ethereum);
       const accounts = await provider.send("eth_requestAccounts", []);
-      if (!accounts || !accounts.length) throw new Error("لم يتم اختيار حساب من المحفظة.");
+      if (!accounts || !accounts.length) throw new Error("لم يتم اختيار حساب محفظة.");
       state.walletAddress = ethers.getAddress(accounts[0]);
       document.getElementById("uiConnectedWallet").textContent = state.walletAddress;
       if (!document.getElementById("inputWithdrawAddress").value) {
         document.getElementById("inputWithdrawAddress").value = state.walletAddress;
       }
-      await refreshBalances();
-      notify("تم ربط المحفظة على شبكة BSC", "success");
+      await refreshChainBalances();
+      toast("تم ربط المحفظة على BSC", "success");
     }
 
-    async function refreshBalances() {
+    async function refreshChainBalances() {
       const target = state.walletAddress || CONFIG.TREASURY_ADDRESS;
-      const provider = window.ethereum
-        ? new ethers.BrowserProvider(window.ethereum)
-        : getRpcProvider();
-
+      const provider = window.ethereum ? new ethers.BrowserProvider(window.ethereum) : getReadProvider();
       const bnbWei = await provider.getBalance(target);
-      const usdtContract = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, provider);
-      const decimals = await getUsdtDecimals(usdtContract);
-      const usdtRaw = await usdtContract.balanceOf(target);
+      const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, provider);
+      const decimals = await readUsdtDecimals(usdt);
+      const usdtRaw = await usdt.balanceOf(target);
 
       document.getElementById("uiChainBnb").textContent = Number(ethers.formatEther(bnbWei)).toFixed(4);
       document.getElementById("uiChainUsdt").textContent = Number(ethers.formatUnits(usdtRaw, decimals)).toFixed(2);
+      document.getElementById("rateBnbVal").textContent = `~${state.bnbReferenceUsd.toFixed(2)} $`;
     }
 
-    async function handleDirectDeposit() {
+    async function sendDirectDeposit() {
       const amount = Number(document.getElementById("inputDepositUsd").value);
       if (!Number.isFinite(amount) || amount < CONFIG.MIN_DEPOSIT_USD) {
-        notify(`الحد الأدنى للإيداع هو ${CONFIG.MIN_DEPOSIT_USD}$`, "error");
+        toast(`الحد الأدنى للإيداع هو ${CONFIG.MIN_DEPOSIT_USD}$`, "error");
         return;
       }
-      if (!state.walletAddress) {
-        await connectBscWallet();
-      }
-      await switchToBsc();
+      if (!state.walletAddress) await connectWallet();
+      await ensureBsc();
 
       const provider = new ethers.BrowserProvider(window.ethereum);
       const signer = await provider.getSigner();
       const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
-      const decimals = await getUsdtDecimals(usdt);
-      const rawAmount = ethers.parseUnits(amount.toString(), decimals);
+      const decimals = await readUsdtDecimals(usdt);
+      const raw = ethers.parseUnits(amount.toString(), decimals);
 
-      const tx = await usdt.transfer(CONFIG.TREASURY_ADDRESS, rawAmount);
-      notify("تم إرسال معاملة الإيداع، بانتظار تأكيد الشبكة...", "info");
+      const tx = await usdt.transfer(CONFIG.TREASURY_ADDRESS, raw);
+      toast("تم إرسال معاملة الإيداع، بانتظار التأكيد...", "info");
       await tx.wait();
 
       state.realBalance = Number((state.realBalance + amount).toFixed(2));
       state.usedTxHashes.add(tx.hash.toLowerCase());
-      renderStats();
-
-      await writeTransaction({
-        type: "deposit",
-        amount,
-        status: "completed",
-        ref: tx.hash,
-        toAddress: CONFIG.TREASURY_ADDRESS
-      });
-      await saveUserProfile();
-      await refreshBalances();
-      notify(`تمت إضافة ${amount}$ إلى الرصيد الفعلي بنجاح`, "success");
+      renderBalances();
+      await saveTransaction({ type: "deposit", amount, status: "completed", ref: tx.hash, toAddress: CONFIG.TREASURY_ADDRESS });
+      await syncUserWrite();
+      await refreshChainBalances();
+      toast(`تم إيداع ${amount}$ بنجاح`, "success");
     }
 
-    async function handleVerifyTxHash() {
-      const hashInput = (document.getElementById("inputTxHash").value || "").trim();
-      if (!/^0x[0-9a-fA-F]{64}$/.test(hashInput)) {
-        notify("صيغة TxHash غير صالحة.", "error");
+    async function verifyDepositTxHash() {
+      const hash = (document.getElementById("inputTxHash").value || "").trim();
+      if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) {
+        toast("صيغة TxHash غير صالحة.", "error");
         return;
       }
-      const norm = hashInput.toLowerCase();
+      const norm = hash.toLowerCase();
       if (state.usedTxHashes.has(norm)) {
-        notify("تم استخدام هذا الهاش مسبقاً.", "error");
+        toast("تم استخدام هذا الهاش مسبقاً.", "error");
         return;
       }
 
-      const provider = getRpcProvider();
-      const receipt = await provider.getTransactionReceipt(hashInput);
+      const provider = getReadProvider();
+      const receipt = await provider.getTransactionReceipt(hash);
       if (!receipt || receipt.status !== 1) {
-        notify("المعاملة غير مؤكدة أو غير موجودة على BSC.", "error");
+        toast("المعاملة غير مؤكدة أو غير موجودة على BSC.", "error");
         return;
       }
 
       const usdtRead = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, provider);
-      const decimals = await getUsdtDecimals(usdtRead);
+      const decimals = await readUsdtDecimals(usdtRead);
       const iface = new ethers.Interface(ERC20_ABI);
+      let matched = 0;
 
-      let totalToTreasury = 0;
       for (const log of receipt.logs) {
         if (log.address.toLowerCase() !== CONFIG.USDT_CONTRACT.toLowerCase()) continue;
         try {
@@ -1071,80 +1440,72 @@
           if (parsed && parsed.name === "Transfer") {
             const toAddr = String(parsed.args.to).toLowerCase();
             if (toAddr === CONFIG.TREASURY_ADDRESS.toLowerCase()) {
-              totalToTreasury += Number(ethers.formatUnits(parsed.args.value, decimals));
+              matched += Number(ethers.formatUnits(parsed.args.value, decimals));
             }
           }
         } catch (_) {}
       }
 
-      if (totalToTreasury < CONFIG.MIN_DEPOSIT_USD) {
-        notify(`قيمة التحويل للخزينة (${totalToTreasury} USDT) أقل من ${CONFIG.MIN_DEPOSIT_USD}$`, "error");
+      if (matched < CONFIG.MIN_DEPOSIT_USD) {
+        toast(`قيمة التحويل (${matched} USDT) أقل من الحد الأدنى (${CONFIG.MIN_DEPOSIT_USD}$).`, "error");
         return;
       }
 
-      state.realBalance = Number((state.realBalance + totalToTreasury).toFixed(2));
+      state.realBalance = Number((state.realBalance + matched).toFixed(2));
       state.usedTxHashes.add(norm);
-      renderStats();
-
-      await writeTransaction({
-        type: "deposit",
-        amount: totalToTreasury,
-        status: "completed",
-        ref: hashInput,
-        toAddress: CONFIG.TREASURY_ADDRESS
-      });
-      await saveUserProfile();
-      notify(`تم تأكيد الإيداع وإضافة ${totalToTreasury.toFixed(2)}$`, "success");
+      renderBalances();
+      await saveTransaction({ type: "deposit", amount: matched, status: "completed", ref: hash, toAddress: CONFIG.TREASURY_ADDRESS });
+      await syncUserWrite();
+      toast(`تم التحقق وإضافة ${matched.toFixed(2)}$`, "success");
     }
 
-    async function handleCreateWithdraw() {
+    async function createWithdraw() {
       const amount = Number(document.getElementById("inputWithdrawUsd").value);
       const toAddress = (document.getElementById("inputWithdrawAddress").value || "").trim();
 
       if (!Number.isFinite(amount) || amount < CONFIG.MIN_WITHDRAW_USD || amount > CONFIG.MAX_WITHDRAW_USD) {
-        notify(`مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$`, "error");
+        toast(`مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$`, "error");
         return;
       }
       if (!ethers.isAddress(toAddress)) {
-        notify("عنوان المستلم غير صالح.", "error");
+        toast("عنوان المستلم غير صالح.", "error");
         return;
       }
       if (state.realBalance < amount) {
-        notify("الرصيد الفعلي غير كافٍ.", "error");
+        toast("الرصيد الفعلي غير كافٍ.", "error");
         return;
       }
 
       state.realBalance = Number((state.realBalance - amount).toFixed(2));
-      renderStats();
+      renderBalances();
 
-      const docId = await writeTransaction({
+      const id = await saveTransaction({
         type: "withdraw",
         amount,
         status: "pending",
         ref: "",
         toAddress: ethers.getAddress(toAddress)
       });
-      await saveUserProfile();
-      notify(`تم إنشاء طلب سحب بقيمة ${amount}$ (${docId || "محلي"})`, "success");
+      await syncUserWrite();
+      toast(`تم إنشاء طلب سحب بقيمة ${amount}$ (${id || "محلي"})`, "success");
     }
 
-    async function loadWithdrawalsQueue() {
-      const list = document.getElementById("adminWithdrawalsBox");
+    async function loadWithdrawals() {
+      const box = document.getElementById("adminWithdrawalsBox");
       if (!firebaseReady || !db) {
-        list.innerHTML = `<div class="feed-row"><span>Firebase غير متصل حالياً.</span></div>`;
+        box.innerHTML = `<div class="feed-item"><span>Firebase غير متصل.</span></div>`;
         return;
       }
-
-      list.innerHTML = `<div class="feed-row"><span>جاري تحميل طلبات السحب...</span></div>`;
+      box.innerHTML = `<div class="feed-item"><span>جاري تحميل الطلبات...</span></div>`;
       const snap = await getDocs(collection(db, CONFIG.WITHDRAWALS_COLLECTION));
-      const items = [];
+      const rows = [];
 
       snap.forEach((docSnap) => {
         const d = docSnap.data();
         const t = String(d.type ?? d["نوع"] ?? "").trim();
         const s = String(d.status ?? d["الحالة"] ?? "").trim();
         if ((t === "withdraw" || t === "انسحاب") && ["pending", "approved", "معلق", "معتمد"].includes(s)) {
-          items.push({
+          rows.push({
             id: docSnap.id,
             amount: Number(d.amount ?? d["الكمية"] ?? 0),
             toAddress: d.toAddress || d["إلى العنوان"] || "",
@@ -1153,67 +1514,61 @@
         }
       });
 
-      if (!items.length) {
-        list.innerHTML = `<div class="feed-row"><span>لا توجد طلبات سحب معلّقة حالياً.</span></div>`;
+      if (!rows.length) {
+        box.innerHTML = `<div class="feed-item"><span>لا توجد طلبات سحب معلّقة حالياً.</span></div>`;
         return;
       }
 
-      list.innerHTML = "";
-      items.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "feed-row";
-        row.innerHTML = `
+      box.innerHTML = "";
+      rows.forEach((r) => {
+        const item = document.createElement("div");
+        item.className = "feed-item";
+        item.innerHTML = `
           <div>
-            <strong>${item.amount} USDT</strong> — <span>${item.owner}</span><br/>
-            <small class="mono">إلى: ${item.toAddress}</small>
+            <strong>${r.amount} USDT</strong> — <span>${r.owner}</span><br/>
+            <small class="mono">إلى: ${r.toAddress}</small>
           </div>
           <button type="button" class="btn-success">⚡ صرف مباشر وحفظ txHash</button>
         `;
-
-        row.querySelector("button").addEventListener("click", async (ev) => {
+        item.querySelector("button").addEventListener("click", async (ev) => {
           const btn = ev.currentTarget;
           btn.disabled = true;
           try {
-            await executePayout(item.id, item.toAddress, item.amount);
-            await loadWithdrawalsQueue();
+            await executePayout(r.id, r.toAddress, r.amount);
+            await loadWithdrawals();
           } catch (err) {
-            notify(err?.shortMessage || err?.message || "فشل الصرف المباشر", "error");
+            toast(err?.shortMessage || err?.message || "فشل الصرف", "error");
           } finally {
             btn.disabled = false;
           }
         });
-
-        list.appendChild(row);
+        box.appendChild(item);
       });
     }
 
     async function executePayout(docId, toAddress, amount) {
-      if (!ethers.isAddress(toAddress)) {
-        throw new Error("عنوان المستلم غير صالح.");
-      }
-      if (!state.walletAddress) {
-        await connectBscWallet();
-      }
-      await switchToBsc();
+      if (!ethers.isAddress(toAddress)) throw new Error("عنوان المستلم غير صالح.");
+      if (!state.walletAddress) await connectWallet();
+      await ensureBsc();
 
       const provider = new ethers.BrowserProvider(window.ethereum);
       const signer = await provider.getSigner();
       const bnbWei = await provider.getBalance(state.walletAddress);
       if (bnbWei <= 0n) {
-        throw new Error("رصيد BNB في المحفظة المرسِلة صفر؛ أضف BNB لرسوم الشبكة.");
+        throw new Error("رصيد BNB في المحفظة المرسِلة صفر؛ أضف BNB لرسوم الغاز.");
       }
 
       const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
-      const decimals = await getUsdtDecimals(usdt);
-      const rawAmount = ethers.parseUnits(amount.toString(), decimals);
-      const senderBal = await usdt.balanceOf(state.walletAddress);
+      const decimals = await readUsdtDecimals(usdt);
+      const raw = ethers.parseUnits(amount.toString(), decimals);
+      const bal = await usdt.balanceOf(state.walletAddress);
 
-      if (senderBal < rawAmount) {
+      if (bal < raw) {
         throw new Error("BEP20: transfer amount exceeds balance — رصيد USDT في المحفظة المرسِلة غير كافٍ.");
       }
 
-      const tx = await usdt.transfer(toAddress, rawAmount);
-      notify("تم إرسال الصرف على BSC، بانتظار التأكيد...", "info");
+      const tx = await usdt.transfer(toAddress, raw);
+      toast("تم إرسال الصرف، بانتظار تأكيد الشبكة...", "info");
       await tx.wait();
 
       await updateDoc(doc(db, CONFIG.WITHDRAWALS_COLLECTION, docId), {
@@ -1222,116 +1577,92 @@
         completedAt: Date.now()
       });
 
-      addLocalTx({
-        type: "payout",
-        amount,
-        status: "completed",
-        ref: tx.hash
-      });
-      await refreshBalances();
-      notify(`تم الصرف وحفظ txHash: ${tx.hash}`, "success");
+      recordLocalTx({ type: "payout", amount, status: "completed", ref: tx.hash });
+      await refreshChainBalances();
+      toast(`تم الصرف وحفظ txHash: ${tx.hash}`, "success");
     }
 
-    function startCitySimulation() {
+    function startCity() {
       const canvas = document.getElementById("cityCanvas");
       const ctx = canvas.getContext("2d");
 
       const buildings = [
-        { id: "hq_tower", label: "HQ برمجة", x: 115, y: 120, w: 120, h: 110, color: "#38bdf8" },
-        { id: "software_shops", label: "المحلات", x: 350, y: 85, w: 130, h: 95, color: "#f5b942" },
-        { id: "central_warehouse", label: "المستودع", x: 585, y: 135, w: 135, h: 105, color: "#a855f7" }
+        { id: "hq_tower", label: "HQ برمجة", x: 110, y: 110, w: 125, h: 105, color: "#38bdf8" },
+        { id: "software_shops", label: "المحلات", x: 348, y: 80, w: 130, h: 95, color: "#f5b942" },
+        { id: "central_warehouse", label: "المستودع", x: 585, y: 125, w: 135, h: 100, color: "#a855f7" }
       ];
 
-      const waypoints = [
-        { x: 175, y: 265 },
-        { x: 415, y: 265 },
-        { x: 650, y: 265 }
+      const stops = [
+        { x: 172, y: 255 },
+        { x: 413, y: 255 },
+        { x: 652, y: 255 }
       ];
 
-      const walkers = Array.from({ length: 8 }, (_, i) => ({
-        t: i / 8,
-        speed: 0.0022 + (i % 3) * 0.0007,
+      const people = Array.from({ length: 9 }, (_, i) => ({
+        t: i / 9,
+        speed: 0.002 + (i % 3) * 0.0007,
         dir: i % 2 === 0 ? 1 : -1,
         color: i % 3 === 0 ? "#fde047" : i % 3 === 1 ? "#7dd3fc" : "#e9d5ff"
       }));
 
       canvas.addEventListener("click", (ev) => {
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const px = (ev.clientX - rect.left) * scaleX;
-        const py = (ev.clientY - rect.top) * scaleY;
-
-        const hit = buildings.find(
-          (b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h
-        );
-        if (hit) {
-          state.selectedZoneId = hit.id;
-          renderStats();
-          notify(`تم تحديد ${hit.label}`, "info");
+        const px = ((ev.clientX - rect.left) * canvas.width) / rect.width;
+        const py = ((ev.clientY - rect.top) * canvas.height) / rect.height;
+        const found = buildings.find((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
+        if (found) {
+          state.selectedDistrict = found.id;
+          renderBalances();
+          toast(`تم تحديد ${found.label}`, "info");
         }
       });
 
       setInterval(() => {
-        const rate = getTotalRatePerSec();
+        const rate = getIncomePerSec();
         state.gameBalance = Number((state.gameBalance + rate * 0.65).toFixed(2));
         state.warehouseStock = Number((state.warehouseStock + rate * 0.35).toFixed(2));
-        renderStats();
+        renderBalances();
         renderDistricts();
       }, 1000);
 
-      function renderFrame() {
+      function frame() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // أرضية المدينة وشبكة خفيفة
-        ctx.fillStyle = "#070d1b";
+        ctx.fillStyle = "#060c1a";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
-        ctx.lineWidth = 1;
-        for (let gx = 0; gx < canvas.width; gx += 40) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, canvas.height);
-          ctx.stroke();
-        }
-
-        // الشارع الرئيسي الرابط بين المباني والمحلات والمستودع
+        // الشارع الرئيسي
         ctx.fillStyle = "#162033";
-        ctx.fillRect(70, 245, canvas.width - 140, 44);
+        ctx.fillRect(70, 235, canvas.width - 140, 42);
         ctx.strokeStyle = "#f5b942";
         ctx.setLineDash([14, 12]);
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(85, 267);
-        ctx.lineTo(canvas.width - 85, 267);
+        ctx.moveTo(85, 256);
+        ctx.lineTo(canvas.width - 85, 256);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // وصلات فرعية من الشارع إلى كل قسم
         buildings.forEach((b) => {
           const cx = b.x + b.w / 2;
           ctx.strokeStyle = "rgba(255,255,255,0.18)";
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(cx, b.y + b.h);
-          ctx.lineTo(cx, 267);
+          ctx.lineTo(cx, 256);
           ctx.stroke();
 
-          const isSelected = state.selectedZoneId === b.id;
           ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
-          ctx.strokeStyle = isSelected ? "#ffffff" : b.color;
-          ctx.lineWidth = isSelected ? 3.2 : 2;
+          ctx.strokeStyle = state.selectedDistrict === b.id ? "#ffffff" : b.color;
+          ctx.lineWidth = state.selectedDistrict === b.id ? 3.2 : 2;
           ctx.beginPath();
           ctx.roundRect(b.x, b.y, b.w, b.h, 12);
           ctx.fill();
           ctx.stroke();
 
-          // نوافذ مضاءة داخل المبنى
           ctx.fillStyle = b.color;
-          for (let wy = b.y + 16; wy < b.y + b.h - 28; wy += 22) {
+          for (let wy = b.y + 15; wy < b.y + b.h - 28; wy += 21) {
             for (let wx = b.x + 18; wx < b.x + b.w - 24; wx += 26) {
-              ctx.fillRect(wx, wy, 12, 10);
+              ctx.fillRect(wx, wy, 12, 9);
             }
           }
 
@@ -1341,97 +1672,104 @@
           ctx.fillText(b.label, cx, b.y + b.h - 10);
         });
 
-        // حركة الأشخاص بين المحلات والمستودع والمبنى الرئيسي
-        walkers.forEach((w) => {
-          w.t += w.speed * w.dir;
-          if (w.t > 1) {
-            w.t = 1;
-            w.dir = -1;
-          } else if (w.t < 0) {
-            w.t = 0;
-            w.dir = 1;
-          }
+        people.forEach((p) => {
+          p.t += p.speed * p.dir;
+          if (p.t > 1) { p.t = 1; p.dir = -1; }
+          else if (p.t < 0) { p.t = 0; p.dir = 1; }
 
-          const totalSegs = waypoints.length - 1;
-          const scaled = w.t * totalSegs;
-          const idx = Math.min(totalSegs - 1, Math.floor(scaled));
-          const localT = scaled - idx;
-          const p1 = waypoints[idx];
-          const p2 = waypoints[idx + 1];
-          const px = p1.x + (p2.x - p1.x) * localT;
-          const py = p1.y + (p2.y - p1.y) * localT + Math.sin(w.t * 40) * 2.5;
+          const segs = stops.length - 1;
+          const pos = p.t * segs;
+          const i = Math.min(segs - 1, Math.floor(pos));
+          const lt = pos - i;
+          const x = stops[i].x + (stops[i + 1].x - stops[i].x) * lt;
+          const y = stops[i].y + (stops[i + 1].y - stops[i].y) * lt + Math.sin(p.t * 42) * 2.2;
 
-          ctx.fillStyle = w.color;
+          ctx.fillStyle = p.color;
           ctx.beginPath();
-          ctx.arc(px, py - 8, 5, 0, Math.PI * 2);
+          ctx.arc(x, y - 8, 5, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = w.color;
+          ctx.strokeStyle = p.color;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(px, py - 3);
-          ctx.lineTo(px, py + 6);
+          ctx.moveTo(x, y - 3);
+          ctx.lineTo(x, y + 6);
           ctx.stroke();
         });
 
-        requestAnimationFrame(renderFrame);
+        requestAnimationFrame(frame);
       }
-
-      renderFrame();
+      frame();
     }
+
+    setupChoiceButtons("guessChoices", (v) => { state.pickedGuess = v; });
+    setupChoiceButtons("mhabsChoices", (v) => { state.pickedMhabs = v; });
+    setupChoiceButtons("penaltyChoices", (v) => { state.pickedPenalty = v; });
 
     document.getElementById("btnGoogleSignIn").addEventListener("click", signInGoogle);
     document.getElementById("btnGoogleSignOut").addEventListener("click", signOutGoogle);
     document.getElementById("btnConnectWallet").addEventListener("click", () =>
-      connectBscWallet().catch((e) => notify(e?.message || "فشل ربط المحفظة", "error"))
+      connectWallet().catch((e) => toast(e?.message || "فشل ربط المحفظة", "error"))
     );
     document.getElementById("btnRefreshChain").addEventListener("click", () =>
-      refreshBalances().catch((e) => notify(e?.message || "فشل تحديث الأرصدة", "error"))
+      refreshChainBalances().catch((e) => toast(e?.message || "فشل تحديث الأرصدة", "error"))
     );
-    document.getElementById("btnCollectStock").addEventListener("click", async () => {
+    document.getElementById("btnCollectWarehouse").addEventListener("click", async () => {
       if (state.warehouseStock < 1) {
-        notify("مخزون المستودع أقل من 1$ للتحصيل.", "info");
+        toast("مخزون المستودع أقل من 1$ للتحصيل.", "info");
         return;
       }
-      const collected = Number(state.warehouseStock.toFixed(2));
+      const gained = Number(state.warehouseStock.toFixed(2));
       state.warehouseStock = 0;
-      state.gameBalance = Number((state.gameBalance + collected).toFixed(2));
-      renderStats();
+      state.gameBalance = Number((state.gameBalance + gained).toFixed(2));
+      renderBalances();
       renderDistricts();
-      await saveUserProfile();
-      notify(`تم تحصيل ${collected}$ من المستودع إلى رصيد اللعبة`, "success");
+      await syncUserWrite();
+      toast(`تم تحصيل ${gained}$ من المستودع إلى رصيد اللعبة`, "success");
     });
-    document.getElementById("btnConvertToGame").addEventListener("click", async () => {
+    document.getElementById("btnRealToGame").addEventListener("click", async () => {
       if (state.realBalance < 1) {
-        notify("الرصيد الفعلي أقل من 1$", "error");
+        toast("الرصيد الفعلي أقل من 1$", "error");
         return;
       }
       state.realBalance = Number((state.realBalance - 1).toFixed(2));
       state.gameBalance = Number((state.gameBalance + 1).toFixed(2));
-      renderStats();
+      renderBalances();
       renderDistricts();
-      await saveUserProfile();
-      notify("تم تحويل 1$ من الرصيد الفعلي إلى رصيد اللعبة", "success");
+      await syncUserWrite();
+      toast("تم تحويل 1$ من الرصيد الفعلي إلى رصيد اللعبة", "success");
     });
+    document.getElementById("btnPlayGuess").addEventListener("click", playGuess);
+    document.getElementById("btnSpinWheel").addEventListener("click", spinFortuneWheel);
+    document.getElementById("btnPlayMhabs").addEventListener("click", playMhabs);
+    document.getElementById("btnPlayPenalty").addEventListener("click", playPenalty);
+    document.getElementById("btnCalcConvert").addEventListener("click", calculateConversion);
+    document.getElementById("btnApplyGameConvert").addEventListener("click", () =>
+      applyInternalConversion().catch((e) => toast(e?.message || "فشل التحويل", "error"))
+    );
+    document.getElementById("btnSyncRates").addEventListener("click", () =>
+      refreshChainBalances().catch((e) => toast(e?.message || "فشل تحديث القيم", "error"))
+    );
     document.getElementById("btnSendDeposit").addEventListener("click", () =>
-      handleDirectDeposit().catch((e) => notify(e?.shortMessage || e?.message || "فشل الإيداع", "error"))
+      sendDirectDeposit().catch((e) => toast(e?.shortMessage || e?.message || "فشل الإيداع", "error"))
     );
     document.getElementById("btnVerifyTxHash").addEventListener("click", () =>
-      handleVerifyTxHash().catch((e) => notify(e?.message || "فشل التحقق من TxHash", "error"))
+      verifyDepositTxHash().catch((e) => toast(e?.message || "فشل التحقق من TxHash", "error"))
     );
     document.getElementById("btnCreateWithdraw").addEventListener("click", () =>
-      handleCreateWithdraw().catch((e) => notify(e?.message || "فشل إنشاء طلب السحب", "error"))
+      createWithdraw().catch((e) => toast(e?.message || "فشل إنشاء طلب السحب", "error"))
     );
     document.getElementById("btnLoadWithdrawals").addEventListener("click", () =>
-      loadWithdrawalsQueue().catch((e) => notify(e?.message || "فشل جلب الطلبات", "error"))
+      loadWithdrawals().catch((e) => toast(e?.message || "فشل جلب الطلبات", "error"))
     );
 
-    renderStats();
+    renderBalances();
     renderDistricts();
     renderTxList();
-    refreshBalances().catch(() => {});
+    drawWheelAngle(0);
+    refreshChainBalances().catch(() => {});
     initFirebase();
-    startCitySimulation();
+    startCity();
   </script>
 </body>
 </html>
