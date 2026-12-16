@@ -502,7 +502,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-tag">BSC • 1$ MIN</span>
+      <span class="brand-tag">BSC • 1$ MIN • 2% PROFIT FEE</span>
       <div class="brand-title">ElectroTycoon 3D — إمبراطورية البرمجة والتداول</div>
     </div>
 
@@ -594,11 +594,11 @@
       </div>
     </section>
 
-    <!-- قسم التداول التفاعلي (إطارات 1m و 5m + بيع/شراء + ربط الخادم) -->
+    <!-- قسم التداول التفاعلي (إطارات 1m و 5m + بيع/شراء + ربط الخادم + عمولة 2% على الربح) -->
     <section class="panel b-trade">
       <div class="panel-head">
         <div class="panel-title" style="color:#22d3ee;">
-          <span>📈 قسم التداول التفاعلي (إطارات 1m / 5m • بيع وشراء • ربط الخادم)</span>
+          <span>📈 قسم التداول التفاعلي (إطارات 1m / 5m • بيع وشراء • عمولة 2% على الربح فقط)</span>
         </div>
         <span id="tradePriceBadge" class="badge b-ok">BTC/USDT: جاري الجلب...</span>
       </div>
@@ -868,7 +868,7 @@
 
         <div class="field">
           <label for="inputWithdrawUsd">مبلغ السحب (USDT)</label>
-          <input id="inputWithdrawUsd" type="number" min="1" max="1000" step="0.01" value="1" />
+          <input id="inputWithdrawUsd" type="number" min="1" max="1000" step="0.01" value="2" />
         </div>
 
         <div class="field">
@@ -877,8 +877,10 @@
         </div>
 
         <div class="btn-row">
+          <button id="btnQuoteWithdraw" type="button" class="btn-ghost">📊 عرض صافي السحب والعمولة</button>
           <button id="btnCreateWithdraw" type="button" class="btn-success">📤 تنفيذ طلب سحب مباشر</button>
         </div>
+        <div id="withdrawQuoteBox" class="result-box">عمولة السحب: 1% بحد أدنى 1 USDT لضمان استدامة الشبكة والمنصة.</div>
       </div>
     </section>
 
@@ -948,6 +950,9 @@
       MIN_DEPOSIT_USD: 1,
       MIN_WITHDRAW_USD: 1,
       MAX_WITHDRAW_USD: 1000,
+      PROFIT_FEE_RATE: 0.02,
+      MIN_WITHDRAW_FEE_USDT: 1.0,
+      WITHDRAW_FEE_RATE: 0.01,
       WITHDRAWALS_COLLECTION: "transactions",
       FIREBASE_CONFIG: {
         apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
@@ -989,7 +994,7 @@
         "ETH/USDT": 3350
       },
       priceSeries: Array.from({ length: 42 }, (_, i) => 92400 + Math.sin(i * 0.35) * 180),
-      openPosition: null, // { mode, pair, side, margin, entryPrice, timeframe, expiresAt }
+      openPosition: null,
       districts: [
         { id: "hq_tower", kind: "hq", color: "#38bdf8", title: "مبنى البرمجة الرئيسي", desc: "تطوير المحركات والمنصات الرقمية.", level: 1, baseCost: 30, ratePerSec: 0.50 },
         { id: "software_shops", kind: "shop", color: "#f5b942", title: "المحلات البرمجية", desc: "منافذ بيع التراخيص والأدوات للعملاء.", level: 1, baseCost: 45, ratePerSec: 0.55 },
@@ -1107,6 +1112,24 @@
       ctx.stroke();
     }
 
+    async function callTradeBackend(payload, apiUrl) {
+      const headers = { "Content-Type": "application/json" };
+      if (state.user && typeof state.user.getIdToken === "function") {
+        const token = await state.user.getIdToken();
+        headers.Authorization = `Bearer ${token}`;
+      }
+      const resp = await fetch(apiUrl, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data?.ok === false) {
+        throw new Error(data?.error || `استجابة الخادم (${resp.status}) غير ناجحة.`);
+      }
+      return data;
+    }
+
     async function submitTradeOrder(side) {
       if (state.openPosition) {
         toast("أغلق الصفقة الحالية أولاً قبل فتح صفقة جديدة.", "info");
@@ -1126,26 +1149,15 @@
       let serverOrderId = null;
       if (mode === "API") {
         try {
-          const headers = { "Content-Type": "application/json" };
-          if (state.user && typeof state.user.getIdToken === "function") {
-            const token = await state.user.getIdToken();
-            headers.Authorization = `Bearer ${token}`;
-          }
-          const resp = await fetch(apiUrl, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              pair,
-              side,
-              margin,
-              timeframe,
-              uid: state.user?.uid || null
-            })
-          });
-          const data = await resp.json().catch(() => ({}));
-          if (!resp.ok || data?.ok === false) {
-            throw new Error(data?.error || `فشل تنفيذ الأمر عبر الخادم (${resp.status}).`);
-          }
+          const data = await callTradeBackend({
+            action: "OPEN",
+            pair,
+            side,
+            margin,
+            timeframe,
+            liveBinance: true,
+            uid: state.user?.uid || null
+          }, apiUrl);
           serverOrderId = data.orderId || "API_ORDER";
         } catch (err) {
           toast(err?.message || "تعذر تنفيذ الأمر الحقيقي عبر الخادم.", "error");
@@ -1164,6 +1176,7 @@
         margin,
         entryPrice: livePrice,
         timeframe,
+        apiUrl,
         serverOrderId,
         expiresAt: Date.now() + durationSec * 1000
       };
@@ -1178,10 +1191,31 @@
     async function closeTradePosition(reason = "manual") {
       if (!state.openPosition) return;
       const pos = state.openPosition;
-      const pnl = computeUnrealizedPnl();
-      const returned = Number(Math.max(0, pos.margin + pnl).toFixed(2));
+      const grossPnl = computeUnrealizedPnl();
+      let platformFee = grossPnl > 0 ? Number((grossPnl * CONFIG.PROFIT_FEE_RATE).toFixed(4)) : 0;
+      let netPnl = Number((grossPnl - platformFee).toFixed(4));
 
-      state.gameBalance = Number((state.gameBalance + returned).toFixed(2));
+      if (pos.mode === "API") {
+        try {
+          const closeData = await callTradeBackend({
+            action: "CLOSE",
+            pair: pos.pair,
+            side: pos.side,
+            margin: pos.margin,
+            timeframe: pos.timeframe,
+            grossPnl,
+            liveBinance: Boolean(pos.serverOrderId && pos.serverOrderId !== "API_ORDER"),
+            uid: state.user?.uid || null
+          }, pos.apiUrl || "/api/trade/order");
+          if (typeof closeData.platformFee === "number") platformFee = closeData.platformFee;
+          if (typeof closeData.netPnl === "number") netPnl = closeData.netPnl;
+        } catch (err) {
+          toast(err?.message || "تعذر إغلاق الصفقة عبر الخادم؛ تمت التسوية محلياً.", "info");
+        }
+      }
+
+      const returned = Number(Math.max(0, pos.margin + netPnl).toFixed(2));
+      state.gameBalance = Number((state.gameBalance + returned + Number(platformFee.toFixed(2))).toFixed(2));
       state.openPosition = null;
       renderBalances();
       renderDistricts();
@@ -1191,14 +1225,29 @@
         type: `trade_${pos.side.toLowerCase()}_${pos.timeframe}`,
         amount: returned,
         status: "completed",
-        ref: pos.serverOrderId ? `${pos.serverOrderId} (${reason})` : `${pos.pair} PnL ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$`
+        ref: `${pos.pair} Net ${netPnl >= 0 ? "+" : ""}${netPnl.toFixed(2)}$ (Fee ${platformFee.toFixed(2)}$)`
       });
 
       await syncUserWrite();
       toast(
-        `${reason === "expired" ? "انتهى الإطار الزمني وتم الإغلاق:" : "تم إغلاق الصفقة:"} صافي PnL ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$`,
-        pnl >= 0 ? "success" : "info"
+        `${reason === "expired" ? "انتهى الإطار الزمني وتم الإغلاق:" : "تم إغلاق الصفقة:"} صافي PnL ${netPnl >= 0 ? "+" : ""}${netPnl.toFixed(2)}$`,
+        netPnl >= 0 ? "success" : "info"
       );
+    }
+
+    function quoteWithdrawAmount() {
+      const amount = Number(document.getElementById("inputWithdrawUsd").value);
+      const box = document.getElementById("withdrawQuoteBox");
+      if (!Number.isFinite(amount) || amount < CONFIG.MIN_WITHDRAW_USD || amount > CONFIG.MAX_WITHDRAW_USD) {
+        box.textContent = `مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$.`;
+        return null;
+      }
+      const fee = Number(Math.max(CONFIG.MIN_WITHDRAW_FEE_USDT, amount * CONFIG.WITHDRAW_FEE_RATE).toFixed(4));
+      const netPayout = Number(Math.max(0, amount - fee).toFixed(4));
+      box.innerHTML = `
+        المطلوب: <strong>${amount.toFixed(2)} USDT</strong> | العمولة: <strong>${fee.toFixed(2)} USDT</strong> | الصافي المستحق: <strong style="color:#4ade80;">${netPayout.toFixed(2)} USDT</strong>
+      `;
+      return { amount, fee, netPayout };
     }
 
     function renderBalances() {
@@ -1721,34 +1770,42 @@
     }
 
     async function createWithdraw() {
-      const amount = Number(document.getElementById("inputWithdrawUsd").value);
+      const quote = quoteWithdrawAmount();
       const toAddress = (document.getElementById("inputWithdrawAddress").value || "").trim();
 
-      if (!Number.isFinite(amount) || amount < CONFIG.MIN_WITHDRAW_USD || amount > CONFIG.MAX_WITHDRAW_USD) {
+      if (!quote) {
         toast(`مبلغ السحب يجب أن يكون بين ${CONFIG.MIN_WITHDRAW_USD}$ و${CONFIG.MAX_WITHDRAW_USD}$`, "error");
+        return;
+      }
+      if (quote.netPayout <= 0) {
+        toast("المبلغ لا يغطي عمولة السحب والحد الأدنى.", "error");
         return;
       }
       if (!ethers.isAddress(toAddress)) {
         toast("عنوان المستلم غير صالح.", "error");
         return;
       }
-      if (state.realBalance < amount) {
+      if (state.realBalance < quote.amount) {
         toast("الرصيد الفعلي غير كافٍ.", "error");
         return;
       }
 
-      state.realBalance = Number((state.realBalance - amount).toFixed(2));
+      state.realBalance = Number((state.realBalance - quote.amount).toFixed(2));
+      state.gameBalance = Number((state.gameBalance + quote.fee).toFixed(2));
       renderBalances();
+      renderDistricts();
 
       const id = await saveTransaction({
         type: "withdraw",
-        amount,
+        amount: quote.netPayout,
+        requestedAmount: quote.amount,
+        fee: quote.fee,
         status: "pending",
         ref: "",
         toAddress: ethers.getAddress(toAddress)
       });
       await syncUserWrite();
-      toast(`تم إنشاء طلب سحب بقيمة ${amount}$ (${id || "محلي"})`, "success");
+      toast(`تم إنشاء طلب سحب صافي بقيمة ${quote.netPayout.toFixed(2)}$ (${id || "محلي"})`, "success");
     }
 
     async function loadWithdrawals() {
@@ -1995,6 +2052,8 @@
       drawPriceChart();
     });
 
+    document.getElementById("btnQuoteWithdraw").addEventListener("click", quoteWithdrawAmount);
+
     document.getElementById("btnGoogleSignIn").addEventListener("click", signInGoogle);
     document.getElementById("btnGoogleSignOut").addEventListener("click", signOutGoogle);
     document.getElementById("btnConnectWallet").addEventListener("click", () =>
@@ -2056,6 +2115,7 @@
     renderDistricts();
     renderTxList();
     renderTradeStatus();
+    quoteWithdrawAmount();
     drawPriceChart();
     drawWheelAngle(0);
     fetchLivePairPrice("BTC/USDT").then((p) => {
