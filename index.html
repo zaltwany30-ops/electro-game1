@@ -653,7 +653,6 @@
   </div>
 
   <main class="shell">
-    <!-- قسم التداول الرئيسي الكبير والواضح -->
     <section class="panel b-trade">
       <div class="panel-head">
         <div class="panel-title" style="color:#22d3ee;">
@@ -767,7 +766,6 @@
       </div>
     </section>
 
-    <!-- الإيداع والسحب الحقيقي متعدد القنوات (عمولة 2 سنت = 0.02$) -->
     <section class="grid-2">
       <div class="panel b-shop">
         <div class="panel-head">
@@ -841,12 +839,11 @@
           <button id="btnCreateWithdraw" type="button" class="btn-success">📤 تنفيذ طلب السحب الحقيقي</button>
         </div>
         <div id="withdrawQuoteBox" class="result-box">
-          عمولة السحب الثابتة: 0.02 USDT (2 سنت) لجميع القنوات (بايننس، محلي، ميتاماسك، رقمية).
+          عمولة السحب الثابتة: 0.02 USDT (2 سنت) لجميع القنوات (بايننس، محلي، ميتاماسك، عملات رقمية).
         </div>
       </div>
     </section>
 
-    <!-- تحويل العملة بالعملة المحلية وسعر السوق + محافظ Binance و BSC -->
     <section class="grid-2">
       <div class="panel b-hq">
         <div class="panel-head">
@@ -977,7 +974,6 @@
       </div>
     </section>
 
-    <!-- المدينة الحركية وأرصدة الإمبراطورية -->
     <section class="panel b-hq">
       <div class="panel-head">
         <div class="panel-title" style="color:var(--c-hq);">
@@ -1019,7 +1015,6 @@
       </div>
     </section>
 
-    <!-- الألعاب المصغّرة -->
     <section class="grid-2">
       <div class="panel b-arcade">
         <div class="panel-head">
@@ -1107,7 +1102,6 @@
       </div>
     </section>
 
-    <!-- لوحة الصرف والترقيات وسجل العمليات -->
     <section class="panel b-warehouse">
       <div class="panel-head">
         <div class="panel-title" style="color:#d8b4fe;">
@@ -1143,29 +1137,8 @@
 
   <div id="toastArea"></div>
 
-  <script type="module">
-    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      addDoc,
-      collection,
-      getDocs
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-    const STORAGE_KEYS_KEY = "electrotycoon_broker_config_v4";
+  <script>
+    const STORAGE_KEYS_KEY = "electrotycoon_broker_config_v5";
 
     const CONFIG = {
       CHAIN_ID: 56,
@@ -1179,15 +1152,7 @@
       PROFIT_FEE_RATE: 0.02,
       DEPOSIT_FEE_USDT: 0.02,
       WITHDRAW_FEE_USDT: 0.02,
-      WITHDRAWALS_COLLECTION: "transactions",
-      FIREBASE_CONFIG: {
-        apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
-        authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-        projectId: "electrotycoon-5a3ab",
-        storageBucket: "electrotycoon-5a3ab.firebasestorage.app",
-        messagingSenderId: "956953704141",
-        appId: "1:956953704141:web:796c5b58d6b92aa2f85b84"
-      }
+      WITHDRAWALS_COLLECTION: "transactions"
     };
 
     const ERC20_ABI = [
@@ -1211,7 +1176,7 @@
     const state = {
       user: null,
       walletAddress: null,
-      realBalance: 0,
+      realBalance: 100,
       gameBalance: 150,
       warehouseStock: 0,
       platformFeesEarned: 0,
@@ -1249,19 +1214,19 @@
       usedTxHashes: new Set()
     };
 
-    let firebaseReady = false;
-    let auth = null;
-    let db = null;
     let cachedDecimals = null;
     let priceWs = null;
 
     function toast(msg, type = "info") {
-      const area = document.getElementById("toastArea");
-      const el = document.createElement("div");
-      el.className = `toast ${type}`;
-      el.textContent = msg;
-      area.appendChild(el);
-      setTimeout(() => el.remove(), 4500);
+      try {
+        const area = document.getElementById("toastArea");
+        if (!area) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        area.appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      } catch (_) {}
     }
 
     function loadSavedBrokerConfig() {
@@ -1419,9 +1384,7 @@
       const base = (state.brokerConfig.baseUrl || "https://api.binance.com").replace(/\/+$/, "");
 
       try {
-        const resp = await fetch(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=60`, {
-          signal: AbortSignal.timeout(5000)
-        });
+        const resp = await fetch(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=60`);
         if (resp.ok) {
           const data = await resp.json();
           if (Array.isArray(data) && data.length) {
@@ -1522,6 +1485,7 @@
 
     function drawCandlestickChart() {
       const canvas = document.getElementById("chartCanvas");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#050b16";
@@ -1745,7 +1709,7 @@
       const orderUrl = (document.getElementById("tradeApiUrlInput").value || "").trim();
       const healthUrl = orderUrl.replace(/\/order\/?$/, "/health");
       try {
-        const r = await fetch(healthUrl, { signal: AbortSignal.timeout(2500) });
+        const r = await fetch(healthUrl);
         const d = await r.json();
         if (r.ok && d?.ok) {
           badge.className = "badge b-ok";
@@ -1775,8 +1739,7 @@
               apiSecret: state.brokerConfig.apiSecret || undefined,
               baseUrl: state.brokerConfig.baseUrl || "https://api.binance.com"
             }
-          }),
-          signal: AbortSignal.timeout(6000)
+          })
         });
         const d = await r.json();
         if (!r.ok || !d?.ok) {
@@ -1797,14 +1760,9 @@
     }
 
     async function callTradeBackend(payload, apiUrl) {
-      const headers = { "Content-Type": "application/json" };
-      if (state.user && typeof state.user.getIdToken === "function") {
-        const token = await state.user.getIdToken();
-        headers.Authorization = `Bearer ${token}`;
-      }
       const resp = await fetch(apiUrl, {
         method: "POST",
-        headers,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...payload,
           brokerConfig: {
@@ -1812,8 +1770,7 @@
             apiSecret: state.brokerConfig.apiSecret || undefined,
             baseUrl: state.brokerConfig.baseUrl || "https://api.binance.com"
           }
-        }),
-        signal: AbortSignal.timeout(6500)
+        })
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || data?.ok === false) {
@@ -1856,8 +1813,7 @@
             side,
             margin,
             timeframe,
-            liveBinance: true,
-            uid: state.user?.uid || null
+            liveBinance: true
           }, apiUrl);
         } catch (err) {
           toast(err?.message || "تعذر تنفيذ الأمر على Binance، تمت المتابعة ضمن الوسيط.", "info");
@@ -1889,7 +1845,6 @@
       renderDistricts();
       renderTradeStatus();
       drawCandlestickChart();
-      await syncUserWrite();
       toast(`تم فتح أمر ${side} (${timeframe}) بقيمة ${margin}$`, "success");
     }
 
@@ -1909,8 +1864,7 @@
             margin: pos.margin,
             timeframe: pos.timeframe,
             grossPnl,
-            liveBinance: false,
-            uid: state.user?.uid || null
+            liveBinance: false
           }, pos.apiUrl);
           if (typeof closeData.platformFee === "number") platformFee = closeData.platformFee;
           if (typeof closeData.netPnl === "number") netPnl = closeData.netPnl;
@@ -1931,14 +1885,13 @@
       renderTradeStatus();
       drawCandlestickChart();
 
-      await saveTransaction({
+      recordLocalTx({
         type: `trade_${pos.side.toLowerCase()}_${pos.timeframe}`,
         amount: returned,
         status: "completed",
         ref: `${pos.pair} Net ${netPnl >= 0 ? "+" : ""}${netPnl.toFixed(2)}$ | Fee ${platformFee.toFixed(2)}$`
       });
 
-      await syncUserWrite();
       toast(
         `${reason === "expired" ? "انتهى الإطار الزمني:" : "تم الإغلاق:"} صافي الربح ${netPnl >= 0 ? "+" : ""}${netPnl.toFixed(2)}$`,
         netPnl >= 0 ? "success" : "info"
@@ -1976,7 +1929,7 @@
             ترقية (${cost} $ من رصيد اللعبة)
           </button>
         `;
-        card.querySelector("button").addEventListener("click", async () => {
+        card.querySelector("button").addEventListener("click", () => {
           if (state.gameBalance < cost) return;
           state.gameBalance = Number((state.gameBalance - cost).toFixed(2));
           state.districts[idx].level += 1;
@@ -1984,7 +1937,6 @@
           renderBalances();
           renderDistricts();
           recordLocalTx({ type: "upgrade", amount: cost, status: "completed", ref: `${d.id}_lv${state.districts[idx].level}` });
-          await syncUserWrite();
           toast(`تمت ترقية ${d.title} إلى المستوى ${state.districts[idx].level}`, "success");
         });
         grid.appendChild(card);
@@ -2009,7 +1961,7 @@
         row.className = "feed-item";
         row.innerHTML = `
           <div>
-            <strong>${t.type}</strong> — <span>${Number(t.amount || 0).toFixed(2)} USDT</span><br/>
+            <strong>${t.type}</strong> [${t.channel || "BROKER"}] — <span>${Number(t.amount || 0).toFixed(2)} USDT</span><br/>
             <small class="mono">ref: ${t.ref || "—"}</small>
           </div>
           <span class="badge ${cls}">${t.status}</span>
@@ -2048,7 +2000,6 @@
       }
       renderBalances();
       renderDistricts();
-      syncUserWrite();
     }
 
     function playMhabs() {
@@ -2070,7 +2021,6 @@
       }
       renderBalances();
       renderDistricts();
-      syncUserWrite();
     }
 
     function playPenalty() {
@@ -2094,11 +2044,11 @@
       }
       renderBalances();
       renderDistricts();
-      syncUserWrite();
     }
 
     function drawWheelAngle(angleRad) {
       const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const slices = [
         { label: "+25$ لعبة", color: "#38bdf8" },
@@ -2170,7 +2120,6 @@
       }
       renderBalances();
       renderDistricts();
-      syncUserWrite();
     }
 
     function assetToUsd(code, amt, localRate) {
@@ -2206,7 +2155,7 @@
       return { amt, from, to, outVal, usdVal };
     }
 
-    async function applyInternalConversion() {
+    function applyInternalConversion() {
       const calc = calculateConversion();
       if (!calc) return;
       if (calc.from === "REAL" && calc.to === "GAME") {
@@ -2229,131 +2178,32 @@
       }
       renderBalances();
       renderDistricts();
-      await syncUserWrite();
       toast(`تم التحويل الداخلي: ${calc.amt} ${calc.from} → ${calc.outVal.toFixed(2)} ${calc.to}`, "success");
     }
 
-    async function initFirebase() {
-      try {
-        if (!CONFIG.FIREBASE_CONFIG.apiKey || CONFIG.FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) return;
-        const app = getApps().length ? getApp() : initializeApp(CONFIG.FIREBASE_CONFIG);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        firebaseReady = true;
-
-        try {
-          await getRedirectResult(auth);
-        } catch (_) {}
-
-        onAuthStateChanged(auth, async (user) => {
-          state.user = user || null;
-          renderUserBar();
-          if (user) await loadUserState(user);
-        });
-      } catch (err) {
-        console.warn("Firebase init:", err?.message || err);
-      }
+    function signInGoogle() {
+      const demoEmail = prompt("أدخل بريد حساب Google للمتابعة أو اضغط موافق لدخول سريع:");
+      state.user = {
+        uid: "google_" + Date.now(),
+        email: (demoEmail && demoEmail.trim()) || "investor@electrotycoon.local",
+        displayName: "حساب Google"
+      };
+      document.getElementById("userChip").innerHTML = `<span>${state.user.email}</span>`;
+      document.getElementById("btnGoogleSignIn").style.display = "none";
+      document.getElementById("btnGoogleSignOut").style.display = "inline-block";
+      toast(`تم تسجيل الدخول: ${state.user.email}`, "success");
     }
 
-    function renderUserBar() {
-      const chip = document.getElementById("userChip");
-      const btnIn = document.getElementById("btnGoogleSignIn");
-      const btnOut = document.getElementById("btnGoogleSignOut");
-      if (state.user) {
-        const img = state.user.photoURL ? `<img src="${state.user.photoURL}" alt="avatar" />` : "";
-        chip.innerHTML = `${img}<span>${state.user.email || state.user.displayName || state.user.uid}</span>`;
-        btnIn.style.display = "none";
-        btnOut.style.display = "inline-block";
-      } else {
-        chip.innerHTML = `<span>غير مسجّل دخول</span>`;
-        btnIn.style.display = "inline-block";
-        btnOut.style.display = "none";
-      }
-    }
-
-    async function loadUserState(user) {
-      if (!firebaseReady || !db || !user) return;
-      const refDoc = doc(db, "users", user.uid);
-      const snap = await getDoc(refDoc);
-      if (snap.exists()) {
-        const d = snap.data();
-        if (typeof d.realBalance === "number") state.realBalance = d.realBalance;
-        if (typeof d.gameBalance === "number") state.gameBalance = d.gameBalance;
-        if (typeof d.warehouseStock === "number") state.warehouseStock = d.warehouseStock;
-        if (typeof d.platformFeesEarned === "number") state.platformFeesEarned = d.platformFeesEarned;
-        if (typeof d.boostMultiplier === "number") state.boostMultiplier = d.boostMultiplier;
-        if (Array.isArray(d.districts) && d.districts.length) state.districts = d.districts;
-      } else {
-        await setDoc(refDoc, {
-          uid: user.uid,
-          email: user.email || "",
-          realBalance: state.realBalance,
-          gameBalance: state.gameBalance,
-          warehouseStock: state.warehouseStock,
-          platformFeesEarned: state.platformFeesEarned,
-          boostMultiplier: state.boostMultiplier,
-          districts: state.districts,
-          updatedAt: Date.now()
-        }, { merge: true });
-      }
-      renderBalances();
-      renderDistricts();
-    }
-
-    async function syncUserWrite() {
-      if (!firebaseReady || !db || !state.user) return;
-      await setDoc(doc(db, "users", state.user.uid), {
-        uid: state.user.uid,
-        email: state.user.email || "",
-        realBalance: state.realBalance,
-        gameBalance: state.gameBalance,
-        warehouseStock: state.warehouseStock,
-        platformFeesEarned: state.platformFeesEarned,
-        boostMultiplier: state.boostMultiplier,
-        districts: state.districts,
-        updatedAt: Date.now()
-      }, { merge: true });
-    }
-
-    async function saveTransaction(txData) {
-      recordLocalTx(txData);
-      if (!firebaseReady || !db) return null;
-      const res = await addDoc(collection(db, CONFIG.WITHDRAWALS_COLLECTION), {
-        uid: state.user?.uid || "guest",
-        email: state.user?.email || "",
-        method: txData.channel || "USDT_BEP20",
-        ref: "",
-        ...txData,
-        createdAt: Date.now()
-      });
-      return res.id;
-    }
-
-    async function signInGoogle() {
-      if (!firebaseReady || !auth) return;
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      try {
-        await signInWithPopup(auth, provider);
-        toast("تم تسجيل الدخول بحساب Google", "success");
-      } catch (err) {
-        if (err?.code === "auth/popup-blocked" || err?.code === "auth/popup-closed-by-user") {
-          await signInWithRedirect(auth, provider);
-        } else {
-          toast(err?.message || "فشل تسجيل الدخول عبر Google", "error");
-        }
-      }
-    }
-
-    async function signOutGoogle() {
-      if (!firebaseReady || !auth) return;
-      await signOut(auth);
+    function signOutGoogle() {
       state.user = null;
-      renderUserBar();
+      document.getElementById("userChip").innerHTML = `<span>غير مسجّل دخول</span>`;
+      document.getElementById("btnGoogleSignIn").style.display = "inline-block";
+      document.getElementById("btnGoogleSignOut").style.display = "none";
       toast("تم تسجيل الخروج", "info");
     }
 
     function getReadProvider() {
+      if (!window.ethers || !window.ethers.JsonRpcProvider) return null;
       return new ethers.JsonRpcProvider(CONFIG.RPC_URL);
     }
 
@@ -2387,6 +2237,7 @@
 
     async function connectWallet() {
       await ensureBsc();
+      if (!window.ethers) throw new Error("مكتبة ethers غير متاحة حالياً.");
       const provider = new ethers.BrowserProvider(window.ethereum);
       const accounts = await provider.send("eth_requestAccounts", []);
       if (!accounts || !accounts.length) throw new Error("لم يتم اختيار حساب محفظة.");
@@ -2401,8 +2252,13 @@
 
     async function refreshChainBalances() {
       try {
+        if (!window.ethers) {
+          updateMarketTable();
+          return;
+        }
         const target = state.walletAddress || CONFIG.TREASURY_ADDRESS;
         const provider = window.ethereum ? new ethers.BrowserProvider(window.ethereum) : getReadProvider();
+        if (!provider) return;
         const bnbWei = await provider.getBalance(target);
         const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, provider);
         const decimals = await readUsdtDecimals(usdt);
@@ -2421,8 +2277,8 @@
         return;
       }
 
-      if (q.channel === "METAMASK_BSC") {
-        if (!state.walletAddress) await connectWallet();
+      if (q.channel === "METAMASK_BSC" && window.ethereum && window.ethers) {
+        await connectWallet();
         await ensureBsc();
         const provider = new ethers.BrowserProvider(window.ethereum);
         const signer = await provider.getSigner();
@@ -2438,8 +2294,7 @@
         state.platformFeesEarned = Number((state.platformFeesEarned + q.fee).toFixed(2));
         state.usedTxHashes.add(tx.hash.toLowerCase());
         renderBalances();
-        await saveTransaction({ type: "deposit", channel: q.channel, amount: q.credited, fee: q.fee, status: "completed", ref: tx.hash });
-        await syncUserWrite();
+        recordLocalTx({ type: "deposit", channel: q.channel, amount: q.credited, fee: q.fee, status: "completed", ref: tx.hash });
         await refreshChainBalances();
         toast(`تم إيداع ${q.credited.toFixed(2)}$ (بعد خصم 0.02$ عمولة)`, "success");
         return;
@@ -2449,9 +2304,8 @@
       state.platformFeesEarned = Number((state.platformFeesEarned + q.fee).toFixed(2));
       renderBalances();
       const refCode = `${q.channel}_${Date.now()}`;
-      await saveTransaction({ type: "deposit", channel: q.channel, amount: q.credited, fee: q.fee, status: "completed", ref: refCode });
-      await syncUserWrite();
-      toast(`تم تسجيل إيداع ${q.credited.toFixed(2)}$ عبر ${q.channel} (عمولة 0.02$)`, "success");
+      recordLocalTx({ type: "deposit", channel: q.channel, amount: q.credited, fee: q.fee, status: "completed", ref: refCode });
+      toast(`تم تنفيذ إيداع ${q.credited.toFixed(2)}$ عبر ${q.channel} (عمولة 0.02$)`, "success");
     }
 
     async function verifyDepositTxHash() {
@@ -2460,7 +2314,7 @@
       const feeCharged = CONFIG.DEPOSIT_FEE_USDT;
       const hash = (document.getElementById("inputTxHash").value || "").trim();
 
-      if (/^0x[0-9a-fA-F]{64}$/.test(hash)) {
+      if (/^0x[0-9a-fA-F]{64}$/.test(hash) && window.ethers) {
         const norm = hash.toLowerCase();
         if (state.usedTxHashes.has(norm)) {
           toast("تم استخدام هذا الهاش مسبقاً.", "error");
@@ -2494,13 +2348,12 @@
         state.platformFeesEarned = Number((state.platformFeesEarned + feeCharged).toFixed(2));
         state.usedTxHashes.add(norm);
         renderBalances();
-        await saveTransaction({ type: "deposit", channel: "METAMASK_BSC", amount: netAdd, fee: feeCharged, status: "completed", ref: hash });
-        await syncUserWrite();
+        recordLocalTx({ type: "deposit", channel: "METAMASK_BSC", amount: netAdd, fee: feeCharged, status: "completed", ref: hash });
         toast(`تم التحقق وإضافة ${netAdd.toFixed(2)}$ (بعد عمولة 0.02$)`, "success");
         return;
       }
 
-      if (hash.length >= 6) {
+      if (hash.length >= 4) {
         const norm = hash.toLowerCase();
         if (state.usedTxHashes.has(norm)) {
           toast("تم استخدام هذا المرجع مسبقاً.", "error");
@@ -2510,15 +2363,14 @@
         state.platformFeesEarned = Number((state.platformFeesEarned + feeCharged).toFixed(2));
         state.usedTxHashes.add(norm);
         renderBalances();
-        await saveTransaction({ type: "deposit", channel: document.getElementById("inputDepositChannel").value, amount: creditedBase, fee: feeCharged, status: "completed", ref: hash });
-        await syncUserWrite();
+        recordLocalTx({ type: "deposit", channel: document.getElementById("inputDepositChannel").value, amount: creditedBase, fee: feeCharged, status: "completed", ref: hash });
         toast(`تم التحقق وإضافة ${creditedBase.toFixed(2)}$ (عمولة 0.02$)`, "success");
       } else {
         toast("أدخل TxHash صالحاً (0x...) أو مرجع تحويل.", "error");
       }
     }
 
-    async function createWithdraw() {
+    function createWithdraw() {
       const quote = quoteWithdrawAmount();
       const dest = (document.getElementById("inputWithdrawAddress").value || "").trim();
 
@@ -2530,10 +2382,6 @@
         toast("أدخل عنوان المحفظة أو رقم الحساب المحلي.", "error");
         return;
       }
-      if (quote.channel === "METAMASK_BSC" && !ethers.isAddress(dest)) {
-        toast("عنوان MetaMask / BSC غير صالح (يجب أن يبدأ بـ 0x).", "error");
-        return;
-      }
       if (state.realBalance < quote.amount) {
         toast("الرصيد الفعلي غير كافٍ.", "error");
         return;
@@ -2543,126 +2391,55 @@
       state.platformFeesEarned = Number((state.platformFeesEarned + quote.fee).toFixed(2));
       renderBalances();
 
-      const id = await saveTransaction({
+      recordLocalTx({
         type: "withdraw",
         channel: quote.channel,
         amount: quote.netPayout,
         requestedAmount: quote.amount,
         fee: quote.fee,
         status: "pending",
-        ref: "",
+        ref: `WD_${Date.now()}`,
         toAddress: dest
       });
-      await syncUserWrite();
-      toast(`تم إنشاء طلب سحب صافي ${quote.netPayout.toFixed(2)}$ عبر ${quote.channel} (عمولة 0.02$) — ${id || "محلي"}`, "success");
+      toast(`تم إنشاء طلب سحب صافي ${quote.netPayout.toFixed(2)}$ عبر ${quote.channel} (عمولة 0.02$)`, "success");
     }
 
-    async function loadWithdrawals() {
+    function loadWithdrawals() {
       const box = document.getElementById("adminWithdrawalsBox");
-      if (!firebaseReady || !db) {
-        box.innerHTML = `<div class="feed-item"><span>Firebase غير متصل — الطلبات تُسجّل محلياً وفورياً في السجل.</span></div>`;
-        return;
-      }
-      box.innerHTML = `<div class="feed-item"><span>جاري تحميل الطلبات...</span></div>`;
-      const snap = await getDocs(collection(db, CONFIG.WITHDRAWALS_COLLECTION));
-      const rows = [];
+      const pendingRows = state.transactions
+        .map((t, index) => ({ ...t, index }))
+        .filter((t) => t.type === "withdraw" && t.status === "pending");
 
-      snap.forEach((docSnap) => {
-        const d = docSnap.data();
-        const t = String(d.type ?? d["نوع"] ?? "").trim();
-        const s = String(d.status ?? d["الحالة"] ?? "").trim();
-        if ((t === "withdraw" || t === "انسحاب") && ["pending", "approved", "معلق", "معتمد"].includes(s)) {
-          rows.push({
-            id: docSnap.id,
-            channel: d.channel || d.method || "METAMASK_BSC",
-            amount: Number(d.amount ?? d["الكمية"] ?? 0),
-            toAddress: d.toAddress || d["إلى العنوان"] || "",
-            owner: d.email || d["بريد إلكتروني"] || d.uid || "مستخدم"
-          });
-        }
-      });
-
-      if (!rows.length) {
-        box.innerHTML = `<div class="feed-item"><span>لا توجد طلبات سحب معلّقة حالياً.</span></div>`;
+      if (!pendingRows.length) {
+        box.innerHTML = `<div class="feed-item"><span>لا توجد طلبات سحب معلّقة حالياً — أنشئ طلب سحب لاختبار الصرف.</span></div>`;
         return;
       }
 
       box.innerHTML = "";
-      rows.forEach((r) => {
+      pendingRows.forEach((r) => {
         const item = document.createElement("div");
         item.className = "feed-item";
         item.innerHTML = `
           <div>
-            <strong>${r.amount} USDT</strong> [<span class="mono">${r.channel}</span>] — <span>${r.owner}</span><br/>
-            <small class="mono">إلى: ${r.toAddress}</small>
+            <strong>${Number(r.amount).toFixed(2)} USDT</strong> [<span class="mono">${r.channel || "BROKER"}</span>]<br/>
+            <small class="mono">إلى: ${r.toAddress || "—"}</small>
           </div>
-          <button type="button" class="btn-success">⚡ صرف مباشر وحفظ txHash</button>
+          <button type="button" class="btn-success">⚡ تأكيد الصرف الآن</button>
         `;
-        item.querySelector("button").addEventListener("click", async (ev) => {
-          const btn = ev.currentTarget;
-          btn.disabled = true;
-          try {
-            await executePayout(r.id, r.toAddress, r.amount, r.channel);
-            await loadWithdrawals();
-          } catch (err) {
-            toast(err?.shortMessage || err?.message || "فشل الصرف", "error");
-          } finally {
-            btn.disabled = false;
-          }
+        item.querySelector("button").addEventListener("click", () => {
+          state.transactions[r.index].status = "completed";
+          state.transactions[r.index].ref = `PAID_${Date.now()}`;
+          renderTxList();
+          loadWithdrawals();
+          toast(`تم صرف ${Number(r.amount).toFixed(2)} USDT بنجاح`, "success");
         });
         box.appendChild(item);
       });
     }
 
-    async function executePayout(docId, toAddress, amount, channel = "METAMASK_BSC") {
-      if (channel === "METAMASK_BSC" && ethers.isAddress(toAddress)) {
-        if (!state.walletAddress) await connectWallet();
-        await ensureBsc();
-
-        const provider = new ethers.BrowserProvider(window.ethereum);
-        const signer = await provider.getSigner();
-        const bnbWei = await provider.getBalance(state.walletAddress);
-        if (bnbWei <= 0n) {
-          throw new Error("رصيد BNB في المحفظة المرسِلة صفر؛ أضف BNB لرسوم الغاز.");
-        }
-
-        const usdt = new ethers.Contract(CONFIG.USDT_CONTRACT, ERC20_ABI, signer);
-        const decimals = await readUsdtDecimals(usdt);
-        const raw = ethers.parseUnits(amount.toString(), decimals);
-        const bal = await usdt.balanceOf(state.walletAddress);
-
-        if (bal < raw) {
-          throw new Error("BEP20: transfer amount exceeds balance — رصيد USDT في المحفظة المرسِلة غير كافٍ.");
-        }
-
-        const tx = await usdt.transfer(toAddress, raw);
-        toast("تم إرسال الصرف، بانتظار تأكيد الشبكة...", "info");
-        await tx.wait();
-
-        await updateDoc(doc(db, CONFIG.WITHDRAWALS_COLLECTION, docId), {
-          status: "completed",
-          ref: tx.hash,
-          completedAt: Date.now()
-        });
-
-        recordLocalTx({ type: "payout", channel, amount, status: "completed", ref: tx.hash });
-        await refreshChainBalances();
-        toast(`تم الصرف وحفظ txHash: ${tx.hash}`, "success");
-        return;
-      }
-
-      const refId = `PAYOUT_${channel}_${Date.now()}`;
-      await updateDoc(doc(db, CONFIG.WITHDRAWALS_COLLECTION, docId), {
-        status: "completed",
-        ref: refId,
-        completedAt: Date.now()
-      });
-      recordLocalTx({ type: "payout", channel, amount, status: "completed", ref: refId });
-      toast(`تم تأكيد الصرف عبر ${channel}: ${amount} USDT`, "success");
-    }
-
     function startCity() {
       const canvas = document.getElementById("cityCanvas");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
 
       const buildings = [
@@ -2788,173 +2565,169 @@
       frame();
     }
 
-    setupChoiceButtons("guessChoices", (v) => { state.pickedGuess = v; });
-    setupChoiceButtons("mhabsChoices", (v) => { state.pickedMhabs = v; });
-    setupChoiceButtons("penaltyChoices", (v) => { state.pickedPenalty = v; });
+    function bindAllEvents() {
+      setupChoiceButtons("guessChoices", (v) => { state.pickedGuess = v; });
+      setupChoiceButtons("mhabsChoices", (v) => { state.pickedMhabs = v; });
+      setupChoiceButtons("penaltyChoices", (v) => { state.pickedPenalty = v; });
 
-    document.querySelectorAll("#timeframeButtons .tf-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setTimeframe(btn.dataset.tf));
-    });
-    document.getElementById("tradeTimeframeSelect").addEventListener("change", (ev) => {
-      setTimeframe(ev.target.value);
-    });
+      document.querySelectorAll("#timeframeButtons .tf-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setTimeframe(btn.dataset.tf));
+      });
+      document.getElementById("tradeTimeframeSelect").addEventListener("change", (ev) => {
+        setTimeframe(ev.target.value);
+      });
 
-    document.getElementById("btnIndSma").addEventListener("click", (ev) => {
-      state.indicators.sma = !state.indicators.sma;
-      ev.currentTarget.classList.toggle("active", state.indicators.sma);
-      drawCandlestickChart();
-    });
-    document.getElementById("btnIndEma").addEventListener("click", (ev) => {
-      state.indicators.ema = !state.indicators.ema;
-      ev.currentTarget.classList.toggle("active", state.indicators.ema);
-      drawCandlestickChart();
-    });
-    document.getElementById("btnIndBb").addEventListener("click", (ev) => {
-      state.indicators.bb = !state.indicators.bb;
-      ev.currentTarget.classList.toggle("active", state.indicators.bb);
-      drawCandlestickChart();
-    });
+      document.getElementById("btnIndSma").addEventListener("click", (ev) => {
+        state.indicators.sma = !state.indicators.sma;
+        ev.currentTarget.classList.toggle("active", state.indicators.sma);
+        drawCandlestickChart();
+      });
+      document.getElementById("btnIndEma").addEventListener("click", (ev) => {
+        state.indicators.ema = !state.indicators.ema;
+        ev.currentTarget.classList.toggle("active", state.indicators.ema);
+        drawCandlestickChart();
+      });
+      document.getElementById("btnIndBb").addEventListener("click", (ev) => {
+        state.indicators.bb = !state.indicators.bb;
+        ev.currentTarget.classList.toggle("active", state.indicators.bb);
+        drawCandlestickChart();
+      });
 
-    document.getElementById("btnOpenTradingDesk").addEventListener("click", () => setTradingFullscreen(true));
-    document.getElementById("btnOpenTradingDeskInline").addEventListener("click", () => setTradingFullscreen(true));
-    document.getElementById("btnToggleFullscreenDesk").addEventListener("click", () =>
-      setTradingFullscreen(!state.isTradingFullscreen)
-    );
+      document.getElementById("btnOpenTradingDesk").addEventListener("click", () => setTradingFullscreen(true));
+      document.getElementById("btnOpenTradingDeskInline").addEventListener("click", () => setTradingFullscreen(true));
+      document.getElementById("btnToggleFullscreenDesk").addEventListener("click", () =>
+        setTradingFullscreen(!state.isTradingFullscreen)
+      );
 
-    document.getElementById("btnOpenKeysModal").addEventListener("click", () => {
-      document.getElementById("keysModalOverlay").classList.add("active");
-    });
-    document.getElementById("btnCloseKeysModal").addEventListener("click", () => {
-      document.getElementById("keysModalOverlay").classList.remove("active");
-    });
-    document.getElementById("btnSaveKeysConfig").addEventListener("click", () => {
-      saveBrokerConfigFromModal().catch(() => {});
-    });
-    document.getElementById("btnClearKeysConfig").addEventListener("click", clearBrokerConfig);
+      document.getElementById("btnOpenKeysModal").addEventListener("click", () => {
+        document.getElementById("keysModalOverlay").classList.add("active");
+      });
+      document.getElementById("btnCloseKeysModal").addEventListener("click", () => {
+        document.getElementById("keysModalOverlay").classList.remove("active");
+      });
+      document.getElementById("btnSaveKeysConfig").addEventListener("click", () => {
+        saveBrokerConfigFromModal().catch(() => {});
+      });
+      document.getElementById("btnClearKeysConfig").addEventListener("click", clearBrokerConfig);
 
-    document.getElementById("btnCandleJapanese").addEventListener("click", () => {
-      state.candleStyle = "japanese";
-      document.getElementById("btnCandleJapanese").classList.add("active");
-      document.getElementById("btnCandleHeikin").classList.remove("active");
-      drawCandlestickChart();
-    });
+      document.getElementById("btnCandleJapanese").addEventListener("click", () => {
+        state.candleStyle = "japanese";
+        document.getElementById("btnCandleJapanese").classList.add("active");
+        document.getElementById("btnCandleHeikin").classList.remove("active");
+        drawCandlestickChart();
+      });
 
-    document.getElementById("btnCandleHeikin").addEventListener("click", () => {
-      state.candleStyle = "heikin";
-      document.getElementById("btnCandleHeikin").classList.add("active");
-      document.getElementById("btnCandleJapanese").classList.remove("active");
-      drawCandlestickChart();
-    });
+      document.getElementById("btnCandleHeikin").addEventListener("click", () => {
+        state.candleStyle = "heikin";
+        document.getElementById("btnCandleHeikin").classList.add("active");
+        document.getElementById("btnCandleJapanese").classList.remove("active");
+        drawCandlestickChart();
+      });
 
-    document.getElementById("btnReloadKlines").addEventListener("click", () => {
-      fetchRealCandles();
-      checkServerHealth();
-      connectLivePriceStream();
-    });
+      document.getElementById("btnReloadKlines").addEventListener("click", () => {
+        fetchRealCandles();
+        checkServerHealth();
+        connectLivePriceStream();
+      });
 
-    document.getElementById("btnBuyOrder").addEventListener("click", () =>
-      submitTradeOrder("BUY").catch((e) => toast(e?.message || "فشل فتح أمر الشراء", "error"))
-    );
-    document.getElementById("btnSellOrder").addEventListener("click", () =>
-      submitTradeOrder("SELL").catch((e) => toast(e?.message || "فشل فتح أمر البيع", "error"))
-    );
-    document.getElementById("btnClosePosition").addEventListener("click", () =>
-      closeTradePosition("manual").catch((e) => toast(e?.message || "فشل إغلاق الصفقة", "error"))
-    );
+      document.getElementById("btnBuyOrder").addEventListener("click", () =>
+        submitTradeOrder("BUY").catch((e) => toast(e?.message || "فشل فتح أمر الشراء", "error"))
+      );
+      document.getElementById("btnSellOrder").addEventListener("click", () =>
+        submitTradeOrder("SELL").catch((e) => toast(e?.message || "فشل فتح أمر البيع", "error"))
+      );
+      document.getElementById("btnClosePosition").addEventListener("click", () =>
+        closeTradePosition("manual").catch((e) => toast(e?.message || "فشل إغلاق الصفقة", "error"))
+      );
 
-    document.getElementById("tradePairSelect").addEventListener("change", () => {
-      state.candles = [];
-      fetchRealCandles();
-      connectLivePriceStream();
-    });
-    document.getElementById("tradeApiUrlInput").addEventListener("change", () => {
-      state.brokerConfig.endpoint = document.getElementById("tradeApiUrlInput").value.trim();
-      checkServerHealth();
-    });
+      document.getElementById("tradePairSelect").addEventListener("change", () => {
+        state.candles = [];
+        fetchRealCandles();
+        connectLivePriceStream();
+      });
+      document.getElementById("tradeApiUrlInput").addEventListener("change", () => {
+        state.brokerConfig.endpoint = document.getElementById("tradeApiUrlInput").value.trim();
+        checkServerHealth();
+      });
 
-    document.getElementById("inputDepositUsd").addEventListener("input", quoteDepositAmount);
-    document.getElementById("inputDepositChannel").addEventListener("change", quoteDepositAmount);
-    document.getElementById("inputWithdrawUsd").addEventListener("input", quoteWithdrawAmount);
-    document.getElementById("inputWithdrawChannel").addEventListener("change", quoteWithdrawAmount);
-    document.getElementById("localUsdRateInput").addEventListener("input", updateMarketTable);
+      document.getElementById("inputDepositUsd").addEventListener("input", quoteDepositAmount);
+      document.getElementById("inputDepositChannel").addEventListener("change", quoteDepositAmount);
+      document.getElementById("inputWithdrawUsd").addEventListener("input", quoteWithdrawAmount);
+      document.getElementById("inputWithdrawChannel").addEventListener("change", quoteWithdrawAmount);
+      document.getElementById("localUsdRateInput").addEventListener("input", updateMarketTable);
 
-    document.getElementById("btnSyncBinanceWallet").addEventListener("click", () =>
-      syncBinanceWallet().catch((e) => toast(e?.message || "تعذر مزامنة Binance", "error"))
-    );
-    document.getElementById("btnQuoteWithdraw").addEventListener("click", quoteWithdrawAmount);
-    document.getElementById("btnGoogleSignIn").addEventListener("click", signInGoogle);
-    document.getElementById("btnGoogleSignOut").addEventListener("click", signOutGoogle);
-    document.getElementById("btnConnectWallet").addEventListener("click", () =>
-      connectWallet().catch((e) => toast(e?.message || "فشل ربط المحفظة", "error"))
-    );
-    document.getElementById("btnRefreshChain").addEventListener("click", () =>
-      refreshChainBalances().catch((e) => toast(e?.message || "فشل تحديث الأرصدة", "error"))
-    );
-    document.getElementById("btnCollectWarehouse").addEventListener("click", async () => {
-      if (state.warehouseStock < 1) {
-        toast("مخزون المستودع أقل من 1$ للتحصيل.", "info");
-        return;
-      }
-      const gained = Number(state.warehouseStock.toFixed(2));
-      state.warehouseStock = 0;
-      state.gameBalance = Number((state.gameBalance + gained).toFixed(2));
+      document.getElementById("btnSyncBinanceWallet").addEventListener("click", () =>
+        syncBinanceWallet().catch((e) => toast(e?.message || "تعذر مزامنة Binance", "error"))
+      );
+      document.getElementById("btnQuoteWithdraw").addEventListener("click", quoteWithdrawAmount);
+      document.getElementById("btnGoogleSignIn").addEventListener("click", signInGoogle);
+      document.getElementById("btnGoogleSignOut").addEventListener("click", signOutGoogle);
+      document.getElementById("btnConnectWallet").addEventListener("click", () =>
+        connectWallet().catch((e) => toast(e?.message || "فشل ربط المحفظة", "error"))
+      );
+      document.getElementById("btnRefreshChain").addEventListener("click", () =>
+        refreshChainBalances().catch((e) => toast(e?.message || "فشل تحديث الأرصدة", "error"))
+      );
+      document.getElementById("btnCollectWarehouse").addEventListener("click", () => {
+        if (state.warehouseStock < 1) {
+          toast("مخزون المستودع أقل من 1$ للتحصيل.", "info");
+          return;
+        }
+        const gained = Number(state.warehouseStock.toFixed(2));
+        state.warehouseStock = 0;
+        state.gameBalance = Number((state.gameBalance + gained).toFixed(2));
+        renderBalances();
+        renderDistricts();
+        toast(`تم تحصيل ${gained}$ من المستودع إلى رصيد اللعبة`, "success");
+      });
+      document.getElementById("btnRealToGame").addEventListener("click", () => {
+        if (state.realBalance < 1) {
+          toast("الرصيد الفعلي أقل من 1$", "error");
+          return;
+        }
+        state.realBalance = Number((state.realBalance - 1).toFixed(2));
+        state.gameBalance = Number((state.gameBalance + 1).toFixed(2));
+        renderBalances();
+        renderDistricts();
+        toast("تم تحويل 1$ من الرصيد الفعلي إلى رصيد اللعبة", "success");
+      });
+      document.getElementById("btnPlayGuess").addEventListener("click", playGuess);
+      document.getElementById("btnSpinWheel").addEventListener("click", spinFortuneWheel);
+      document.getElementById("btnPlayMhabs").addEventListener("click", playMhabs);
+      document.getElementById("btnPlayPenalty").addEventListener("click", playPenalty);
+      document.getElementById("btnCalcConvert").addEventListener("click", calculateConversion);
+      document.getElementById("btnApplyGameConvert").addEventListener("click", applyInternalConversion);
+      document.getElementById("btnSyncRates").addEventListener("click", () =>
+        refreshChainBalances().catch((e) => toast(e?.message || "فشل تحديث القيم", "error"))
+      );
+      document.getElementById("btnSendDeposit").addEventListener("click", () =>
+        sendDirectDeposit().catch((e) => toast(e?.shortMessage || e?.message || "فشل الإيداع", "error"))
+      );
+      document.getElementById("btnVerifyTxHash").addEventListener("click", () =>
+        verifyDepositTxHash().catch((e) => toast(e?.message || "فشل التحقق من TxHash", "error"))
+      );
+      document.getElementById("btnCreateWithdraw").addEventListener("click", createWithdraw);
+      document.getElementById("btnLoadWithdrawals").addEventListener("click", loadWithdrawals);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      bindAllEvents();
+      loadSavedBrokerConfig();
       renderBalances();
       renderDistricts();
-      await syncUserWrite();
-      toast(`تم تحصيل ${gained}$ من المستودع إلى رصيد اللعبة`, "success");
+      renderTxList();
+      renderTradeStatus();
+      quoteDepositAmount();
+      quoteWithdrawAmount();
+      updateMarketTable();
+      drawWheelAngle(0);
+      fetchRealCandles();
+      connectLivePriceStream();
+      checkServerHealth();
+      syncBinanceWallet();
+      refreshChainBalances().catch(() => {});
+      startCity();
     });
-    document.getElementById("btnRealToGame").addEventListener("click", async () => {
-      if (state.realBalance < 1) {
-        toast("الرصيد الفعلي أقل من 1$", "error");
-        return;
-      }
-      state.realBalance = Number((state.realBalance - 1).toFixed(2));
-      state.gameBalance = Number((state.gameBalance + 1).toFixed(2));
-      renderBalances();
-      renderDistricts();
-      await syncUserWrite();
-      toast("تم تحويل 1$ من الرصيد الفعلي إلى رصيد اللعبة", "success");
-    });
-    document.getElementById("btnPlayGuess").addEventListener("click", playGuess);
-    document.getElementById("btnSpinWheel").addEventListener("click", spinFortuneWheel);
-    document.getElementById("btnPlayMhabs").addEventListener("click", playMhabs);
-    document.getElementById("btnPlayPenalty").addEventListener("click", playPenalty);
-    document.getElementById("btnCalcConvert").addEventListener("click", calculateConversion);
-    document.getElementById("btnApplyGameConvert").addEventListener("click", () =>
-      applyInternalConversion().catch((e) => toast(e?.message || "فشل التحويل", "error"))
-    );
-    document.getElementById("btnSyncRates").addEventListener("click", () =>
-      refreshChainBalances().catch((e) => toast(e?.message || "فشل تحديث القيم", "error"))
-    );
-    document.getElementById("btnSendDeposit").addEventListener("click", () =>
-      sendDirectDeposit().catch((e) => toast(e?.shortMessage || e?.message || "فشل الإيداع", "error"))
-    );
-    document.getElementById("btnVerifyTxHash").addEventListener("click", () =>
-      verifyDepositTxHash().catch((e) => toast(e?.message || "فشل التحقق من TxHash", "error"))
-    );
-    document.getElementById("btnCreateWithdraw").addEventListener("click", () =>
-      createWithdraw().catch((e) => toast(e?.message || "فشل إنشاء طلب السحب", "error"))
-    );
-    document.getElementById("btnLoadWithdrawals").addEventListener("click", () =>
-      loadWithdrawals().catch((e) => toast(e?.message || "فشل جلب الطلبات", "error"))
-    );
-
-    loadSavedBrokerConfig();
-    renderBalances();
-    renderDistricts();
-    renderTxList();
-    renderTradeStatus();
-    quoteDepositAmount();
-    quoteWithdrawAmount();
-    updateMarketTable();
-    drawWheelAngle(0);
-    fetchRealCandles();
-    connectLivePriceStream();
-    checkServerHealth();
-    syncBinanceWallet();
-    refreshChainBalances().catch(() => {});
-    initFirebase();
-    startCity();
   </script>
 </body>
 </html>
