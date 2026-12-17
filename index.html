@@ -2068,7 +2068,127 @@
     renderAll();
     syncMarketData();
     setInterval(syncMarketData, 6000);
-  </script>
+  </script
+  async function openTrade(side) {
+  const asset = getActiveAsset();
+  const usd = Number($("orderUsd")?.value || 0);
+  if (!Number.isFinite(usd) || usd <= 0) {
+    toast("أدخل مبلغ صفقة صالحاً", "error");
+    return;
+  }
+
+  const symbol = asset.binance || asset.id.replace("/", "");
+  const backend = String(state.backendBase || "http://localhost:3000").replace(/\/+$/, "");
+
+  try {
+    const res = await fetch(`${backend}/api/broker/live-order`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(state.googleUser ? { "X-Google-User": state.googleUser } : {}),
+      },
+      body: JSON.stringify({
+        symbol,
+        side,
+        amountUsd: usd,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || data.ok === false) {
+      const reason = data.error || data.binanceMsg || data.message || `رفض السيرفر (HTTP ${res.status})`;
+      const codeInfo = data.binanceCode ? ` [Code: ${data.binanceCode}]` : "";
+      if ($("posBox")) {
+        $("posBox").textContent = `فشل تنفيذ ${side} على ${symbol}:${codeInfo} ${reason}`;
+      }
+      addLog(`فشل ${side}`, `${symbol} (${usd}$) — ${reason}`);
+      toast(`لم يُنفّذ الأمر: ${reason}`, "error");
+      return;
+    }
+
+    const price = Number(data.price || state.prices[asset.id] || asset.fallback);
+    state.openPosition = {
+      id: data.tradeId || data.orderId || ("TRD-" + Date.now().toString(36).toUpperCase()),
+      assetId: asset.id,
+      symbol,
+      side,
+      usd,
+      entryPrice: price,
+      live: true,
+    };
+
+    if (typeof data.balances?.USDT?.free === "number") {
+      state.realUsd = Number(data.balances.USDT.free);
+    }
+
+    if ($("posBox")) {
+      $("posBox").textContent = `تم تنفيذ أمر حقيقي (${side}) على ${symbol} بسعر ${formatPrice(price)} | المعرّف: ${state.openPosition.id}`;
+    }
+    addLog(`تنفيذ حقيقي ${side}`, `${symbol} بقيمة ${usd.toFixed(2)}$`);
+    toast(`تم تنفيذ أمر ${side} على ${symbol}`, "success");
+    renderAll();
+  } catch (err) {
+    const msg = `تعذر الوصول إلى السيرفر (${backend}): ${err.message}`;
+    if ($("posBox")) $("posBox").textContent = msg;
+    addLog(`خطأ اتصال ${side}`, `${symbol} — ${err.message}`);
+    toast(msg, "error");
+  }
+}
+
+async function closeTrade() {
+  const pos = state.openPosition;
+  if (!pos) {
+    toast("لا توجد صفقة مفتوحة لإغلاقها", "error");
+    return;
+  }
+
+  const backend = String(state.backendBase || "http://localhost:3000").replace(/\/+$/, "");
+
+  try {
+    const res = await fetch(`${backend}/api/broker/close-order`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(state.googleUser ? { "X-Google-User": state.googleUser } : {}),
+      },
+      body: JSON.stringify({
+        tradeId: pos.id,
+        symbol: pos.symbol || pos.assetId.replace("/", ""),
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || data.ok === false) {
+      const reason = data.error || data.binanceMsg || data.message || `رفض الإغلاق (HTTP ${res.status})`;
+      if ($("posBox")) $("posBox").textContent = `فشل إغلاق الصفقة ${pos.id}: ${reason}`;
+      addLog(`فشل إغلاق ${pos.id}`, reason);
+      toast(`لم يتم الإغلاق: ${reason}`, "error");
+      return;
+    }
+
+    const pnl = Number(data.pnl ?? 0);
+    if (typeof data.balances?.USDT?.free === "number") {
+      state.realUsd = Number(data.balances.USDT.free);
+    } else {
+      state.realUsd = Number(Math.max(0, state.realUsd + pos.usd + pnl).toFixed(4));
+    }
+
+    state.openPosition = null;
+    if ($("posBox")) {
+      $("posBox").textContent = `تم إغلاق الصفقة ${pos.id} — الصافي: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$`;
+    }
+    addLog(`إغلاق صفقة ${pos.id}`, `${pos.assetId} — الصافي: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$`);
+    toast("تم إغلاق الصفقة بنجاح", "success");
+    renderAll();
+  } catch (err) {
+    const msg = `تعذر إغلاق الصفقة عبر السيرفر: ${err.message}`;
+    if ($("posBox")) $("posBox").textContent = msg;
+    toast(msg, "error");
+  }
+}
+
 </body>
 </html>
 >
