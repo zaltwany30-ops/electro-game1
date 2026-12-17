@@ -1263,6 +1263,33 @@
   <ul id="assets-list"></ul>
 </section>
 
+<script><div id="electro-mode-bar" style="position:relative;z-index:9999;display:flex;gap:8px;margin:12px 0;">
+  <button id="tab-game-btn" type="button" style="padding:8px 14px;cursor:pointer;">واجهة اللعبة</button>
+  <button id="tab-trade-btn" type="button" style="padding:8px 14px;cursor:pointer;">تبويب التداول (شارت + تنفيذ)</button>
+</div>
+
+<section id="electro-trade-tab" style="position:relative;z-index:9999;display:none;padding:14px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+    <label for="pair-select">الزوج:</label>
+    <select id="pair-select"></select>
+
+    <label for="amount-usd-input">المبلغ (USD):</label>
+    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:90px;" />
+
+    <button id="buy-btn" type="button">شراء (BUY)</button>
+    <button id="sell-btn" type="button">بيع (SELL)</button>
+    <button id="close-btn" type="button">إغلاق الصفقة (CLOSE)</button>
+    <button id="refresh-btn" type="button">تحديث البيانات</button>
+  </div>
+
+  <canvas id="trade-chart-canvas" width="760" height="220" style="width:100%;max-width:760px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:10px;"></canvas>
+
+  <pre id="pair-info" style="white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;"></pre>
+
+  <h4>العملات في المحفظة (بما فيها الصفرية):</h4>
+  <ul id="assets-list"></ul>
+</section>
+
 <script>
 (() => {
   const API_BASE = "http://localhost:3000";
@@ -1274,6 +1301,10 @@
   const gameTabBtn = document.getElementById("tab-game-btn");
   const tradeTabBtn = document.getElementById("tab-trade-btn");
   const tradeTabEl = document.getElementById("electro-trade-tab");
+  const refreshBtn = document.getElementById("refresh-btn");
+  const buyBtn = document.getElementById("buy-btn");
+  const sellBtn = document.getElementById("sell-btn");
+  const closeBtn = document.getElementById("close-btn");
   const selectEl = document.getElementById("pair-select");
   const amountEl = document.getElementById("amount-usd-input");
   const infoEl = document.getElementById("pair-info");
@@ -1284,7 +1315,6 @@
     const isTrade = mode === "trade";
     if (tradeTabEl) tradeTabEl.style.display = isTrade ? "block" : "none";
 
-    // إخفاء الحاوية الرئيسية للعبة إن وُجدت بمعرف شائع دون إيقاف الحلقات
     const mainGameContainer =
       document.getElementById("game-container") ||
       document.getElementById("game-board") ||
@@ -1456,6 +1486,13 @@
     }
   }
 
+  gameTabBtn?.addEventListener("click", () => setTab("game"));
+  tradeTabBtn?.addEventListener("click", () => setTab("trade"));
+  refreshBtn?.addEventListener("click", loadTradingData);
+  buyBtn?.addEventListener("click", () => sendOrder("BUY"));
+  sellBtn?.addEventListener("click", () => sendOrder("SELL"));
+  closeBtn?.addEventListener("click", closeActiveOrder); 
+})();
   gameTabBtn?.addEventListener("click", () => setTab("game"));
   tradeTabBtn?.addEventListener("click", () => setTab("trade"));
   refreshBtn = document.getElementById("refresh-btn");
