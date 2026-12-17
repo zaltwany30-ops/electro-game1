@@ -1235,5 +1235,235 @@
       });
     });
   </script>
-</body>
+</<div id="electro-mode-bar" style="display:flex;gap:8px;margin:12px 0;">
+  <button id="tab-game-btn" type="button" style="padding:8px 14px;cursor:pointer;">واجهة اللعبة</button>
+  <button id="tab-trade-btn" type="button" style="padding:8px 14px;cursor:pointer;">تبويب التداول (شارت + تنفيذ)</button>
+</div>
+
+<section id="electro-trade-tab" style="display:none;padding:14px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+    <label for="pair-select">الزوج:</label>
+    <select id="pair-select"></select>
+
+    <label for="amount-usd-input">المبلغ (USD):</label>
+    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:90px;" />
+
+    <button id="buy-btn" type="button">شراء (BUY)</button>
+    <button id="sell-btn" type="button">بيع (SELL)</button>
+    <button id="close-btn" type="button">إغلاق الصفقة (CLOSE)</button>
+    <button id="refresh-btn" type="button">تحديث البيانات</button>
+  </div>
+
+  <!-- شارت خفيف للسعر اللحظي داخل التبويب -->
+  <canvas id="trade-chart-canvas" width="760" height="220" style="width:100%;max-width:760px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:10px;"></canvas>
+
+  <pre id="pair-info" style="white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;"></pre>
+
+  <h4>العملات في المحفظة (بما فيها الصفرية):</h4>
+  <ul id="assets-list"></ul>
+</section>
+
+<script>
+(() => {
+  const API_BASE = "http://localhost:3000";
+  let latestPairs = [];
+  let lastTradeId = null;
+  let priceHistory = [];
+  let pollTimer = null;
+
+  const gameTabBtn = document.getElementById("tab-game-btn");
+  const tradeTabBtn = document.getElementById("tab-trade-btn");
+  const tradeTabEl = document.getElementById("electro-trade-tab");
+  const selectEl = document.getElementById("pair-select");
+  const amountEl = document.getElementById("amount-usd-input");
+  const infoEl = document.getElementById("pair-info");
+  const assetsEl = document.getElementById("assets-list");
+  const canvasEl = document.getElementById("trade-chart-canvas");
+
+  function setTab(mode) {
+    const isTrade = mode === "trade";
+    if (tradeTabEl) tradeTabEl.style.display = isTrade ? "block" : "none";
+
+    // إخفاء الحاوية الرئيسية للعبة إن وُجدت بمعرف شائع دون إيقاف الحلقات
+    const mainGameContainer =
+      document.getElementById("game-container") ||
+      document.getElementById("game-board") ||
+      document.getElementById("game-root");
+    if (mainGameContainer) {
+      mainGameContainer.style.display = isTrade ? "none" : "";
+    }
+
+    if (isTrade) {
+      loadTradingData();
+      if (!pollTimer) pollTimer = setInterval(loadTradingData, 5000);
+    } else if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function drawChart(symbol, price) {
+    if (!canvasEl) return;
+    const ctx = canvasEl.getContext("2d");
+    if (!ctx) return;
+
+    if (typeof price === "number" && !Number.isNaN(price) && price > 0) {
+      priceHistory.push(price);
+      if (priceHistory.length > 50) priceHistory.shift();
+    }
+
+    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px sans-serif";
+    ctx.fillText(`${symbol} — آخر سعر: ${price ?? "N/A"}`, 12, 18);
+
+    if (priceHistory.length < 2) return;
+
+    const min = Math.min(...priceHistory);
+    const max = Math.max(...priceHistory);
+    const span = max - min || 1;
+    const padX = 16;
+    const padTop = 28;
+    const padBottom = 16;
+    const plotW = canvasEl.width - padX * 2;
+    const plotH = canvasEl.height - padTop - padBottom;
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    priceHistory.forEach((val, idx) => {
+      const x = padX + (idx / (priceHistory.length - 1)) * plotW;
+      const y = padTop + (1 - (val - min) / span) * plotH;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  async function loadTradingData() {
+    if (!selectEl || !infoEl || !assetsEl) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/broker/symbols?symbols=LSKUSDT`);
+      const data = await res.json();
+
+      if (!data.ok) {
+        infoEl.textContent = JSON.stringify(data, null, 2);
+        return;
+      }
+
+      const prevSelected = selectEl.value;
+      latestPairs = data.pairs || [];
+      selectEl.innerHTML = "";
+
+      latestPairs.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.symbol;
+        opt.textContent = `${p.label} — السعر: ${p.price ?? "N/A"} | USDT: ${p.quoteBalance?.free ?? 0}`;
+        selectEl.appendChild(opt);
+      });
+
+      if (prevSelected && latestPairs.some((p) => p.symbol === prevSelected)) {
+        selectEl.value = prevSelected;
+      } else if (latestPairs.some((p) => p.symbol === "LSKUSDT")) {
+        selectEl.value = "LSKUSDT";
+      }
+
+      const renderSelected = () => {
+        const current = latestPairs.find((p) => p.symbol === selectEl.value);
+        drawChart(current?.symbol || selectEl.value, current?.price);
+        infoEl.textContent = JSON.stringify({
+          pair: current || {},
+          lastTradeId,
+        }, null, 2);
+      };
+
+      selectEl.onchange = () => {
+        priceHistory = [];
+        renderSelected();
+      };
+      renderSelected();
+
+      assetsEl.innerHTML = "";
+      (data.assets || []).forEach((a) => {
+        const li = document.createElement("li");
+        li.textContent = `${a.asset}: Free = ${a.free}, Locked = ${a.locked}${a.isZero ? " (صفرية)" : ""}`;
+        assetsEl.appendChild(li);
+      });
+    } catch (err) {
+      infoEl.textContent = JSON.stringify({
+        ok: false,
+        error: "تعذر الاتصال بالسيرفر المحلي http://localhost:3000",
+        detail: err.message,
+      }, null, 2);
+    }
+  }
+
+  async function sendOrder(side) {
+    const symbol = selectEl?.value;
+    const current = latestPairs.find((p) => p.symbol === symbol);
+    const availableQuote = Number(current?.quoteBalance?.free ?? 0);
+    const minNotional = Number(current?.minNotional ?? 0);
+    const requestedUsd = Number(amountEl?.value || 6);
+    const amountUsd = Math.max(requestedUsd, minNotional || 0);
+
+    if (side === "BUY" && availableQuote < amountUsd) {
+      infoEl.textContent = JSON.stringify({
+        ok: false,
+        error: "رصيد USDT المتاح في Spot أقل من قيمة الأمر أو الحد الأدنى للزوج",
+        availableQuote,
+        requiredAmountUsd: amountUsd,
+        minNotional,
+      }, null, 2);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/broker/live-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol, side, amountUsd }),
+      });
+      const out = await res.json();
+      if (out?.tradeId) lastTradeId = out.tradeId;
+      infoEl.textContent = JSON.stringify(out, null, 2);
+      await loadTradingData();
+    } catch (err) {
+      infoEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+    }
+  }
+
+  async function closeActiveOrder() {
+    if (!lastTradeId) {
+      infoEl.textContent = JSON.stringify({
+        ok: false,
+        error: "لا يوجد tradeId نشط محفوظ حالياً للإغلاق",
+      }, null, 2);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/broker/close-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tradeId: lastTradeId }),
+      });
+      const out = await res.json();
+      if (out?.ok) lastTradeId = null;
+      infoEl.textContent = JSON.stringify(out, null, 2);
+      await loadTradingData();
+    } catch (err) {
+      infoEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+    }
+  }
+
+  gameTabBtn?.addEventListener("click", () => setTab("game"));
+  tradeTabBtn?.addEventListener("click", () => setTab("trade"));
+  refreshBtn = document.getElementById("refresh-btn");
+  refreshBtn?.addEventListener("click", loadTradingData);
+  document.getElementById("buy-btn")?.addEventListener("click", () => sendOrder("BUY"));
+  document.getElementById("sell-btn")?.addEventListener("click", () => sendOrder("SELL"));
+  document.getElementById("close-btn")?.addEventListener("click", closeActiveOrder);
+})();
+</script>
+>
 </html>
