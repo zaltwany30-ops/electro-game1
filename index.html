@@ -1,1302 +1,79 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binance Pro & ElectroTycoon — منصة تداول وألعاب ووساطة متكاملة</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
-  <style>
-    :root {
-      --bg-base: #060911;
-      --bg-panel: #0c1220;
-      --bg-card: #121a2d;
-      --bg-surface: rgba(255, 255, 255, 0.045);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-bnb: #f0b90b;
-      --accent-bnb-hi: #fde047;
-      --accent-cyan: #06b6d4;
-      --accent-sky: #38bdf8;
-      --accent-pink: #ec4899;
-      --accent-violet: #a855f7;
-      --green: #0ecb81;
-      --red: #f6465d;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", sans-serif; }
-
-    body {
-      background:
-        radial-gradient(circle at 8% 6%, rgba(240, 185, 11, 0.11), transparent 34%),
-        radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.12), transparent 38%),
-        radial-gradient(circle at 50% 95%, rgba(236, 72, 153, 0.08), transparent 42%),
-        var(--bg-base);
-      color: var(--text-main);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(14, 203, 129, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(14, 203, 129, 0); }
-    }
-
-    @keyframes flashGreen {
-      0% { background: rgba(14, 203, 129, 0.25); }
-      100% { background: transparent; }
-    }
-
-    @keyframes flashRed {
-      0% { background: rgba(246, 70, 93, 0.25); }
-      100% { background: transparent; }
-    }
-
-    .flash-up { animation: flashGreen 0.6s ease-out; }
-    .flash-down { animation: flashRed 0.6s ease-out; }
-
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 20px;
-      background: rgba(7, 11, 20, 0.95);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(240, 185, 11, 0.24);
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand-badge {
-      background: linear-gradient(135deg, var(--accent-bnb), #d97706);
-      color: #070a12; font-weight: 900; font-size: 0.76rem;
-      padding: 4px 11px; border-radius: 999px;
-    }
-    .brand-title { font-size: 1rem; font-weight: 900; color: var(--accent-bnb-hi); }
-
-    .auth-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px;
-      background: var(--bg-surface); border: 1px solid var(--border);
-      font-size: 0.79rem; font-weight: 700;
-    }
-    .live-indicator {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--green); animation: pulseDot 1.8s infinite;
-    }
-
-    .shell { max-width: 1600px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-
-    .ticker-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      padding: 9px 14px; border-radius: 14px;
-      background: var(--bg-panel); border: 1px solid var(--border);
-    }
-    .quick-pair-btn {
-      padding: 5px 10px; border-radius: 9px; font-size: 0.77rem; font-weight: 800;
-      background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border);
-      cursor: pointer; transition: all 0.15s ease;
-    }
-    .quick-pair-btn.active {
-      background: rgba(240, 185, 11, 0.18);
-      border-color: var(--accent-bnb);
-      color: var(--accent-bnb-hi);
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
-
-    .kpi {
-      background: var(--bg-panel); border: 1px solid var(--border);
-      border-radius: 15px; padding: 12px 14px;
-    }
-    .kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
-    .kpi-val { font-size: 1.15rem; font-weight: 900; margin-top: 3px; color: var(--accent-bnb-hi); }
-    .kpi-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
-
-    .trade-layout { display: grid; grid-template-columns: 1.85fr 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 1120px) { .trade-layout { grid-template-columns: 1fr; } }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--bg-panel); border: 1px solid var(--border);
-      border-radius: 17px; padding: 16px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
-    }
-    .b-bnb { border-top: 3px solid var(--accent-bnb); }
-    .b-cyan { border-top: 3px solid var(--accent-cyan); }
-    .b-sky { border-top: 3px solid var(--accent-sky); }
-    .b-pink { border-top: 3px solid var(--accent-pink); }
-    .b-violet { border-top: 3px solid var(--accent-violet); }
-    .b-green { border-top: 3px solid var(--green); }
-
-    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .panel-title { font-size: 1rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
-
-    .chart-banner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 14px; border-radius: 12px; margin-bottom: 10px;
-      background: var(--bg-card); border: 1px solid rgba(240, 185, 11, 0.22);
-    }
-    .chart-asset-name { font-size: 1.05rem; font-weight: 900; color: #f8fafc; }
-    .chart-asset-price { font-size: 1.25rem; font-weight: 900; color: var(--green); font-family: monospace; }
-    .chart-asset-price.down { color: var(--red); }
-
-    .cat-tabs, .tf-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .cat-btn, .tf-btn {
-      padding: 5px 11px; border-radius: 9px; font-size: 0.78rem; font-weight: 800;
-      background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .cat-btn.active { background: rgba(240, 185, 11, 0.22); border-color: var(--accent-bnb); color: var(--accent-bnb-hi); }
-    .tf-btn.active { background: rgba(6, 182, 212, 0.24); border-color: var(--accent-cyan); color: #67e8f9; }
-
-    #chartCanvas {
-      width: 100%; height: 410px; border-radius: 14px; display: block;
-      border: 1px solid rgba(240, 185, 11, 0.22); background: #060a14; margin-bottom: 10px;
-    }
-
-    #wheelCanvas {
-      width: 156px; height: 156px; display: block; margin: 6px auto 10px;
-      border-radius: 50%; border: 3px solid rgba(240, 185, 11, 0.65);
-      background: #070d1b; transition: transform 1s cubic-bezier(0.2, 0.9, 0.25, 1);
-    }
-
-    .arena-stage {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin: 8px 0;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.82rem;
-    }
-
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    label { font-size: 0.79rem; color: var(--text-muted); font-weight: 700; }
-    input, select {
-      width: 100%; padding: 8px 11px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14); background: #070b14;
-      color: var(--text-main); font-size: 0.85rem; font-weight: 700;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent-bnb); }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
-    .choice-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 7px 0; }
-
-    button {
-      border: none; border-radius: 10px; padding: 8px 12px;
-      font-weight: 800; font-size: 0.82rem; cursor: pointer;
-      transition: transform 0.12s ease, filter 0.18s ease;
-    }
-    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-bnb { background: linear-gradient(135deg, var(--accent-bnb), #ca8a04); color: #070b14; }
-    .btn-buy { background: var(--green); color: #04150e; }
-    .btn-sell { background: var(--red); color: #fff; }
-    .btn-sky { background: linear-gradient(135deg, var(--accent-sky), #0284c7); color: #05111d; }
-    .btn-pink { background: linear-gradient(135deg, #f472b6, #be185d); color: #fff; }
-    .btn-violet { background: linear-gradient(135deg, #c084fc, #7e22ce); color: #fff; }
-    .btn-ghost { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border); }
-    .pick-btn { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border); padding: 7px; }
-    .pick-btn.active { border-color: var(--accent-bnb); background: rgba(240, 185, 11, 0.22); color: var(--accent-bnb-hi); }
-
-    .result-box {
-      background: #070b14; border: 1px dashed rgba(255, 255, 255, 0.16);
-      border-radius: 11px; padding: 8px 11px; font-size: 0.8rem; color: #e2e8f0;
-      margin-top: 8px; min-height: 36px; font-weight: 600;
-    }
-
-    .feed { display: flex; flex-direction: column; gap: 7px; max-height: 250px; overflow-y: auto; margin-top: 8px; }
-    .feed-item {
-      background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 11px; padding: 9px 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 0.8rem;
-    }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-    .b-ok { background: rgba(14, 203, 129, 0.16); color: #34d399; border: 1px solid rgba(14, 203, 129, 0.35); }
-    .mono { font-family: monospace; font-size: 0.75rem; color: #cbd5e1; word-break: break-all; }
-
-    #modalOverlay {
-      display: none; position: fixed; inset: 0; z-index: 100;
-      background: rgba(3, 7, 15, 0.86); backdrop-filter: blur(8px);
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    #modalOverlay.active { display: flex; }
-    .modal-card { width: 100%; max-width: 580px; }
-
-    #toastArea { position: fixed; bottom: 18px; left: 18px; z-index: 130; display: flex; flex-direction: column; gap: 8px; max-width: 390px; }
-    .toast {
-      padding: 10px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 800;
-      background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.16);
-    }
-    .toast.success { border-color: var(--green); color: #86efac; }
-    .toast.error { border-color: var(--red); color: #fca5a5; }
-    .toast.info { border-color: var(--accent-sky); color: #7dd3fc; }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">BINANCE SPOT • GOOGLE • WEB3 WALLET</span>
-      <div class="brand-title">ElectroBroker & Tycoon — منصة تداول وألعاب ووساطة متكاملة</div>
-    </div>
-
-    <div class="auth-bar">
-      <div id="googleUserChip" class="chip"><span>👤 Google: غير مسجّل</span></div>
-      <button id="btnGoogleLogin" type="button" class="btn-bnb">🔐 دخول Google</button>
-      <button id="btnGoogleLogout" type="button" class="btn-ghost" style="display:none;">خروج</button>
-
-      <div id="walletChip" class="chip"><span class="live-indicator"></span><span>🦊 المحفظة: غير مربوطة</span></div>
-      <button id="btnConnectWallet" type="button" class="btn-sky">ربط المحفظة</button>
-      <button id="btnSignWallet" type="button" class="btn-ghost" disabled>✍️ توقيع</button>
-      <button id="btnOpenSettings" type="button" class="btn-ghost">⚙️ الربط والصرف</button>
-    </div>
-  </header>
-
-  <div id="modalOverlay" aria-hidden="true">
-    <div class="panel b-bnb modal-card">
-      <div class="panel-head">
-        <div class="panel-title" style="color:var(--accent-bnb-hi);"><span>⚙️ إعدادات الربط والوسيط والصرف المحلي</span></div>
-        <button id="btnCloseSettings" type="button" class="btn-ghost" style="padding:4px 10px;">✕</button>
-      </div>
-      <div class="field">
-        <label for="cfgBinanceBase">رابط Binance API</label>
-        <input id="cfgBinanceBase" type="text" value="https://api.binance.com" />
-      </div>
-      <div class="field">
-        <label for="cfgBackendBase">رابط خادم الوسيط الخلفي (اختياري للسلع والأسهم والأوامر الحقيقية)</label>
-        <input id="cfgBackendBase" type="text" placeholder="مثال: https://your-backend.example.com" />
-      </div>
-      <div class="field">
-        <label for="cfgApiKey">مفتاح Binance API العام (للعرض فقط — يُمنع وضع Secret في المتصفح)</label>
-        <input id="cfgApiKey" type="text" placeholder="اختياري" />
-      </div>
-      <div class="field">
-        <label for="cfgUsdToIqd">سعر صرف 1 USD بالدينار العراقي (IQD)</label>
-        <input id="cfgUsdToIqd" type="number" min="1" step="1" value="1310" />
-      </div>
-      <div class="field">
-        <label for="cfgCommPct">عمولة الوسيط (%)</label>
-        <input id="cfgCommPct" type="number" min="0" max="20" step="0.1" value="1.5" />
-      </div>
-      <div class="btn-row">
-        <button id="btnSaveSettings" type="button" class="btn-bnb">💾 حفظ وتحديث الأسواق</button>
-      </div>
-    </div>
+<!-- شريط التبديل بين اللعبة وتبويب التداول المستقل -->
+<div id="electro-top-bar" style="position:relative;z-index:9999;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px;margin:10px 0;background:#0b1220;border:1px solid #1e293b;border-radius:10px;color:#f8fafc;font-family:sans-serif;">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button id="tab-game-btn" type="button" style="padding:8px 14px;cursor:pointer;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">واجهة اللعبة</button>
+    <button id="tab-trade-btn" type="button" style="padding:8px 14px;cursor:pointer;border-radius:8px;border:1px solid #38bdf8;background:#0284c7;color:#fff;">تبويب التداول (شارت + تنفيذ + محفظة)</button>
   </div>
 
-  <main class="shell">
-    <!-- شريط العملات الرائجة السريع -->
-    <div class="ticker-bar" id="quickCryptoBar"></div>
-
-    <!-- بطاقات الأرصدة والحالة -->
-    <section class="kpi-grid">
-      <div class="kpi" id="cardRealUsd">
-        <div class="kpi-label">المحفظة الحقيقية (USD)</div>
-        <div id="kpiRealUsd" class="kpi-val">250.00 $</div>
-        <div id="kpiWalletInfo" class="kpi-sub mono">غير مربوط</div>
-      </div>
-      <div class="kpi" id="cardGameUsd">
-        <div class="kpi-label">رصيد اللعب المفتوح (USD)</div>
-        <div id="kpiGameUsd" class="kpi-val" style="color:var(--accent-sky);">100.00 $</div>
-        <div class="kpi-sub">الألعاب من 0.01$ إلى 1.00$</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">الرصيد المحلي (IQD)</div>
-        <div id="kpiLocalIqd" class="kpi-val" style="color:#34d399;">131,000 د.ع</div>
-        <div id="kpiFxSub" class="kpi-sub">1$ = 1,310 د.ع</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">خزينة عمولة الوسيط</div>
-        <div id="kpiBrokerVault" class="kpi-val" style="color:#f472b6;">0.00 $</div>
-        <div class="kpi-sub">عمولات التداول والتحويل والألعاب</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">حالة السوق والمصدر</div>
-        <div id="kpiMarketSource" class="kpi-val" style="font-size:0.95rem;color:#67e8f9;">جاري الجلب...</div>
-        <div id="kpiSyncTime" class="kpi-sub mono">--:--:--</div>
-      </div>
-    </section>
-
-    <!-- غرفة التداول والشارت -->
-    <section class="trade-layout">
-      <div class="panel b-bnb">
-        <div class="panel-head">
-          <div class="panel-title" style="color:var(--accent-bnb-hi);"><span>📊 شارت التداول — عملات • سلع • أسهم • مؤشرات</span></div>
-          <div class="btn-row" style="margin-top:0;">
-            <button id="btnForceSync" type="button" class="btn-ghost" style="padding:5px 10px;">🔄 تحديث</button>
-          </div>
-        </div>
-
-        <div class="chart-banner">
-          <div>
-            <div id="bannerAssetName" class="chart-asset-name">BTC/USDT — بيتكوين</div>
-            <div id="bannerAssetMeta" class="kpi-sub">الإطار: 1m • المصدر: Binance</div>
-          </div>
-          <div style="text-align:left;">
-            <div id="bannerAssetPrice" class="chart-asset-price">--.-- $</div>
-            <div id="bannerAssetChange" class="kpi-sub mono">0.00%</div>
-          </div>
-        </div>
-
-        <div class="cat-tabs" id="catTabs">
-          <button type="button" class="cat-btn active" data-cat="crypto">🪙 العملات الرقمية</button>
-          <button type="button" class="cat-btn" data-cat="commodities">🥇 السلع</button>
-          <button type="button" class="cat-btn" data-cat="stocks">📈 الأسهم</button>
-          <button type="button" class="cat-btn" data-cat="indices">📉 المؤشرات</button>
-        </div>
-
-        <div class="btn-row" style="margin-bottom:8px;margin-top:0;justify-content:space-between;">
-          <div class="tf-strip" id="tfStrip">
-            <button type="button" class="tf-btn active" data-tf="1m">1m</button>
-            <button type="button" class="tf-btn" data-tf="5m">5m</button>
-            <button type="button" class="tf-btn" data-tf="15m">15m</button>
-            <button type="button" class="tf-btn" data-tf="1h">1h</button>
-            <button type="button" class="tf-btn" data-tf="4h">4h</button>
-            <button type="button" class="tf-btn" data-tf="1d">1d</button>
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button type="button" id="btnModeCandle" class="pick-btn active" style="padding:5px 10px;">🕯️ شموع</button>
-            <button type="button" id="btnModeLine" class="pick-btn" style="padding:5px 10px;">📈 خطي</button>
-          </div>
-        </div>
-
-        <canvas id="chartCanvas" width="980" height="410"></canvas>
-        <div id="posBox" class="result-box">لا توجد صفقة مفتوحة حالياً.</div>
-      </div>
-
-      <div class="panel b-cyan">
-        <div class="panel-head"><div class="panel-title" style="color:#22d3ee;"><span>⚡ تنفيذ الأوامر الفورية</span></div></div>
-        <div class="field">
-          <label for="assetSelector">اختر الأصل المالي</label>
-          <select id="assetSelector"></select>
-        </div>
-        <div class="field">
-          <label for="orderUsd">مبلغ الصفقة (USD)</label>
-          <input id="orderUsd" type="number" min="1" step="0.5" value="25" />
-        </div>
-        <div id="orderFeeBox" class="result-box">عمولة الوسيط: 0.38 $</div>
-        <div class="btn-row">
-          <button id="btnBuy" type="button" class="btn-buy" style="flex:1;">🟢 شراء (BUY)</button>
-          <button id="btnSell" type="button" class="btn-sell" style="flex:1;">🔴 بيع (SELL)</button>
-        </div>
-        <div class="btn-row">
-          <button id="btnCloseTrade" type="button" class="btn-sky" style="width:100%;" disabled>⏹️ إغلاق الصفقة وتسوية الرصيد</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- السحب والإيداع + تحويل العملات المحلي والمحفظة الحقيقية -->
-    <section class="grid-2">
-      <div class="panel b-green">
-        <div class="panel-head"><div class="panel-title" style="color:#34d399;"><span>💳 الإيداع والسحب بعمولة الوسيط</span></div></div>
-        <div class="field">
-          <label for="ioUsd">المبلغ (USD)</label>
-          <input id="ioUsd" type="number" min="1" step="0.5" value="20" />
-        </div>
-        <div class="field">
-          <label for="ioAddr">عنوان المحفظة أو الحساب</label>
-          <input id="ioAddr" type="text" placeholder="0x... أو رقم الحساب" />
-        </div>
-        <div id="ioStatusBox" class="result-box">تُحتسب عمولة الوسيط تلقائياً على كل إيداع أو سحب.</div>
-        <div class="btn-row">
-          <button id="btnDeposit" type="button" class="btn-bnb" style="flex:1;">📥 إيداع للمحفظة الحقيقية</button>
-          <button id="btnWithdraw" type="button" class="btn-buy" style="flex:1;">📤 سحب من المحفظة الحقيقية</button>
-        </div>
-      </div>
-
-      <div class="panel b-violet">
-        <div class="panel-head"><div class="panel-title" style="color:#d8b4fe;"><span>💱 تحويل العملات (سعر محلي ↔ محفظة حقيقية)</span></div></div>
-        <div class="field">
-          <label for="fxDir">مسار التحويل المتبادل</label>
-          <select id="fxDir">
-            <option value="usd_to_iqd">تحويل من المحفظة الحقيقية (USD) إلى الرصيد المحلي (IQD)</option>
-            <option value="iqd_to_usd">تحويل من الرصيد المحلي (IQD) إلى المحفظة الحقيقية (USD)</option>
-            <option value="real_to_game">نقل من المحفظة الحقيقية (USD) إلى رصيد اللعب</option>
-            <option value="game_to_real">نقل من رصيد اللعب (USD) إلى المحفظة الحقيقية</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="fxAmount">القيمة المطلوبة</label>
-          <input id="fxAmount" type="number" min="0.01" step="0.01" value="10" />
-        </div>
-        <div id="fxPreviewBox" class="result-box">يُنفّذ التحويل بالأسعار المحلية المعتمدة مع عمولة الوسيط.</div>
-        <div class="btn-row">
-          <button id="btnRunFx" type="button" class="btn-violet" style="width:100%;">🔄 تنفيذ التحويل</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- الألعاب الأربعة: 0.01$ - 1.00$ ومشاركة مفتوحة بـ 1.00$ -->
-    <section class="grid-2">
-      <div class="panel b-bnb">
-        <div class="panel-head">
-          <div class="panel-title" style="color:var(--accent-bnb-hi);"><span>🎡 1. عجلة الحظ (0.01$ - 1.00$)</span></div>
-          <button id="btnOpenWheel1" type="button" class="btn-ghost" style="padding:5px 10px;">🎟️ مشاركة بـ 1.00$</button>
-        </div>
-        <canvas id="wheelCanvas" width="156" height="156"></canvas>
-        <div class="field">
-          <label for="wheelBet">قيمة الجولة (0.01$ إلى 1.00$)</label>
-          <input id="wheelBet" type="number" min="0.01" max="1" step="0.01" value="0.25" />
-        </div>
-        <button id="btnPlayWheel" type="button" class="btn-bnb" style="width:100%;">🎡 تدوير العجلة</button>
-        <div id="wheelResult" class="result-box">اختر قيمة بين 0.01$ و 1.00$ أو شارك مفتوحاً بـ 1.00$.</div>
-      </div>
-
-      <div class="panel b-pink">
-        <div class="panel-head">
-          <div class="panel-title" style="color:#f472b6;"><span>💍 2. لعبة المحيبس (0.01$ - 1.00$)</span></div>
-          <button id="btnOpenMahabis1" type="button" class="btn-ghost" style="padding:5px 10px;">🎟️ مشاركة بـ 1.00$</button>
-        </div>
-        <div class="arena-stage">
-          <span>حلبة القبضات الثلاث</span>
-          <span id="mahabisBadge" class="badge b-ok">المحبس مخفي</span>
-        </div>
-        <div class="field">
-          <label for="mahabisBet">قيمة الجولة (0.01$ إلى 1.00$)</label>
-          <input id="mahabisBet" type="number" min="0.01" max="1" step="0.01" value="0.50" />
-        </div>
-        <div class="choice-3" id="mahabisGroup">
-          <button type="button" class="pick-btn active" data-val="1">✊ قبضة 1</button>
-          <button type="button" class="pick-btn" data-val="2">✊ قبضة 2</button>
-          <button type="button" class="pick-btn" data-val="3">✊ قبضة 3</button>
-        </div>
-        <button id="btnPlayMahabis" type="button" class="btn-pink" style="width:100%;">💍 كشف المحبس</button>
-        <div id="mahabisResult" class="result-box">اختر القبضة التي يختبئ فيها المحبس.</div>
-      </div>
-
-      <div class="panel b-green">
-        <div class="panel-head">
-          <div class="panel-title" style="color:#34d399;"><span>⚽ 3. ضربات الجزاء (0.01$ - 1.00$)</span></div>
-          <button id="btnOpenPenalty1" type="button" class="btn-ghost" style="padding:5px 10px;">🎟️ مشاركة بـ 1.00$</button>
-        </div>
-        <div class="arena-stage">
-          <span>نقطة الجزاء والمرمى</span>
-          <span id="penaltyBadge" class="badge b-ok">جاهز للتسديد</span>
-        </div>
-        <div class="field">
-          <label for="penaltyBet">قيمة الجولة (0.01$ إلى 1.00$)</label>
-          <input id="penaltyBet" type="number" min="0.01" max="1" step="0.01" value="0.50" />
-        </div>
-        <div class="choice-3" id="penaltyGroup">
-          <button type="button" class="pick-btn active" data-val="left">⬅️ يسار</button>
-          <button type="button" class="pick-btn" data-val="center">🎯 وسط</button>
-          <button type="button" class="pick-btn" data-val="right">➡️ يمين</button>
-        </div>
-        <button id="btnPlayPenalty" type="button" class="btn-buy" style="width:100%;">⚽ تسديد الركلة</button>
-        <div id="penaltyResult" class="result-box">اختر زاوية التسديد لتجاوز الحارس.</div>
-      </div>
-
-      <div class="panel b-sky">
-        <div class="panel-head">
-          <div class="panel-title" style="color:var(--accent-sky);"><span>✂️ 4. حجر ورقة مقص (0.01$ - 1.00$)</span></div>
-          <button id="btnOpenRps1" type="button" class="btn-ghost" style="padding:5px 10px;">🎟️ مشاركة بـ 1.00$</button>
-        </div>
-        <div class="arena-stage">
-          <span>مواجهة مباشرة</span>
-          <span id="rpsBadge" class="badge b-ok">اختر حركتك</span>
-        </div>
-        <div class="field">
-          <label for="rpsBet">قيمة الجولة (0.01$ إلى 1.00$)</label>
-          <input id="rpsBet" type="number" min="0.01" max="1" step="0.01" value="0.25" />
-        </div>
-        <div class="choice-3" id="rpsGroup">
-          <button type="button" class="pick-btn active" data-val="rock">🪨 حجر</button>
-          <button type="button" class="pick-btn" data-val="paper">📄 ورقة</button>
-          <button type="button" class="pick-btn" data-val="scissors">✂️ مقص</button>
-        </div>
-        <button id="btnPlayRps" type="button" class="btn-sky" style="width:100%;">⚔️ تنفيذ الجولة</button>
-        <div id="rpsResult" class="result-box">اختر حجر أو ورقة أو مقص.</div>
-      </div>
-    </section>
-
-    <section class="panel b-bnb">
-      <div class="panel-head"><div class="panel-title" style="color:var(--accent-bnb-hi);"><span>📜 سجل العمليات والعمولات</span></div></div>
-      <div id="txLog" class="feed"><div class="feed-item"><span>لا توجد معاملات بعد.</span></div></div>
-    </section>
-  </main>
-
-  <div id="toastArea"></div>
-
-  <script>
-    const ASSETS = {
-      crypto: [
-        { id: "BTC/USDT", name: "بيتكوين", binance: "BTCUSDT", fallback: 92400 },
-        { id: "ETH/USDT", name: "إيثريوم", binance: "ETHUSDT", fallback: 3350 },
-        { id: "BNB/USDT", name: "بايننس كوين", binance: "BNBUSDT", fallback: 650 },
-        { id: "SOL/USDT", name: "سولانا", binance: "SOLUSDT", fallback: 185 },
-        { id: "XRP/USDT", name: "ريبل", binance: "XRPUSDT", fallback: 2.15 },
-        { id: "DOGE/USDT", name: "دوجكوين", binance: "DOGEUSDT", fallback: 0.34 },
-        { id: "ADA/USDT", name: "كاردانو", binance: "ADAUSDT", fallback: 0.88 },
-        { id: "TRX/USDT", name: "ترون", binance: "TRXUSDT", fallback: 0.24 },
-        { id: "AVAX/USDT", name: "أفالانش", binance: "AVAXUSDT", fallback: 38 },
-        { id: "LINK/USDT", name: "تشينلينك", binance: "LINKUSDT", fallback: 19.5 },
-        { id: "DOT/USDT", name: "بولكادوت", binance: "DOTUSDT", fallback: 6.9 },
-        { id: "LTC/USDT", name: "لايتكوين", binance: "LTCUSDT", fallback: 105 }
-      ],
-      commodities: [
-        { id: "XAU/USD", name: "الذهب الفوري", fallback: 2680 },
-        { id: "WTI/USD", name: "خام تكساس", fallback: 71.5 }
-      ],
-      stocks: [
-        { id: "AAPL", name: "أبل", fallback: 248 },
-        { id: "NVDA", name: "إنفيديا", fallback: 138 }
-      ],
-      indices: [
-        { id: "US100", name: "ناسداك 100", fallback: 21450 },
-        { id: "US30", name: "داو جونز", fallback: 43800 }
-      ]
-    };
-
-    const state = {
-      googleUser: null,
-      walletAddress: null,
-      walletChainId: null,
-      signer: null,
-      realUsd: 250,
-      gameUsd: 100,
-      localIqd: 131000,
-      brokerVault: 0,
-      binanceBase: "https://api.binance.com",
-      backendBase: "",
-      usdToIqd: 1310,
-      commPct: 1.5,
-      category: "crypto",
-      timeframe: "1m",
-      chartMode: "candle",
-      pickMahabis: "1",
-      pickPenalty: "left",
-      pickRps: "rock",
-      prices: {},
-      prevPrices: {},
-      candles: [],
-      openPosition: null,
-      sourceLabel: "جاري الجلب...",
-      wheelDeg: 0
-    };
-
-    let syncing = false;
-
-    const $ = (id) => document.getElementById(id);
-    const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
-
-    function toast(msg, type = "info") {
-      const area = $("toastArea");
-      if (!area) return;
-      const d = document.createElement("div");
-      d.className = `toast ${type}`;
-      d.textContent = msg;
-      area.appendChild(d);
-      setTimeout(() => d.remove(), 3500);
-    }
-
-    function addLog(title, detail) {
-      const feed = $("txLog");
-      if (!feed) return;
-      if (feed.firstChild && feed.firstChild.textContent.includes("لا توجد معاملات")) feed.innerHTML = "";
-      const row = document.createElement("div");
-      row.className = "feed-item";
-      row.innerHTML = `<div><strong>${title}</strong> — <span class="mono">${detail}</span></div><span class="badge b-ok">${new Date().toLocaleTimeString("ar-IQ")}</span>`;
-      feed.prepend(row);
-    }
-
-    function formatPrice(val) {
-      const n = Number(val) || 0;
-      const decimals = n >= 100 ? 2 : n >= 1 ? 3 : 4;
-      return n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-    }
-
-    function validateStake(raw) {
-      const n = Number(raw);
-      if (!Number.isFinite(n) || n < 0.01 || n > 1.0) {
-        toast("قيمة اللعب يجب أن تكون بين 0.01$ و 1.00$", "error");
-        return null;
-      }
-      return Number(n.toFixed(2));
-    }
-
-    function renderQuickCryptoBar() {
-      const bar = $("quickCryptoBar");
-      const currentId = $("assetSelector")?.value;
-      bar.innerHTML = ASSETS.crypto.map((item) => {
-        const p = state.prices[item.id] ?? item.fallback;
-        const active = state.category === "crypto" && item.id === currentId ? "active" : "";
-        return `<button type="button" class="quick-pair-btn ${active}" data-pair="${item.id}">${item.id} <span class="mono">${formatPrice(p)}</span></button>`;
-      }).join("");
-
-      bar.querySelectorAll(".quick-pair-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.category = "crypto";
-          document.querySelectorAll("#catTabs .cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === "crypto"));
-          populateAssets(btn.dataset.pair);
-          state.candles = [];
-          syncMarketData();
-        });
-      });
-    }
-
-    function populateAssets(preferredId = null) {
-      const list = ASSETS[state.category] || ASSETS.crypto;
-      const sel = $("assetSelector");
-      sel.innerHTML = list.map((a) => `<option value="${a.id}">${a.id} — ${a.name}</option>`).join("");
-      if (preferredId && list.some((a) => a.id === preferredId)) {
-        sel.value = preferredId;
-      }
-      const cur = getActiveAsset();
-      if (!state.prices[cur.id]) state.prices[cur.id] = cur.fallback;
-      renderQuickCryptoBar();
-    }
-
-    function getActiveAsset() {
-      const list = ASSETS[state.category] || ASSETS.crypto;
-      return list.find((a) => a.id === $("assetSelector").value) || list[0];
-    }
-
-    function generateFallbackCandles(basePrice) {
-      let p = Number(basePrice) || 100;
-      state.candles = Array.from({ length: 50 }, () => {
-        const open = p;
-        const close = Number(Math.max(0.0001, open + (Math.random() - 0.49) * open * 0.002).toFixed(4));
-        const high = Number((Math.max(open, close) + Math.abs(close - open) * 0.65).toFixed(4));
-        const low = Number(Math.max(0.0001, Math.min(open, close) - Math.abs(close - open) * 0.65).toFixed(4));
-        p = close;
-        return { open, high, low, close };
-      });
-      return p;
-    }
-
-    async function syncMarketData() {
-      if (syncing) return;
-      syncing = true;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-
-      try {
-        const asset = getActiveAsset();
-        const prev = state.prices[asset.id] || asset.fallback;
-        let price = prev;
-        let live = false;
-        let src = "محاكاة احتياطية";
-
-        const backend = String(state.backendBase || "").replace(/\/+$/, "");
-        const bnbBase = String(state.binanceBase || "https://api.binance.com").replace(/\/+$/, "");
-
-        if (backend) {
-          try {
-            const res = await fetch(`${backend}/api/market/quote?symbol=${encodeURIComponent(asset.id)}&tf=${encodeURIComponent(state.timeframe)}`, { signal: controller.signal });
-            if (res.ok) {
-              const data = await res.json();
-              const p = Number(data?.price ?? data?.lastPrice);
-              if (Number.isFinite(p) && p > 0) {
-                price = p;
-                live = true;
-                src = "خادم الوسيط المباشر";
-                if (Array.isArray(data?.candles) && data.candles.length) {
-                  state.candles = data.candles.map((r) => ({
-                    open: Number(r.open ?? r[1]),
-                    high: Number(r.high ?? r[2]),
-                    low: Number(r.low ?? r[3]),
-                    close: Number(r.close ?? r[4])
-                  })).filter((c) => Number.isFinite(c.close));
-                }
-              }
-            }
-          } catch (_) {}
-        }
-
-        if (!live && asset.binance) {
-          try {
-            const [tRes, kRes] = await Promise.all([
-              fetch(`${bnbBase}/api/v3/ticker/price?symbol=${asset.binance}`, { signal: controller.signal }),
-              fetch(`${bnbBase}/api/v3/klines?symbol=${asset.binance}&interval=${state.timeframe}&limit=50`, { signal: controller.signal })
-            ]);
-            if (tRes.ok && kRes.ok) {
-              const tJson = await tRes.json();
-              const kJson = await kRes.json();
-              const p = Number(tJson?.price);
-              if (Number.isFinite(p) && p > 0 && Array.isArray(kJson) && kJson.length) {
-                price = p;
-                live = true;
-                src = "Binance مباشر";
-                state.candles = kJson.map((r) => ({
-                  open: Number(r[1]),
-                  high: Number(r[2]),
-                  low: Number(r[3]),
-                  close: Number(r[4])
-                }));
-              }
-            }
-          } catch (_) {}
-        }
-
-        if (!live) {
-          if (!state.candles.length) {
-            price = generateFallbackCandles(price);
-          } else {
-            const last = state.candles[state.candles.length - 1];
-            price = Number(Math.max(0.0001, last.close + (Math.random() - 0.49) * last.close * 0.0012).toFixed(4));
-            last.close = price;
-            last.high = Math.max(last.high, price);
-            last.low = Math.min(last.low, price);
-          }
-        } else if (state.candles.length) {
-          const last = state.candles[state.candles.length - 1];
-          last.close = price;
-          last.high = Math.max(last.high, price);
-          last.low = Math.min(last.low, price);
-        }
-
-        state.prevPrices[asset.id] = prev;
-        state.prices[asset.id] = price;
-        state.sourceLabel = src;
-
-        const diff = price - prev;
-        const pct = prev > 0 ? (diff / prev) * 100 : 0;
-
-        $("bannerAssetName").textContent = `${asset.id} — ${asset.name}`;
-        $("bannerAssetMeta").textContent = `الإطار: ${state.timeframe} • المصدر: ${src}`;
-        $("bannerAssetPrice").textContent = `${formatPrice(price)} $`;
-        $("bannerAssetPrice").className = diff >= 0 ? "chart-asset-price" : "chart-asset-price down";
-        $("bannerAssetChange").textContent = `${diff >= 0 ? "▲ +" : "▼ "}${pct.toFixed(2)}%`;
-
-        $("kpiMarketSource").textContent = src;
-        $("kpiSyncTime").textContent = new Date().toLocaleTimeString("en-US", { hour12: false });
-
-        renderQuickCryptoBar();
-        drawChart();
-        renderKpis();
-      } finally {
-        clearTimeout(timer);
-        syncing = false;
-      }
-    }
-
-    function drawChart() {
-      const c = $("chartCanvas");
-      if (!c || !state.candles.length) return;
-      const ctx = c.getContext("2d");
-      const asset = getActiveAsset();
-      const curPrice = state.prices[asset.id] || asset.fallback;
-
-      ctx.fillStyle = "#060a14";
-      ctx.fillRect(0, 0, c.width, c.height);
-
-      const maxP = Math.max(...state.candles.map((x) => x.high), curPrice);
-      const minP = Math.min(...state.candles.map((x) => x.low), curPrice);
-      const span = Math.max(1e-6, maxP - minP);
-      const padX = 22, padY = 28, plotW = c.width - 105, plotH = c.height - padY * 2;
-      const toY = (v) => padY + ((maxP - v) / span) * plotH;
-
-      // شبكة ومقياس السعر
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "left";
-      for (let i = 0; i <= 4; i++) {
-        const ratio = i / 4;
-        const y = padY + ratio * plotH;
-        const labelVal = maxP - ratio * span;
-        ctx.beginPath();
-        ctx.moveTo(padX, y);
-        ctx.lineTo(padX + plotW, y);
-        ctx.stroke();
-        ctx.fillText(formatPrice(labelVal), padX + plotW + 8, y + 4);
-      }
-
-      // ترويسة داخل الرسم توضح الاسم والسعر بوضوح
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 14px Cairo, sans-serif";
-      ctx.fillText(`${asset.id} (${asset.name}) • ${formatPrice(curPrice)} $`, padX + 6, 18);
-
-      const step = plotW / state.candles.length;
-      if (state.chartMode === "line") {
-        ctx.strokeStyle = "#06b6d4";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        state.candles.forEach((x, idx) => {
-          const px = padX + (idx + 0.5) * step;
-          const py = toY(x.close);
-          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-      } else {
-        state.candles.forEach((x, idx) => {
-          const cx = padX + (idx + 0.5) * step;
-          const bull = x.close >= x.open;
-          ctx.strokeStyle = ctx.fillStyle = bull ? "#0ecb81" : "#f6465d";
-          ctx.beginPath();
-          ctx.moveTo(cx, toY(x.high));
-          ctx.lineTo(cx, toY(x.low));
-          ctx.stroke();
-          const top = Math.min(toY(x.open), toY(x.close));
-          ctx.fillRect(cx - step * 0.28, top, Math.max(4, step * 0.56), Math.max(2, Math.abs(toY(x.close) - toY(x.open))));
-        });
-      }
-
-      // خط السعر اللحظي
-      const liveY = toY(curPrice);
-      ctx.strokeStyle = "#f0b90b";
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(padX, liveY);
-      ctx.lineTo(padX + plotW, liveY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    function drawWheel() {
-      const c = $("wheelCanvas");
-      if (!c) return;
-      const ctx = c.getContext("2d");
-      const cols = ["#f0b90b", "#06b6d4", "#ec4899", "#0ecb81", "#a855f7", "#38bdf8"];
-      ctx.clearRect(0, 0, c.width, c.height);
-      cols.forEach((col, i) => {
-        ctx.beginPath();
-        ctx.moveTo(78, 78);
-        ctx.arc(78, 78, 70, (i * Math.PI * 2) / 6, ((i + 1) * Math.PI * 2) / 6);
-        ctx.closePath();
-        ctx.fillStyle = col;
-        ctx.fill();
-      });
-      ctx.fillStyle = "#060911";
-      ctx.beginPath();
-      ctx.arc(78, 78, 15, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function spinWheel() {
-      state.wheelDeg += 720 + Math.floor(Math.random() * 240);
-      $("wheelCanvas").style.transform = `rotate(${state.wheelDeg}deg)`;
-    }
-
-    function renderKpis() {
-      $("kpiRealUsd").textContent = `${state.realUsd.toFixed(2)} $`;
-      $("kpiGameUsd").textContent = `${state.gameUsd.toFixed(2)} $`;
-      $("kpiLocalIqd").textContent = `${Math.round(state.localIqd).toLocaleString("en-US")} د.ع`;
-      $("kpiBrokerVault").textContent = `${state.brokerVault.toFixed(2)} $`;
-      $("kpiFxSub").textContent = `1$ = ${state.usdToIqd.toLocaleString("en-US")} د.ع`;
-
-      if (state.walletAddress) {
-        $("walletChip").innerHTML = `<span class="live-indicator"></span><span>🦊 ${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}</span>`;
-        $("kpiWalletInfo").textContent = `Chain ${state.walletChainId || "?"} • ${state.walletAddress.slice(0, 8)}...`;
-        $("btnSignWallet").disabled = false;
-      } else {
-        $("walletChip").innerHTML = `<span class="live-indicator"></span><span>🦊 المحفظة: غير مربوطة</span>`;
-        $("kpiWalletInfo").textContent = "غير مربوط";
-        $("btnSignWallet").disabled = true;
-      }
-
-      const amt = Math.max(0, Number($("orderUsd")?.value) || 0);
-      const fee = Number(((amt * state.commPct) / 100).toFixed(2));
-      $("orderFeeBox").textContent = `عمولة الوسيط (${state.commPct}%): ${fee.toFixed(2)} $`;
-
-      const dir = $("fxDir")?.value;
-      const fxVal = Math.max(0, Number($("fxAmount")?.value) || 0);
-      if (dir === "usd_to_iqd") {
-        const fUsd = Number(((fxVal * state.commPct) / 100).toFixed(2));
-        const netUsd = Math.max(0, fxVal - fUsd);
-        $("fxPreviewBox").textContent = `تحويل ${fxVal.toFixed(2)}$ → عمولة ${fUsd.toFixed(2)}$ → تحصل على ${Math.round(netUsd * state.usdToIqd).toLocaleString("en-US")} د.ع`;
-      } else if (dir === "iqd_to_usd") {
-        const gUsd = fxVal / state.usdToIqd;
-        const fUsd = Number(((gUsd * state.commPct) / 100).toFixed(2));
-        const netUsd = Number(Math.max(0, gUsd - fUsd).toFixed(2));
-        $("fxPreviewBox").textContent = `تحويل ${Math.round(fxVal).toLocaleString("en-US")} د.ع → عمولة ${fUsd.toFixed(2)}$ → يضاف ${netUsd.toFixed(2)}$ للمحفظة الحقيقية`;
-      } else if (dir === "real_to_game") {
-        $("fxPreviewBox").textContent = `نقل ${fxVal.toFixed(2)}$ من المحفظة الحقيقية إلى رصيد اللعب`;
-      } else {
-        $("fxPreviewBox").textContent = `نقل ${fxVal.toFixed(2)}$ من رصيد اللعب إلى المحفظة الحقيقية`;
-      }
-    }
-
-    function runGameRound(gameTitle, rawBet, won) {
-      const bet = validateStake(rawBet);
-      if (bet === null) return null;
-      if (state.gameUsd < bet) {
-        toast("رصيد اللعب غير كافٍ", "error");
-        return null;
-      }
-      const fee = Number(Math.max(0.005, bet * 0.05).toFixed(3));
-      const net = Number(Math.max(0, bet - fee).toFixed(3));
-      state.gameUsd = Number((state.gameUsd - bet).toFixed(2));
-      state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-      if (won) {
-        const payout = Number((net * 1.9).toFixed(2));
-        state.gameUsd = Number((state.gameUsd + payout).toFixed(2));
-        addLog(gameTitle, `فوز +${payout.toFixed(2)}$ • عمولة ${fee.toFixed(3)}$`);
-        return { won: true, payout, fee, bet };
-      } else {
-        addLog(gameTitle, `خسارة -${bet.toFixed(2)}$ • عمولة ${fee.toFixed(3)}$`);
-        return { won: false, payout: 0, fee, bet };
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      // استعادة جلسة Google إذا وجدت
-      const savedGoogle = localStorage.getItem("electro_google_user");
-      if (savedGoogle) {
-        state.googleUser = JSON.parse(savedGoogle);
-        $("googleUserChip").innerHTML = `<span>👤 ${state.googleUser.name}</span>`;
-        $("btnGoogleLogin").style.display = "none";
-        $("btnGoogleLogout").style.display = "inline-block";
-      }
-
-      populateAssets();
-      drawWheel();
-      syncMarketData();
-      renderKpis();
-      setInterval(syncMarketData, 4000);
-
-      // Google Auth
-      onClick("btnGoogleLogin", () => {
-        const email = prompt("أدخل البريد الإلكتروني لحساب Google:");
-        if (!email || !email.includes("@")) return toast("أدخل بريداً إلكترونياً صالحاً", "error");
-        const name = email.split("@")[0];
-        state.googleUser = { email: email.trim(), name };
-        localStorage.setItem("electro_google_user", JSON.stringify(state.googleUser));
-        $("googleUserChip").innerHTML = `<span>👤 ${name}</span>`;
-        $("btnGoogleLogin").style.display = "none";
-        $("btnGoogleLogout").style.display = "inline-block";
-        addLog("دخول Google", state.googleUser.email);
-        toast("تم تسجيل الدخول بحساب Google", "success");
-      });
-
-      onClick("btnGoogleLogout", () => {
-        state.googleUser = null;
-        localStorage.removeItem("electro_google_user");
-        $("googleUserChip").innerHTML = `<span>👤 Google: غير مسجّل</span>`;
-        $("btnGoogleLogin").style.display = "inline-block";
-        $("btnGoogleLogout").style.display = "none";
-        toast("تم تسجيل الخروج", "info");
-      });
-
-      // Wallet Connect & Sign
-      onClick("btnConnectWallet", async () => {
-        if (!window.ethereum || !window.ethers) return toast("ثبّت MetaMask أو محفظة Web3", "info");
-        try {
-          const provider = new ethers.BrowserProvider(window.ethereum);
-          const accounts = await provider.send("eth_requestAccounts", []);
-          const net = await provider.getNetwork();
-          state.signer = await provider.getSigner();
-          state.walletAddress = accounts?.[0] || null;
-          state.walletChainId = Number(net.chainId);
-          renderKpis();
-          addLog("ربط محفظة", `${state.walletAddress} (Chain ${state.walletChainId})`);
-          toast("تم ربط المحفظة بنجاح", "success");
-        } catch (_) {
-          toast("تم إلغاء ربط المحفظة", "info");
-        }
-      });
-
-      onClick("btnSignWallet", async () => {
-        if (!state.signer || !state.walletAddress) return toast("اربط المحفظة أولاً", "error");
-        try {
-          const msg = `تأكيد ملكية المحفظة لمنصة ElectroBroker:\nالعنوان: ${state.walletAddress}\nالوقت: ${new Date().toISOString()}`;
-          const sig = await state.signer.signMessage(msg);
-          addLog("توقيع محفظة", `${sig.slice(0, 14)}...`);
-          toast("تم توقيع رسالة التحقق بنجاح", "success");
-        } catch (_) {
-          toast("تم رفض التوقيع", "info");
-        }
-      });
-
-      // Settings Modal
-      onClick("btnOpenSettings", () => $("modalOverlay").classList.add("active"));
-      onClick("btnCloseSettings", () => $("modalOverlay").classList.remove("active"));
-      onClick("btnSaveSettings", () => {
-        state.binanceBase = $("cfgBinanceBase").value.trim() || "https://api.binance.com";
-        state.backendBase = $("cfgBackendBase").value.trim();
-        state.usdToIqd = Math.max(1, Number($("cfgUsdToIqd").value) || 1310);
-        state.commPct = Math.max(0, Number($("cfgCommPct").value) || 1.5);
-        $("modalOverlay").classList.remove("active");
-        renderKpis();
-        syncMarketData();
-        toast("تم حفظ الإعدادات وتحديث السوق", "success");
-      });
-
-      // Categories & Timeframes & Chart Mode
-      document.querySelectorAll("#catTabs .cat-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelectorAll("#catTabs .cat-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          state.category = b.dataset.cat;
-          state.candles = [];
-          populateAssets();
-          syncMarketData();
-        });
-      });
-
-      document.querySelectorAll("#tfStrip .tf-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelectorAll("#tfStrip .tf-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          state.timeframe = b.dataset.tf;
-          syncMarketData();
-        });
-      });
-
-      $("assetSelector").addEventListener("change", () => {
-        state.candles = [];
-        renderQuickCryptoBar();
-        syncMarketData();
-      });
-
-      $("orderUsd").addEventListener("input", renderKpis);
-      $("fxDir").addEventListener("change", renderKpis);
-      $("fxAmount").addEventListener("input", renderKpis);
-
-      onClick("btnModeCandle", () => { state.chartMode = "candle"; drawChart(); });
-      onClick("btnModeLine", () => { state.chartMode = "line"; drawChart(); });
-      onClick("btnForceSync", syncMarketData);
-
-      // Buy / Sell / Close
-      const openOrder = (side) => {
-        if (state.openPosition) return toast("أغلق الصفقة الحالية أولاً", "error");
-        const amt = Number($("orderUsd").value) || 0;
-        const fee = Number(((amt * state.commPct) / 100).toFixed(2));
-        const total = Number((amt + fee).toFixed(2));
-        if (amt <= 0 || state.realUsd < total) return toast("الرصيد الحقيقي غير كافٍ", "error");
-        const asset = getActiveAsset();
-        const entry = state.prices[asset.id] || asset.fallback;
-        state.realUsd = Number((state.realUsd - total).toFixed(2));
-        state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-        state.openPosition = { side, amt, assetId: asset.id, entry };
-        $("btnCloseTrade").disabled = false;
-        $("posBox").textContent = `صفقة ${side} مفتوحة على ${asset.id} بمبلغ ${amt.toFixed(2)}$ بسعر ${formatPrice(entry)}$ (عمولة ${fee.toFixed(2)}$)`;
-        addLog(`فتح ${side}`, `${asset.id} • ${amt.toFixed(2)}$ @ ${formatPrice(entry)}$`);
-        toast(`تم فتح أمر ${side}`, "success");
-        renderKpis();
-      };
-
-      onClick("btnBuy", () => openOrder("BUY"));
-      onClick("btnSell", () => openOrder("SELL"));
-      onClick("btnCloseTrade", () => {
-        const pos = state.openPosition;
-        if (!pos) return;
-        const cur = state.prices[pos.assetId] || pos.entry;
-        const diffRatio = pos.side === "BUY" ? (cur - pos.entry) / pos.entry : (pos.entry - cur) / pos.entry;
-        const gross = Math.max(0, pos.amt * (1 + diffRatio * 15));
-        const fee = Number(((gross * state.commPct) / 100).toFixed(2));
-        const net = Number(Math.max(0, gross - fee).toFixed(2));
-        state.realUsd = Number((state.realUsd + net).toFixed(2));
-        state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-        state.openPosition = null;
-        $("btnCloseTrade").disabled = true;
-        $("posBox").textContent = `تم إغلاق الصفقة — العائد الصافي: ${net.toFixed(2)}$ (عمولة ${fee.toFixed(2)}$)`;
-        addLog("إغلاق صفقة", `${pos.assetId} • صافي ${net.toFixed(2)}$`);
-        toast("تم إغلاق الصفقة", "success");
-        renderKpis();
-      });
-
-      // Deposit & Withdraw
-      onClick("btnDeposit", () => {
-        const amt = Number($("ioUsd").value) || 0;
-        if (amt <= 0) return toast("أدخل مبلغاً صحيحاً", "error");
-        const fee = Number(((amt * state.commPct) / 100).toFixed(2));
-        const net = Number(Math.max(0, amt - fee).toFixed(2));
-        state.realUsd = Number((state.realUsd + net).toFixed(2));
-        state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-        $("ioStatusBox").textContent = `تم إيداع ${net.toFixed(2)}$ في المحفظة الحقيقية بعد عمولة ${fee.toFixed(2)}$`;
-        addLog("إيداع", `+${net.toFixed(2)}$ • عمولة ${fee.toFixed(2)}$`);
-        toast("تم الإيداع", "success");
-        renderKpis();
-      });
-
-      onClick("btnWithdraw", () => {
-        const amt = Number($("ioUsd").value) || 0;
-        const addr = $("ioAddr").value.trim() || state.walletAddress || "LOCAL";
-        const fee = Number(((amt * state.commPct) / 100).toFixed(2));
-        const total = Number((amt + fee).toFixed(2));
-        if (amt <= 0 || state.realUsd < total) return toast("الرصيد الحقيقي غير كافٍ", "error");
-        state.realUsd = Number((state.realUsd - total).toFixed(2));
-        state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-        $("ioStatusBox").textContent = `تم سحب ${amt.toFixed(2)}$ إلى ${addr} • عمولة ${fee.toFixed(2)}$`;
-        addLog("سحب", `-${amt.toFixed(2)}$ → ${addr}`);
-        toast("تم السحب", "success");
-        renderKpis();
-      });
-
-      // FX Conversion
-      onClick("btnRunFx", () => {
-        const dir = $("fxDir").value;
-        const val = Number($("fxAmount").value) || 0;
-        if (val <= 0) return toast("أدخل قيمة صالحة", "error");
-        if (dir === "usd_to_iqd") {
-          if (state.realUsd < val) return toast("رصيد USD غير كافٍ", "error");
-          const fee = Number(((val * state.commPct) / 100).toFixed(2));
-          const iqd = Math.round(Math.max(0, val - fee) * state.usdToIqd);
-          state.realUsd = Number((state.realUsd - val).toFixed(2));
-          state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-          state.localIqd += iqd;
-          addLog("تحويل USD → IQD", `-${val.toFixed(2)}$ → +${iqd.toLocaleString("en-US")} د.ع`);
-        } else if (dir === "iqd_to_usd") {
-          if (state.localIqd < val) return toast("الرصيد المحلي غير كافٍ", "error");
-          const gUsd = val / state.usdToIqd;
-          const fee = Number(((gUsd * state.commPct) / 100).toFixed(2));
-          const netUsd = Number(Math.max(0, gUsd - fee).toFixed(2));
-          state.localIqd -= val;
-          state.brokerVault = Number((state.brokerVault + fee).toFixed(2));
-          state.realUsd = Number((state.realUsd + netUsd).toFixed(2));
-          addLog("تحويل IQD → USD", `-${Math.round(val).toLocaleString("en-US")} د.ع → +${netUsd.toFixed(2)}$`);
-        } else if (dir === "real_to_game") {
-          if (state.realUsd < val) return toast("رصيد المحفظة الحقيقية غير كافٍ", "error");
-          state.realUsd = Number((state.realUsd - val).toFixed(2));
-          state.gameUsd = Number((state.gameUsd + val).toFixed(2));
-          addLog("نقل حقيقي → لعب", `${val.toFixed(2)}$`);
-        } else {
-          if (state.gameUsd < val) return toast("رصيد اللعب غير كافٍ", "error");
-          state.gameUsd = Number((state.gameUsd - val).toFixed(2));
-          state.realUsd = Number((state.realUsd + val).toFixed(2));
-          addLog("نقل لعب → حقيقي", `${val.toFixed(2)}$`);
-        }
-        toast("تم تنفيذ التحويل", "success");
-        renderKpis();
-      });
-
-      // Open 1.00$ unlimited entries
-      const openEntry1 = (gName) => {
-        if (gName === "عجلة الحظ") spinWheel();
-        const r = runGameRound(`${gName} (مشاركة مفتوحة 1$)`, 1.0, Math.random() >= 0.48);
-        if (r) {
-          toast(r.won ? `فوز بمشاركة 1$: +${r.payout.toFixed(2)}$` : "انتهت المشاركة بـ 1$ — يمكنك المشاركة مجدداً", r.won ? "success" : "info");
-          renderKpis();
-        }
-      };
-      onClick("btnOpenWheel1", () => openEntry1("عجلة الحظ"));
-      onClick("btnOpenMahabis1", () => openEntry1("المحيبس"));
-      onClick("btnOpenPenalty1", () => openEntry1("ضربات الجزاء"));
-      onClick("btnOpenRps1", () => openEntry1("حجر ورقة مقص"));
-
-      // Game 1: Wheel
-      onClick("btnPlayWheel", () => {
-        spinWheel();
-        const r = runGameRound("عجلة الحظ", $("wheelBet").value, Math.random() >= 0.5);
-        if (!r) return;
-        $("wheelResult").textContent = r.won ? `فوز! الجائزة +${r.payout.toFixed(2)}$ (عمولة ${r.fee.toFixed(3)}$)` : `خسارة الجولة (-${r.bet.toFixed(2)}$)`;
-        renderKpis();
-      });
-
-      // Game 2: Mahabis
-      document.querySelectorAll("#mahabisGroup .pick-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelectorAll("#mahabisGroup .pick-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          state.pickMahabis = b.dataset.val;
-        });
-      });
-      onClick("btnPlayMahabis", () => {
-        const secret = String(Math.floor(Math.random() * 3) + 1);
-        const r = runGameRound("المحيبس", $("mahabisBet").value, state.pickMahabis === secret);
-        if (!r) return;
-        $("mahabisBadge").textContent = `المحبس في قبضة ${secret}`;
-        $("mahabisResult").textContent = r.won ? `أصبت! المحبس في قبضة ${secret} → +${r.payout.toFixed(2)}$` : `المحبس كان في قبضة ${secret}`;
-        renderKpis();
-      });
-
-      // Game 3: Penalty
-      document.querySelectorAll("#penaltyGroup .pick-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelectorAll("#penaltyGroup .pick-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          state.pickPenalty = b.dataset.val;
-        });
-      });
-      onClick("btnPlayPenalty", () => {
-        const dirs = ["left", "center", "right"];
-        const keeper = dirs[Math.floor(Math.random() * 3)];
-        const r = runGameRound("ضربات الجزاء", $("penaltyBet").value, state.pickPenalty !== keeper);
-        if (!r) return;
-        $("penaltyBadge").textContent = `الحارس: ${keeper}`;
-        $("penaltyResult").textContent = r.won ? `هدف! سددت (${state.pickPenalty}) والحارس (${keeper}) → +${r.payout.toFixed(2)}$` : `تصدى الحارس في (${keeper})`;
-        renderKpis();
-      });
-
-      // Game 4: RPS
-      document.querySelectorAll("#rpsGroup .pick-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelectorAll("#rpsGroup .pick-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          state.pickRps = b.dataset.val;
-        });
-      });
-      onClick("btnPlayRps", () => {
-        const moves = ["rock", "paper", "scissors"];
-        const bot = moves[Math.floor(Math.random() * 3)];
-        const wins = { rock: "scissors", paper: "rock", scissors: "paper" };
-        const won = wins[state.pickRps] === bot;
-        const r = runGameRound("حجر ورقة مقص", $("rpsBet").value, won);
-        if (!r) return;
-        $("rpsBadge").textContent = `الخصم: ${bot}`;
-        $("rpsResult").textContent = won ? `فوز! (${state.pickRps}) تغلب (${bot}) → +${r.payout.toFixed(2)}$` : `الخصم لعب (${bot})`;
-        renderKpis();
-      });
-    });
-  </script>
-</<div id="electro-mode-bar" style="display:flex;gap:8px;margin:12px 0;">
-  <button id="tab-game-btn" type="button" style="padding:8px 14px;cursor:pointer;">واجهة اللعبة</button>
-  <button id="tab-trade-btn" type="button" style="padding:8px 14px;cursor:pointer;">تبويب التداول (شارت + تنفيذ)</button>
+  <!-- ربط حساب Google -->
+  <div id="google-auth-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span id="google-user-badge" style="font-size:13px;color:#94a3b8;">Google: غير متصل</span>
+    <button id="google-login-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:8px;border:1px solid #475569;background:#111827;color:#fff;">ربط حساب Google</button>
+    <button id="google-logout-btn" type="button" style="display:none;padding:7px 12px;cursor:pointer;border-radius:8px;border:1px solid #7f1d1d;background:#450a0a;color:#fecaca;">فصل</button>
+  </div>
 </div>
 
-<section id="electro-trade-tab" style="display:none;padding:14px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;">
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+<!-- التبويب المستقل للتداول والشارت والسحب والإيداع -->
+<section id="electro-trade-tab" style="position:relative;z-index:9999;display:none;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
     <label for="pair-select">الزوج:</label>
-    <select id="pair-select"></select>
+    <select id="pair-select" style="padding:6px 10px;border-radius:6px;background:#020617;color:#fff;border:1px solid #334155;"></select>
 
     <label for="amount-usd-input">المبلغ (USD):</label>
-    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:90px;" />
+    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:95px;padding:6px 8px;border-radius:6px;background:#020617;color:#fff;border:1px solid #334155;" />
 
-    <button id="buy-btn" type="button">شراء (BUY)</button>
-    <button id="sell-btn" type="button">بيع (SELL)</button>
-    <button id="close-btn" type="button">إغلاق الصفقة (CLOSE)</button>
-    <button id="refresh-btn" type="button">تحديث البيانات</button>
+    <button id="buy-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#16a34a;color:#fff;border:none;">شراء (BUY)</button>
+    <button id="sell-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#dc2626;color:#fff;border:none;">بيع (SELL)</button>
+    <button id="close-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#d97706;color:#fff;border:none;">إغلاق الصفقة (CLOSE)</button>
+    <button id="refresh-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#334155;color:#fff;border:none;">تحديث البيانات</button>
   </div>
 
-  <!-- شارت خفيف للسعر اللحظي داخل التبويب -->
-  <canvas id="trade-chart-canvas" width="760" height="220" style="width:100%;max-width:760px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:10px;"></canvas>
+  <!-- شارت السعر اللحظي داخل التبويب -->
+  <canvas id="trade-chart-canvas" width="800" height="220" style="width:100%;max-width:800px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:12px;"></canvas>
 
-  <pre id="pair-info" style="white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;"></pre>
+  <!-- قسم الإيداع والسحب الحقيقي عبر السيرفر و Binance Spot -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px;">
+    <div style="padding:12px;border:1px solid #1e293b;border-radius:8px;background:#020617;">
+      <h4 style="margin:0 0 8px 0;">إيداع (Deposit عنوان/شبكة Spot)</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="deposit-coin" type="text" value="USDT" style="width:80px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
+        <input id="deposit-network" type="text" value="TRX" placeholder="الشبكة مثل TRX/BSC" style="width:110px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
+        <button id="get-deposit-btn" type="button" style="padding:6px 12px;cursor:pointer;border-radius:6px;background:#2563eb;color:#fff;border:none;">جلب عنوان الإيداع</button>
+      </div>
+      <pre id="deposit-output" style="margin-top:8px;white-space:pre-wrap;font-size:12px;color:#cbd5e1;">جاهز لجلب عنوان الإيداع الحقيقي...</pre>
+    </div>
 
-  <h4>العملات في المحفظة (بما فيها الصفرية):</h4>
-  <ul id="assets-list"></ul>
-</section>
-
-<script><div id="electro-mode-bar" style="position:relative;z-index:9999;display:flex;gap:8px;margin:12px 0;">
-  <button id="tab-game-btn" type="button" style="padding:8px 14px;cursor:pointer;">واجهة اللعبة</button>
-  <button id="tab-trade-btn" type="button" style="padding:8px 14px;cursor:pointer;">تبويب التداول (شارت + تنفيذ)</button>
-</div>
-
-<section id="electro-trade-tab" style="position:relative;z-index:9999;display:none;padding:14px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;">
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-    <label for="pair-select">الزوج:</label>
-    <select id="pair-select"></select>
-
-    <label for="amount-usd-input">المبلغ (USD):</label>
-    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:90px;" />
-
-    <button id="buy-btn" type="button">شراء (BUY)</button>
-    <button id="sell-btn" type="button">بيع (SELL)</button>
-    <button id="close-btn" type="button">إغلاق الصفقة (CLOSE)</button>
-    <button id="refresh-btn" type="button">تحديث البيانات</button>
+    <div style="padding:12px;border:1px solid #1e293b;border-radius:8px;background:#020617;">
+      <h4 style="margin:0 0 8px 0;">سحب (Withdraw عبر السيرفر)</h4>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input id="withdraw-coin" type="text" value="USDT" style="width:70px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
+        <input id="withdraw-network" type="text" value="TRX" placeholder="الشبكة" style="width:75px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
+        <input id="withdraw-amount" type="number" step="0.1" placeholder="الكمية" style="width:85px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
+        <input id="withdraw-address" type="text" placeholder="عنوان المحفظة المستلمة" style="flex:1;min-width:160px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
+        <button id="withdraw-btn" type="button" style="padding:6px 12px;cursor:pointer;border-radius:6px;background:#b91c1c;color:#fff;border:none;">تنفيذ السحب</button>
+      </div>
+      <pre id="withdraw-output" style="margin-top:8px;white-space:pre-wrap;font-size:12px;color:#fecaca;">يتطلب تفعيل صلاحية السحب بحذر وصرامة على السيرفر فقط.</pre>
+    </div>
   </div>
 
-  <canvas id="trade-chart-canvas" width="760" height="220" style="width:100%;max-width:760px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:10px;"></canvas>
+  <!-- حالة الزوج وآخر نتيجة تنفيذ -->
+  <pre id="pair-info" style="white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;border:1px solid #1e293b;"></pre>
 
-  <pre id="pair-info" style="white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;"></pre>
-
-  <h4>العملات في المحفظة (بما فيها الصفرية):</h4>
-  <ul id="assets-list"></ul>
+  <!-- قائمة العملات في المحفظة بما فيها الصفرية -->
+  <h4 style="margin:12px 0 6px 0;">العملات في المحفظة (بما فيها الصفرية):</h4>
+  <ul id="assets-list" style="max-height:220px;overflow:auto;padding-inline-start:20px;background:#020617;padding:10px 24px;border-radius:8px;border:1px solid #1e293b;"></ul>
 </section>
 
 <script>
 (() => {
   const API_BASE = "http://localhost:3000";
+  const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";
+
   let latestPairs = [];
   let lastTradeId = null;
   let priceHistory = [];
   let pollTimer = null;
+  let googleSession = null;
 
   const gameTabBtn = document.getElementById("tab-game-btn");
   const tradeTabBtn = document.getElementById("tab-trade-btn");
@@ -1310,6 +87,90 @@
   const infoEl = document.getElementById("pair-info");
   const assetsEl = document.getElementById("assets-list");
   const canvasEl = document.getElementById("trade-chart-canvas");
+
+  const googleLoginBtn = document.getElementById("google-login-btn");
+  const googleLogoutBtn = document.getElementById("google-logout-btn");
+  const googleBadgeEl = document.getElementById("google-user-badge");
+
+  const getDepositBtn = document.getElementById("get-deposit-btn");
+  const depositCoinEl = document.getElementById("deposit-coin");
+  const depositNetworkEl = document.getElementById("deposit-network");
+  const depositOutEl = document.getElementById("deposit-output");
+
+  const withdrawBtn = document.getElementById("withdraw-btn");
+  const withdrawCoinEl = document.getElementById("withdraw-coin");
+  const withdrawNetworkEl = document.getElementById("withdraw-network");
+  const withdrawAmountEl = document.getElementById("withdraw-amount");
+  const withdrawAddressEl = document.getElementById("withdraw-address");
+  const withdrawOutEl = document.getElementById("withdraw-output");
+
+  function authHeaders() {
+    const headers = { "Content-Type": "application/json" };
+    if (googleSession?.email) {
+      headers["X-Google-User"] = googleSession.email;
+    }
+    return headers;
+  }
+
+  function renderGoogleUI() {
+    if (!googleBadgeEl || !googleLoginBtn || !googleLogoutBtn) return;
+    if (googleSession?.email) {
+      googleBadgeEl.textContent = `Google: ${googleSession.name || googleSession.email}`;
+      googleLoginBtn.style.display = "none";
+      googleLogoutBtn.style.display = "inline-block";
+    } else {
+      googleBadgeEl.textContent = "Google: غير متصل";
+      googleLoginBtn.style.display = "inline-block";
+      googleLogoutBtn.style.display = "none";
+    }
+  }
+
+  function initGoogleSignIn() {
+    const saved = localStorage.getItem("electro_google_user");
+    if (saved) {
+      try {
+        googleSession = JSON.parse(saved);
+        renderGoogleUI();
+      } catch {}
+    }
+
+    googleLoginBtn?.addEventListener("click", () => {
+      if (window.google?.accounts?.oauth2 && GOOGLE_CLIENT_ID !== "YOUR_GOOGLE_CLIENT_ID") {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: "openid profile email",
+          callback: async (tokenResp) => {
+            if (!tokenResp?.access_token) return;
+            try {
+              const uRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                headers: { Authorization: `Bearer ${tokenResp.access_token}` },
+              });
+              const profile = await uRes.json();
+              googleSession = { email: profile.email, name: profile.name };
+              localStorage.setItem("electro_google_user", JSON.stringify(googleSession));
+              renderGoogleUI();
+            } catch (e) {
+              alert("تعذر جلب بيانات حساب Google: " + e.message);
+            }
+          },
+        });
+        tokenClient.requestAccessToken();
+      } else {
+        const email = prompt("أدخل بريد حساب Google لربط الجلسة محلياً (أو عيّن GOOGLE_CLIENT_ID لتسجيل الدخول الرسمي):");
+        if (email && email.includes("@")) {
+          googleSession = { email: email.trim(), name: email.trim() };
+          localStorage.setItem("electro_google_user", JSON.stringify(googleSession));
+          renderGoogleUI();
+        }
+      }
+    });
+
+    googleLogoutBtn?.addEventListener("click", () => {
+      googleSession = null;
+      localStorage.removeItem("electro_google_user");
+      renderGoogleUI();
+    });
+  }
 
   function setTab(mode) {
     const isTrade = mode === "trade";
@@ -1339,7 +200,7 @@
 
     if (typeof price === "number" && !Number.isNaN(price) && price > 0) {
       priceHistory.push(price);
-      if (priceHistory.length > 50) priceHistory.shift();
+      if (priceHistory.length > 60) priceHistory.shift();
     }
 
     ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
@@ -1373,7 +234,9 @@
   async function loadTradingData() {
     if (!selectEl || !infoEl || !assetsEl) return;
     try {
-      const res = await fetch(`${API_BASE}/api/broker/symbols?symbols=LSKUSDT`);
+      const res = await fetch(`${API_BASE}/api/broker/symbols?symbols=LSKUSDT`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
 
       if (!data.ok) {
@@ -1402,6 +265,7 @@
         const current = latestPairs.find((p) => p.symbol === selectEl.value);
         drawChart(current?.symbol || selectEl.value, current?.price);
         infoEl.textContent = JSON.stringify({
+          googleUser: googleSession?.email || null,
           pair: current || {},
           lastTradeId,
         }, null, 2);
@@ -1450,7 +314,7 @@
     try {
       const res = await fetch(`${API_BASE}/api/broker/live-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify({ symbol, side, amountUsd }),
       });
       const out = await res.json();
@@ -1474,7 +338,7 @@
     try {
       const res = await fetch(`${API_BASE}/api/broker/close-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify({ tradeId: lastTradeId }),
       });
       const out = await res.json();
@@ -1486,21 +350,57 @@
     }
   }
 
+  getDepositBtn?.addEventListener("click", async () => {
+    const coin = (depositCoinEl?.value || "USDT").trim().toUpperCase();
+    const network = (depositNetworkEl?.value || "").trim().toUpperCase();
+    try {
+      const qs = new URLSearchParams({ coin, ...(network ? { network } : {}) }).toString();
+      const res = await fetch(`${API_BASE}/api/broker/deposit-address?${qs}`, {
+        headers: authHeaders(),
+      });
+      const out = await res.json();
+      if (depositOutEl) depositOutEl.textContent = JSON.stringify(out, null, 2);
+    } catch (err) {
+      if (depositOutEl) depositOutEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+    }
+  });
+
+  withdrawBtn?.addEventListener("click", async () => {
+    const coin = (withdrawCoinEl?.value || "USDT").trim().toUpperCase();
+    const network = (withdrawNetworkEl?.value || "").trim().toUpperCase();
+    const amount = Number(withdrawAmountEl?.value || 0);
+    const address = (withdrawAddressEl?.value || "").trim();
+
+    if (!address || amount <= 0) {
+      if (withdrawOutEl) {
+        withdrawOutEl.textContent = JSON.stringify({ ok: false, error: "أدخل العنوان والكمية بشكل صحيح" }, null, 2);
+      }
+      return;
+    }
+
+    const okConfirm = confirm(`تأكيد سحب حقيقي: ${amount} ${coin} على شبكة ${network || "افتراضية"} إلى العنوان:\n${address}`);
+    if (!okConfirm) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/broker/withdraw`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ coin, network, amount, address }),
+      });
+      const out = await res.json();
+      if (withdrawOutEl) withdrawOutEl.textContent = JSON.stringify(out, null, 2);
+      await loadTradingData();
+    } catch (err) {
+      if (withdrawOutEl) withdrawOutEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+    }
+  });
+
+  initGoogleSignIn();
   gameTabBtn?.addEventListener("click", () => setTab("game"));
   tradeTabBtn?.addEventListener("click", () => setTab("trade"));
   refreshBtn?.addEventListener("click", loadTradingData);
   buyBtn?.addEventListener("click", () => sendOrder("BUY"));
   sellBtn?.addEventListener("click", () => sendOrder("SELL"));
-  closeBtn?.addEventListener("click", closeActiveOrder); 
-})();
-  gameTabBtn?.addEventListener("click", () => setTab("game"));
-  tradeTabBtn?.addEventListener("click", () => setTab("trade"));
-  refreshBtn = document.getElementById("refresh-btn");
-  refreshBtn?.addEventListener("click", loadTradingData);
-  document.getElementById("buy-btn")?.addEventListener("click", () => sendOrder("BUY"));
-  document.getElementById("sell-btn")?.addEventListener("click", () => sendOrder("SELL"));
-  document.getElementById("close-btn")?.addEventListener("click", closeActiveOrder);
+  closeBtn?.addEventListener("click", closeActiveOrder);
 })();
 </script>
->
-</html>
