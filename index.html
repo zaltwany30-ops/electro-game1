@@ -1,406 +1,53 @@
-<!-- شريط التبديل بين اللعبة وتبويب التداول المستقل -->
-<div id="electro-top-bar" style="position:relative;z-index:9999;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px;margin:10px 0;background:#0b1220;border:1px solid #1e293b;border-radius:10px;color:#f8fafc;font-family:sans-serif;">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button id="tab-game-btn" type="button" style="padding:8px 14px;cursor:pointer;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">واجهة اللعبة</button>
-    <button id="tab-trade-btn" type="button" style="padding:8px 14px;cursor:pointer;border-radius:8px;border:1px solid #38bdf8;background:#0284c7;color:#fff;">تبويب التداول (شارت + تنفيذ + محفظة)</button>
-  </div>
+const originalDisplays = new WeakMap();
 
-  <!-- ربط حساب Google -->
-  <div id="google-auth-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span id="google-user-badge" style="font-size:13px;color:#94a3b8;">Google: غير متصل</span>
-    <button id="google-login-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:8px;border:1px solid #475569;background:#111827;color:#fff;">ربط حساب Google</button>
-    <button id="google-logout-btn" type="button" style="display:none;padding:7px 12px;cursor:pointer;border-radius:8px;border:1px solid #7f1d1d;background:#450a0a;color:#fecaca;">فصل</button>
-  </div>
-</div>
+function getGameElements() {
+  // ابحث عن العناصر الرئيسية للعبة دون إخفاء شريط التبديل أو التبويب
+  const candidates = Array.from(
+    document.querySelectorAll(
+      "#game-container, #game-board, #game-root, #game, .game-container, .game-wrapper, .game-area, main, canvas:not(#trade-chart-canvas)"
+    )
+  );
+  return candidates.filter(
+    (el) =>
+      !el.closest("#electro-top-bar") &&
+      !el.closest("#electro-trade-tab") &&
+      el.id !== "trade-chart-canvas"
+  );
+}
 
-<!-- التبويب المستقل للتداول والشارت والسحب والإيداع -->
-<section id="electro-trade-tab" style="position:relative;z-index:9999;display:none;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;">
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-    <label for="pair-select">الزوج:</label>
-    <select id="pair-select" style="padding:6px 10px;border-radius:6px;background:#020617;color:#fff;border:1px solid #334155;"></select>
-
-    <label for="amount-usd-input">المبلغ (USD):</label>
-    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:95px;padding:6px 8px;border-radius:6px;background:#020617;color:#fff;border:1px solid #334155;" />
-
-    <button id="buy-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#16a34a;color:#fff;border:none;">شراء (BUY)</button>
-    <button id="sell-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#dc2626;color:#fff;border:none;">بيع (SELL)</button>
-    <button id="close-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#d97706;color:#fff;border:none;">إغلاق الصفقة (CLOSE)</button>
-    <button id="refresh-btn" type="button" style="padding:7px 12px;cursor:pointer;border-radius:6px;background:#334155;color:#fff;border:none;">تحديث البيانات</button>
-  </div>
-
-  <!-- شارت السعر اللحظي داخل التبويب -->
-  <canvas id="trade-chart-canvas" width="800" height="220" style="width:100%;max-width:800px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:12px;"></canvas>
-
-  <!-- قسم الإيداع والسحب الحقيقي عبر السيرفر و Binance Spot -->
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px;">
-    <div style="padding:12px;border:1px solid #1e293b;border-radius:8px;background:#020617;">
-      <h4 style="margin:0 0 8px 0;">إيداع (Deposit عنوان/شبكة Spot)</h4>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input id="deposit-coin" type="text" value="USDT" style="width:80px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
-        <input id="deposit-network" type="text" value="TRX" placeholder="الشبكة مثل TRX/BSC" style="width:110px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
-        <button id="get-deposit-btn" type="button" style="padding:6px 12px;cursor:pointer;border-radius:6px;background:#2563eb;color:#fff;border:none;">جلب عنوان الإيداع</button>
-      </div>
-      <pre id="deposit-output" style="margin-top:8px;white-space:pre-wrap;font-size:12px;color:#cbd5e1;">جاهز لجلب عنوان الإيداع الحقيقي...</pre>
-    </div>
-
-    <div style="padding:12px;border:1px solid #1e293b;border-radius:8px;background:#020617;">
-      <h4 style="margin:0 0 8px 0;">سحب (Withdraw عبر السيرفر)</h4>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <input id="withdraw-coin" type="text" value="USDT" style="width:70px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
-        <input id="withdraw-network" type="text" value="TRX" placeholder="الشبكة" style="width:75px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
-        <input id="withdraw-amount" type="number" step="0.1" placeholder="الكمية" style="width:85px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
-        <input id="withdraw-address" type="text" placeholder="عنوان المحفظة المستلمة" style="flex:1;min-width:160px;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;" />
-        <button id="withdraw-btn" type="button" style="padding:6px 12px;cursor:pointer;border-radius:6px;background:#b91c1c;color:#fff;border:none;">تنفيذ السحب</button>
-      </div>
-      <pre id="withdraw-output" style="margin-top:8px;white-space:pre-wrap;font-size:12px;color:#fecaca;">يتطلب تفعيل صلاحية السحب بحذر وصرامة على السيرفر فقط.</pre>
-    </div>
-  </div>
-
-  <!-- حالة الزوج وآخر نتيجة تنفيذ -->
-  <pre id="pair-info" style="white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;border:1px solid #1e293b;"></pre>
-
-  <!-- قائمة العملات في المحفظة بما فيها الصفرية -->
-  <h4 style="margin:12px 0 6px 0;">العملات في المحفظة (بما فيها الصفرية):</h4>
-  <ul id="assets-list" style="max-height:220px;overflow:auto;padding-inline-start:20px;background:#020617;padding:10px 24px;border-radius:8px;border:1px solid #1e293b;"></ul>
-</section>
-
-<script>
-(() => {
-  const API_BASE = "http://localhost:3000";
-  const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";
-
-  let latestPairs = [];
-  let lastTradeId = null;
-  let priceHistory = [];
-  let pollTimer = null;
-  let googleSession = null;
-
-  const gameTabBtn = document.getElementById("tab-game-btn");
-  const tradeTabBtn = document.getElementById("tab-trade-btn");
-  const tradeTabEl = document.getElementById("electro-trade-tab");
-  const refreshBtn = document.getElementById("refresh-btn");
-  const buyBtn = document.getElementById("buy-btn");
-  const sellBtn = document.getElementById("sell-btn");
-  const closeBtn = document.getElementById("close-btn");
-  const selectEl = document.getElementById("pair-select");
-  const amountEl = document.getElementById("amount-usd-input");
-  const infoEl = document.getElementById("pair-info");
-  const assetsEl = document.getElementById("assets-list");
-  const canvasEl = document.getElementById("trade-chart-canvas");
-
-  const googleLoginBtn = document.getElementById("google-login-btn");
-  const googleLogoutBtn = document.getElementById("google-logout-btn");
-  const googleBadgeEl = document.getElementById("google-user-badge");
-
-  const getDepositBtn = document.getElementById("get-deposit-btn");
-  const depositCoinEl = document.getElementById("deposit-coin");
-  const depositNetworkEl = document.getElementById("deposit-network");
-  const depositOutEl = document.getElementById("deposit-output");
-
-  const withdrawBtn = document.getElementById("withdraw-btn");
-  const withdrawCoinEl = document.getElementById("withdraw-coin");
-  const withdrawNetworkEl = document.getElementById("withdraw-network");
-  const withdrawAmountEl = document.getElementById("withdraw-amount");
-  const withdrawAddressEl = document.getElementById("withdraw-address");
-  const withdrawOutEl = document.getElementById("withdraw-output");
-
-  function authHeaders() {
-    const headers = { "Content-Type": "application/json" };
-    if (googleSession?.email) {
-      headers["X-Google-User"] = googleSession.email;
-    }
-    return headers;
+function setTab(mode) {
+  const isTrade = mode === "trade";
+  if (tradeTabEl) {
+    tradeTabEl.style.display = isTrade ? "block" : "none";
   }
 
-  function renderGoogleUI() {
-    if (!googleBadgeEl || !googleLoginBtn || !googleLogoutBtn) return;
-    if (googleSession?.email) {
-      googleBadgeEl.textContent = `Google: ${googleSession.name || googleSession.email}`;
-      googleLoginBtn.style.display = "none";
-      googleLogoutBtn.style.display = "inline-block";
+  const gameEls = getGameElements();
+  gameEls.forEach((el) => {
+    if (isTrade) {
+      if (!originalDisplays.has(el)) {
+        const computed = window.getComputedStyle(el).display;
+        originalDisplays.set(el, computed === "none" ? "block" : computed);
+      }
+      el.style.display = "none";
     } else {
-      googleBadgeEl.textContent = "Google: غير متصل";
-      googleLoginBtn.style.display = "inline-block";
-      googleLogoutBtn.style.display = "none";
-    }
-  }
-
-  function initGoogleSignIn() {
-    const saved = localStorage.getItem("electro_google_user");
-    if (saved) {
-      try {
-        googleSession = JSON.parse(saved);
-        renderGoogleUI();
-      } catch {}
-    }
-
-    googleLoginBtn?.addEventListener("click", () => {
-      if (window.google?.accounts?.oauth2 && GOOGLE_CLIENT_ID !== "YOUR_GOOGLE_CLIENT_ID") {
-        const tokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: "openid profile email",
-          callback: async (tokenResp) => {
-            if (!tokenResp?.access_token) return;
-            try {
-              const uRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-                headers: { Authorization: `Bearer ${tokenResp.access_token}` },
-              });
-              const profile = await uRes.json();
-              googleSession = { email: profile.email, name: profile.name };
-              localStorage.setItem("electro_google_user", JSON.stringify(googleSession));
-              renderGoogleUI();
-            } catch (e) {
-              alert("تعذر جلب بيانات حساب Google: " + e.message);
-            }
-          },
-        });
-        tokenClient.requestAccessToken();
+      const prev = originalDisplays.get(el);
+      if (prev && prev !== "none") {
+        el.style.display = prev;
       } else {
-        const email = prompt("أدخل بريد حساب Google لربط الجلسة محلياً (أو عيّن GOOGLE_CLIENT_ID لتسجيل الدخول الرسمي):");
-        if (email && email.includes("@")) {
-          googleSession = { email: email.trim(), name: email.trim() };
-          localStorage.setItem("electro_google_user", JSON.stringify(googleSession));
-          renderGoogleUI();
+        // إذا كان العنصر مخفياً في CSS أو بلا قيمة سابقة، أعده للظهور
+        el.style.removeProperty("display");
+        if (window.getComputedStyle(el).display === "none") {
+          el.style.display = "block";
         }
       }
-    });
-
-    googleLogoutBtn?.addEventListener("click", () => {
-      googleSession = null;
-      localStorage.removeItem("electro_google_user");
-      renderGoogleUI();
-    });
-  }
-
-  function setTab(mode) {
-    const isTrade = mode === "trade";
-    if (tradeTabEl) tradeTabEl.style.display = isTrade ? "block" : "none";
-
-    const mainGameContainer =
-      document.getElementById("game-container") ||
-      document.getElementById("game-board") ||
-      document.getElementById("game-root");
-    if (mainGameContainer) {
-      mainGameContainer.style.display = isTrade ? "none" : "";
-    }
-
-    if (isTrade) {
-      loadTradingData();
-      if (!pollTimer) pollTimer = setInterval(loadTradingData, 5000);
-    } else if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
-    }
-  }
-
-  function drawChart(symbol, price) {
-    if (!canvasEl) return;
-    const ctx = canvasEl.getContext("2d");
-    if (!ctx) return;
-
-    if (typeof price === "number" && !Number.isNaN(price) && price > 0) {
-      priceHistory.push(price);
-      if (priceHistory.length > 60) priceHistory.shift();
-    }
-
-    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "12px sans-serif";
-    ctx.fillText(`${symbol} — آخر سعر: ${price ?? "N/A"}`, 12, 18);
-
-    if (priceHistory.length < 2) return;
-
-    const min = Math.min(...priceHistory);
-    const max = Math.max(...priceHistory);
-    const span = max - min || 1;
-    const padX = 16;
-    const padTop = 28;
-    const padBottom = 16;
-    const plotW = canvasEl.width - padX * 2;
-    const plotH = canvasEl.height - padTop - padBottom;
-
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    priceHistory.forEach((val, idx) => {
-      const x = padX + (idx / (priceHistory.length - 1)) * plotW;
-      const y = padTop + (1 - (val - min) / span) * plotH;
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  }
-
-  async function loadTradingData() {
-    if (!selectEl || !infoEl || !assetsEl) return;
-    try {
-      const res = await fetch(`${API_BASE}/api/broker/symbols?symbols=LSKUSDT`, {
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-
-      if (!data.ok) {
-        infoEl.textContent = JSON.stringify(data, null, 2);
-        return;
-      }
-
-      const prevSelected = selectEl.value;
-      latestPairs = data.pairs || [];
-      selectEl.innerHTML = "";
-
-      latestPairs.forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p.symbol;
-        opt.textContent = `${p.label} — السعر: ${p.price ?? "N/A"} | USDT: ${p.quoteBalance?.free ?? 0}`;
-        selectEl.appendChild(opt);
-      });
-
-      if (prevSelected && latestPairs.some((p) => p.symbol === prevSelected)) {
-        selectEl.value = prevSelected;
-      } else if (latestPairs.some((p) => p.symbol === "LSKUSDT")) {
-        selectEl.value = "LSKUSDT";
-      }
-
-      const renderSelected = () => {
-        const current = latestPairs.find((p) => p.symbol === selectEl.value);
-        drawChart(current?.symbol || selectEl.value, current?.price);
-        infoEl.textContent = JSON.stringify({
-          googleUser: googleSession?.email || null,
-          pair: current || {},
-          lastTradeId,
-        }, null, 2);
-      };
-
-      selectEl.onchange = () => {
-        priceHistory = [];
-        renderSelected();
-      };
-      renderSelected();
-
-      assetsEl.innerHTML = "";
-      (data.assets || []).forEach((a) => {
-        const li = document.createElement("li");
-        li.textContent = `${a.asset}: Free = ${a.free}, Locked = ${a.locked}${a.isZero ? " (صفرية)" : ""}`;
-        assetsEl.appendChild(li);
-      });
-    } catch (err) {
-      infoEl.textContent = JSON.stringify({
-        ok: false,
-        error: "تعذر الاتصال بالسيرفر المحلي http://localhost:3000",
-        detail: err.message,
-      }, null, 2);
-    }
-  }
-
-  async function sendOrder(side) {
-    const symbol = selectEl?.value;
-    const current = latestPairs.find((p) => p.symbol === symbol);
-    const availableQuote = Number(current?.quoteBalance?.free ?? 0);
-    const minNotional = Number(current?.minNotional ?? 0);
-    const requestedUsd = Number(amountEl?.value || 6);
-    const amountUsd = Math.max(requestedUsd, minNotional || 0);
-
-    if (side === "BUY" && availableQuote < amountUsd) {
-      infoEl.textContent = JSON.stringify({
-        ok: false,
-        error: "رصيد USDT المتاح في Spot أقل من قيمة الأمر أو الحد الأدنى للزوج",
-        availableQuote,
-        requiredAmountUsd: amountUsd,
-        minNotional,
-      }, null, 2);
-      return;
-    }
-
-    try {
-      const res = await fetch(`${API_BASE}/api/broker/live-order`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ symbol, side, amountUsd }),
-      });
-      const out = await res.json();
-      if (out?.tradeId) lastTradeId = out.tradeId;
-      infoEl.textContent = JSON.stringify(out, null, 2);
-      await loadTradingData();
-    } catch (err) {
-      infoEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
-    }
-  }
-
-  async function closeActiveOrder() {
-    if (!lastTradeId) {
-      infoEl.textContent = JSON.stringify({
-        ok: false,
-        error: "لا يوجد tradeId نشط محفوظ حالياً للإغلاق",
-      }, null, 2);
-      return;
-    }
-
-    try {
-      const res = await fetch(`${API_BASE}/api/broker/close-order`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ tradeId: lastTradeId }),
-      });
-      const out = await res.json();
-      if (out?.ok) lastTradeId = null;
-      infoEl.textContent = JSON.stringify(out, null, 2);
-      await loadTradingData();
-    } catch (err) {
-      infoEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
-    }
-  }
-
-  getDepositBtn?.addEventListener("click", async () => {
-    const coin = (depositCoinEl?.value || "USDT").trim().toUpperCase();
-    const network = (depositNetworkEl?.value || "").trim().toUpperCase();
-    try {
-      const qs = new URLSearchParams({ coin, ...(network ? { network } : {}) }).toString();
-      const res = await fetch(`${API_BASE}/api/broker/deposit-address?${qs}`, {
-        headers: authHeaders(),
-      });
-      const out = await res.json();
-      if (depositOutEl) depositOutEl.textContent = JSON.stringify(out, null, 2);
-    } catch (err) {
-      if (depositOutEl) depositOutEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
     }
   });
 
-  withdrawBtn?.addEventListener("click", async () => {
-    const coin = (withdrawCoinEl?.value || "USDT").trim().toUpperCase();
-    const network = (withdrawNetworkEl?.value || "").trim().toUpperCase();
-    const amount = Number(withdrawAmountEl?.value || 0);
-    const address = (withdrawAddressEl?.value || "").trim();
-
-    if (!address || amount <= 0) {
-      if (withdrawOutEl) {
-        withdrawOutEl.textContent = JSON.stringify({ ok: false, error: "أدخل العنوان والكمية بشكل صحيح" }, null, 2);
-      }
-      return;
-    }
-
-    const okConfirm = confirm(`تأكيد سحب حقيقي: ${amount} ${coin} على شبكة ${network || "افتراضية"} إلى العنوان:\n${address}`);
-    if (!okConfirm) return;
-
-    try {
-      const res = await fetch(`${API_BASE}/api/broker/withdraw`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ coin, network, amount, address }),
-      });
-      const out = await res.json();
-      if (withdrawOutEl) withdrawOutEl.textContent = JSON.stringify(out, null, 2);
-      await loadTradingData();
-    } catch (err) {
-      if (withdrawOutEl) withdrawOutEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
-    }
-  });
-
-  initGoogleSignIn();
-  gameTabBtn?.addEventListener("click", () => setTab("game"));
-  tradeTabBtn?.addEventListener("click", () => setTab("trade"));
-  refreshBtn?.addEventListener("click", loadTradingData);
-  buyBtn?.addEventListener("click", () => sendOrder("BUY"));
-  sellBtn?.addEventListener("click", () => sendOrder("SELL"));
-  closeBtn?.addEventListener("click", closeActiveOrder);
-})();
-</script>
+  if (isTrade) {
+    loadTradingData();
+    if (!pollTimer) pollTimer = setInterval(loadTradingData, 5000);
+  } else if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
