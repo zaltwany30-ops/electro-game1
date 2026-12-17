@@ -1464,6 +1464,613 @@
   document.getElementById("sell-btn")?.addEventListener("click", () => sendOrder("SELL"));
   document.getElementById("close-btn")?.addEventListener("click", closeActiveOrder);
 })();
-</script>
+</        if (asset.binance) {
+          try {
+            const kRes = await fetch(
+              `${bnbBase}/api/v3/klines?symbol=${asset.binance}&interval=${state.timeframe}&limit=50`,
+              { signal: controller.signal }
+            );
+            if (kRes.ok) {
+              const rows = await kRes.json();
+              if (Array.isArray(rows) && rows.length > 0) {
+                state.candles = rows.map((r) => ({
+                  open: Number(r[1]),
+                  high: Number(r[2]),
+                  low: Number(r[3]),
+                  close: Number(r[4]),
+                }));
+                price = state.candles[state.candles.length - 1].close;
+                live = true;
+                src = "Binance Live API";
+              }
+            }
+          } catch {}
+        }
+
+        if (!live && backend) {
+          try {
+            const bRes = await fetch(
+              `${backend}/api/broker/symbols?symbols=${encodeURIComponent(asset.binance || asset.id)}`,
+              { signal: controller.signal }
+            );
+            if (bRes.ok) {
+              const bData = await bRes.json();
+              const found = bData?.pairs?.find(
+                (p) => p.symbol === (asset.binance || asset.id.replace("/", ""))
+              );
+              if (found && Number(found.price) > 0) {
+                price = Number(found.price);
+                if (!state.candles.length) generateFallbackCandles(price);
+                else state.candles[state.candles.length - 1].close = price;
+                live = true;
+                src = "Local/Broker Server";
+              }
+            }
+          } catch {}
+        }
+
+        if (!live) {
+          if (!state.candles.length) {
+            price = generateFallbackCandles(prev);
+          } else {
+            const last = state.candles[state.candles.length - 1];
+            const nextClose = Number(
+              Math.max(0.0001, last.close + (Math.random() - 0.49) * last.close * 0.0025).toFixed(4)
+            );
+            last.close = nextClose;
+            last.high = Math.max(last.high, nextClose);
+            last.low = Math.min(last.low, nextClose);
+            price = nextClose;
+          }
+          src = "محاكاة السوق";
+        }
+
+        state.prevPrices[asset.id] = prev;
+        state.prices[asset.id] = price;
+        state.sourceLabel = src;
+        renderAll();
+      } finally {
+        clearTimeout(timer);
+        syncing = false;
+      }
+    }
+
+    function drawChart() {
+      const canvas = $("chartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#060a14";
+      ctx.fillRect(0, 0, w, h);
+
+      // شبكة خلفية خفيفة
+      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const candles = state.candles || [];
+      if (!candles.length) return;
+
+      const padX = 24;
+      const padY = 24;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+
+      const highs = candles.map((c) => c.high);
+      const lows = candles.map((c) => c.low);
+      const maxP = Math.max(...highs);
+      const minP = Math.min(...lows);
+      const span = maxP - minP || 1;
+      const yOf = (val) => padY + (1 - (val - minP) / span) * plotH;
+
+      if (state.chartMode === "line") {
+        ctx.strokeStyle = "#f0b90b";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        candles.forEach((c, idx) => {
+          const x = padX + (idx / Math.max(1, candles.length - 1)) * plotW;
+          const y = yOf(c.close);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      } else {
+        const step = plotW / candles.length;
+        const bodyW = Math.max(3, step * 0.6);
+        candles.forEach((c, idx) => {
+          const cx = padX + idx * step + step / 2;
+          const isUp = c.close >= c.open;
+          const color = isUp ? "#0ecb81" : "#f6465d";
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, yOf(c.high));
+          ctx.lineTo(cx, yOf(c.low));
+          ctx.stroke();
+
+          const topY = yOf(Math.max(c.open, c.close));
+          const botY = yOf(Math.min(c.open, c.close));
+          const bh = Math.max(2, botY - topY);
+          ctx.fillStyle = color;
+          ctx.fillRect(cx - bodyW / 2, topY, bodyW, bh);
+        });
+      }
+
+      // خط السعر الحالي
+      const curPrice = candles[candles.length - 1].close;
+      const curY = yOf(curPrice);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(padX, curY);
+      ctx.lineTo(w - padX, curY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(formatPrice(curPrice), w - 110, Math.max(16, curY - 6));
+    }
+
+    function drawWheel() {
+      const c = $("wheelCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      const slices = [
+        { label: "x2", color: "#0ecb81" },
+        { label: "0x", color: "#f6465d" },
+        { label: "x1.5", color: "#0284c7" },
+        { label: "x0.5", color: "#d97706" },
+        { label: "x3", color: "#a855f7" },
+        { label: "0x", color: "#334155" },
+      ];
+      const cx = c.width / 2;
+      const cy = c.height / 2;
+      const r = Math.min(cx, cy) - 4;
+      const arc = (Math.PI * 2) / slices.length;
+
+      ctx.clearRect(0, 0, c.width, c.height);
+      slices.forEach((s, i) => {
+        const start = i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = s.color;
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(s.label, r * 0.52, 4);
+        ctx.restore();
+      });
+    }
+
+    function updateOrderFeePreview() {
+      const usd = Math.max(0, Number($("orderUsd")?.value || 0));
+      const fee = Number(((usd * state.commPct) / 100).toFixed(4));
+      if ($("orderFeeBox")) {
+        $("orderFeeBox").textContent = `عمولة الوسيط (${state.commPct}%): ${fee.toFixed(2)} $ — الإجمالي المتوقع: ${(usd + fee).toFixed(2)} $`;
+      }
+      const fxAmt = Math.max(0, Number($("fxAmount")?.value || 0));
+      const dir = $("fxDir")?.value || "usd_to_iqd";
+      if ($("fxPreviewBox")) {
+        if (dir === "usd_to_iqd") {
+          $("fxPreviewBox").textContent = `${fxAmt} USD ≈ ${(fxAmt * state.usdToIqd).toLocaleString("en-US")} د.ع (1$ = ${state.usdToIqd} د.ع)`;
+        } else if (dir === "iqd_to_usd") {
+          $("fxPreviewBox").textContent = `${fxAmt.toLocaleString("en-US")} د.ع ≈ ${(fxAmt / state.usdToIqd).toFixed(2)} USD`;
+        } else if (dir === "real_to_game") {
+          $("fxPreviewBox").textContent = `نقل ${fxAmt.toFixed(2)} $ من المحفظة الحقيقية إلى رصيد اللعب`;
+        } else {
+          $("fxPreviewBox").textContent = `نقل ${fxAmt.toFixed(2)} $ من رصيد اللعب إلى المحفظة الحقيقية`;
+        }
+      }
+    }
+
+    function renderAll() {
+      const asset = getActiveAsset();
+      const price = state.prices[asset.id] ?? asset.fallback;
+      const prev = state.prevPrices[asset.id] ?? price;
+      const diffPct = prev ? (((price - prev) / prev) * 100).toFixed(2) : "0.00";
+      const isDown = Number(diffPct) < 0;
+
+      if ($("kpiRealUsd")) $("kpiRealUsd").textContent = `${state.realUsd.toFixed(2)} $`;
+      if ($("kpiWalletInfo")) {
+        $("kpiWalletInfo").textContent = state.walletAddress
+          ? `${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}`
+          : "غير مربوط";
+      }
+      if ($("kpiGameUsd")) $("kpiGameUsd").textContent = `${state.gameUsd.toFixed(2)} $`;
+      if ($("kpiLocalIqd")) $("kpiLocalIqd").textContent = `${Math.round(state.localIqd).toLocaleString("en-US")} د.ع`;
+      if ($("kpiFxSub")) $("kpiFxSub").textContent = `1$ = ${state.usdToIqd.toLocaleString("en-US")} د.ع`;
+      if ($("kpiBrokerVault")) $("kpiBrokerVault").textContent = `${state.brokerVault.toFixed(2)} $`;
+      if ($("kpiMarketSource")) $("kpiMarketSource").textContent = state.sourceLabel;
+      if ($("kpiSyncTime")) $("kpiSyncTime").textContent = new Date().toLocaleTimeString("ar-IQ");
+
+      if ($("bannerAssetName")) $("bannerAssetName").textContent = `${asset.id} — ${asset.name}`;
+      if ($("bannerAssetMeta")) $("bannerAssetMeta").textContent = `الإطار: ${state.timeframe} • المصدر: ${state.sourceLabel}`;
+      if ($("bannerAssetPrice")) {
+        $("bannerAssetPrice").textContent = `${formatPrice(price)} $`;
+        $("bannerAssetPrice").classList.toggle("down", isDown);
+      }
+      if ($("bannerAssetChange")) {
+        $("bannerAssetChange").textContent = `${Number(diffPct) >= 0 ? "+" : ""}${diffPct}%`;
+        $("bannerAssetChange").style.color = isDown ? "var(--red)" : "var(--green)";
+      }
+
+      if (state.openPosition) {
+        const pos = state.openPosition;
+        const curP = state.prices[pos.assetId] ?? pos.entryPrice;
+        const pnl =
+          pos.side === "BUY"
+            ? ((curP - pos.entryPrice) / pos.entryPrice) * pos.usd
+            : ((pos.entryPrice - curP) / pos.entryPrice) * pos.usd;
+        $("posBox").textContent = `صفقة مفتوحة: ${pos.side} ${pos.assetId} بقيمة ${pos.usd.toFixed(2)}$ عند ${formatPrice(pos.entryPrice)} | الربح/الخسارة الحالية: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$`;
+        $("btnCloseTrade").disabled = false;
+      } else {
+        $("posBox").textContent = "لا توجد صفقة مفتوحة حالياً.";
+        $("btnCloseTrade").disabled = true;
+      }
+
+      renderQuickCryptoBar();
+      drawChart();
+      updateOrderFeePreview();
+    }
+
+    function openTrade(side) {
+      const asset = getActiveAsset();
+      const usd = Number($("orderUsd")?.value || 0);
+      if (!Number.isFinite(usd) || usd <= 0) {
+        toast("أدخل مبلغ صفقة صالحاً", "error");
+        return;
+      }
+      const fee = Number(((usd * state.commPct) / 100).toFixed(4));
+      const totalNeeded = usd + fee;
+      if (state.realUsd < totalNeeded) {
+        toast(`الرصيد الحقيقي غير كافٍ لتغطية ${totalNeeded.toFixed(2)}$`, "error");
+        return;
+      }
+      if (state.openPosition) {
+        toast("أغلق الصفقة المفتوحة أولاً قبل فتح صفقة جديدة", "error");
+        return;
+      }
+
+      const price = state.prices[asset.id] ?? asset.fallback;
+      state.realUsd = Number((state.realUsd - totalNeeded).toFixed(4));
+      state.brokerVault = Number((state.brokerVault + fee).toFixed(4));
+      state.openPosition = {
+        id: "TRD-" + Date.now().toString(36).toUpperCase(),
+        assetId: asset.id,
+        side,
+        usd,
+        entryPrice: price,
+      };
+      addLog(`فتح صفقة ${side}`, `${asset.id} بمبلغ ${usd.toFixed(2)}$ (عمولة ${fee.toFixed(2)}$)`);
+      toast(`تم فتح صفقة ${side} على ${asset.id}`, "success");
+      renderAll();
+    }
+
+    function closeTrade() {
+      const pos = state.openPosition;
+      if (!pos) return;
+      const exitPrice = state.prices[pos.assetId] ?? pos.entryPrice;
+      const pnl =
+        pos.side === "BUY"
+          ? ((exitPrice - pos.entryPrice) / pos.entryPrice) * pos.usd
+          : ((pos.entryPrice - exitPrice) / pos.entryPrice) * pos.usd;
+
+      const settlement = Math.max(0, pos.usd + pnl);
+      state.realUsd = Number((state.realUsd + settlement).toFixed(4));
+      state.openPosition = null;
+      addLog(`إغلاق صفقة ${pos.id}`, `${pos.assetId} — الصافي: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$`);
+      toast(`تم إغلاق الصفقة (${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$)`, "info");
+      renderAll();
+    }
+
+    function handleDepositOrWithdraw(isDeposit) {
+      const usd = Number($("ioUsd")?.value || 0);
+      const addr = String($("ioAddr")?.value || "").trim();
+      if (!Number.isFinite(usd) || usd <= 0) {
+        toast("أدخل مبلغاً صحيحاً", "error");
+        return;
+      }
+      const fee = Number(((usd * state.commPct) / 100).toFixed(4));
+      if (isDeposit) {
+        const net = Math.max(0, usd - fee);
+        state.realUsd = Number((state.realUsd + net).toFixed(4));
+        state.brokerVault = Number((state.brokerVault + fee).toFixed(4));
+        $("ioStatusBox").textContent = `تم إيداع ${net.toFixed(2)}$ صافي بعد عمولة ${fee.toFixed(2)}$${addr ? " (" + addr + ")" : ""}.`;
+        addLog("إيداع للمحفظة الحقيقية", `+${net.toFixed(2)}$ (عمولة ${fee.toFixed(2)}$)`);
+        toast("تم تسجيل الإيداع", "success");
+      } else {
+        if (state.realUsd < usd) {
+          toast("الرصيد الحقيقي غير كافٍ للسحب", "error");
+          return;
+        }
+        const netOut = Math.max(0, usd - fee);
+        state.realUsd = Number((state.realUsd - usd).toFixed(4));
+        state.brokerVault = Number((state.brokerVault + fee).toFixed(4));
+        $("ioStatusBox").textContent = `تم طلب سحب ${netOut.toFixed(2)}$ بعد عمولة ${fee.toFixed(2)}$${addr ? " إلى " + addr : ""}.`;
+        addLog("سحب من المحفظة الحقيقية", `-${usd.toFixed(2)}$ (صافي ${netOut.toFixed(2)}$)`);
+        toast("تم تنفيذ السحب", "info");
+      }
+      renderAll();
+    }
+
+    function runFxConversion() {
+      const amt = Number($("fxAmount")?.value || 0);
+      const dir = $("fxDir")?.value || "usd_to_iqd";
+      if (!Number.isFinite(amt) || amt <= 0) {
+        toast("أدخل قيمة صحيحة للتحويل", "error");
+        return;
+      }
+
+      if (dir === "usd_to_iqd") {
+        if (state.realUsd < amt) return toast("رصيد USD الحقيقي غير كافٍ", "error");
+        const feeUsd = (amt * state.commPct) / 100;
+        const netUsd = Math.max(0, amt - feeUsd);
+        const iqdGain = netUsd * state.usdToIqd;
+        state.realUsd = Number((state.realUsd - amt).toFixed(4));
+        state.brokerVault = Number((state.brokerVault + feeUsd).toFixed(4));
+        state.localIqd = Number((state.localIqd + iqdGain).toFixed(2));
+        addLog("تحويل USD → IQD", `${amt.toFixed(2)}$ → +${Math.round(iqdGain).toLocaleString("en-US")} د.ع`);
+      } else if (dir === "iqd_to_usd") {
+        if (state.localIqd < amt) return toast("الرصيد المحلي IQD غير كافٍ", "error");
+        const grossUsd = amt / state.usdToIqd;
+        const feeUsd = (grossUsd * state.commPct) / 100;
+        const netUsd = Math.max(0, grossUsd - feeUsd);
+        state.localIqd = Number((state.localIqd - amt).toFixed(2));
+        state.brokerVault = Number((state.brokerVault + feeUsd).toFixed(4));
+        state.realUsd = Number((state.realUsd + netUsd).toFixed(4));
+        addLog("تحويل IQD → USD", `${Math.round(amt).toLocaleString("en-US")} د.ع → +${netUsd.toFixed(2)}$`);
+      } else if (dir === "real_to_game") {
+        if (state.realUsd < amt) return toast("الرصيد الحقيقي غير كافٍ", "error");
+        state.realUsd = Number((state.realUsd - amt).toFixed(4));
+        state.gameUsd = Number((state.gameUsd + amt).toFixed(4));
+        addLog("نقل حقيقي → لعب", `+${amt.toFixed(2)}$`);
+      } else {
+        if (state.gameUsd < amt) return toast("رصيد اللعب غير كافٍ", "error");
+        state.gameUsd = Number((state.gameUsd - amt).toFixed(4));
+        state.realUsd = Number((state.realUsd + amt).toFixed(4));
+        addLog("نقل لعب → حقيقي", `+${amt.toFixed(2)}$`);
+      }
+
+      toast("تم تنفيذ التحويل بنجاح", "success");
+      renderAll();
+    }
+
+    function playGameRound(gameName, stake, winPredicate, label) {
+      const validStake = validateStake(stake);
+      if (validStake === null) return;
+      if (state.gameUsd < validStake) {
+        toast("رصيد اللعب غير كافٍ للجولة", "error");
+        return;
+      }
+
+      const fee = Number(((validStake * (state.commPct / 2)) / 100).toFixed(4));
+      state.gameUsd = Number((state.gameUsd - validStake).toFixed(4));
+      state.brokerVault = Number((state.brokerVault + fee).toFixed(4));
+
+      const won = winPredicate();
+      const payout = won ? Number(((validStake - fee) * 1.85).toFixed(2)) : 0;
+      state.gameUsd = Number((state.gameUsd + payout).toFixed(2));
+
+      addLog(gameName, `${label} (${validStake.toFixed(2)}$) → ${won ? "ربح +" + payout.toFixed(2) + "$" : "خسارة"}`);
+      renderAll();
+      return { won, payout, validStake };
+    }
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        toast("لم يتم العثور على محفظة Web3 (مثل MetaMask)", "error");
+        return;
+      }
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        const accounts = await provider.send("eth_requestAccounts", []);
+        const network = await provider.getNetwork();
+        state.signer = await provider.getSigner();
+        state.walletAddress = accounts[0] || null;
+        state.walletChainId = Number(network.chainId);
+        if ($("walletChip")) {
+          $("walletChip").innerHTML = `<span class="live-indicator"></span><span>🦊 ${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}</span>`;
+        }
+        if ($("btnSignWallet")) $("btnSignWallet").disabled = false;
+        toast("تم ربط المحفظة بنجاح", "success");
+        renderAll();
+      } catch (e) {
+        toast("فشل ربط المحفظة: " + e.message, "error");
+      }
+    }
+
+    async function signWallet() {
+      if (!state.signer || !state.walletAddress) return;
+      try {
+        const sig = await state.signer.signMessage(`تأكيد جلسة ElectroBroker: ${state.walletAddress}`);
+        addLog("توقيع المحفظة", sig.slice(0, 18) + "...");
+        toast("تم توقيع الجلسة بنجاح", "success");
+      } catch (e) {
+        toast("تم إلغاء التوقيع: " + e.message, "error");
+      }
+    }
+
+    function bindGroup(groupId, setter) {
+      const grp = $(groupId);
+      if (!grp) return;
+      grp.querySelectorAll(".pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          grp.querySelectorAll(".pick-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          setter(btn.dataset.val);
+        });
+      });
+    }
+
+    // الأحداث والتهيئة
+    onClick("btnForceSync", () => syncMarketData());
+    onClick("btnModeCandle", () => {
+      state.chartMode = "candle";
+      $("btnModeCandle")?.classList.add("active");
+      $("btnModeLine")?.classList.remove("active");
+      drawChart();
+    });
+    onClick("btnModeLine", () => {
+      state.chartMode = "line";
+      $("btnModeLine")?.classList.add("active");
+      $("btnModeCandle")?.classList.remove("active");
+      drawChart();
+    });
+
+    document.querySelectorAll("#catTabs .cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catTabs .cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.category = btn.dataset.cat;
+        state.candles = [];
+        populateAssets();
+        syncMarketData();
+      });
+    });
+
+    document.querySelectorAll("#tfStrip .tf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tfStrip .tf-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.timeframe = btn.dataset.tf;
+        state.candles = [];
+        syncMarketData();
+      });
+    });
+
+    $("assetSelector")?.addEventListener("change", () => {
+      state.candles = [];
+      syncMarketData();
+    });
+    $("orderUsd")?.addEventListener("input", updateOrderFeePreview);
+    $("fxAmount")?.addEventListener("input", updateOrderFeePreview);
+    $("fxDir")?.addEventListener("change", updateOrderFeePreview);
+
+    onClick("btnBuy", () => openTrade("BUY"));
+    onClick("btnSell", () => openTrade("SELL"));
+    onClick("btnCloseTrade", closeTrade);
+    onClick("btnDeposit", () => handleDepositOrWithdraw(true));
+    onClick("btnWithdraw", () => handleDepositOrWithdraw(false));
+    onClick("btnRunFx", runFxConversion);
+
+    // الألعاب
+    bindGroup("mahabisGroup", (v) => (state.pickMahabis = v));
+    bindGroup("penaltyGroup", (v) => (state.pickPenalty = v));
+    bindGroup("rpsGroup", (v) => (state.pickRps = v));
+
+    const runWheel = (stakeVal) => {
+      const r = playGameRound("عجلة الحظ", stakeVal, () => Math.random() < 0.45, "تدوير");
+      if (!r) return;
+      state.wheelDeg += 720 + Math.floor(Math.random() * 360);
+      if ($("wheelCanvas")) $("wheelCanvas").style.transform = `rotate(${state.wheelDeg}deg)`;
+      $("wheelResult").textContent = r.won ? `🎉 ربحت ${r.payout.toFixed(2)}$!` : `حظاً أوفر، خسرت ${r.validStake.toFixed(2)}$.`;
+    };
+    onClick("btnPlayWheel", () => runWheel($("wheelBet")?.value));
+    onClick("btnOpenWheel1", () => runWheel(1.0));
+
+    const runMahabis = (stakeVal) => {
+      const hidden = String(Math.floor(Math.random() * 3) + 1);
+      const r = playGameRound("المحيبس", stakeVal, () => hidden === state.pickMahabis, `قبضة ${state.pickMahabis} ضد ${hidden}`);
+      if (!r) return;
+      $("mahabisBadge").textContent = `المحبس في قبضة ${hidden}`;
+      $("mahabisResult").textContent = r.won ? `💍 وجدت المحبس وربحت ${r.payout.toFixed(2)}$!` : `كان المحبس في قبضة ${hidden}.`;
+    };
+    onClick("btnPlayMahabis", () => runMahabis($("mahabisBet")?.value));
+    onClick("btnOpenMahabis1", () => runMahabis(1.0));
+
+    const runPenalty = (stakeVal) => {
+      const dirs = ["left", "center", "right"];
+      const keeper = dirs[Math.floor(Math.random() * dirs.length)];
+      const r = playGameRound("ضربات الجزاء", stakeVal, () => keeper !== state.pickPenalty, `تسديد ${state.pickPenalty}`);
+      if (!r) return;
+      $("penaltyBadge").textContent = r.won ? "⚽ هدف!" : "🧤 تصدى الحارس";
+      $("penaltyResult").textContent = r.won ? `هدف رائع! ربحت ${r.payout.toFixed(2)}$` : `الحارس ارتمى إلى ${keeper}.`;
+    };
+    onClick("btnPlayPenalty", () => runPenalty($("penaltyBet")?.value));
+    onClick("btnOpenPenalty1", () => runPenalty(1.0));
+
+    const runRps = (stakeVal) => {
+      const moves = ["rock", "paper", "scissors"];
+      const bot = moves[Math.floor(Math.random() * moves.length)];
+      const beats = { rock: "scissors", paper: "rock", scissors: "paper" };
+      const r = playGameRound("حجر ورقة مقص", stakeVal, () => beats[state.pickRps] === bot, `${state.pickRps} vs ${bot}`);
+      if (!r) return;
+      $("rpsBadge").textContent = `الخصم: ${bot}`;
+      $("rpsResult").textContent = r.won ? `فزت بالجولة وربحت ${r.payout.toFixed(2)}$!` : `الخصم اختار ${bot}.`;
+    };
+    onClick("btnPlayRps", () => runRps($("rpsBet")?.value));
+    onClick("btnOpenRps1", () => runRps(1.0));
+
+    // إعدادات الربط و Google و Web3
+    onClick("btnOpenSettings", () => {
+      $("cfgBinanceBase").value = state.binanceBase;
+      $("cfgBackendBase").value = state.backendBase;
+      $("cfgUsdToIqd").value = state.usdToIqd;
+      $("cfgCommPct").value = state.commPct;
+      $("modalOverlay")?.classList.add("active");
+    });
+    onClick("btnCloseSettings", () => $("modalOverlay")?.classList.remove("active"));
+    onClick("btnSaveSettings", () => {
+      state.binanceBase = ($("cfgBinanceBase")?.value || "https://api.binance.com").trim();
+      state.backendBase = ($("cfgBackendBase")?.value || "").trim();
+      state.usdToIqd = Math.max(1, Number($("cfgUsdToIqd")?.value || 1310));
+      state.commPct = Math.max(0, Math.min(20, Number($("cfgCommPct")?.value || 1.5)));
+      $("modalOverlay")?.classList.remove("active");
+      state.candles = [];
+      syncMarketData();
+      toast("تم حفظ إعدادات الربط والصرف", "success");
+    });
+
+    onClick("btnConnectWallet", connectWallet);
+    onClick("btnSignWallet", signWallet);
+
+    onClick("btnGoogleLogin", () => {
+      const email = prompt("أدخل بريد حساب Google لربط الجلسة:");
+      if (email && email.includes("@")) {
+        state.googleUser = email.trim();
+        if ($("googleUserChip")) $("googleUserChip").innerHTML = `<span>👤 ${state.googleUser}</span>`;
+        if ($("btnGoogleLogin")) $("btnGoogleLogin").style.display = "none";
+        if ($("btnGoogleLogout")) $("btnGoogleLogout").style.display = "inline-block";
+        toast("تم ربط حساب Google", "success");
+      }
+    });
+    onClick("btnGoogleLogout", () => {
+      state.googleUser = null;
+      if ($("googleUserChip")) $("googleUserChip").innerHTML = `<span>👤 Google: غير مسجّل</span>`;
+      if ($("btnGoogleLogin")) $("btnGoogleLogin").style.display = "inline-block";
+      if ($("btnGoogleLogout")) $("btnGoogleLogout").style.display = "none";
+    });
+
+    // بدء التشغيل
+    populateAssets("BTC/USDT");
+    drawWheel();
+    renderAll();
+    syncMarketData();
+    setInterval(syncMarketData, 6000);
+  </script>
+</body>
+</html>
+>
 >
 </html>
