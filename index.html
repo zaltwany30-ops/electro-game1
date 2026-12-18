@@ -2326,52 +2326,25 @@
     }
   }
 
-  function setMode(mode) {
-    const shell = document.querySelector("main.shell");
-    const tab = document.getElementById("electro-trade-tab");
-    const isTrade = mode === "trade";
-    if (shell) shell.style.setProperty("display", isTrade ? "none" : "grid", "important");
-    if (tab) {
-      tab.style.setProperty("display", isTrade ? "block" : "none", "important");
-      if (isTrade) {
-        tab.scrollIntoView({ behavior: "smooth", block: "start" });
-        refreshBrokerTab();
-        if (!pollId) pollId = setInterval(refreshBrokerTab, 5000);
-      } else if (pollId) {
-        clearInterval(pollId);
-        pollId = null;
-      }
-    }
-  }
-
-  document.addEventListener("change", (e) => {
-    if (e.target?.id === "pair-select" || e.target?.id === "show-zero-assets") {
-      refreshBrokerTab();
-    }
-  });
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button, a");
-    if (!btn) return;
-    const id = btn.id || "";
-    const text = (btn.textContent || "").trim();
-
-    if (btn.dataset.electroMode === "trade" || id === "tab-trade-btn" || id === "btn-show-trade" || text.includes("تبويب التداول")) {
-      e.preventDefault();
-      setMode("trade");
-    } else if (btn.dataset.electroMode === "game" || id === "tab-game-btn" || id === "btn-show-game" || text.includes("واجهة اللعبة")) {
-      e.preventDefault();
-      setMode("game");
-    } else if (id === "refresh-btn") {
-      refreshBrokerTab();
-    } else if (id === "buy-btn" || id === "sell-btn") {
-      const side = id === "buy-btn" ? "BUY" : "SELL";
-      const symbol = document.getElementById("pair-select")?.value || "LSKUSDT";
-      const amountUsd = Number(document.getElementById("amount-usd-input")?.value || 6);
       fetch(`${API_BASE}/api/broker/live-order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ symbol, side, amountUsd }),
+      })
+        .then((r) => r.json())
+        .then((out) => {
+          const info = document.getElementById("pair-info");
+          if (info) info.textContent = JSON.stringify(out, null, 2);
+          refreshBrokerTab();
+        })
+        .catch((err) => {
+          const info = document.getElementById("pair-info");
+          if (info) info.textContent = `خطأ تنفيذ ${side}: ${err.message}`;
+        });
+    }
+  });
+})();
+</script>
       <section id="electro-trade-tab" style="display:none;max-width:1600px;margin:14px auto;padding:14px;background:#0b0e11;border:1px solid #2b3139;border-radius:14px;color:#eaecef;font-family:system-ui,-apple-system,sans-serif;position:relative;z-index:9999;">
   <!-- شريط السوق العالمي وأزرار التنقل -->
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#181a20;border:1px solid #2b3139;border-radius:10px;margin-bottom:12px;">
