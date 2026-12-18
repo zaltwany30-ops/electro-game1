@@ -2178,94 +2178,165 @@
 })();
 </script>
 
-</body><script>
+</body><<section id="electro-trade-tab" style="display:none;max-width:1600px;margin:16px auto;padding:16px;background:#0c1220;border:2px solid #38bdf8;border-radius:16px;color:#f8fafc;position:relative;z-index:9999;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <strong>تبويب التداول المستقل (LSKUSDT + شارت + تنفيذ)</strong>
+    <button type="button" data-electro-mode="game" style="padding:6px 12px;border-radius:8px;background:#f0b90b;color:#070b14;border:none;font-weight:800;cursor:pointer;">العودة للعبة</button>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+    <select id="pair-select" style="min-width:200px;padding:6px 10px;border-radius:8px;background:#060a14;color:#fff;border:1px solid #334155;"></select>
+    <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:100px;padding:6px 10px;border-radius:8px;background:#060a14;color:#fff;border:1px solid #334155;" />
+    <button id="buy-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#0ecb81;color:#04150e;border:none;font-weight:800;cursor:pointer;">شراء (BUY)</button>
+    <button id="sell-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#f6465d;color:#fff;border:none;font-weight:800;cursor:pointer;">بيع (SELL)</button>
+    <button id="refresh-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;font-weight:800;cursor:pointer;">تحديث</button>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+      <input id="show-zero-assets" type="checkbox" />
+      إظهار العملات الصفرية
+    </label>
+  </div>
+
+  <canvas id="trade-chart-canvas" width="960" height="240" style="width:100%;height:240px;background:#060a14;border:1px solid #1e293b;border-radius:10px;display:block;margin-bottom:12px;"></canvas>
+  <pre id="pair-info" style="background:#060a14;padding:10px;border-radius:10px;border:1px solid #1e293b;white-space:pre-wrap;font-size:12px;">جاهز...</pre>
+
+  <h4 style="margin:12px 0 6px;">العملات في المحفظة:</h4>
+  <ul id="assets-list" style="max-height:220px;overflow:auto;background:#060a14;padding:10px 24px;border-radius:10px;border:1px solid #1e293b;"></ul>
+</section>
+
+<script>
 (() => {
-  const API_BASE = "http://localhost:3000";
+  const API_BASE = "http://127.0.0.1:3000";
   let pollId = null;
 
-  function buildTabIfMissing() {
-    if (!document.getElementById("electro-trade-tab")) {
-      const sec = document.createElement("section");
-      sec.id = "electro-trade-tab";
-      sec.style.cssText =
-        "display:none;max-width:1600px;margin:16px auto;padding:16px;background:#0c1220;border:2px solid #38bdf8;border-radius:16px;color:#f8fafc;position:relative;z-index:9999;";
-      sec.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <strong>تبويب التداول المستقل (LSKUSDT + شارت + تنفيذ)</strong>
-          <button type="button" data-electro-mode="game" style="padding:6px 12px;border-radius:8px;background:#f0b90b;color:#070b14;border:none;font-weight:800;cursor:pointer;">العودة للعبة</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-          <select id="pair-select" style="min-width:200px;padding:6px 10px;border-radius:8px;background:#060a14;color:#fff;border:1px solid #334155;"></select>
-          <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:100px;padding:6px 10px;border-radius:8px;background:#060a14;color:#fff;border:1px solid #334155;" />
-          <button id="buy-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#0ecb81;color:#04150e;border:none;font-weight:800;cursor:pointer;">شراء (BUY)</button>
-          <button id="sell-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#f6465d;color:#fff;border:none;font-weight:800;cursor:pointer;">بيع (SELL)</button>
-          <button id="refresh-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;font-weight:800;cursor:pointer;">تحديث</button>
-        </div>
-        <canvas id="trade-chart-canvas" width="960" height="240" style="width:100%;height:240px;background:#060a14;border:1px solid #1e293b;border-radius:10px;display:block;margin-bottom:12px;"></canvas>
-        <pre id="pair-info" style="background:#060a14;padding:10px;border-radius:10px;border:1px solid #1e293b;white-space:pre-wrap;font-size:12px;">جاهز...</pre>
-        <h4 style="margin:12px 0 6px;">العملات في المحفظة (بما فيها الصفرية):</h4>
-        <ul id="assets-list" style="max-height:220px;overflow:auto;background:#060a14;padding:10px 24px;border-radius:10px;border:1px solid #1e293b;"></ul>
-      `;
-      const anchor = document.querySelector("main.shell") || document.body;
-      anchor.insertAdjacentElement("afterend", sec);
-    }
-    return document.getElementById("electro-trade-tab");
-  }
-
-  function drawFallbackChart(symbol, price) {
+  function drawCandles(candles, symbol) {
     const canvas = document.getElementById("trade-chart-canvas") || document.getElementById("chartCanvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
     const w = canvas.width || 960;
     const h = canvas.height || 240;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#060a14";
     ctx.fillRect(0, 0, w, h);
+
+    if (!Array.isArray(candles) || candles.length === 0) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(`${symbol} — لا توجد شموع متاحة`, 16, 28);
+      return;
+    }
+
+    const padX = 16;
+    const padTop = 34;
+    const padBot = 18;
+    const plotW = w - padX * 2;
+    const plotH = h - padTop - padBot;
+
+    let minP = Infinity;
+    let maxP = -Infinity;
+    for (const c of candles) {
+      if (c.low < minP) minP = c.low;
+      if (c.high > maxP) maxP = c.high;
+    }
+    const range = maxP - minP || 1e-6;
+    const priceToY = (p) => padTop + ((maxP - p) / range) * plotH;
+
+    const step = plotW / candles.length;
+    const bodyW = Math.max(2, Math.min(12, step * 0.65));
+
+    candles.forEach((c, i) => {
+      const x = padX + i * step + step * 0.5;
+      const isUp = c.close >= c.open;
+      const color = isUp ? "#0ecb81" : "#f6465d";
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, priceToY(c.high));
+      ctx.lineTo(x, priceToY(c.low));
+      ctx.stroke();
+
+      const yOpen = priceToY(c.open);
+      const yClose = priceToY(c.close);
+      const top = Math.min(yOpen, yClose);
+      const height = Math.max(2, Math.abs(yClose - yOpen));
+      ctx.fillStyle = color;
+      ctx.fillRect(x - bodyW / 2, top, bodyW, height);
+    });
+
+    const last = candles[candles.length - 1];
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "bold 13px monospace";
-    ctx.fillText(`${symbol || "LSKUSDT"} — السعر: ${price ?? "بانتظار السيرفر"}`, 16, 26);
+    ctx.fillText(
+      `${symbol} | Close: ${last.close} | High: ${maxP.toFixed(4)} | Low: ${minP.toFixed(4)}`,
+      16,
+      20
+    );
   }
 
-  async function fetchBroker() {
+  async function refreshBrokerTab() {
     const info = document.getElementById("pair-info");
     const sel = document.getElementById("pair-select");
     const list = document.getElementById("assets-list");
+    const showZero = document.getElementById("show-zero-assets")?.checked ?? false;
     if (!info || !sel || !list) return;
+
+    const currentSymbol = sel.value || "LSKUSDT";
     try {
-      const res = await fetch(`${API_BASE}/api/broker/symbols?symbols=LSKUSDT`);
-      const data = await res.json();
-      const pairs = Array.isArray(data?.pairs) ? data.pairs : [];
+      const [symRes, klineRes] = await Promise.all([
+        fetch(`${API_BASE}/api/broker/symbols?symbols=${encodeURIComponent(currentSymbol)}`),
+        fetch(`${API_BASE}/api/broker/klines?symbol=${encodeURIComponent(currentSymbol)}&interval=1m&limit=60`),
+      ]);
+      const symData = await symRes.json();
+      const klineData = await klineRes.json();
+
+      const pairs = Array.isArray(symData?.pairs) ? symData.pairs : [];
       if (pairs.length) {
         sel.innerHTML = pairs
           .map((p) => `<option value="${p.symbol}">${p.label || p.symbol} — ${p.price ?? "N/A"}</option>`)
           .join("");
-        if (pairs.some((p) => p.symbol === "LSKUSDT")) sel.value = "LSKUSDT";
+        sel.value = pairs.some((p) => p.symbol === currentSymbol) ? currentSymbol : pairs[0].symbol;
       }
-      const cur = pairs.find((p) => p.symbol === sel.value) || pairs[0];
-      info.textContent = JSON.stringify(cur || data, null, 2);
-      list.innerHTML = (data?.assets || [])
-        .map((a) => `<li>${a.asset}: Free=${a.free}, Locked=${a.locked}${a.isZero ? " (صفرية)" : ""}</li>`)
-        .join("");
-      drawFallbackChart(cur?.symbol || "LSKUSDT", cur?.price);
+
+      const activePair = pairs.find((p) => p.symbol === sel.value) || pairs[0];
+      info.textContent = JSON.stringify(
+        {
+          ok: symData.ok,
+          authenticated: symData.authenticated,
+          dryRun: symData.dryRun,
+          pair: activePair || null,
+        },
+        null,
+        2
+      );
+
+      const assets = Array.isArray(symData?.assets) ? symData.assets : [];
+      const filtered = showZero ? assets : assets.filter((a) => !a.isZero);
+      list.innerHTML = filtered.length
+        ? filtered
+            .map((a) => `<li>${a.asset}: Free=${a.free}, Locked=${a.locked}</li>`)
+            .join("")
+        : "<li>لا توجد أرصدة غير صفرية حالياً (فعّل إظهار الصفرية لعرض الكل).</li>";
+
+      drawCandles(klineData?.candles || [], sel.value);
     } catch (err) {
-      info.textContent = `تعذر الاتصال بـ ${API_BASE}: ${err.message}`;
-      drawFallbackChart("LSKUSDT", "Offline");
+      info.textContent = `تعذر الاتصال بـ ${API_BASE}: ${err.message}\nتأكد من تشغيل السيرفر ومن فتح الصفحة من مصدر مسموح (HTTPS -> HTTP قد يُحجب في المتصفح).`;
+      drawCandles([], currentSymbol);
     }
   }
 
-  function openTradeTab(mode) {
-    const tab = buildTabIfMissing();
+  function setMode(mode) {
     const shell = document.querySelector("main.shell");
+    const tab = document.getElementById("electro-trade-tab");
     const isTrade = mode === "trade";
-
     if (shell) shell.style.setProperty("display", isTrade ? "none" : "grid", "important");
     if (tab) {
       tab.style.setProperty("display", isTrade ? "block" : "none", "important");
       if (isTrade) {
         tab.scrollIntoView({ behavior: "smooth", block: "start" });
-        fetchBroker();
-        if (!pollId) pollId = setInterval(fetchBroker, 5000);
+        refreshBrokerTab();
+        if (!pollId) pollId = setInterval(refreshBrokerTab, 5000);
       } else if (pollId) {
         clearInterval(pollId);
         pollId = null;
@@ -2273,20 +2344,26 @@
     }
   }
 
+  document.addEventListener("change", (e) => {
+    if (e.target?.id === "pair-select" || e.target?.id === "show-zero-assets") {
+      refreshBrokerTab();
+    }
+  });
+
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("button, a");
     if (!btn) return;
-    const text = (btn.textContent || "").trim();
     const id = btn.id || "";
+    const text = (btn.textContent || "").trim();
 
     if (btn.dataset.electroMode === "trade" || id === "tab-trade-btn" || id === "btn-show-trade" || text.includes("تبويب التداول")) {
       e.preventDefault();
-      openTradeTab("trade");
+      setMode("trade");
     } else if (btn.dataset.electroMode === "game" || id === "tab-game-btn" || id === "btn-show-game" || text.includes("واجهة اللعبة")) {
       e.preventDefault();
-      openTradeTab("game");
+      setMode("game");
     } else if (id === "refresh-btn") {
-      fetchBroker();
+      refreshBrokerTab();
     } else if (id === "buy-btn" || id === "sell-btn") {
       const side = id === "buy-btn" ? "BUY" : "SELL";
       const symbol = document.getElementById("pair-select")?.value || "LSKUSDT";
@@ -2300,7 +2377,7 @@
         .then((out) => {
           const info = document.getElementById("pair-info");
           if (info) info.textContent = JSON.stringify(out, null, 2);
-          fetchBroker();
+          refreshBrokerTab();
         })
         .catch((err) => {
           const info = document.getElementById("pair-info");
