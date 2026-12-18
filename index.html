@@ -2178,8 +2178,137 @@
 })();
 </script>
 
-</body>
-</html>
->
->
+</body><script>
+(() => {
+  const API_BASE = "http://localhost:3000";
+  let pollId = null;
+
+  function buildTabIfMissing() {
+    if (!document.getElementById("electro-trade-tab")) {
+      const sec = document.createElement("section");
+      sec.id = "electro-trade-tab";
+      sec.style.cssText =
+        "display:none;max-width:1600px;margin:16px auto;padding:16px;background:#0c1220;border:2px solid #38bdf8;border-radius:16px;color:#f8fafc;position:relative;z-index:9999;";
+      sec.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <strong>تبويب التداول المستقل (LSKUSDT + شارت + تنفيذ)</strong>
+          <button type="button" data-electro-mode="game" style="padding:6px 12px;border-radius:8px;background:#f0b90b;color:#070b14;border:none;font-weight:800;cursor:pointer;">العودة للعبة</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <select id="pair-select" style="min-width:200px;padding:6px 10px;border-radius:8px;background:#060a14;color:#fff;border:1px solid #334155;"></select>
+          <input id="amount-usd-input" type="number" min="1" step="0.5" value="6" style="width:100px;padding:6px 10px;border-radius:8px;background:#060a14;color:#fff;border:1px solid #334155;" />
+          <button id="buy-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#0ecb81;color:#04150e;border:none;font-weight:800;cursor:pointer;">شراء (BUY)</button>
+          <button id="sell-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#f6465d;color:#fff;border:none;font-weight:800;cursor:pointer;">بيع (SELL)</button>
+          <button id="refresh-btn" type="button" style="padding:7px 12px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;font-weight:800;cursor:pointer;">تحديث</button>
+        </div>
+        <canvas id="trade-chart-canvas" width="960" height="240" style="width:100%;height:240px;background:#060a14;border:1px solid #1e293b;border-radius:10px;display:block;margin-bottom:12px;"></canvas>
+        <pre id="pair-info" style="background:#060a14;padding:10px;border-radius:10px;border:1px solid #1e293b;white-space:pre-wrap;font-size:12px;">جاهز...</pre>
+        <h4 style="margin:12px 0 6px;">العملات في المحفظة (بما فيها الصفرية):</h4>
+        <ul id="assets-list" style="max-height:220px;overflow:auto;background:#060a14;padding:10px 24px;border-radius:10px;border:1px solid #1e293b;"></ul>
+      `;
+      const anchor = document.querySelector("main.shell") || document.body;
+      anchor.insertAdjacentElement("afterend", sec);
+    }
+    return document.getElementById("electro-trade-tab");
+  }
+
+  function drawFallbackChart(symbol, price) {
+    const canvas = document.getElementById("trade-chart-canvas") || document.getElementById("chartCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const w = canvas.width || 960;
+    const h = canvas.height || 240;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#060a14";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 13px monospace";
+    ctx.fillText(`${symbol || "LSKUSDT"} — السعر: ${price ?? "بانتظار السيرفر"}`, 16, 26);
+  }
+
+  async function fetchBroker() {
+    const info = document.getElementById("pair-info");
+    const sel = document.getElementById("pair-select");
+    const list = document.getElementById("assets-list");
+    if (!info || !sel || !list) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/broker/symbols?symbols=LSKUSDT`);
+      const data = await res.json();
+      const pairs = Array.isArray(data?.pairs) ? data.pairs : [];
+      if (pairs.length) {
+        sel.innerHTML = pairs
+          .map((p) => `<option value="${p.symbol}">${p.label || p.symbol} — ${p.price ?? "N/A"}</option>`)
+          .join("");
+        if (pairs.some((p) => p.symbol === "LSKUSDT")) sel.value = "LSKUSDT";
+      }
+      const cur = pairs.find((p) => p.symbol === sel.value) || pairs[0];
+      info.textContent = JSON.stringify(cur || data, null, 2);
+      list.innerHTML = (data?.assets || [])
+        .map((a) => `<li>${a.asset}: Free=${a.free}, Locked=${a.locked}${a.isZero ? " (صفرية)" : ""}</li>`)
+        .join("");
+      drawFallbackChart(cur?.symbol || "LSKUSDT", cur?.price);
+    } catch (err) {
+      info.textContent = `تعذر الاتصال بـ ${API_BASE}: ${err.message}`;
+      drawFallbackChart("LSKUSDT", "Offline");
+    }
+  }
+
+  function openTradeTab(mode) {
+    const tab = buildTabIfMissing();
+    const shell = document.querySelector("main.shell");
+    const isTrade = mode === "trade";
+
+    if (shell) shell.style.setProperty("display", isTrade ? "none" : "grid", "important");
+    if (tab) {
+      tab.style.setProperty("display", isTrade ? "block" : "none", "important");
+      if (isTrade) {
+        tab.scrollIntoView({ behavior: "smooth", block: "start" });
+        fetchBroker();
+        if (!pollId) pollId = setInterval(fetchBroker, 5000);
+      } else if (pollId) {
+        clearInterval(pollId);
+        pollId = null;
+      }
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button, a");
+    if (!btn) return;
+    const text = (btn.textContent || "").trim();
+    const id = btn.id || "";
+
+    if (btn.dataset.electroMode === "trade" || id === "tab-trade-btn" || id === "btn-show-trade" || text.includes("تبويب التداول")) {
+      e.preventDefault();
+      openTradeTab("trade");
+    } else if (btn.dataset.electroMode === "game" || id === "tab-game-btn" || id === "btn-show-game" || text.includes("واجهة اللعبة")) {
+      e.preventDefault();
+      openTradeTab("game");
+    } else if (id === "refresh-btn") {
+      fetchBroker();
+    } else if (id === "buy-btn" || id === "sell-btn") {
+      const side = id === "buy-btn" ? "BUY" : "SELL";
+      const symbol = document.getElementById("pair-select")?.value || "LSKUSDT";
+      const amountUsd = Number(document.getElementById("amount-usd-input")?.value || 6);
+      fetch(`${API_BASE}/api/broker/live-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol, side, amountUsd }),
+      })
+        .then((r) => r.json())
+        .then((out) => {
+          const info = document.getElementById("pair-info");
+          if (info) info.textContent = JSON.stringify(out, null, 2);
+          fetchBroker();
+        })
+        .catch((err) => {
+          const info = document.getElementById("pair-info");
+          if (info) info.textContent = `خطأ تنفيذ ${side}: ${err.message}`;
+        });
+    }
+  });
+})();
+</script>
+
 </html>
