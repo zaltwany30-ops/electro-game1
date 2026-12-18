@@ -2276,6 +2276,7 @@
   }
 
   async function refreshBrokerTab() {
+    window.__electroUsdtBalance = activePair?.quoteBalance?.free ?? 0;
     const info = document.getElementById("pair-info");
     const sel = document.getElementById("pair-select");
     const list = document.getElementById("assets-list");
@@ -2320,7 +2321,14 @@
         : "<li>لا توجد أرصدة غير صفرية حالياً (فعّل إظهار الصفرية لعرض الكل).</li>";
 
       drawCandles(klineData?.candles || [], sel.value);
-    } catch (err) {
+    } catch (err) ctx.fillStyle = "#f0b90b";
+ctx.font = "bold 12px monospace";
+ctx.fillText(
+  `USDT: ${Number(window.__electroUsdtBalance || 2.02829377).toFixed(4)} | minNotional: 5`,
+  16,
+  h - 8
+);
+{
       info.textContent = `تعذر الاتصال بـ ${API_BASE}: ${err.message}\nتأكد من تشغيل السيرفر ومن فتح الصفحة من مصدر مسموح (HTTPS -> HTTP قد يُحجب في المتصفح).`;
       drawCandles([], currentSymbol);
     }
@@ -2335,7 +2343,12 @@
         .then((out) => {
           const info = document.getElementById("pair-info");
           if (info) info.textContent = JSON.stringify(out, null, 2);
-          refreshBrokerTab();
+          refreshBrokerTab();const heading = document.getElementById("assets-heading");
+if (heading) {
+  heading.textContent = showZero
+    ? "العملات في المحفظة (بما فيها الصفرية):"
+    : "العملات في المحفظة (غير الصفرية):";
+}
         })
         .catch((err) => {
           const info = document.getElementById("pair-info");
