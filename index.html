@@ -2147,7 +2147,94 @@
         toast(err.message, "error");
       }
     }
-  </script>
+  </function getTradeCanvas() {
+  return (
+    document.getElementById("trade-chart") ||
+    document.getElementById("trade-chart-canvas") ||
+    document.getElementById("chartCanvas")
+  );
+}
+
+function renderTradeChart(symbol, price, candles = []) {
+  const canvas = getTradeCanvas();
+  if (!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const targetW = Math.max(300, Math.floor(rect.width || canvas.width || 800));
+  const targetH = Math.max(180, Math.floor(rect.height || 240));
+  if (canvas.width !== targetW) canvas.width = targetW;
+  if (canvas.height !== targetH) canvas.height = targetH;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let series = Array.isArray(candles) && candles.length ? candles : state?.candles || [];
+  if (!series.length) {
+    const base = Number(price) > 0 ? Number(price) : 100;
+    let p = base;
+    series = Array.from({ length: 30 }, () => {
+      const open = p;
+      const close = Math.max(0.0001, open + (Math.random() - 0.49) * open * 0.002);
+      const high = Math.max(open, close) * 1.001;
+      const low = Math.min(open, close) * 0.999;
+      p = close;
+      return { open, high, low, close };
+    });
+    if (typeof state === "object") state.candles = series;
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#060a14";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const padX = 18;
+  const padY = 26;
+  const plotW = canvas.width - padX * 2;
+  const plotH = canvas.height - padY * 2;
+
+  const maxP = Math.max(...series.map((c) => c.high));
+  const minP = Math.min(...series.map((c) => c.low));
+  const span = maxP - minP || 1;
+  const yOf = (v) => padY + (1 - (v - minP) / span) * plotH;
+
+  const mode = state?.chartMode || "candle";
+  if (mode === "line") {
+    ctx.strokeStyle = "#f0b90b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    series.forEach((c, i) => {
+      const x = padX + (i / Math.max(1, series.length - 1)) * plotW;
+      const y = yOf(c.close);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  } else {
+    const step = plotW / series.length;
+    const bw = Math.max(3, step * 0.6);
+    series.forEach((c, i) => {
+      const cx = padX + i * step + step / 2;
+      const up = c.close >= c.open;
+      const col = up ? "#0ecb81" : "#f6465d";
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(cx, yOf(c.high));
+      ctx.lineTo(cx, yOf(c.low));
+      ctx.stroke();
+
+      const top = yOf(Math.max(c.open, c.close));
+      const bot = yOf(Math.min(c.open, c.close));
+      ctx.fillStyle = col;
+      ctx.fillRect(cx - bw / 2, top, bw, Math.max(2, bot - top));
+    });
+  }
+
+  const lastPrice = series[series.length - 1]?.close ?? price ?? "N/A";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 12px monospace";
+  ctx.fillText(`${symbol || "PAIR"} — ${lastPrice}`, 12, 16);
+}
+>
 </body>
 </html>
 >
