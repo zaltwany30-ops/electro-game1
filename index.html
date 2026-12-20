@@ -402,6 +402,39 @@
       ...(cfg.googleProfile?.idToken ? { "Authorization": `Bearer ${cfg.googleProfile.idToken}` } : {}),
       ...extra
     });
+    // --- قفل منع تكرار google.accounts.id.initialize ---
+    (() => {
+      const installGuard = () => {
+        const gsi = window.google?.accounts?.id;
+        if (!gsi) return false;
+        if (gsi.__ebWrapped) return true;
+
+        const origInit = gsi.initialize.bind(gsi);
+        let initCount = 0;
+
+        gsi.initialize = (cfgObj) => {
+          initCount += 1;
+          if (initCount > 1) {
+            console.warn("[EB-GIS] Blocked duplicate initialize() call:", cfgObj?.client_id);
+            console.trace();
+            return;
+          }
+          window.__ebGisClientId = cfgObj?.client_id || "";
+          return origInit(cfgObj);
+        };
+        gsi.__ebWrapped = true;
+        return true;
+      };
+
+      if (!installGuard()) {
+        const t = setInterval(() => {
+          if (installGuard()) clearInterval(t);
+        }, 150);
+        setTimeout(() => clearInterval(t), 10000);
+      }
+    })();
+
+    // --- ربط Google GIS ---
 
     // --- ربط Google GIS ---
     function decodeJwtPayload(jwt) {
