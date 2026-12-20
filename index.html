@@ -3113,6 +3113,284 @@ if (pair) {
   document.getElementById("ebSymbolTitle").textContent = pair.label || state.symbol;
   document.getElementById("ebSymbolInput").value = state.symbol;
 }
+<div id="ebTerminal" style="background:#0b0e11;color:#eaecef;border:1px solid #2b3139;border-radius:12px;padding:12px;font-family:system-ui,sans-serif;direction:rtl;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #1e2329;padding-bottom:10px;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" id="ebPairsBar">
+      <button class="eb-pbtn" data-sym="BNBUSDT" style="background:#f0b90b;color:#0b0e11;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">BNB/USDT</button>
+      <button class="eb-pbtn" data-sym="LSKUSDT" style="background:#1e2329;color:#eaecef;border:1px solid #2b3139;padding:6px 10px;border-radius:6px;cursor:pointer;">LSK/USDT</button>
+      <button class="eb-pbtn" data-sym="BTCUSDT" style="background:#1e2329;color:#eaecef;border:1px solid #2b3139;padding:6px 10px;border-radius:6px;cursor:pointer;">BTC/USDT</button>
+      <button class="eb-pbtn" data-sym="ETHUSDT" style="background:#1e2329;color:#eaecef;border:1px solid #2b3139;padding:6px 10px;border-radius:6px;cursor:pointer;">ETH/USDT</button>
+      <span id="ebPriceTxt" style="font-size:18px;font-weight:700;margin-right:8px;">--</span>
+      <span id="ebTimerTxt" style="background:#1e2329;color:#f0b90b;padding:4px 8px;border-radius:6px;font-size:12px;">--:--</span>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" id="ebTfBar">
+      <button data-tf="1m" class="eb-tf" style="background:#1e2329;color:#b7bdc6;border:1px solid #2b3139;padding:5px 8px;border-radius:5px;cursor:pointer;">1m</button>
+      <button data-tf="5m" class="eb-tf" style="background:#f0b90b;color:#0b0e11;border:none;padding:5px 8px;border-radius:5px;font-weight:700;cursor:pointer;">5m</button>
+      <button data-tf="15m" class="eb-tf" style="background:#1e2329;color:#b7bdc6;border:1px solid #2b3139;padding:5px 8px;border-radius:5px;cursor:pointer;">15m</button>
+      <button data-tf="1h" class="eb-tf" style="background:#1e2329;color:#b7bdc6;border:1px solid #2b3139;padding:5px 8px;border-radius:5px;cursor:pointer;">1h</button>
+      <button data-tf="4h" class="eb-tf" style="background:#1e2329;color:#b7bdc6;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;">4h</button>
+      <button data-tf="1d" class="eb-tf" style="background:#1e2329;color:#b7bdc6;border:1px solid #2b3139;padding:5px 8px;border-radius:5px;cursor:pointer;">1d</button>
+      <button id="ebModeBtn" style="background:#2b3139;color:#fff;border:none;padding:5px 9px;border-radius:5px;cursor:pointer;">Heikin Ashi</button>
+    </div>
+  </div>
+
+  <div style="margin-top:10px;position:relative;">
+    <canvas id="ebCanvas" style="width:100%;height:500px;display:block;background:#0b0e11;border:1px solid #1e2329;border-radius:8px;"></canvas>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;background:#14191f;padding:10px;border-radius:8px;border:1px solid #2b3139;font-size:13px;">
+    <div><span style="color:#848e9c;display:block;font-size:11px;">USDT Spot</span><strong id="ebQuote">0</strong></div>
+    <div><span style="color:#848e9c;display:block;font-size:11px;">رصيد الزوج</span><strong id="ebBase">0</strong></div>
+    <div><span style="color:#848e9c;display:block;font-size:11px;">سعر الدخول</span><strong id="ebEntry">--</strong></div>
+    <div><span style="color:#848e9c;display:block;font-size:11px;">PnL</span><strong id="ebPnl">0.00</strong></div>
+    <div><span style="color:#848e9c;display:block;font-size:11px;">minNotional</span><strong id="ebMin">5 USDT</strong></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:10px;">
+    <input id="ebUsdInput" type="number" value="5" min="1" step="0.5" style="background:#1e2329;color:#fff;border:1px solid #2b3139;border-radius:6px;padding:10px;">
+    <button id="ebBuy" style="background:#0ecb81;color:#0b0e11;border:none;border-radius:6px;font-weight:700;cursor:pointer;">شراء BUY</button>
+    <button id="ebSell" style="background:#f6465d;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">بيع SELL</button>
+    <button id="ebClose" style="background:#f0b90b;color:#0b0e11;border:none;border-radius:6px;font-weight:700;cursor:pointer;">إغلاق الصفقة</button>
+  </div>
+
+  <div id="ebLog" style="margin-top:8px;font-size:12px;color:#848e9c;">جاري التحميل...</div>
+</div>
+
+<script>
+(() => {
+  const API = "http://127.0.0.1:3000";
+  const TF_MS = { "1m":60000, "5m":300000, "15m":900000, "1h":3600000, "4h":14400000, "1d":86400000 };
+  let symbol = "BNBUSDT", interval = "5m", mode = "candle";
+  let candles = [], lastPrice = 0, quoteBal = 0, baseBal = 0, minNotional = 5, entryPrice = null;
+  let ws = null;
+
+  const canvas = document.getElementById("ebCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function toHA(list) {
+    const res = [];
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const close = (c.o + c.h + c.l + c.c) / 4;
+      const open = i === 0 ? (c.o + c.c) / 2 : (res[i - 1].o + res[i - 1].c) / 2;
+      const high = Math.max(c.h, open, close);
+      const low = Math.min(c.l, open, close);
+      res.push({ t: c.t, o: open, h: high, l: low, c: close });
+    }
+    return res;
+  }
+
+  function draw() {
+    const w = canvas.clientWidth || 800;
+    const h = canvas.clientHeight || 500;
+    ctx.clearRect(0, 0, w, h);
+
+    const data = (mode === "ha" ? toHA(candles) : candles).slice(-90);
+    if (!data.length) return;
+
+    const padL = 12, padR = 72, padT = 18, padB = 26;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    let minP = Infinity, maxP = -Infinity;
+    for (const d of data) { if (d.l < minP) minP = d.l; if (d.h > maxP) maxP = d.h; }
+    if (!isFinite(minP) || minP === maxP) return;
+
+    const yOf = (p) => padT + (1 - (p - minP) / (maxP - minP)) * plotH;
+
+    // شبكة أفقية + محاور السعر
+    ctx.strokeStyle = "#1e2329";
+    ctx.fillStyle = "#848e9c";
+    ctx.font = "11px monospace";
+    for (let i = 0; i <= 5; i++) {
+      const p = minP + ((maxP - minP) * i) / 5;
+      const y = yOf(p);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillText(p.toFixed(p < 1 ? 4 : 2), w - padR + 6, y + 4);
+    }
+
+    const step = plotW / data.length;
+    const bodyW = Math.max(2, step * 0.65);
+
+    data.forEach((d, i) => {
+      const x = padL + i * step + step / 2;
+      const bull = d.c >= d.o;
+      const color = bull ? "#0ecb81" : "#f6465d";
+
+      ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.moveTo(x, yOf(d.h)); ctx.lineTo(x, yOf(d.l)); ctx.stroke();
+
+      const yOpen = yOf(d.o), yClose = yOf(d.c);
+      const top = Math.min(yOpen, yClose);
+      const bh = Math.max(2, Math.abs(yClose - yOpen));
+      ctx.fillStyle = color;
+      ctx.fillRect(x - bodyW / 2, top, bodyW, bh);
+    });
+
+    // خط سعر الدخول
+    if (entryPrice && entryPrice >= minP && entryPrice <= maxP) {
+      const ye = yOf(entryPrice);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#f0b90b";
+      ctx.beginPath(); ctx.moveTo(padL, ye); ctx.lineTo(w - padR, ye); ctx.stroke();
+      ctx.restore();
+    }
+
+    // خط السعر الحالي
+    if (lastPrice) {
+      const yl = yOf(lastPrice);
+      ctx.strokeStyle = "#eaecef";
+      ctx.beginPath(); ctx.moveTo(padL, yl); ctx.lineTo(w - padR, yl); ctx.stroke();
+      ctx.fillStyle = "#f0b90b";
+      ctx.fillRect(w - padR, yl - 10, padR - 2, 20);
+      ctx.fillStyle = "#0b0e11";
+      ctx.fillText(lastPrice.toFixed(lastPrice < 1 ? 4 : 2), w - padR + 4, yl + 4);
+    }
+  }
+
+  async function loadKlines() {
+    try {
+      const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=120`);
+      const rows = await r.json();
+      candles = rows.map(x => ({ t: x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] }));
+      if (candles.length) lastPrice = candles[candles.length - 1].c;
+      draw();
+      connectWS();
+      updateStats();
+    } catch (e) {
+      document.getElementById("ebLog").textContent = "خطأ جلب الشموع: " + e.message;
+    }
+  }
+
+  function connectWS() {
+    if (ws) { try { ws.close(); } catch {} }
+    ws = new WebSocket(`wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@kline_${interval}`);
+    ws.onmessage = (ev) => {
+      const k = JSON.parse(ev.data).k;
+      if (!k) return;
+      const bar = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c };
+      lastPrice = bar.c;
+      const last = candles[candles.length - 1];
+      if (last && last.t === bar.t) candles[candles.length - 1] = bar;
+      else candles.push(bar);
+      draw();
+      updateStats();
+    };
+  }
+
+  async function syncBroker() {
+    try {
+      const r = await fetch(`${API}/api/broker/symbols?symbol=${symbol}`);
+      const d = await r.json();
+      const pair = d.pair || (d.pairs || []).find(p => p.symbol === symbol);
+      if (pair) {
+        quoteBal = Number(pair.quoteBalance?.free || 0);
+        baseBal = Number(pair.baseBalance?.free || 0);
+        minNotional = Number(pair.minNotional || 5);
+        if (pair.price) lastPrice = Number(pair.price);
+      }
+      document.getElementById("ebLog").textContent = `متصل بالسيرفر | auth=${d.authenticated} | dryRun=${d.dryRun}`;
+      updateStats();
+      draw();
+    } catch (e) {
+      document.getElementById("ebLog").textContent = "السيرفر غير متصل: " + e.message;
+    }
+  }
+
+  function updateStats() {
+    document.getElementById("ebPriceTxt").textContent = lastPrice ? lastPrice.toFixed(lastPrice < 1 ? 4 : 2) : "--";
+    document.getElementById("ebQuote").textContent = quoteBal.toFixed(4);
+    document.getElementById("ebBase").textContent = baseBal.toFixed(6);
+    document.getElementById("ebMin").textContent = `${minNotional} USDT`;
+    document.getElementById("ebEntry").textContent = entryPrice ? entryPrice.toFixed(4) : "--";
+    const pnlEl = document.getElementById("ebPnl");
+    if (entryPrice && baseBal > 0 && lastPrice > 0) {
+      const diff = (lastPrice - entryPrice) * baseBal;
+      pnlEl.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(4)} USDT`;
+      pnlEl.style.color = diff >= 0 ? "#0ecb81" : "#f6465d";
+    } else {
+      pnlEl.textContent = "0.00 USDT";
+      pnlEl.style.color = "#eaecef";
+    }
+  }
+
+  async function sendOrder(side, customUsd = null) {
+    const usd = customUsd ?? Number(document.getElementById("ebUsdInput").value || 0);
+    if (usd < minNotional) {
+      document.getElementById("ebLog").textContent = `الحد الأدنى ${minNotional} USDT`;
+      return;
+    }
+    try {
+      const r = await fetch(`${API}/api/broker/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-idempotency-key": `eb-${Date.now()}` },
+        body: JSON.stringify({ symbol, side, quoteOrderQty: usd })
+      });
+      const d = await r.json();
+      if (!r.ok || d.ok === false) throw new Error(d.error || r.status);
+      entryPrice = side === "BUY" ? lastPrice : null;
+      document.getElementById("ebLog").textContent = `تم تنفيذ ${side} على ${symbol}`;
+      syncBroker();
+    } catch (e) {
+      document.getElementById("ebLog").textContent = `رفض/فشل ${side}: ${e.message}`;
+    }
+  }
+
+  setInterval(() => {
+    const ms = TF_MS[interval] || 300000;
+    const rem = Math.max(0, Math.floor((ms - (Date.now() % ms)) / 1000));
+    const m = String(Math.floor(rem / 60)).padStart(2, "0");
+    const s = String(rem % 60).padStart(2, "0");
+    document.getElementById("ebTimerTxt").textContent = `${m}:${s}`;
+  }, 1000);
+
+  document.querySelectorAll(".eb-pbtn").forEach(btn => btn.onclick = () => {
+    symbol = btn.dataset.sym;
+    document.querySelectorAll(".eb-pbtn").forEach(b => { b.style.background="#1e2329"; b.style.color="#eaecef"; });
+    btn.style.background="#f0b90b"; btn.style.color="#0b0e11";
+    entryPrice = null;
+    loadKlines(); syncBroker();
+  });
+
+  document.querySelectorAll(".eb-tf").forEach(btn => btn.onclick = () => {
+    interval = btn.dataset.tf;
+    document.querySelectorAll(".eb-tf").forEach(b => { b.style.background="#1e2329"; b.style.color="#b7bdc6"; });
+    btn.style.background="#f0b90b"; btn.style.color="#0b0e11";
+    loadKlines();
+  });
+
+  document.getElementById("ebModeBtn").onclick = (e) => {
+    mode = mode === "candle" ? "ha" : "candle";
+    e.target.textContent = mode === "ha" ? "Candles" : "Heikin Ashi";
+    draw();
+  };
+
+  document.getElementById("ebBuy").onclick = () => sendOrder("BUY");
+  document.getElementById("ebSell").onclick = () => sendOrder("SELL");
+  document.getElementById("ebClose").onclick = () => {
+    const val = baseBal * lastPrice;
+    if (val <= 0) { document.getElementById("ebLog").textContent = "لا يوجد رصيد مفتوح للإغلاق"; return; }
+    sendOrder("SELL", Number(val.toFixed(2)));
+  };
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  loadKlines();
+  syncBroker();
+  setInterval(syncBroker, 10000);
+})();
+</script>
 
     const info = document.getElementById("pair-info");
     const sel = document.getElementById("pair-select");
