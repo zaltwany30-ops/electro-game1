@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<<script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Binance Pro & ElectroTycoon — منصة تداول وألعاب ووساطة متكاملة</title>
@@ -2411,6 +2412,509 @@ if (heading) {
         <strong style="color:#f0b90b;font-size:14px;">صفقة زمنية (Spot + Timer)</strong>
         <span style="font-size:11px;color:#848e9c;">Binance Theme</span>
       </div>
+<style>
+  .eb-pro-wrap {
+    background: #0b0e11;
+    color: #eaecef;
+    border: 1px solid #2b3139;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: system-ui, -apple-system, sans-serif;
+    direction: rtl;
+  }
+  .eb-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1e2329;
+  }
+  .eb-pair-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eb-symbol {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f0b90b;
+  }
+  .eb-price {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .eb-countdown {
+    background: #1e2329;
+    border: 1px solid #2b3139;
+    color: #f0b90b;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .eb-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .eb-btn {
+    background: #1e2329;
+    color: #b7bdc6;
+    border: 1px solid #2b3139;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .eb-btn:hover { background: #2b3139; color: #fff; }
+  .eb-btn.active { background: #f0b90b; color: #0b0e11; border-color: #f0b90b; }
+  .eb-ohlc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: #848e9c;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .eb-chart-box {
+    width: 100%;
+    height: 520px; /* شارت مكبّر وعالي الوضوح */
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #1e2329;
+  }
+  .eb-settings-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    background: #14191f;
+    border: 1px solid #1e2329;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .eb-settings-bar label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .eb-position-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    background: #14191f;
+    border: 1px solid #2b3139;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .eb-pos-item span { display: block; font-size: 11px; color: #848e9c; }
+  .eb-pos-item strong { font-variant-numeric: tabular-nums; }
+  .eb-trade-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .eb-trade-input {
+    background: #1e2329;
+    border: 1px solid #2b3139;
+    color: #fff;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .eb-buy { background: #0ecb81; color: #0b0e11; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .eb-sell { background: #f6465d; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .eb-close { background: #f0b90b; color: #0b0e11; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .eb-buy:hover, .eb-sell:hover, .eb-close:hover { opacity: 0.9; }
+  .eb-status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #848e9c;
+  }
+  @media (max-width: 700px) {
+    .eb-chart-box { height: 420px; }
+    .eb-trade-bar { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<div class="eb-pro-wrap">
+  <!-- الشريط العلوي: الزوج + السعر الحي + عداد الشمعة -->
+  <div class="eb-topbar">
+    <div class="eb-pair-info">
+      <div class="eb-symbol" id="ebSymbolTitle">LSK/USDT</div>
+      <div class="eb-price" id="ebLivePrice">0.0000</div>
+      <div class="eb-countdown" id="ebCountdown">إغلاق الشمعة: --:--</div>
+    </div>
+    <div>
+      <button class="eb-btn active" id="ebTypeCandle">شموع يابانية</button>
+      <button class="eb-btn" id="ebTypeHA">Heikin Ashi</button>
+      <button class="eb-btn" id="ebFitChart">إعادة ضبط الحجم</button>
+    </div>
+  </div>
+
+  <!-- جميع الأطر الزمنية -->
+  <div class="eb-tabs" id="ebTimeframes">
+    <button class="eb-btn" data-tf="1m">1m</button>
+    <button class="eb-btn" data-tf="3m">3m</button>
+    <button class="eb-btn active" data-tf="5m">5m</button>
+    <button class="eb-btn" data-tf="15m">15m</button>
+    <button class="eb-btn" data-tf="30m">30m</button>
+    <button class="eb-btn" data-tf="1h">1h</button>
+    <button class="eb-btn" data-tf="4h">4h</button>
+    <button class="eb-btn" data-tf="1d">1d</button>
+  </div>
+
+  <!-- بيانات الشمعة عند التمرير -->
+  <div class="eb-ohlc" id="ebOhlcBar">
+    <span>O: --</span><span>H: --</span><span>L: --</span><span>C: --</span>
+  </div>
+
+  <!-- الشارت الرئيسي المكبّر -->
+  <div class="eb-chart-box" id="ebChartContainer"></div>
+
+  <!-- تبويب الإعدادات -->
+  <div class="eb-settings-bar">
+    <label><input type="checkbox" id="ebToggleGrid" checked> إظهار الشبكة</label>
+    <label><input type="checkbox" id="ebToggleEntry" checked> خط سعر الدخول</label>
+    <label>السيرفر: <input type="text" id="ebApiBase" value="http://127.0.0.1:3000" style="background:#1e2329;color:#fff;border:1px solid #2b3139;border-radius:4px;padding:3px 6px;width:165px;"></label>
+    <label>الزوج: <input type="text" id="ebSymbolInput" value="LSKUSDT" style="background:#1e2329;color:#f0b90b;border:1px solid #2b3139;border-radius:4px;padding:3px 6px;width:90px;text-transform:uppercase;"></label>
+    <button class="eb-btn" id="ebReloadBtn">تحديث البيانات</button>
+  </div>
+
+  <!-- بيان الصفقة المفتوحة -->
+  <div class="eb-position-card">
+    <div class="eb-pos-item"><span>رصيد USDT (Binance)</span><strong id="ebQuoteBal">0.0000</strong></div>
+    <div class="eb-pos-item"><span>رصيد العملة (الكمية)</span><strong id="ebBaseBal">0.0000</strong></div>
+    <div class="eb-pos-item"><span>سعر الدخول</span><strong id="ebEntryPrice">--</strong></div>
+    <div class="eb-pos-item"><span>الربح / الخسارة (PnL)</span><strong id="ebPnl">0.00 USDT (0.00%)</strong></div>
+    <div class="eb-pos-item"><span>الحد الأدنى (minNotional)</span><strong id="ebMinNotional">5 USDT</strong></div>
+  </div>
+
+  <!-- أزرار البيع والشراء والإغلاق -->
+  <div class="eb-trade-bar">
+    <input type="number" class="eb-trade-input" id="ebAmountUsd" value="5" min="1" step="0.5" placeholder="المبلغ بـ USDT">
+    <button class="eb-buy" id="ebBuyBtn">شراء (BUY)</button>
+    <button class="eb-sell" id="ebSellBtn">بيع (SELL)</button>
+    <button class="eb-close" id="ebCloseBtn">إغلاق الصفقة</button>
+  </div>
+
+  <div class="eb-status" id="ebStatusMsg">جاهز للاتصال بـ Binance عبر السيرفر المحلي.</div>
+</div>
+
+<script>
+(() => {
+  const TF_MS = {
+    "1m": 60000, "3m": 180000, "5m": 300000, "15m": 900000,
+    "30m": 1800000, "1h": 3600000, "4h": 14400000, "1d": 86400000
+  };
+
+  let state = {
+    symbol: "LSKUSDT",
+    interval: "5m",
+    candleType: "candle", // candle | ha
+    rawCandles: [],
+    lastPrice: 0,
+    baseQty: 0,
+    quoteBal: 0,
+    minNotional: 5,
+    entryPrice: null,
+    entryLine: null,
+    ws: null
+  };
+
+  const container = document.getElementById("ebChartContainer");
+  const chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth,
+    height: container.clientHeight,
+    layout: { background: { color: "#0b0e11" }, textColor: "#b7bdc6" },
+    grid: { vertLines: { color: "#1e2329" }, horzLines: { color: "#1e2329" } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor: "#2b3139", autoScale: true },
+    timeScale: { borderColor: "#2b3139", timeVisible: true, secondsVisible: false }
+  });
+
+  const series = chart.addCandlestickSeries({
+    upColor: "#0ecb81", downColor: "#f6465d",
+    borderVisible: false, wickUpColor: "#0ecb81", wickDownColor: "#f6465d",
+    priceFormat: { type: "price", precision: 4, minMove: 0.0001 }
+  });
+
+  window.addEventListener("resize", () => {
+    chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+  });
+
+  // تحديث شريط OHLC عند تحريك الماوس فوق الشموع
+  chart.subscribeCrosshairMove((param) => {
+    const bar = param.seriesData.get(series);
+    if (!bar) return;
+    document.getElementById("ebOhlcBar").innerHTML =
+      `<span>O: ${bar.open.toFixed(4)}</span>` +
+      `<span>H: ${bar.high.toFixed(4)}</span>` +
+      `<span>L: ${bar.low.toFixed(4)}</span>` +
+      `<span>C: ${bar.close.toFixed(4)}</span>`;
+  });
+
+  // تحويل الشموع إلى Heikin Ashi
+  function toHeikinAshi(candles) {
+    const out = [];
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      const close = (c.open + c.high + c.low + c.close) / 4;
+      const open = i === 0 ? (c.open + c.close) / 2 : (out[i - 1].open + out[i - 1].close) / 2;
+      const high = Math.max(c.high, open, close);
+      const low = Math.min(c.low, open, close);
+      out.push({ time: c.time, open, high, low, close });
+    }
+    return out;
+  }
+
+  function renderCandles() {
+    const data = state.candleType === "ha" ? toHeikinAshi(state.rawCandles) : state.rawCandles;
+    series.setData(data);
+    updateEntryLine();
+  }
+
+  function updateEntryLine() {
+    if (state.entryLine) {
+      series.removePriceLine(state.entryLine);
+      state.entryLine = null;
+    }
+    const show = document.getElementById("ebToggleEntry").checked;
+    if (show && state.entryPrice && state.baseQty > 0) {
+      state.entryLine = series.createPriceLine({
+        price: state.entryPrice,
+        color: "#f0b90b",
+        lineWidth: 2,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: "Entry"
+      });
+    }
+  }
+
+  function updatePnlUI() {
+    document.getElementById("ebLivePrice").textContent = state.lastPrice.toFixed(4);
+    document.getElementById("ebQuoteBal").textContent = state.quoteBal.toFixed(4);
+    document.getElementById("ebBaseBal").textContent = state.baseQty.toFixed(4);
+    document.getElementById("ebMinNotional").textContent = `${state.minNotional} USDT`;
+    document.getElementById("ebEntryPrice").textContent = state.entryPrice ? state.entryPrice.toFixed(4) : "--";
+
+    const pnlEl = document.getElementById("ebPnl");
+    if (state.entryPrice && state.baseQty > 0 && state.lastPrice > 0) {
+      const diff = (state.lastPrice - state.entryPrice) * state.baseQty;
+      const pct = ((state.lastPrice - state.entryPrice) / state.entryPrice) * 100;
+      pnlEl.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(4)} USDT (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+      pnlEl.style.color = diff >= 0 ? "#0ecb81" : "#f6465d";
+    } else {
+      pnlEl.textContent = "0.00 USDT (0.00%)";
+      pnlEl.style.color = "#b7bdc6";
+    }
+  }
+
+  // عداد الوقت المتبقي للشمعة الحالية
+  setInterval(() => {
+    const ms = TF_MS[state.interval] || 300000;
+    const rem = ms - (Date.now() % ms);
+    const totalSec = Math.floor(rem / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const txt = h > 0
+      ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+      : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    document.getElementById("ebCountdown").textContent = `إغلاق الشمعة: ${txt}`;
+  }, 1000);
+
+  // جلب الشموع من Binance Spot
+  async function loadKlines() {
+    const url = `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.interval}&limit=300`;
+    const res = await fetch(url);
+    const rows = await res.json();
+    state.rawCandles = rows.map(r => ({
+      time: Math.floor(r[0] / 1000),
+      open: parseFloat(r[1]),
+      high: parseFloat(r[2]),
+      low: parseFloat(r[3]),
+      close: parseFloat(r[4])
+    }));
+    if (state.rawCandles.length) {
+      state.lastPrice = state.rawCandles[state.rawCandles.length - 1].close;
+    }
+    renderCandles();
+    chart.timeScale().fitContent();
+    connectWS();
+    updatePnlUI();
+  }
+
+  // بث لحظي للشمعة الحالية من Binance WebSocket
+  function connectWS() {
+    if (state.ws) { try { state.ws.close(); } catch {} }
+    const stream = `${state.symbol.toLowerCase()}@kline_${state.interval}`;
+    state.ws = new WebSocket(`wss://stream.binance.com:9443/ws/${stream}`);
+    state.ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      const k = msg.k;
+      if (!k) return;
+      const bar = {
+        time: Math.floor(k.t / 1000),
+        open: parseFloat(k.o),
+        high: parseFloat(k.h),
+        low: parseFloat(k.l),
+        close: parseFloat(k.c)
+      };
+      state.lastPrice = bar.close;
+      const last = state.rawCandles[state.rawCandles.length - 1];
+      if (last && last.time === bar.time) {
+        state.rawCandles[state.rawCandles.length - 1] = bar;
+      } else {
+        state.rawCandles.push(bar);
+      }
+      if (state.candleType === "candle") {
+        series.update(bar);
+      } else {
+        renderCandles();
+      }
+      updatePnlUI();
+    };
+  }
+
+  // مزامنة الأرصدة مع السيرفر المحلي (electro-broker-server)
+  async function syncBrokerBalances() {
+    const apiBase = document.getElementById("ebApiBase").value.replace(/\/+$/, "");
+    const status = document.getElementById("ebStatusMsg");
+    try {
+      const res = await fetch(`${apiBase}/api/broker/symbols`);
+      const data = await res.json();
+      const pair = (data.pairs || []).find(p => p.symbol === state.symbol);
+      if (pair) {
+        state.quoteBal = Number(pair.quoteBalance?.free || 0);
+        state.baseQty = Number(pair.baseBalance?.free || 0);
+        state.minNotional = Number(pair.minNotional || 5);
+        if (pair.price) state.lastPrice = Number(pair.price);
+        status.textContent = `متصل بـ Binance (${data.dryRun ? "DRY_RUN" : "LIVE"})`;
+        status.style.color = "#0ecb81";
+      }
+      updatePnlUI();
+    } catch (e) {
+      status.textContent = `تعذر الاتصال بالسيرفر (${apiBase}): ${e.message}`;
+      status.style.color = "#f6465d";
+    }
+  }
+
+  // إرسال أمر التداول عبر السيرفر المحلي
+  async function sendOrder(side, customAmountUsd = null) {
+    const apiBase = document.getElementById("ebApiBase").value.replace(/\/+$/, "");
+    const amountUsd = customAmountUsd ?? Number(document.getElementById("ebAmountUsd").value || 0);
+    const status = document.getElementById("ebStatusMsg");
+
+    if (amountUsd < state.minNotional) {
+      status.textContent = `المبلغ أقل من الحد الأدنى (${state.minNotional} USDT) للزوج ${state.symbol}`;
+      status.style.color = "#f0b90b";
+      return;
+    }
+
+    const idemKey = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    status.textContent = `جاري إرسال أمر ${side}...`;
+    try {
+      const res = await fetch(`${apiBase}/api/broker/order`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-idempotency-key": idemKey
+        },
+        body: JSON.stringify({ symbol: state.symbol, side, quoteOrderQty: amountUsd })
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      if (side === "BUY") state.entryPrice = state.lastPrice;
+      if (side === "SELL") state.entryPrice = null;
+      status.textContent = `تم تنفيذ ${side} بنجاح`;
+      status.style.color = "#0ecb81";
+      await syncBrokerBalances();
+      updateEntryLine();
+    } catch (err) {
+      status.textContent = `فشل أمر ${side}: ${err.message}`;
+      status.style.color = "#f6465d";
+    }
+  }
+
+  // أحداث الأزرار
+  document.getElementById("ebTimeframes").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tf]");
+    if (!btn) return;
+    document.querySelectorAll("#ebTimeframes .eb-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.interval = btn.dataset.tf;
+    loadKlines();
+  });
+
+  document.getElementById("ebTypeCandle").onclick = () => {
+    state.candleType = "candle";
+    document.getElementById("ebTypeCandle").classList.add("active");
+    document.getElementById("ebTypeHA").classList.remove("active");
+    renderCandles();
+  };
+
+  document.getElementById("ebTypeHA").onclick = () => {
+    state.candleType = "ha";
+    document.getElementById("ebTypeHA").classList.add("active");
+    document.getElementById("ebTypeCandle").classList.remove("active");
+    renderCandles();
+  };
+
+  document.getElementById("ebToggleGrid").onchange = (e) => {
+    chart.applyOptions({
+      grid: {
+        vertLines: { visible: e.target.checked, color: "#1e2329" },
+        horzLines: { visible: e.target.checked, color: "#1e2329" }
+      }
+    });
+  };
+
+  document.getElementById("ebToggleEntry").onchange = updateEntryLine;
+  document.getElementById("ebFitChart").onclick = () => chart.timeScale().fitContent();
+
+  document.getElementById("ebReloadBtn").onclick = () => {
+    state.symbol = document.getElementById("ebSymbolInput").value.trim().toUpperCase() || "LSKUSDT";
+    document.getElementById("ebSymbolTitle").textContent = state.symbol.replace(/USDT$/, "/USDT");
+    loadKlines();
+    syncBrokerBalances();
+  };
+
+  document.getElementById("ebBuyBtn").onclick = () => sendOrder("BUY");
+  document.getElementById("ebSellBtn").onclick = () => sendOrder("SELL");
+  document.getElementById("ebCloseBtn").onclick = () => {
+    const valUsd = state.baseQty * state.lastPrice;
+    if (valUsd <= 0) {
+      document.getElementById("ebStatusMsg").textContent = "لا توجد صفقة مفتوحة للإغلاق.";
+      return;
+    }
+    sendOrder("SELL", Number(valUsd.toFixed(2)));
+  };
+
+  // بدء التشغيل
+  loadKlines();
+  syncBrokerBalances();
+  setInterval(syncBrokerBalances, 10000);
+})();
+</script>
 
       <label style="font-size:12px;color:#b7bdc6;">المدة الزمنية</label>
       <select id="trade-duration-sec" style="padding:8px 10px;border-radius:8px;background:#1e2329;color:#eaecef;border:1px solid #2b3139;">
@@ -2746,5 +3250,4 @@ if (heading) {
   });
 })();
 </script>
-
 </html>
