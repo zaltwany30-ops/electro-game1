@@ -3103,7 +3103,17 @@ if (heading) {
     }
   }
 
-  async function refreshBrokerTab() {
+  async function refreshBrokerTab() {const pair = data.pair || (data.pairs || []).find(p => p.symbol === state.symbol);
+if (pair) {
+  state.symbol = pair.symbol || state.symbol;
+  state.quoteBal = Number(pair.quoteBalance?.free || 0);
+  state.baseQty = Number(pair.baseBalance?.free || 0);
+  state.minNotional = Number(pair.minNotional || 5);
+  if (pair.price) state.lastPrice = Number(pair.price);
+  document.getElementById("ebSymbolTitle").textContent = pair.label || state.symbol;
+  document.getElementById("ebSymbolInput").value = state.symbol;
+}
+
     const info = document.getElementById("pair-info");
     const sel = document.getElementById("pair-select");
     const list = document.getElementById("assets-list");
