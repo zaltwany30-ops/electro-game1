@@ -3,949 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Electro Broker — منصة التداول والمحافظ الموحدة</title>
-  <!-- Google Identity Services (اختياري - يُفعّل عند ضبط GOOGLE_CLIENT_ID) -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root {
-      --bg: #0b0e11;
-      --panel: #12161c;
-      --panel-2: #181e26;
-      --border: #2b3139;
-      --text: #eaecef;
-      --muted: #848e9c;
-      --gold: #f0b90b;
-      --green: #0ecb81;
-      --red: #f6465d;
-      --blue: #38bdf8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-    }
-    header.topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--gold); }
-    .nav-group, .auth-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, input, select {
-      font-family: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 13px;
-    }
-    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
-    button:hover { border-color: var(--gold); }
-    button.active, button.primary { background: var(--gold); color: #0b0e11; border-color: var(--gold); font-weight: 700; }
-    button.buy { background: var(--green); color: #0b0e11; border: none; font-weight: 800; }
-    button.sell { background: var(--red); color: #fff; border: none; font-weight: 800; }
-    button.close-btn { background: var(--gold); color: #0b0e11; border: none; font-weight: 800; }
-
-    main.shell {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-      padding: 16px;
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--gold); }
-    .hud-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .hud-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-    .hud-box small { display: block; color: var(--muted); font-size: 11px; }
-    .hud-box strong { font-size: 15px; font-variant-numeric: tabular-nums; }
-
-    #electro-trade-tab {
-      display: none;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .ohlc-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-    #eb-canvas {
-      width: 100%;
-      height: 540px;
-      display: block;
-      background: #090c0f;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      cursor: crosshair;
-    }
-    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .sub-panel { display: none; margin-top: 10px; }
-    .sub-panel.active { display: block; }
-
-    .pos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .trade-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    pre.json-box {
-      background: #090c0f;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 12px;
-      overflow: auto;
-      max-height: 260px;
-      direction: ltr;
-      text-align: left;
-      margin: 8px 0 0;
-    }
-    .wallet-list {
-      background: #090c0f;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 12px;
-      max-height: 220px;
-      overflow: auto;
-      font-family: ui-monospace, monospace;
-      direction: ltr;
-      text-align: left;
-    }
-    .pill {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-variant-numeric: tabular-nums;
-    }
-    .user-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--blue); }
-    .user-badge img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-
-    @media (max-width: 960px) {
-      main.shell { grid-template-columns: 1fr; }
-      #eb-canvas { height: 410px; }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span>ELECTRO BROKER</span>
-      <span class="pill" id="conn-pill">غير متصل</span>
-    </div>
-
-    <div class="nav-group">
-      <button type="button" id="tab-game-btn" data-electro-mode="game" class="active">واجهة اللعبة</button>
-      <button type="button" id="tab-trade-btn" data-electro-mode="trade">تبويب التداول</button>
-      <button type="button" id="refresh-btn">تحديث الكل</button>
-    </div>
-
-    <div class="auth-group">
-      <div class="user-badge" id="auth-user-badge">
-        <span id="auth-user-name">ضيف (#1001)</span>
-      </div>
-      <button type="button" id="google-signin-btn">ربط Google</button>
-      <button type="button" id="web3-connect-btn">ربط Web3</button>
-      <button type="button" id="signout-btn" style="display:none;">خروج</button>
-    </div>
-  </header>
-
-  <!-- القسم الرئيسي (اللعبة والمحافظ السريعة) -->
-  <main class="shell">
-    <section class="card">
-      <h2>لوحة القيادة السريعة</h2>
-      <div class="hud-grid">
-        <div class="hud-box"><small>السعر الحالي</small><strong id="hud-price">--</strong></div>
-        <div class="hud-box"><small>الرصيد المرجعي</small><strong id="hud-balance">USDT:110</strong></div>
-        <div class="hud-box"><small>مؤشر السوق</small><strong id="hud-sentiment">مؤشر السوق: --</strong></div>
-      </div>
-      <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">
-        الدفتر الداخلي معزول عن رصيد Binance Spot المرجعي. استخدم «تبويب التداول» للشارت المكبّر، الأطر الزمنية، بيان الصفقة، وإدارة المطابقة والسحب.
-      </p>
-      <div class="row-flex">
-        <button type="button" class="primary" id="btn-show-trade" data-electro-mode="trade">فتح تبويب التداول</button>
-        <button type="button" id="sync-ledger-btn">مزامنة الدفتر الداخلي</button>
-      </div>
-      <pre class="json-box" id="quick-ledger-box">{ "status": "ready" }</pre>
-    </section>
-
-    <section class="card">
-      <h2>حالة المحافظ والربط</h2>
-      <div class="row-flex" style="margin-bottom:8px;">
-        <span class="pill" id="web3-addr-pill">Web3: غير مربوط</span>
-        <span class="pill" id="auth-mode-pill">Auth: Local</span>
-      </div>
-      <div class="wallet-list" id="quick-wallets-list">بانتظار المزامنة...</div>
-    </section>
-  </main>
-
-  <!-- تبويب التداول الكامل (شارت + إعدادات + محافظ + إدارة) -->
-  <section id="electro-trade-tab">
-    <div class="card">
-      <div class="toolbar">
-        <div class="row-flex">
-          <select id="pair-select" aria-label="اختيار الزوج">
-            <option value="LSKUSDT">LSK/USDT</option>
-            <option value="BNBUSDT">BNB/USDT</option>
-            <option value="BTCUSDT">BTC/USDT</option>
-            <option value="ETHUSDT">ETH/USDT</option>
-          </select>
-          <span class="pill" id="eb-live-price" style="color:var(--gold);font-weight:700;">--</span>
-          <span class="pill" id="eb-countdown" style="color:var(--blue);">إغلاق: --:--</span>
-        </div>
-
-        <div class="row-flex" id="eb-tf-bar">
-          <button type="button" class="eb-tf" data-tf="1m">1m</button>
-          <button type="button" class="eb-tf" data-tf="3m">3m</button>
-          <button type="button" class="eb-tf active" data-tf="5m">5m</button>
-          <button type="button" class="eb-tf" data-tf="15m">15m</button>
-          <button type="button" class="eb-tf" data-tf="30m">30m</button>
-          <button type="button" class="eb-tf" data-tf="1h">1h</button>
-          <button type="button" class="eb-tf" data-tf="4h">4h</button>
-          <button type="button" class="eb-tf" data-tf="1d">1d</button>
-        </div>
-
-        <div class="row-flex">
-          <button type="button" id="eb-mode-candle" class="active">شموع</button>
-          <button type="button" id="eb-mode-ha">Heikin Ashi</button>
-          <button type="button" id="eb-fit-btn">إعادة ضبط</button>
-        </div>
-      </div>
-
-      <div class="ohlc-bar" id="eb-ohlc">
-        <span>O: --</span><span>H: --</span><span>L: --</span><span>C: --</span><span>Vol: --</span>
-      </div>
-
-      <canvas id="eb-canvas"></canvas>
-
-      <!-- بيان الصفقة المفتوحة -->
-      <div class="pos-grid">
-        <div class="hud-box"><small>USDT Spot</small><strong id="pos-quote">0.0000</strong></div>
-        <div class="hud-box"><small>رصيد العملة (Spot)</small><strong id="pos-base">0.000000</strong></div>
-        <div class="hud-box"><small>رصيد الدفتر الداخلي</small><strong id="pos-ledger">0.0000</strong></div>
-        <div class="hud-box"><small>سعر الدخول</small><strong id="pos-entry">--</strong></div>
-        <div class="hud-box"><small>الربح / الخسارة (PnL)</small><strong id="pos-pnl">0.0000</strong></div>
-        <div class="hud-box"><small>minNotional</small><strong id="pos-min">5 USDT</strong></div>
-      </div>
-
-      <!-- تنفيذ الأوامر -->
-      <div class="trade-controls">
-        <input type="number" id="amount-usd-input" value="6" min="1" step="0.5" placeholder="المبلغ USDT" />
-        <input type="number" id="trade-duration-sec" value="60" min="5" step="5" placeholder="مدة المؤقت (ث)" />
-        <label class="pill" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="execute-real-spot" /> تنفيذ حقيقي Spot
-        </label>
-        <button type="button" class="buy" id="buy-btn">شراء (BUY)</button>
-        <button type="button" class="sell" id="sell-btn">بيع (SELL)</button>
-        <button type="button" class="close-btn" id="close-trade-btn">إغلاق الصفقة</button>
-      </div>
-
-      <!-- تبويبات فرعية: بيانات الربط، المحافظ، الإعدادات، الإدارة -->
-      <div class="sub-tabs" id="sub-tabs">
-        <button type="button" data-sub="sub-info" class="active">بيان الصفقة والربط</button>
-        <button type="button" data-sub="sub-wallets">المحافظ الحقيقية</button>
-        <button type="button" data-sub="sub-settings">الإعدادات و Google</button>
-        <button type="button" data-sub="sub-admin">المطابقة والإدارة</button>
-      </div>
-
-      <div class="sub-panel active" id="sub-info">
-        <pre class="json-box" id="pair-info">جاري التحميل...</pre>
-      </div>
-
-      <div class="sub-panel" id="sub-wallets">
-        <div class="row-flex" style="margin-bottom:8px;">
-          <label class="pill" style="cursor:pointer;">
-            <input type="checkbox" id="show-zero-assets" /> إظهار الأرصدة الصفرية
-          </label>
-          <button type="button" id="refresh-ledger-btn">تحديث /api/wallet/me</button>
-        </div>
-        <h3 id="assets-heading">العملات في المحفظة (غير الصفرية):</h3>
-        <div class="wallet-list" id="assets-list"></div>
-        <h3 style="margin-top:10px;">أرصدة الدفتر الداخلي (PostgreSQL)</h3>
-        <pre class="json-box" id="ledger-wallet-json">{}</pre>
-      </div>
-
-      <div class="sub-panel" id="sub-settings">
-        <div class="trade-controls">
-          <input type="text" id="cfg-api-base" value="http://127.0.0.1:3000" placeholder="API_BASE" />
-          <input type="text" id="cfg-user-id" value="1001" placeholder="x-user-id" />
-          <input type="text" id="cfg-google-client-id" placeholder="Google OAuth Client ID (اختياري)" />
-          <input type="password" id="cfg-admin-key" placeholder="ADMIN_API_KEY (للإدارة)" />
-        </div>
-        <div class="row-flex" style="margin-top:8px;">
-          <label class="pill" style="cursor:pointer;"><input type="checkbox" id="cfg-show-grid" checked /> الشبكة</label>
-          <label class="pill" style="cursor:pointer;"><input type="checkbox" id="cfg-show-entry" checked /> خط الدخول</label>
-          <button type="button" class="primary" id="save-cfg-btn">حفظ الإعدادات</button>
-        </div>
-      </div>
-
-      <div class="sub-panel" id="sub-admin">
-        <div class="row-flex">
-          <button type="button" id="admin-reconcile-btn">مطابقة /api/admin/reconcile</button>
-          <button type="button" id="admin-wd-btn">السحوبات المعلقة</button>
-          <button type="button" class="sell" id="admin-ks-off-btn">Kill Switch: إيقاف التداول</button>
-          <button type="button" class="buy" id="admin-ks-on-btn">Kill Switch: تفعيل التداول</button>
-        </div>
-        <pre class="json-box" id="admin-output-box">{ "admin": "ready" }</pre>
-      </div>
-    </div>
-  </section>
-
-  <script>
-  (() => {
-    const STORAGE_KEY = "electro_broker_cfg_v1";
-    const TF_MS = {
-      "1m": 60000, "3m": 180000, "5m": 300000, "15m": 900000,
-      "30m": 1800000, "1h": 3600000, "4h": 14400000, "1d": 86400000
-    };
-
-    const savedCfg = (() => {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
-    })();
-
-    let cfg = {
-      apiBase: savedCfg.apiBase || "http://127.0.0.1:3000",
-      userId: savedCfg.userId || "1001",
-      googleClientId: savedCfg.googleClientId || "",
-      adminKey: savedCfg.adminKey || "",
-      showGrid: savedCfg.showGrid ?? true,
-      showEntry: savedCfg.showEntry ?? true,
-      googleProfile: savedCfg.googleProfile || null,
-      web3Address: savedCfg.web3Address || ""
-    };
-
-    let pollId = null;
-    let lastSymbol = "LSKUSDT";
-    let lastInterval = "5m";
-    let candleMode = "candle"; // candle | ha
-    let lastPrice = 0;
-    let quoteFree = 0;
-    let baseFree = 0;
-    let minNotional = 5;
-    let lastCandles = [];
-    let viewOffset = 0; // إزاحة السحب على الشارت
-    let viewCount = 95;
-    let activePosition = null; // { symbol, qty, entryPrice }
-    let ws = null;
-
-    // تهيئة حقول الإعدادات
-    const bindCfgInputs = () => {
-      document.getElementById("cfg-api-base").value = cfg.apiBase;
-      document.getElementById("cfg-user-id").value = cfg.userId;
-      document.getElementById("cfg-google-client-id").value = cfg.googleClientId;
-      document.getElementById("cfg-admin-key").value = cfg.adminKey;
-      document.getElementById("cfg-show-grid").checked = cfg.showGrid;
-      document.getElementById("cfg-show-entry").checked = cfg.showEntry;
-      renderAuthUI();
-    };
-
-    const saveCfg = () => {
-      cfg.apiBase = (document.getElementById("cfg-api-base").value || "http://127.0.0.1:3000").replace(/\/+$/, "");
-      cfg.userId = (document.getElementById("cfg-user-id").value || "1001").trim();
-      cfg.googleClientId = document.getElementById("cfg-google-client-id").value.trim();
-      cfg.adminKey = document.getElementById("cfg-admin-key").value;
-      cfg.showGrid = document.getElementById("cfg-show-grid").checked;
-      cfg.showEntry = document.getElementById("cfg-show-entry").checked;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-      renderAuthUI();
-      initGoogleGIS();
-      refreshBrokerTab();
-    };
-
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => (
-      { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]
-    ));
-
-    const apiHeaders = (extra = {}) => ({
-      "Content-Type": "application/json",
-      "x-user-id": cfg.userId,
-      ...(cfg.googleProfile?.idToken ? { "Authorization": `Bearer ${cfg.googleProfile.idToken}` } : {}),
-      ...extra
-    });
-    // --- قفل منع تكرار google.accounts.id.initialize ---
-    (() => {
-      const installGuard = () => {
-        const gsi = window.google?.accounts?.id;
-        if (!gsi) return false;
-        if (gsi.__ebWrapped) return true;
-
-        const origInit = gsi.initialize.bind(gsi);
-        let initCount = 0;
-
-        gsi.initialize = (cfgObj) => {
-          initCount += 1;
-          if (initCount > 1) {
-            console.warn("[EB-GIS] Blocked duplicate initialize() call:", cfgObj?.client_id);
-            console.trace();
-            return;
-          }
-          window.__ebGisClientId = cfgObj?.client_id || "";
-          return origInit(cfgObj);
-        };
-        gsi.__ebWrapped = true;
-        return true;
-      };
-
-      if (!installGuard()) {
-        const t = setInterval(() => {
-          if (installGuard()) clearInterval(t);
-        }, 150);
-        setTimeout(() => clearInterval(t), 10000);
-      }
-    })();
-
-    // --- ربط Google GIS ---
-
-    // --- ربط Google GIS ---
-    function decodeJwtPayload(jwt) {
-      try {
-        const part = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-        return JSON.parse(decodeURIComponent(escape(atob(part))));
-      } catch { return null; }
-    }
-
-    function initGoogleGIS() {
-      if (!cfg.googleClientId || !window.google?.accounts?.id) return;
-      window.google.accounts.id.initialize({
-        client_id: cfg.googleClientId,
-        callback: (resp) => {
-          const payload = decodeJwtPayload(resp.credential) || {};
-          cfg.googleProfile = {
-            name: payload.name || payload.email || "Google User",
-            email: payload.email || "",
-            picture: payload.picture || "",
-            idToken: resp.credential
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-          renderAuthUI();
-        }
-      });
-    }
-
-    function renderAuthUI() {
-      const nameEl = document.getElementById("auth-user-name");
-      const badge = document.getElementById("auth-user-badge");
-      const signOutBtn = document.getElementById("signout-btn");
-      const modePill = document.getElementById("auth-mode-pill");
-      const w3Pill = document.getElementById("web3-addr-pill");
-
-      badge.querySelectorAll("img").forEach((i) => i.remove());
-      if (cfg.googleProfile) {
-        const img = document.createElement("img");
-        img.src = cfg.googleProfile.picture || "";
-        img.alt = "avatar";
-        if (cfg.googleProfile.picture) badge.prepend(img);
-        nameEl.textContent = `${cfg.googleProfile.name} (#${cfg.userId})`;
-        modePill.textContent = "Auth: Google";
-        signOutBtn.style.display = "inline-block";
-      } else {
-        nameEl.textContent = `حساب #${cfg.userId}`;
-        modePill.textContent = "Auth: Local";
-        signOutBtn.style.display = "none";
-      }
-      w3Pill.textContent = cfg.web3Address
-        ? `Web3: ${cfg.web3Address.slice(0, 6)}...${cfg.web3Address.slice(-4)}`
-        : "Web3: غير مربوط";
-    }
-
-    async function connectWeb3() {
-      if (!window.ethereum) {
-        alert("لم يتم العثور على محفظة Web3 (مثل MetaMask) في المتصفح.");
-        return;
-      }
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      cfg.web3Address = accounts?.[0] || "";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-      renderAuthUI();
-    }
-
-    // --- تحويل Heikin Ashi ---
-    function toHeikinAshi(list) {
-      const out = [];
-      for (let i = 0; i < list.length; i++) {
-        const c = list[i];
-        const close = (c.open + c.high + c.low + c.close) / 4;
-        const open = i === 0 ? (c.open + c.close) / 2 : (out[i - 1].open + out[i - 1].close) / 2;
-        const high = Math.max(c.high, open, close);
-        const low = Math.min(c.low, open, close);
-        out.push({ time: c.time, open, high, low, close, volume: c.volume || 0 });
-      }
-      return out;
-    }
-
-    function computeSentiment(candles) {
-      if (!candles.length) return { label: "محايد", color: "var(--muted)" };
-      const slice = candles.slice(-14);
-      const diff = slice[slice.length - 1].close - slice[0].open;
-      if (diff > 0) return { label: "صاعد", color: "var(--green)" };
-      if (diff < 0) return { label: "هابط", color: "var(--red)" };
-      return { label: "محايد", color: "var(--gold)" };
-    }
-
-    // --- رسم الشارت عالي الدقة ---
-    function drawCandles(candles = lastCandles, symbol = lastSymbol) {
-      const canvas = document.getElementById("eb-canvas");
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.max(320, Math.floor(rect.width || 900));
-      const h = Math.max(300, Math.floor(rect.height || 540));
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-      }
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      const source = candleMode === "ha" ? toHeikinAshi(candles) : candles;
-      if (!source.length) {
-        ctx.fillStyle = "#848e9c";
-        ctx.font = "14px sans-serif";
-        ctx.fillText(`لا توجد شموع متاحة للزوج ${symbol}`, 20, 40);
-        return;
-      }
-
-      const end = Math.max(1, source.length - viewOffset);
-      const start = Math.max(0, end - viewCount);
-      const data = source.slice(start, end);
-
-      const padL = 12, padR = 78, padT = 18, padB = 74;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
-      let minP = Infinity, maxP = -Infinity, maxV = 0;
-      for (const c of data) {
-        if (c.low < minP) minP = c.low;
-        if (c.high > maxP) maxP = c.high;
-        if ((c.volume || 0) > maxV) maxV = c.volume || 0;
-      }
-      if (!isFinite(minP) || minP === maxP) return;
-
-      const yOf = (p) => padT + (1 - (p - minP) / (maxP - minP)) * plotH;
-
-      // شبكة
-      ctx.font = "11px monospace";
-      for (let i = 0; i <= 6; i++) {
-        const p = minP + ((maxP - minP) * i) / 6;
-        const y = yOf(p);
-        if (cfg.showGrid) {
-          ctx.strokeStyle = "#1b2028";
-          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-        }
-        ctx.fillStyle = "#848e9c";
-        ctx.fillText(p.toFixed(p < 1 ? 4 : 2), w - padR + 6, y + 4);
-      }
-
-      const step = plotW / data.length;
-      const bodyW = Math.max(2, step * 0.68);
-      data.forEach((c, i) => {
-        const x = padL + i * step + step / 2;
-        const bull = c.close >= c.open;
-        const color = bull ? "#0ecb81" : "#f6465d";
-
-        // ذيل الشمعة
-        ctx.strokeStyle = color;
-        ctx.beginPath(); ctx.moveTo(x, yOf(c.high)); ctx.lineTo(x, yOf(c.low)); ctx.stroke();
-
-        // جسم الشمعة
-        const yO = yOf(c.open), yC = yOf(c.close);
-        ctx.fillStyle = color;
-        ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(2, Math.abs(yC - yO)));
-
-        // حجم التداول أسفل الشارت
-        if (maxV > 0) {
-          const vh = ((c.volume || 0) / maxV) * 44;
-          ctx.fillStyle = bull ? "rgba(14,203,129,0.28)" : "rgba(246,70,93,0.28)";
-          ctx.fillRect(x - bodyW / 2, h - 22 - vh, bodyW, vh);
-        }
-      });
-
-      // خط سعر الدخول
-      if (cfg.showEntry && activePosition?.symbol === symbol && activePosition.entryPrice > 0) {
-        const ye = yOf(activePosition.entryPrice);
-        if (ye >= padT && ye <= padT + plotH) {
-          ctx.save();
-          ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = "#f0b90b";
-          ctx.beginPath(); ctx.moveTo(padL, ye); ctx.lineTo(w - padR, ye); ctx.stroke();
-          ctx.restore();
-          ctx.fillStyle = "#f0b90b";
-          ctx.fillText(`Entry ${activePosition.entryPrice.toFixed(4)}`, padL + 6, ye - 5);
-        }
-      }
-
-      // خط السعر الحالي
-      if (lastPrice > 0) {
-        const yl = yOf(lastPrice);
-        ctx.strokeStyle = "#38bdf8";
-        ctx.beginPath(); ctx.moveTo(padL, yl); ctx.lineTo(w - padR, yl); ctx.stroke();
-        ctx.fillStyle = "#f0b90b";
-        ctx.fillRect(w - padR, yl - 10, padR - 2, 20);
-        ctx.fillStyle = "#0b0e11";
-        ctx.fillText(lastPrice.toFixed(lastPrice < 1 ? 4 : 2), w - padR + 4, yl + 4);
-      }
-
-      const lastBar = data[data.length - 1];
-      document.getElementById("eb-ohlc").innerHTML =
-        `<span>O: ${lastBar.open.toFixed(4)}</span>` +
-        `<span>H: ${lastBar.high.toFixed(4)}</span>` +
-        `<span>L: ${lastBar.low.toFixed(4)}</span>` +
-        `<span>C: ${lastBar.close.toFixed(4)}</span>` +
-        `<span>Vol: ${Number(lastBar.volume || 0).toFixed(2)}</span>`;
-    }
-
-    // تكبير/تصغير وسحب الشارت
-    (() => {
-      const canvas = document.getElementById("eb-canvas");
-      let dragging = false, lastX = 0;
-      canvas.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        viewCount = Math.min(240, Math.max(25, viewCount + (e.deltaY > 0 ? 10 : -10)));
-        drawCandles();
-      }, { passive: false });
-      canvas.addEventListener("mousedown", (e) => { dragging = true; lastX = e.clientX; });
-      window.addEventListener("mouseup", () => { dragging = false; });
-      canvas.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastX;
-        lastX = e.clientX;
-        viewOffset = Math.max(0, Math.min(Math.max(0, lastCandles.length - 25), viewOffset + Math.round(dx / 10)));
-        drawCandles();
-      });
-    })();
-
-    // --- WebSocket شموع Binance المباشرة ---
-    function connectKlineWS(symbol, interval) {
-      if (ws) { try { ws.close(); } catch {} }
-      const url = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@kline_${interval}`;
-      ws = new WebSocket(url);
-      ws.onmessage = (ev) => {
-        const k = JSON.parse(ev.data)?.k;
-        if (!k) return;
-        const bar = {
-          time: Math.floor(k.t / 1000),
-          open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v
-        };
-        lastPrice = bar.close;
-        const prev = lastCandles[lastCandles.length - 1];
-        if (prev && prev.time === bar.time) lastCandles[lastCandles.length - 1] = bar;
-        else lastCandles.push(bar);
-        drawCandles(lastCandles, symbol);
-        updateHUD();
-      };
-    }
-
-    function updateHUD() {
-      const pTxt = lastPrice ? lastPrice.toFixed(lastPrice < 1 ? 4 : 2) : "--";
-      document.getElementById("hud-price").textContent = pTxt;
-      document.getElementById("eb-live-price").textContent = pTxt;
-      document.getElementById("hud-balance").textContent = `USDT: ${quoteFree.toFixed(4)}`;
-      document.getElementById("pos-quote").textContent = quoteFree.toFixed(4);
-      document.getElementById("pos-base").textContent = baseFree.toFixed(6);
-      document.getElementById("pos-min").textContent = `${minNotional} USDT`;
-
-      const sent = computeSentiment(lastCandles);
-      const sentEl = document.getElementById("hud-sentiment");
-      sentEl.textContent = `مؤشر السوق: ${sent.label}`;
-      sentEl.style.color = sent.color;
-
-      const entryEl = document.getElementById("pos-entry");
-      const pnlEl = document.getElementById("pos-pnl");
-      if (activePosition && activePosition.qty > 0 && activePosition.entryPrice > 0 && lastPrice > 0) {
-        const pnl = (lastPrice - activePosition.entryPrice) * activePosition.qty;
-        const pct = ((lastPrice - activePosition.entryPrice) / activePosition.entryPrice) * 100;
-        entryEl.textContent = activePosition.entryPrice.toFixed(4);
-        pnlEl.textContent = `${pnl >= 0 ? "+" : ""}${pnl.toFixed(4)} (${pct.toFixed(2)}%)`;
-        pnlEl.style.color = pnl >= 0 ? "var(--green)" : "var(--red)";
-      } else {
-        entryEl.textContent = "--";
-        pnlEl.textContent = "0.0000";
-        pnlEl.style.color = "var(--text)";
-      }
-    }
-
-    // --- مزامنة السيرفر والمحافظ ---
-    async function refreshLedger() {
-      try {
-        const res = await fetch(`${cfg.apiBase}/api/wallet/me`, { headers: apiHeaders() });
-        const data = await res.json();
-        document.getElementById("quick-ledger-box").textContent = JSON.stringify(data, null, 2);
-        document.getElementById("ledger-wallet-json").textContent = JSON.stringify(data, null, 2);
-        const accounts = data?.accounts || data?.wallets || [];
-        const usdtAcct = accounts.find((a) => String(a.asset).toUpperCase() === "USDT");
-        document.getElementById("pos-ledger").textContent = Number(usdtAcct?.available ?? 0).toFixed(4);
-      } catch (e) {
-        document.getElementById("quick-ledger-box").textContent = JSON.stringify({ error: e.message }, null, 2);
-      }
-    }
-
-    async function refreshBrokerTab() {
-      const info = document.getElementById("pair-info");
-      const sel = document.getElementById("pair-select");
-      const list = document.getElementById("assets-list");
-      const heading = document.getElementById("assets-heading");
-      const showZero = document.getElementById("show-zero-assets")?.checked ?? false;
-      const pill = document.getElementById("conn-pill");
-
-      const currentSymbol = sel.value || lastSymbol || "LSKUSDT";
-      lastSymbol = currentSymbol;
-
-      try {
-        const [symRes, klineRes] = await Promise.all([
-          fetch(`${cfg.apiBase}/api/broker/symbols?symbols=LSKUSDT,BNBUSDT,BTCUSDT,ETHUSDT`, { headers: apiHeaders() }),
-          fetch(`${cfg.apiBase}/api/broker/klines?symbol=${encodeURIComponent(currentSymbol)}&interval=${encodeURIComponent(lastInterval)}&limit=180`, { headers: apiHeaders() })
-        ]);
-        const symData = await symRes.json();
-        const klineData = await klineRes.json();
-
-        pill.textContent = symData.dryRun ? "LIVE / DRY_RUN" : "LIVE SPOT";
-        pill.style.color = "var(--green)";
-
-        const pairs = Array.isArray(symData?.pairs) ? symData.pairs : symData?.pair ? [symData.pair] : [];
-        if (pairs.length) {
-          sel.innerHTML = pairs.map((p) =>
-            `<option value="${esc(p.symbol)}">${esc(p.label || p.symbol)} — ${esc(p.price ?? "N/A")}</option>`
-          ).join("");
-          sel.value = pairs.some((p) => p.symbol === currentSymbol) ? currentSymbol : pairs[0].symbol;
-        }
-
-        const activePair = pairs.find((p) => p.symbol === sel.value) || pairs[0];
-        if (activePair) {
-          lastPrice = Number(activePair.price || lastPrice || 0);
-          quoteFree = Number(activePair.quoteBalance?.free || 0);
-          baseFree = Number(activePair.baseBalance?.free || 0);
-          minNotional = Number(activePair.minNotional || 5);
-          if (baseFree > 0 && !activePosition) {
-            activePosition = { symbol: sel.value, qty: baseFree, entryPrice: lastPrice };
-          }
-        }
-
-        const rawCandles = Array.isArray(klineData?.candles) ? klineData.candles : [];
-        lastCandles = rawCandles.map((c) => ({
-          time: Number(c.time ?? c.t ?? 0),
-          open: Number(c.open ?? c.o ?? 0),
-          high: Number(c.high ?? c.h ?? 0),
-          low: Number(c.low ?? c.l ?? 0),
-          close: Number(c.close ?? c.c ?? 0),
-          volume: Number(c.volume ?? c.v ?? 0)
-        }));
-
-        info.textContent = JSON.stringify({
-          ok: symData.ok,
-          authenticated: symData.authenticated,
-          dryRun: symData.dryRun,
-          pair: activePair || null
-        }, null, 2);
-
-        const assets = Array.isArray(symData?.assets) ? symData.assets : [];
-        const filtered = showZero ? assets : assets.filter((a) => !a.isZero && (Number(a.free) > 0 || Number(a.locked) > 0));
-        heading.textContent = showZero ? "العملات في المحفظة (بما فيها الصفرية):" : "العملات في المحفظة (غير الصفرية):";
-        const htmlRows = filtered.length
-          ? filtered.map((a) => `<div>${esc(a.asset)}: Free=${esc(a.free)}, Locked=${esc(a.locked)}</div>`).join("")
-          : "<div>لا توجد أرصدة غير صفرية حالياً.</div>";
-        list.innerHTML = htmlRows;
-        document.getElementById("quick-wallets-list").innerHTML = htmlRows;
-
-        drawCandles(lastCandles, sel.value);
-        connectKlineWS(sel.value, lastInterval);
-        updateHUD();
-        refreshLedger();
-      } catch (err) {
-        pill.textContent = "غير متصل";
-        pill.style.color = "var(--red)";
-        info.textContent = `تعذر الاتصال بـ ${cfg.apiBase}: ${err.message}`;
-        drawCandles([], currentSymbol);
-      }
-    }
-
-    function setMode(mode) {
-      const shell = document.querySelector("main.shell");
-      const tab = document.getElementById("electro-trade-tab");
-      const isTrade = mode === "trade";
-      if (shell) shell.style.display = isTrade ? "none" : "grid";
-      if (tab) {
-        tab.style.display = isTrade ? "block" : "none";
-        if (isTrade) {
-          refreshBrokerTab();
-          if (!pollId) pollId = setInterval(refreshBrokerTab, 8000);
-        } else if (pollId) {
-          clearInterval(pollId);
-          pollId = null;
-        }
-      }
-      document.getElementById("tab-game-btn").classList.toggle("active", !isTrade);
-      document.getElementById("tab-trade-btn").classList.toggle("active", isTrade);
-    }
-
-    // عداد إغلاق الشمعة
-    setInterval(() => {
-      const ms = TF_MS[lastInterval] || 300000;
-      const rem = Math.max(0, Math.floor((ms - (Date.now() % ms)) / 1000));
-      const h = Math.floor(rem / 3600);
-      const m = Math.floor((rem % 3600) / 60);
-      const s = rem % 60;
-      const txt = h > 0
-        ? `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`
-        : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-      document.getElementById("eb-countdown").textContent = `إغلاق: ${txt}`;
-    }, 1000);
-
-    // الأحداث
-    document.addEventListener("change", (e) => {
-      if (e.target?.id === "pair-select" || e.target?.id === "show-zero-assets") refreshBrokerTab();
-    });
-
-    document.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button, a");
-      if (!btn) return;
-      const id = btn.id || "";
-
-      if (btn.dataset.electroMode === "trade" || id === "btn-show-trade") { e.preventDefault(); setMode("trade"); return; }
-      if (btn.dataset.electroMode === "game") { e.preventDefault(); setMode("game"); return; }
-      if (id === "refresh-btn" || id === "refresh-ledger-btn" || id === "sync-ledger-btn") { refreshBrokerTab(); return; }
-
-      if (btn.dataset.tf) {
-        lastInterval = btn.dataset.tf;
-        viewOffset = 0;
-        document.querySelectorAll(".eb-tf").forEach((b) => b.classList.toggle("active", b === btn));
-        refreshBrokerTab();
-        return;
-      }
-      if (id === "eb-mode-candle" || id === "eb-mode-ha") {
-        candleMode = id === "eb-mode-ha" ? "ha" : "candle";
-        document.getElementById("eb-mode-candle").classList.toggle("active", candleMode === "candle");
-        document.getElementById("eb-mode-ha").classList.toggle("active", candleMode === "ha");
-        drawCandles();
-        return;
-      }
-      if (id === "eb-fit-btn") { viewOffset = 0; viewCount = 95; drawCandles(); return; }
-
-      if (btn.dataset.sub) {
-        document.querySelectorAll("#sub-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".sub-panel").forEach((p) => p.classList.toggle("active", p.id === btn.dataset.sub));
-        return;
-      }
-
-      if (id === "save-cfg-btn") { saveCfg(); return; }
-      if (id === "web3-connect-btn") { connectWeb3(); return; }
-      if (id === "google-signin-btn") {
-        if (!cfg.googleClientId) { alert("أدخل Google OAuth Client ID أولاً في تبويب الإعدادات و Google."); return; }
-        initGoogleGIS();
-        window.google?.accounts?.id?.prompt();
-        return;
-      }
-      if (id === "signout-btn") {
-        cfg.googleProfile = null;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-        renderAuthUI();
-        return;
-      }
-
-      // الأوامر: BUY / SELL / CLOSE
-      if (id === "buy-btn" || id === "sell-btn" || id === "close-trade-btn") {
-        const symbol = document.getElementById("pair-select").value || lastSymbol;
-        const side = id === "buy-btn" ? "BUY" : "SELL";
-        const amountUsd = id === "close-trade-btn"
-          ? Number((baseFree * lastPrice).toFixed(2))
-          : Number(document.getElementById("amount-usd-input").value || 0);
-        const realSpot = document.getElementById("execute-real-spot").checked;
-        const info = document.getElementById("pair-info");
-
-        if (amountUsd < minNotional) {
-          info.textContent = JSON.stringify({ ok: false, error: "BELOW_MIN_NOTIONAL", minNotional, amountUsd }, null, 2);
-          return;
-        }
-        const endpoint = realSpot ? "/api/broker/live-order" : "/api/broker/order";
-        const idemKey = `eb-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        try {
-          const r = await fetch(`${cfg.apiBase}${endpoint}`, {
-            method: "POST",
-            headers: apiHeaders({ "x-idempotency-key": idemKey }),
-            body: JSON.stringify({ symbol, side, amountUsd, quoteOrderQty: amountUsd })
-          });
-          const out = await r.json();
-          if (side === "BUY" && out?.ok !== false) activePosition = { symbol, qty: amountUsd / (lastPrice || 1), entryPrice: lastPrice };
-          if (side === "SELL" && out?.ok !== false) activePosition = null;
-          info.textContent = JSON.stringify(out, null, 2);
-          refreshBrokerTab();
-        } catch (err) {
-          info.textContent = `خطأ تنفيذ ${side}: ${err.message}`;
-        }
-      }
-
-      // أدوات الإدارة
-      if (id === "admin-reconcile-btn" || id === "admin-wd-btn" || id === "admin-ks-off-btn" || id === "admin-ks-on-btn") {
-        const outBox = document.getElementById("admin-output-box");
-        try {
-          let r;
-          if (id === "admin-reconcile-btn") {
-            r = await fetch(`${cfg.apiBase}/api/admin/reconcile`, { headers: apiHeaders({ "x-admin-key": cfg.adminKey }) });
-          } else if (id === "admin-wd-btn") {
-            r = await fetch(`${cfg.apiBase}/api/admin/withdrawals?status=PENDING_REVIEW`, { headers: apiHeaders({ "x-admin-key": cfg.adminKey }) });
-          } else {
-            r = await fetch(`${cfg.apiBase}/api/admin/kill-switch`, {
-              method: "POST",
-              headers: apiHeaders({ "x-admin-key": cfg.adminKey }),
-              body: JSON.stringify({ tradingEnabled: id === "admin-ks-on-btn" })
-            });
-          }
-          outBox.textContent = JSON.stringify(await r.json(), null, 2);
-        } catch (err) {
-          outBox.textContent = JSON.stringify({ error: err.message }, null, 2);
-        }
-      }
-    });
-
-    window.addEventListener("resize", () => drawCandles());
-    bindCfgInputs();
-    refreshBrokerTab();
-  })();
-    <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>electro-game1 — منصة التداول الحية</title>
   <style>
     :root {
@@ -955,6 +12,7 @@
       --text: #e8eefc;
       --muted: #93a4c3;
       --accent: #22c55e;
+      --blue: #2563eb;
       --danger: #ef4444;
       --warn: #f59e0b;
       --border: #25334d;
@@ -962,55 +20,102 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
-      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
       padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
     }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--panel-2); }
-    .ok { color: var(--accent); border-color: rgba(34,197,94,.4); }
-    .warn { color: var(--warn); border-color: rgba(245,158,11,.4); }
-    .err { color: var(--danger); border-color: rgba(239,68,68,.4); }
-    .tabs { display: flex; gap: 8px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .tab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; }
-    .tab.active { background: #2563eb; border-color: #3b82f6; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    }
+    .badge.ok { color: var(--accent); border-color: rgba(34,197,94,.45); }
+    .badge.warn { color: var(--warn); border-color: rgba(245,158,11,.45); }
+    .badge.err { color: var(--danger); border-color: rgba(239,68,68,.45); }
+    .btn-google {
+      cursor: pointer; background: var(--blue); border: 1px solid #3b82f6; color: #fff;
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .btn-google.connected { background: #15803d; border-color: #22c55e; }
+    .btn-icon {
+      cursor: pointer; background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px;
+    }
+    .config-bar {
+      display: none; gap: 8px; align-items: center; flex-wrap: wrap;
+      padding: 10px 20px; background: #0f1623; border-bottom: 1px solid var(--border);
+    }
+    .config-bar.open { display: flex; }
+    .config-bar input {
+      flex: 1; min-width: 240px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    }
+    .tabs {
+      display: flex; gap: 8px; padding: 12px 20px; background: var(--panel);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .tab {
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--blue); border-color: #3b82f6; }
     main { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; padding: 18px 20px; }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h3 { margin-top: 0; font-size: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
     tr.selectable { cursor: pointer; }
     tr.selectable:hover { background: var(--panel-2); }
+    .wallet-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .wallet-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    }
+    .wallet-box small { color: var(--muted); display: block; margin-bottom: 4px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
     input, select, button.action {
       width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--panel-2); color: var(--text); font-size: 14px;
     }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    button.buy { background: #16a34a; border: none; cursor: pointer; font-weight: 700; }
-    button.sell { background: #dc2626; border: none; cursor: pointer; font-weight: 700; }
+    button.buy { background: #16a34a; border: none; cursor: pointer; font-weight: 700; color: #fff; }
+    button.sell { background: #dc2626; border: none; cursor: pointer; font-weight: 700; color: #fff; }
+    button.logout { background: #334155; border: none; cursor: pointer; color: #fff; margin-top: 8px; }
     pre {
       background: #080c12; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px; font-size: 12px; overflow: auto; max-height: 220px; color: #cbd5e1;
+      padding: 10px; font-size: 12px; overflow: auto; max-height: 230px; color: #cbd5e1;
+      direction: ltr; text-align: left;
     }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <strong>electro-game1</strong> — واجهة السوق الحية
+    <div class="brand">
+      <span>electro-game1</span>
+      <span class="badge">منصة التداول الحية</span>
     </div>
     <div class="badges">
-      <span id="authBadge" class="badge warn">جاري التحقق...</span>
+      <button id="googleLoginBtn" class="btn-google">تسجيل الدخول بـ Google</button>
+      <span id="syncBadge" class="badge warn">المزامنة: بانتظار الدخول</span>
+      <span id="authBadge" class="badge warn">Binance: جاري الفحص...</span>
       <span id="dryBadge" class="badge">DRY_RUN: ?</span>
-      <span id="balanceBadge" class="badge">الرصيد: --</span>
+      <button id="toggleConfigBtn" class="btn-icon" title="إعداد رابط السيرفر">السيرفر ⚙</button>
     </div>
   </header>
 
+  <div id="configBar" class="config-bar">
+    <span style="font-size:13px;color:var(--muted);">رابط الخادم (API_BASE):</span>
+    <input id="apiBaseInput" type="text" placeholder="http://127.0.0.1:3000" />
+    <button id="saveApiBaseBtn" class="btn-icon" style="background:var(--blue);border-color:#3b82f6;">حفظ وإعادة اتصال</button>
+  </div>
+
   <div class="tabs" id="tabsBar">
-    <button class="tab active" data-tab="trending">العملات الرائجة</button>
+    <button class="tab active" data-tab="trending">العملات الرائجة (Spot)</button>
     <button class="tab" data-tab="gold">الذهب (PAXG)</button>
-    <button class="tab" data-tab="futures">العقود الآجلة</button>
-    <button class="tab" data-tab="options">تداول الخيارات</button>
+    <button class="tab" data-tab="futures">العقود الآجلة (Futures)</button>
+    <button class="tab" data-tab="options">تداول الخيارات (Options)</button>
   </div>
 
   <main>
@@ -1024,20 +129,35 @@
             <th>النوع</th>
           </tr>
         </thead>
-        <tbody id="marketRows"></tbody>
+        <tbody id="marketRows">
+          <tr><td colspan="3" style="color:var(--muted);">جاري تحميل الأسعار الحية...</td></tr>
+        </tbody>
       </table>
     </section>
 
     <aside class="card">
+      <h3>المحفظة الحقيقية</h3>
+      <div class="wallet-grid">
+        <div class="wallet-box">
+          <small>رصيد USDT المتاح</small>
+          <strong id="usdtFreeVal">بانتظار المصادقة</strong>
+        </div>
+        <div class="wallet-box">
+          <small>رصيد الأصل النشط</small>
+          <strong id="baseFreeVal">--</strong>
+        </div>
+      </div>
+
       <h3 id="ticketTitle">تنفيذ أمر فوري</h3>
+
       <div id="spotPanel">
         <label>الزوج</label>
         <select id="spotSymbol"></select>
         <label>المبلغ (USDT)</label>
         <input id="spotAmount" type="number" min="5" step="1" value="10" />
         <div class="row">
-          <button class="action buy" onclick="submitSpot('BUY')">شراء (BUY)</button>
-          <button class="action sell" onclick="submitSpot('SELL')">بيع (SELL)</button>
+          <button class="action buy" id="btnSpotBuy">شراء (BUY)</button>
+          <button class="action sell" id="btnSpotSell">بيع (SELL)</button>
         </div>
       </div>
 
@@ -1058,8 +178,8 @@
           <option value="3" selected>3x</option>
         </select>
         <div class="row">
-          <button class="action buy" onclick="submitFutures('LONG')">LONG</button>
-          <button class="action sell" onclick="submitFutures('SHORT')">SHORT</button>
+          <button class="action buy" id="btnFutLong">LONG</button>
+          <button class="action sell" id="btnFutShort">SHORT</button>
         </div>
       </div>
 
@@ -1080,107 +200,270 @@
           <option value="168">7d</option>
         </select>
         <div class="row">
-          <button class="action buy" onclick="submitOptions('CALL')">شراء CALL</button>
-          <button class="action sell" onclick="submitOptions('PUT')">شراء PUT</button>
+          <button class="action buy" id="btnOptCall">شراء CALL</button>
+          <button class="action sell" id="btnOptPut">شراء PUT</button>
         </div>
       </div>
 
-      <label>سجل الاستجابة</label>
+      <button id="googleLogoutBtn" class="action logout" style="display:none;">تسجيل الخروج من Google</button>
+
+      <label>سجل الاستجابة والمزامنة</label>
       <pre id="logBox">جاهز...</pre>
     </aside>
   </main>
 
-  <script>
-    const API_BASE = 'http://127.0.0.1:3000';
-    const HEADERS = {
-      'Content-Type': 'application/json',
-      'x-user-id': '1001'
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // === 1. إعدادات Firebase لمشروع electrotycoon-5a3ab ===
+    // استبدل 956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.comD من Firebase Console -> Project Settings
+    const firebaseConfig = {
+      apiKey: "956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.com",
+      authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+      projectId: "electrotycoon-5a3ab",
+      appId: "956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.com"
     };
 
-    let currentTab = 'trending';
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    // إتاحة المرجع للـ Console وبقية الدوال
+    window.firebaseAuth = auth;
+    window.firebaseReady = true;
+    window.currentIdToken = null;
+
+    // === 2. إعداد رابط السيرفر ===
+    let API_BASE = localStorage.getItem("electro_api_base") || "http://127.0.0.1:3000";
+    const apiBaseInput = document.getElementById("apiBaseInput");
+    apiBaseInput.value = API_BASE;
+
+    let currentTab = "trending";
+    let activeSymbol = "LSKUSDT";
     let marketData = { pairs: [], futures: { contracts: [] }, options: { underlyings: [] }, authenticated: false, dryRun: true };
 
     const log = (obj) => {
-      document.getElementById('logBox').textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+      const box = document.getElementById("logBox");
+      box.textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
     };
+
+    async function getAuthHeaders(extra = {}) {
+      const user = auth.currentUser;
+      const headers = { "Content-Type": "application/json", ...extra };
+      if (user) {
+        const token = await user.getIdToken();
+        window.currentIdToken = token;
+        headers["Authorization"] = `Bearer ${token}`;
+        headers["x-user-id"] = user.uid;
+      } else {
+        headers["x-user-id"] = "guest";
+      }
+      return headers;
+    }
+
+    async function syncWithBroker(user) {
+      const syncBadge = document.getElementById("syncBadge");
+      try {
+        const headers = await getAuthHeaders();
+        const r = await fetch(`${API_BASE}/api/auth/sync`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            uid: user.uid,
+            email: user.email || null,
+            displayName: user.displayName || null
+          })
+        });
+        const data = await r.json();
+        if (r.ok && data.ok) {
+          syncBadge.textContent = "المزامنة: متصلة";
+          syncBadge.className = "badge ok";
+          log({ event: "AUTH_SYNC_OK", data });
+        } else {
+          syncBadge.textContent = `المزامنة: خطأ ${r.status}`;
+          syncBadge.className = "badge err";
+          log({ event: "AUTH_SYNC_FAIL", status: r.status, data });
+        }
+      } catch (e) {
+        syncBadge.textContent = "المزامنة: تعذر الاتصال";
+        syncBadge.className = "badge err";
+        log(`تعذر مزامنة الجلسة مع ${API_BASE}: ${e.message}`);
+      }
+    }
 
     async function refreshMarket() {
       try {
-        const r = await fetch(`${API_BASE}/api/broker/symbols?symbol=LSKUSDT`, { headers: HEADERS });
+        const headers = await getAuthHeaders();
+        const r = await fetch(`${API_BASE}/api/broker/symbols?symbol=${encodeURIComponent(activeSymbol)}`, { headers });
         const data = await r.json();
         marketData = data;
 
-        const authBadge = document.getElementById('authBadge');
-        authBadge.textContent = data.authenticated ? 'Binance: متصل' : 'Binance: غير موثّق (-2015)';
-        authBadge.className = `badge ${data.authenticated ? 'ok' : 'err'}`;
+        const authBadge = document.getElementById("authBadge");
+        authBadge.textContent = data.authenticated ? "Binance: متصل" : "Binance: غير موثّق (-2015)";
+        authBadge.className = `badge ${data.authenticated ? "ok" : "err"}`;
 
-        const dryBadge = document.getElementById('dryBadge');
-        dryBadge.textContent = `DRY_RUN: ${data.dryRun ? 'ON' : 'OFF'}`;
-        dryBadge.className = `badge ${data.dryRun ? 'warn' : 'ok'}`;
+        const dryBadge = document.getElementById("dryBadge");
+        dryBadge.textContent = `DRY_RUN: ${data.dryRun ? "ON" : "OFF"}`;
+        dryBadge.className = `badge ${data.dryRun ? "warn" : "ok"}`;
 
-        const balBadge = document.getElementById('balanceBadge');
-        const free = data.pair?.quoteBalance?.free ?? 0;
-        balBadge.textContent = data.authenticated ? `الرصيد: ${Number(free).toFixed(4)} USDT` : 'الرصيد: بانتظار المصادقة';
+        const pairObj = data.pair || data.pairs?.[0] || null;
+        const quoteFree = pairObj?.quoteBalance?.free;
+        const baseFree = pairObj?.baseBalance?.free;
+        const baseAsset = pairObj?.baseAsset || "";
+
+        document.getElementById("usdtFreeVal").textContent = data.authenticated && typeof quoteFree === "number"
+          ? `${quoteFree.toFixed(4)} USDT`
+          : "بانتظار المصادقة";
+        document.getElementById("baseFreeVal").textContent = data.authenticated && typeof baseFree === "number"
+          ? `${baseFree.toFixed(4)} ${baseAsset}`
+          : "--";
 
         renderTab();
       } catch (e) {
+        document.getElementById("authBadge").textContent = "السيرفر: غير متصل";
+        document.getElementById("authBadge").className = "badge err";
         log(`تعذر الاتصال بـ ${API_BASE}: ${e.message}`);
       }
     }
 
     function renderTab() {
-      const tbody = document.getElementById('marketRows');
-      const spotPanel = document.getElementById('spotPanel');
-      const futuresPanel = document.getElementById('futuresPanel');
-      const optionsPanel = document.getElementById('optionsPanel');
-      const spotSelect = document.getElementById('spotSymbol');
+      const tbody = document.getElementById("marketRows");
+      const spotPanel = document.getElementById("spotPanel");
+      const futuresPanel = document.getElementById("futuresPanel");
+      const optionsPanel = document.getElementById("optionsPanel");
+      const spotSelect = document.getElementById("spotSymbol");
 
-      spotPanel.style.display = (currentTab === 'trending' || currentTab === 'gold') ? 'block' : 'none';
-      futuresPanel.style.display = currentTab === 'futures' ? 'block' : 'none';
-      optionsPanel.style.display = currentTab === 'options' ? 'block' : 'none';
+      spotPanel.style.display = (currentTab === "trending" || currentTab === "gold") ? "block" : "none";
+      futuresPanel.style.display = currentTab === "futures" ? "block" : "none";
+      optionsPanel.style.display = currentTab === "options" ? "block" : "none";
 
       const pairs = marketData.pairs || [];
-      spotSelect.innerHTML = pairs.map(p => `<option value="${p.symbol}">${p.label} (${p.category === 'gold' ? 'ذهب' : 'عملة'})</option>`).join('');
+      if (pairs.length) {
+        spotSelect.innerHTML = pairs.map((p) => `<option value="${p.symbol}" ${p.symbol === activeSymbol ? "selected" : ""}>${p.label} (${p.category === "gold" ? "ذهب" : "عملة"})</option>`).join("");
+      }
 
-      if (currentTab === 'trending' || currentTab === 'gold') {
-        const filtered = pairs.filter(p => p.category === currentTab);
-        document.getElementById('marketTitle').textContent = currentTab === 'gold' ? 'الذهب (Spot / PAXG)' : 'العملات الرائجة (Spot)';
-        tbody.innerHTML = filtered.map(p => `
-          <tr class="selectable" onclick="document.getElementById('spotSymbol').value='${p.symbol}'">
-            <td><strong>${p.label}</strong></td>
-            <td>${Number(p.price).toLocaleString()}</td>
-            <td>${currentTab === 'gold' ? 'ذهب' : 'Spot'}</td>
-          </tr>
-        `).join('');
-      } else if (currentTab === 'futures') {
-        document.getElementById('marketTitle').textContent = 'العقود الآجلة (Mark Price Reference)';
+      if (currentTab === "trending" || currentTab === "gold") {
+        const filtered = pairs.filter((p) => p.category === currentTab);
+        document.getElementById("marketTitle").textContent = currentTab === "gold" ? "الذهب (Spot / PAXG)" : "العملات الرائجة (Spot)";
+        document.getElementById("ticketTitle").textContent = currentTab === "gold" ? "تنفيذ أمر ذهب (Spot)" : "تنفيذ أمر فوري (Spot)";
+        tbody.innerHTML = filtered.length
+          ? filtered.map((p) => `
+            <tr class="selectable" data-sym="${p.symbol}">
+              <td><strong>${p.label}</strong></td>
+              <td>${Number(p.price).toLocaleString()}</td>
+              <td>${currentTab === "gold" ? "ذهب" : "Spot"}</td>
+            </tr>`).join("")
+          : `<tr><td colspan="3" style="color:var(--muted);">لا توجد أزواج معروضة حالياً.</td></tr>`;
+      } else if (currentTab === "futures") {
+        document.getElementById("marketTitle").textContent = "العقود الآجلة (Mark Price Reference)";
+        document.getElementById("ticketTitle").textContent = "فتح عقد آجل (Futures)";
         const contracts = marketData.futures?.contracts || [];
-        tbody.innerHTML = contracts.map(c => `
-          <tr class="selectable" onclick="document.getElementById('futSymbol').value='${c.symbol}'">
-            <td><strong>${c.label}</strong></td>
-            <td>${Number(c.markPrice || c.price).toLocaleString()}</td>
-            <td>Futures</td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = contracts.length
+          ? contracts.map((c) => `
+            <tr class="selectable" data-fut="${c.symbol}">
+              <td><strong>${c.label}</strong></td>
+              <td>${Number(c.markPrice || c.price).toLocaleString()}</td>
+              <td>Futures</td>
+            </tr>`).join("")
+          : `<tr><td colspan="3" style="color:var(--muted);">لا توجد عقود متاحة حالياً.</td></tr>`;
       } else {
-        document.getElementById('marketTitle').textContent = 'تداول الخيارات (Options Simulation)';
-        const list = marketData.options?.underlyings || ['BTC', 'ETH', 'SOL', 'PAXG'];
-        tbody.innerHTML = list.map(u => `
-          <tr class="selectable" onclick="document.getElementById('optUnderlying').value='${u}'">
+        document.getElementById("marketTitle").textContent = "تداول الخيارات (Options Simulation)";
+        document.getElementById("ticketTitle").textContent = "شراء عقد خيار (Simulation)";
+        const list = marketData.options?.underlyings || ["BTC", "ETH", "SOL", "PAXG"];
+        tbody.innerHTML = list.map((u) => `
+          <tr class="selectable" data-opt="${u}">
             <td><strong>${u}/USDT Options</strong></td>
             <td>Call / Put</td>
             <td>SIM</td>
-          </tr>
-        `).join('');
+          </tr>`).join("");
       }
     }
 
+    // === 3. أحداث تسجيل الدخول والمزامنة ===
+    const loginBtn = document.getElementById("googleLoginBtn");
+    const logoutBtn = document.getElementById("googleLogoutBtn");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        loginBtn.textContent = user.email || "متصل بـ Google";
+        loginBtn.classList.add("connected");
+        logoutBtn.style.display = "block";
+        await syncWithBroker(user);
+      } else {
+        window.currentIdToken = null;
+        loginBtn.textContent = "تسجيل الدخول بـ Google";
+        loginBtn.classList.remove("connected");
+        logoutBtn.style.display = "none";
+        document.getElementById("syncBadge").textContent = "المزامنة: بانتظار الدخول";
+        document.getElementById("syncBadge").className = "badge warn";
+      }
+      refreshMarket();
+    });
+
+    loginBtn.addEventListener("click", async () => {
+      if (auth.currentUser) return;
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+          await signInWithRedirect(auth, provider);
+        } else {
+          log(`GOOGLE_AUTH_ERR: ${err.code} — ${err.message}`);
+        }
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      log("تم تسجيل الخروج من Google.");
+    });
+
+    // === 4. أحداث التبويبات والأوامر ===
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    document.getElementById("marketRows").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr");
+      if (!tr) return;
+      if (tr.dataset.sym) {
+        activeSymbol = tr.dataset.sym;
+        document.getElementById("spotSymbol").value = activeSymbol;
+        refreshMarket();
+      } else if (tr.dataset.fut) {
+        document.getElementById("futSymbol").value = tr.dataset.fut;
+      } else if (tr.dataset.opt) {
+        document.getElementById("optUnderlying").value = tr.dataset.opt;
+      }
+    });
+
+    document.getElementById("spotSymbol").addEventListener("change", (e) => {
+      activeSymbol = e.target.value;
+      refreshMarket();
+    });
+
     async function submitSpot(side) {
-      const symbol = document.getElementById('spotSymbol').value;
-      const quoteOrderQty = Number(document.getElementById('spotAmount').value);
+      const symbol = document.getElementById("spotSymbol").value || activeSymbol;
+      const quoteOrderQty = Number(document.getElementById("spotAmount").value);
+      const headers = await getAuthHeaders({
+        "x-idempotency-key": `spot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+      });
       const r = await fetch(`${API_BASE}/api/broker/live-order`, {
-        method: 'POST',
-        headers: { ...HEADERS, 'x-idempotency-key': `spot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` },
+        method: "POST",
+        headers,
         body: JSON.stringify({ symbol, side, quoteOrderQty })
       });
       log(await r.json());
@@ -1188,108 +471,56 @@
     }
 
     async function submitFutures(side) {
-      const symbol = document.getElementById('futSymbol').value;
-      const marginUsd = Number(document.getElementById('futMargin').value);
-      const leverage = Number(document.getElementById('futLeverage').value);
+      const symbol = document.getElementById("futSymbol").value;
+      const marginUsd = Number(document.getElementById("futMargin").value);
+      const leverage = Number(document.getElementById("futLeverage").value);
+      const headers = await getAuthHeaders();
       const r = await fetch(`${API_BASE}/api/futures/order`, {
-        method: 'POST',
-        headers: HEADERS,
+        method: "POST",
+        headers,
         body: JSON.stringify({ symbol, side, marginUsd, leverage })
       });
       log(await r.json());
     }
 
     async function submitOptions(type) {
-      const underlying = document.getElementById('optUnderlying').value;
-      const contracts = Number(document.getElementById('optContracts').value);
-      const expiryHours = Number(document.getElementById('optExpiry').value);
+      const underlying = document.getElementById("optUnderlying").value;
+      const contracts = Number(document.getElementById("optContracts").value);
+      const expiryHours = Number(document.getElementById("optExpiry").value);
+      const headers = await getAuthHeaders();
       const r = await fetch(`${API_BASE}/api/options/order`, {
-        method: 'POST',
-        headers: HEADERS,
+        method: "POST",
+        headers,
         body: JSON.stringify({ underlying, type, contracts, expiryHours })
       });
       log(await r.json());
     }
 
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentTab = btn.dataset.tab;
-        renderTab();
-      });
+    document.getElementById("btnSpotBuy").addEventListener("click", () => submitSpot("BUY"));
+    document.getElementById("btnSpotSell").addEventListener("click", () => submitSpot("SELL"));
+    document.getElementById("btnFutLong").addEventListener("click", () => submitFutures("LONG"));
+    document.getElementById("btnFutShort").addEventListener("click", () => submitFutures("SHORT"));
+    document.getElementById("btnOptCall").addEventListener("click", () => submitOptions("CALL"));
+    document.getElementById("btnOptPut").addEventListener("click", () => submitOptions("PUT"));
+
+    // === 5. إعداد رابط السيرفر ===
+    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
+      document.getElementById("configBar").classList.toggle("open");
+    });
+
+    document.getElementById("saveApiBaseBtn").addEventListener("click", () => {
+      const val = apiBaseInput.value.trim().replace(/\/+$/, "");
+      if (!val) return;
+      API_BASE = val;
+      localStorage.setItem("electro_api_base", API_BASE);
+      document.getElementById("configBar").classList.remove("open");
+      log(`تم تحديث رابط السيرفر إلى: ${API_BASE}`);
+      if (auth.currentUser) syncWithBroker(auth.currentUser);
+      refreshMarket();
     });
 
     refreshMarket();
     setInterval(refreshMarket, 15000);
-  </<!-- زر الربط في شريط الرأس (header) -->
-<button id="googleLoginBtn" class="badge" style="cursor:pointer;background:#2563eb;border-color:#3b82f6;color:#fff;">
-  تسجيل الدخول بـ Google
-</button>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "electrotycoon-5a3ab.firebaseapp.com",
-    projectId: "electrotycoon-5a3ab",
-    appId: "YOUR_APP_ID"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
-
-  // إتاحة المرجع للـ Console وبقية الدوال
-  window.firebaseAuth = auth;
-
-  const btn = document.getElementById("googleLoginBtn");
-
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      btn.textContent = user.email || "متصل بـ Google";
-      btn.style.background = "#16a34a";
-      // مزامنة التوكن مع السيرفر المحلي
-      const idToken = await user.getIdToken();
-      window.currentIdToken = idToken;
-      await fetch("http://127.0.0.1:3000/api/auth/sync", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${idToken}`,
-          "x-user-id": user.uid
-        },
-        body: JSON.stringify({
-          uid: user.uid,
-          email: user.email || null,
-          displayName: user.displayName || null
-        })
-      }).then(r => r.json()).then(console.log).catch(console.error);
-    } else {
-      btn.textContent = "تسجيل الدخول بـ Google";
-      btn.style.background = "#2563eb";
-      window.currentIdToken = null;
-    }
-  });
-
-  btn.addEventListener("click", async () => {
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (err) {
-      if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
-        await signInWithRedirect(auth, provider);
-      } else {
-        console.error("Google Sign-In error:", err.code, err.message);
-      }
-    }
-  });
-</script>
->
-</body>
-</html>
-
   </script>
 </body>
 </html>
