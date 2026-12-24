@@ -1222,7 +1222,71 @@
 
     refreshMarket();
     setInterval(refreshMarket, 15000);
-  </script>
+  </<!-- زر الربط في شريط الرأس (header) -->
+<button id="googleLoginBtn" class="badge" style="cursor:pointer;background:#2563eb;border-color:#3b82f6;color:#fff;">
+  تسجيل الدخول بـ Google
+</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "electrotycoon-5a3ab.firebaseapp.com",
+    projectId: "electrotycoon-5a3ab",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  // إتاحة المرجع للـ Console وبقية الدوال
+  window.firebaseAuth = auth;
+
+  const btn = document.getElementById("googleLoginBtn");
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      btn.textContent = user.email || "متصل بـ Google";
+      btn.style.background = "#16a34a";
+      // مزامنة التوكن مع السيرفر المحلي
+      const idToken = await user.getIdToken();
+      window.currentIdToken = idToken;
+      await fetch("http://127.0.0.1:3000/api/auth/sync", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${idToken}`,
+          "x-user-id": user.uid
+        },
+        body: JSON.stringify({
+          uid: user.uid,
+          email: user.email || null,
+          displayName: user.displayName || null
+        })
+      }).then(r => r.json()).then(console.log).catch(console.error);
+    } else {
+      btn.textContent = "تسجيل الدخول بـ Google";
+      btn.style.background = "#2563eb";
+      window.currentIdToken = null;
+    }
+  });
+
+  btn.addEventListener("click", async () => {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+        await signInWithRedirect(auth, provider);
+      } else {
+        console.error("Google Sign-In error:", err.code, err.message);
+      }
+    }
+  });
+</script>
+>
 </body>
 </html>
 
