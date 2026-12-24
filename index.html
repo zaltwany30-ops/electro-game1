@@ -941,6 +941,291 @@
     bindCfgInputs();
     refreshBrokerTab();
   })();
+    <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>electro-game1 — منصة التداول الحية</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131b2b;
+      --panel-2: #1a253b;
+      --text: #e8eefc;
+      --muted: #93a4c3;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #25334d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--panel-2); }
+    .ok { color: var(--accent); border-color: rgba(34,197,94,.4); }
+    .warn { color: var(--warn); border-color: rgba(245,158,11,.4); }
+    .err { color: var(--danger); border-color: rgba(239,68,68,.4); }
+    .tabs { display: flex; gap: 8px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .tab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; }
+    .tab.active { background: #2563eb; border-color: #3b82f6; }
+    main { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; padding: 18px 20px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    tr.selectable { cursor: pointer; }
+    tr.selectable:hover { background: var(--panel-2); }
+    label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
+    input, select, button.action {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 14px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    button.buy { background: #16a34a; border: none; cursor: pointer; font-weight: 700; }
+    button.sell { background: #dc2626; border: none; cursor: pointer; font-weight: 700; }
+    pre {
+      background: #080c12; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 12px; overflow: auto; max-height: 220px; color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>electro-game1</strong> — واجهة السوق الحية
+    </div>
+    <div class="badges">
+      <span id="authBadge" class="badge warn">جاري التحقق...</span>
+      <span id="dryBadge" class="badge">DRY_RUN: ?</span>
+      <span id="balanceBadge" class="badge">الرصيد: --</span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabsBar">
+    <button class="tab active" data-tab="trending">العملات الرائجة</button>
+    <button class="tab" data-tab="gold">الذهب (PAXG)</button>
+    <button class="tab" data-tab="futures">العقود الآجلة</button>
+    <button class="tab" data-tab="options">تداول الخيارات</button>
+  </div>
+
+  <main>
+    <section class="card">
+      <h3 id="marketTitle">العملات الرائجة (Spot)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الأصل</th>
+            <th>السعر الحي</th>
+            <th>النوع</th>
+          </tr>
+        </thead>
+        <tbody id="marketRows"></tbody>
+      </table>
+    </section>
+
+    <aside class="card">
+      <h3 id="ticketTitle">تنفيذ أمر فوري</h3>
+      <div id="spotPanel">
+        <label>الزوج</label>
+        <select id="spotSymbol"></select>
+        <label>المبلغ (USDT)</label>
+        <input id="spotAmount" type="number" min="5" step="1" value="10" />
+        <div class="row">
+          <button class="action buy" onclick="submitSpot('BUY')">شراء (BUY)</button>
+          <button class="action sell" onclick="submitSpot('SELL')">بيع (SELL)</button>
+        </div>
+      </div>
+
+      <div id="futuresPanel" style="display:none">
+        <label>العقد</label>
+        <select id="futSymbol">
+          <option value="BTCUSDT">BTCUSDT</option>
+          <option value="ETHUSDT">ETHUSDT</option>
+          <option value="SOLUSDT">SOLUSDT</option>
+          <option value="PAXGUSDT">PAXGUSDT (ذهب)</option>
+        </select>
+        <label>الهامش (USDT)</label>
+        <input id="futMargin" type="number" min="5" step="1" value="10" />
+        <label>الرافعة المالية</label>
+        <select id="futLeverage">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="3" selected>3x</option>
+        </select>
+        <div class="row">
+          <button class="action buy" onclick="submitFutures('LONG')">LONG</button>
+          <button class="action sell" onclick="submitFutures('SHORT')">SHORT</button>
+        </div>
+      </div>
+
+      <div id="optionsPanel" style="display:none">
+        <label>الأصل الأساسي</label>
+        <select id="optUnderlying">
+          <option value="BTC">BTC</option>
+          <option value="ETH">ETH</option>
+          <option value="SOL">SOL</option>
+          <option value="PAXG">PAXG (ذهب)</option>
+        </select>
+        <label>عدد العقود</label>
+        <input id="optContracts" type="number" min="1" max="20" value="1" />
+        <label>المدة (ساعة)</label>
+        <select id="optExpiry">
+          <option value="1">1h</option>
+          <option value="24" selected>24h</option>
+          <option value="168">7d</option>
+        </select>
+        <div class="row">
+          <button class="action buy" onclick="submitOptions('CALL')">شراء CALL</button>
+          <button class="action sell" onclick="submitOptions('PUT')">شراء PUT</button>
+        </div>
+      </div>
+
+      <label>سجل الاستجابة</label>
+      <pre id="logBox">جاهز...</pre>
+    </aside>
+  </main>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:3000';
+    const HEADERS = {
+      'Content-Type': 'application/json',
+      'x-user-id': '1001'
+    };
+
+    let currentTab = 'trending';
+    let marketData = { pairs: [], futures: { contracts: [] }, options: { underlyings: [] }, authenticated: false, dryRun: true };
+
+    const log = (obj) => {
+      document.getElementById('logBox').textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+    };
+
+    async function refreshMarket() {
+      try {
+        const r = await fetch(`${API_BASE}/api/broker/symbols?symbol=LSKUSDT`, { headers: HEADERS });
+        const data = await r.json();
+        marketData = data;
+
+        const authBadge = document.getElementById('authBadge');
+        authBadge.textContent = data.authenticated ? 'Binance: متصل' : 'Binance: غير موثّق (-2015)';
+        authBadge.className = `badge ${data.authenticated ? 'ok' : 'err'}`;
+
+        const dryBadge = document.getElementById('dryBadge');
+        dryBadge.textContent = `DRY_RUN: ${data.dryRun ? 'ON' : 'OFF'}`;
+        dryBadge.className = `badge ${data.dryRun ? 'warn' : 'ok'}`;
+
+        const balBadge = document.getElementById('balanceBadge');
+        const free = data.pair?.quoteBalance?.free ?? 0;
+        balBadge.textContent = data.authenticated ? `الرصيد: ${Number(free).toFixed(4)} USDT` : 'الرصيد: بانتظار المصادقة';
+
+        renderTab();
+      } catch (e) {
+        log(`تعذر الاتصال بـ ${API_BASE}: ${e.message}`);
+      }
+    }
+
+    function renderTab() {
+      const tbody = document.getElementById('marketRows');
+      const spotPanel = document.getElementById('spotPanel');
+      const futuresPanel = document.getElementById('futuresPanel');
+      const optionsPanel = document.getElementById('optionsPanel');
+      const spotSelect = document.getElementById('spotSymbol');
+
+      spotPanel.style.display = (currentTab === 'trending' || currentTab === 'gold') ? 'block' : 'none';
+      futuresPanel.style.display = currentTab === 'futures' ? 'block' : 'none';
+      optionsPanel.style.display = currentTab === 'options' ? 'block' : 'none';
+
+      const pairs = marketData.pairs || [];
+      spotSelect.innerHTML = pairs.map(p => `<option value="${p.symbol}">${p.label} (${p.category === 'gold' ? 'ذهب' : 'عملة'})</option>`).join('');
+
+      if (currentTab === 'trending' || currentTab === 'gold') {
+        const filtered = pairs.filter(p => p.category === currentTab);
+        document.getElementById('marketTitle').textContent = currentTab === 'gold' ? 'الذهب (Spot / PAXG)' : 'العملات الرائجة (Spot)';
+        tbody.innerHTML = filtered.map(p => `
+          <tr class="selectable" onclick="document.getElementById('spotSymbol').value='${p.symbol}'">
+            <td><strong>${p.label}</strong></td>
+            <td>${Number(p.price).toLocaleString()}</td>
+            <td>${currentTab === 'gold' ? 'ذهب' : 'Spot'}</td>
+          </tr>
+        `).join('');
+      } else if (currentTab === 'futures') {
+        document.getElementById('marketTitle').textContent = 'العقود الآجلة (Mark Price Reference)';
+        const contracts = marketData.futures?.contracts || [];
+        tbody.innerHTML = contracts.map(c => `
+          <tr class="selectable" onclick="document.getElementById('futSymbol').value='${c.symbol}'">
+            <td><strong>${c.label}</strong></td>
+            <td>${Number(c.markPrice || c.price).toLocaleString()}</td>
+            <td>Futures</td>
+          </tr>
+        `).join('');
+      } else {
+        document.getElementById('marketTitle').textContent = 'تداول الخيارات (Options Simulation)';
+        const list = marketData.options?.underlyings || ['BTC', 'ETH', 'SOL', 'PAXG'];
+        tbody.innerHTML = list.map(u => `
+          <tr class="selectable" onclick="document.getElementById('optUnderlying').value='${u}'">
+            <td><strong>${u}/USDT Options</strong></td>
+            <td>Call / Put</td>
+            <td>SIM</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function submitSpot(side) {
+      const symbol = document.getElementById('spotSymbol').value;
+      const quoteOrderQty = Number(document.getElementById('spotAmount').value);
+      const r = await fetch(`${API_BASE}/api/broker/live-order`, {
+        method: 'POST',
+        headers: { ...HEADERS, 'x-idempotency-key': `spot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` },
+        body: JSON.stringify({ symbol, side, quoteOrderQty })
+      });
+      log(await r.json());
+      refreshMarket();
+    }
+
+    async function submitFutures(side) {
+      const symbol = document.getElementById('futSymbol').value;
+      const marginUsd = Number(document.getElementById('futMargin').value);
+      const leverage = Number(document.getElementById('futLeverage').value);
+      const r = await fetch(`${API_BASE}/api/futures/order`, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({ symbol, side, marginUsd, leverage })
+      });
+      log(await r.json());
+    }
+
+    async function submitOptions(type) {
+      const underlying = document.getElementById('optUnderlying').value;
+      const contracts = Number(document.getElementById('optContracts').value);
+      const expiryHours = Number(document.getElementById('optExpiry').value);
+      const r = await fetch(`${API_BASE}/api/options/order`, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({ underlying, type, contracts, expiryHours })
+      });
+      log(await r.json());
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    refreshMarket();
+    setInterval(refreshMarket, 15000);
+  </script>
+</body>
+</html>
+
   </script>
 </body>
 </html>
