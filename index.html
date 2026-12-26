@@ -79,18 +79,35 @@
     }
     @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
 
+    .stack { display: flex; flex-direction: column; gap: 16px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.25);
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .card-head h2 { margin: 0; font-size: 16px; }
+
+    .chart-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .chart-toolbar select { width: auto; min-width: 120px; padding: 6px 10px; font-size: 12px; }
+    .chart-box {
+      position: relative; width: 100%; height: 340px;
+      background: #060a12; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    #candleChart { width: 100%; height: 100%; display: block; }
+    .chart-meta {
+      display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px;
+      font-size: 12px; color: var(--muted); direction: ltr;
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid rgba(36,52,79,.65); text-align: right; }
     th { color: var(--muted); font-size: 12px; font-weight: 700; }
     tr.row-click { cursor: pointer; }
     tr.row-click:hover { background: rgba(56,189,248,.08); }
+    tr.row-active { background: rgba(56,189,248,.14); }
     .num { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
 
     .wallets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .wallet-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
@@ -140,24 +157,59 @@
   </nav>
 
   <main class="grid">
-    <section class="card">
-      <div class="card-head">
-        <h2 id="marketHeading">العملات الرائجة (Spot)</h2>
-        <span class="pill" id="feedSourcePill">المصدر: Binance Public</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>الأصل</th>
-            <th>السعر الحي</th>
-            <th>التصنيف</th>
-          </tr>
-        </thead>
-        <tbody id="marketBody">
-          <tr><td colspan="3" style="color:var(--muted);">جاري تحميل الأسعار...</td></tr>
-        </tbody>
-      </table>
-    </section>
+    <div class="stack">
+      <section class="card">
+        <div class="card-head">
+          <h2 id="chartHeading">شارت الشموع — BTCUSDT</h2>
+          <div class="chart-toolbar">
+            <select id="chartSymbol">
+              <option value="BTCUSDT">BTCUSDT</option>
+              <option value="ETHUSDT">ETHUSDT</option>
+              <option value="BNBUSDT">BNBUSDT</option>
+              <option value="SOLUSDT">SOLUSDT</option>
+              <option value="LSKUSDT">LSKUSDT</option>
+              <option value="PAXGUSDT">PAXGUSDT (ذهب)</option>
+            </select>
+            <select id="chartInterval">
+              <option value="1m" selected>1m</option>
+              <option value="5m">5m</option>
+              <option value="15m">15m</option>
+              <option value="1h">1h</option>
+            </select>
+            <button id="refreshChartBtn">تحديث</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="candleChart"></canvas>
+        </div>
+        <div class="chart-meta" id="chartMeta">
+          <span>O: --</span>
+          <span>H: --</span>
+          <span>L: --</span>
+          <span>C: --</span>
+          <span>Source: --</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 id="marketHeading">العملات الرائجة (Spot)</h2>
+          <span class="pill" id="feedSourcePill">المصدر: بانتظار المزامنة</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>الأصل</th>
+              <th>السعر الحي</th>
+              <th>التصنيف / التغير 24h</th>
+            </tr>
+          </thead>
+          <tbody id="marketBody">
+            <tr><td colspan="3" style="color:var(--muted);">جاري تحميل الأسعار...</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
 
     <aside class="card">
       <div class="card-head">
@@ -237,7 +289,6 @@
   </main>
 
   <script type="module">
-    // Firebase JS SDK (Modular CDN) - اضبط المفاتيح من Firebase Console -> Project Settings
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
       getAuth,
@@ -252,33 +303,36 @@
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
     const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
+      apiKey: "AIzaSyCE2pnAAepbRiqJ7nbwh17vEeh_W37cyFA",
       authDomain: "electrotycoon-5a3ab.firebaseapp.com",
       projectId: "electrotycoon-5a3ab",
       appId: "YOUR_FIREBASE_APP_ID"
     };
 
-    const DEFAULT_SYMBOLS = [
-      { symbol: "BTCUSDT", label: "BTC/USDT", category: "trending", price: 0 },
-      { symbol: "ETHUSDT", label: "ETH/USDT", category: "trending", price: 0 },
-      { symbol: "SOLUSDT", label: "SOL/USDT", category: "trending", price: 0 },
-      { symbol: "BNBUSDT", label: "BNB/USDT", category: "trending", price: 0 },
-      { symbol: "XRPUSDT", label: "XRP/USDT", category: "trending", price: 0 },
-      { symbol: "DOGEUSDT", label: "DOGE/USDT", category: "trending", price: 0 },
-      { symbol: "LSKUSDT", label: "LSK/USDT", category: "trending", price: 0 },
-      { symbol: "PAXGUSDT", label: "PAXG/USDT", category: "gold", price: 0 }
+    const DEFAULT_PAIRS = [
+      { symbol: "BTCUSDT", label: "BTC/USDT", category: "trending", price: 0, changePct: 0 },
+      { symbol: "ETHUSDT", label: "ETH/USDT", category: "trending", price: 0, changePct: 0 },
+      { symbol: "BNBUSDT", label: "BNB/USDT", category: "trending", price: 0, changePct: 0 },
+      { symbol: "SOLUSDT", label: "SOL/USDT", category: "trending", price: 0, changePct: 0 },
+      { symbol: "LSKUSDT", label: "LSK/USDT", category: "trending", price: 0, changePct: 0 },
+      { symbol: "PAXGUSDT", label: "PAXG/USDT (ذهب)", category: "gold", price: 0, changePct: 0 }
     ];
 
     let API_BASE = (localStorage.getItem("electro_api_base") || "http://127.0.0.1:3000").replace(/\/+$/, "");
     let activeMarket = "trending";
-    let activeSymbol = "LSKUSDT";
+    let activeSymbol = "BTCUSDT";
+    let activeInterval = "1m";
+    let lastCandles = [];
+    let hoverIdx = -1;
+
     let state = {
-      pairs: DEFAULT_SYMBOLS,
+      pairs: DEFAULT_PAIRS,
       futures: { contracts: [] },
       options: { underlyings: ["BTC", "ETH", "SOL", "PAXG"] },
       authenticated: false,
       dryRun: true,
-      serverReachable: false
+      serverReachable: false,
+      pairMeta: null
     };
 
     const log = (payload) => {
@@ -287,7 +341,6 @@
       el.textContent = `[${new Date().toLocaleTimeString()}] ${line}\n` + el.textContent;
     };
 
-    // تهيئة Firebase مع إتاحة المراجع عالمياً للتشخيص والمزامنة
     const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     await setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -333,7 +386,6 @@
         } else {
           syncPill.textContent = `المزامنة: ${res.status}`;
           syncPill.className = "pill err";
-          log({ sync: "FAIL", status: res.status, data });
         }
       } catch (err) {
         syncPill.textContent = "المزامنة: محجوبة/غير متاحة";
@@ -342,29 +394,89 @@
       }
     }
 
-    async function fetchPublicTickers() {
+    function normalizeRows(globalData) {
+      const list = Array.isArray(globalData?.trending) && globalData.trending.length
+        ? globalData.trending
+        : (Array.isArray(globalData?.crypto) ? globalData.crypto : []);
+
+      const goldObj = globalData?.gold
+        || (Array.isArray(globalData?.commodities) ? globalData.commodities[0] : null);
+
+      const merged = new Map();
+      for (const item of DEFAULT_PAIRS) {
+        merged.set(item.symbol, { ...item });
+      }
+      for (const row of list) {
+        const sym = String(row.symbol || "").toUpperCase();
+        if (!sym) continue;
+        const prev = merged.get(sym) || { symbol: sym, label: sym, category: sym === "PAXGUSDT" ? "gold" : "trending" };
+        merged.set(sym, {
+          ...prev,
+          price: Number(row.price ?? row.lastPrice ?? prev.price ?? 0),
+          changePct: Number(row.changePct ?? row.priceChangePercent ?? 0),
+          volume: Number(row.quoteVolume ?? row.volume ?? 0),
+          category: sym === "PAXGUSDT" ? "gold" : "trending"
+        });
+      }
+      if (goldObj?.symbol) {
+        const gSym = String(goldObj.symbol).toUpperCase();
+        merged.set(gSym, {
+          symbol: gSym,
+          label: "PAXG/USDT (ذهب)",
+          category: "gold",
+          price: Number(goldObj.price ?? goldObj.lastPrice ?? 0),
+          changePct: Number(goldObj.changePct ?? goldObj.priceChangePercent ?? 0),
+          volume: Number(goldObj.quoteVolume ?? goldObj.volume ?? 0)
+        });
+      }
+      return [...merged.values()];
+    }
+
+    async function fetchGlobalMarket() {
       try {
-        const symbols = DEFAULT_SYMBOLS.map((s) => s.symbol);
-        const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbols=${encodeURIComponent(JSON.stringify(symbols))}`);
-        if (!res.ok) return;
-        const rows = await res.json();
-        const map = new Map(rows.map((r) => [r.symbol, Number(r.price)]));
-        state.pairs = DEFAULT_SYMBOLS.map((item) => ({
-          ...item,
-          price: map.get(item.symbol) ?? item.price,
-          markPrice: map.get(item.symbol) ?? item.price
-        }));
-        state.futures.contracts = state.pairs.filter((p) =>
+        const res = await fetch(`${API_BASE}/api/broker/global`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`global ${res.status}`);
+        const data = await res.json();
+        const rows = normalizeRows(data);
+        state.pairs = rows;
+        state.futures.contracts = rows.filter((p) =>
           ["BTCUSDT", "ETHUSDT", "SOLUSDT", "PAXGUSDT"].includes(p.symbol)
         );
-        document.getElementById("feedSourcePill").textContent = "المصدر: Binance Public (حي)";
-      } catch (_) {}
+        document.getElementById("feedSourcePill").textContent = "المصدر: Broker Global (حي)";
+        return true;
+      } catch (_) {
+        try {
+          const syms = DEFAULT_PAIRS.map((p) => p.symbol);
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`);
+          if (!res.ok) return false;
+          const rows = await res.json();
+          const map = new Map(rows.map((r) => [r.symbol, r]));
+          state.pairs = DEFAULT_PAIRS.map((p) => {
+            const t = map.get(p.symbol);
+            return t ? {
+              ...p,
+              price: Number(t.lastPrice || 0),
+              changePct: Number(t.priceChangePercent || 0),
+              volume: Number(t.quoteVolume || 0)
+            } : p;
+          });
+          state.futures.contracts = state.pairs.filter((p) =>
+            ["BTCUSDT", "ETHUSDT", "SOLUSDT", "PAXGUSDT"].includes(p.symbol)
+          );
+          document.getElementById("feedSourcePill").textContent = "المصدر: Binance Public (حي)";
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
     }
 
     async function refreshBroker() {
       const dot = document.getElementById("srvDot");
       const brokerPill = document.getElementById("brokerPill");
       const modePill = document.getElementById("modePill");
+
+      await fetchGlobalMarket();
 
       try {
         const headers = await buildHeaders();
@@ -373,17 +485,17 @@
         state.serverReachable = res.ok;
         state.authenticated = Boolean(data.authenticated);
         state.dryRun = data.dryRun !== false;
+        state.pairMeta = data.pair || null;
 
-        if (Array.isArray(data.pairs) && data.pairs.length) state.pairs = data.pairs;
-        if (data.futures?.contracts) state.futures = data.futures;
-        if (data.options?.underlyings) state.options = data.options;
+        if (data.futures?.contracts?.length) state.futures = data.futures;
+        if (data.options?.underlyings?.length) state.options = data.options;
 
         dot.className = "dot online";
         brokerPill.textContent = state.authenticated ? "الوسيط: متصل وموثّق" : "الوسيط: متصل (غير موثّق)";
         brokerPill.className = `pill ${state.authenticated ? "ok" : "warn"}`;
         modePill.textContent = `وضع: ${state.dryRun ? "DRY_RUN" : "LIVE"}`;
 
-        const pair = data.pair || state.pairs.find((p) => p.symbol === activeSymbol) || state.pairs[0];
+        const pair = data.pair;
         const quoteFree = pair?.quoteBalance?.free;
         const baseFree = pair?.baseBalance?.free;
         document.getElementById("usdtBalance").textContent =
@@ -398,14 +510,17 @@
         modePill.textContent = "وضع: معاينة عامة";
         document.getElementById("usdtBalance").textContent = "غير متاح (HTTPS/Local)";
         document.getElementById("baseBalance").textContent = "--";
-        await fetchPublicTickers();
       }
+
       renderMarket();
+      await drawKlinesChart();
     }
 
     function renderMarket() {
       const tbody = document.getElementById("marketBody");
       const spotSelect = document.getElementById("spotSymbol");
+      const chartSelect = document.getElementById("chartSymbol");
+
       document.getElementById("spotForm").style.display = (activeMarket === "trending" || activeMarket === "gold") ? "block" : "none";
       document.getElementById("futuresForm").style.display = activeMarket === "futures" ? "block" : "none";
       document.getElementById("optionsForm").style.display = activeMarket === "options" ? "block" : "none";
@@ -414,24 +529,36 @@
         .map((p) => `<option value="${p.symbol}" ${p.symbol === activeSymbol ? "selected" : ""}>${p.label}</option>`)
         .join("");
 
+      if (chartSelect && [...chartSelect.options].some((o) => o.value === activeSymbol)) {
+        chartSelect.value = activeSymbol;
+      }
+
       if (activeMarket === "trending" || activeMarket === "gold") {
         document.getElementById("marketHeading").textContent =
           activeMarket === "gold" ? "الذهب (PAXG / Spot)" : "العملات الرائجة (Spot)";
-        const list = state.pairs.filter((p) => p.category === activeMarket);
-        tbody.innerHTML = list.map((p) => `
-          <tr class="row-click" data-sym="${p.symbol}">
-            <td><strong>${p.label}</strong></td>
-            <td class="num">${Number(p.price || 0).toLocaleString()}</td>
-            <td>${activeMarket === "gold" ? "ذهب" : "Spot"}</td>
-          </tr>
-        `).join("");
+        const list = activeMarket === "gold"
+          ? state.pairs.filter((p) => p.symbol === "PAXGUSDT")
+          : state.pairs;
+
+        tbody.innerHTML = list.map((p) => {
+          const pct = Number(p.changePct || 0);
+          const pctCls = pct >= 0 ? "pos" : "neg";
+          const activeCls = p.symbol === activeSymbol ? "row-active" : "";
+          return `
+            <tr class="row-click ${activeCls}" data-sym="${p.symbol}">
+              <td><strong>${p.label}</strong></td>
+              <td class="num">${Number(p.price || 0).toLocaleString(undefined, { maximumFractionDigits: 4 })}</td>
+              <td>${p.symbol === "PAXGUSDT" ? "ذهب" : "Spot"} <span class="num ${pctCls}">(${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span></td>
+            </tr>
+          `;
+        }).join("");
       } else if (activeMarket === "futures") {
         document.getElementById("marketHeading").textContent = "العقود الآجلة (Futures)";
         const list = state.futures?.contracts || [];
         tbody.innerHTML = list.map((c) => `
           <tr class="row-click" data-fut="${c.symbol}">
             <td><strong>${c.label}</strong></td>
-            <td class="num">${Number(c.markPrice || c.price || 0).toLocaleString()}</td>
+            <td class="num">${Number(c.price || 0).toLocaleString(undefined, { maximumFractionDigits: 4 })}</td>
             <td>Futures</td>
           </tr>
         `).join("");
@@ -448,10 +575,150 @@
       }
     }
 
+    async function drawKlinesChart() {
+      const canvas = document.getElementById("candleChart");
+      const metaEl = document.getElementById("chartMeta");
+      const headingEl = document.getElementById("chartHeading");
+      if (!canvas) return;
+
+      headingEl.textContent = `شارت الشموع — ${activeSymbol} (${activeInterval})`;
+
+      let raw = [];
+      let source = "Binance";
+      try {
+        const url = `${API_BASE}/api/broker/klines?symbol=${encodeURIComponent(activeSymbol)}&interval=${encodeURIComponent(activeInterval)}&limit=60`;
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        raw = data.klines || data.candles || data.data || [];
+        source = "Broker Tunnel";
+      } catch (_) {
+        try {
+          const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(activeSymbol)}&interval=${encodeURIComponent(activeInterval)}&limit=60`;
+          const res = await fetch(url);
+          raw = await res.json();
+          source = "Binance Public";
+        } catch (_) {}
+      }
+
+      lastCandles = (Array.isArray(raw) ? raw : []).map((c) => Array.isArray(c)
+        ? { t: Number(c[0]), o: Number(c[1]), h: Number(c[2]), l: Number(c[3]), c: Number(c[4]), v: Number(c[5] || 0) }
+        : { t: Number(c.openTime || c.time || 0), o: Number(c.open), h: Number(c.high), l: Number(c.low), c: Number(c.close), v: Number(c.volume || 0) }
+      ).filter((x) => Number.isFinite(x.o) && Number.isFinite(x.h) && Number.isFinite(x.l) && Number.isFinite(x.c));
+
+      renderCanvas(source);
+    }
+
+    function renderCanvas(source = "Live") {
+      const canvas = document.getElementById("candleChart");
+      const metaEl = document.getElementById("chartMeta");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(220, Math.floor(rect.height));
+
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!lastCandles.length) {
+        ctx.fillStyle = "#8fa3c7";
+        ctx.font = "14px system-ui";
+        ctx.fillText("No klines data available", 20, 36);
+        return;
+      }
+
+      const padL = 14, padR = 68, padT = 18, padB = 26;
+      const plotW = Math.max(10, w - padL - padR);
+      const plotH = Math.max(10, h - padT - padB);
+      const candleH = plotH * 0.8;
+      const volH = plotH * 0.16;
+
+      const minP = Math.min(...lastCandles.map((x) => x.l));
+      const maxP = Math.max(...lastCandles.map((x) => x.h));
+      const span = Math.max(maxP - minP, 1e-9);
+      const maxV = Math.max(...lastCandles.map((x) => x.v), 1);
+
+      const yOf = (p) => padT + (1 - (p - minP) / span) * candleH;
+      const step = plotW / lastCandles.length;
+      const bodyW = Math.max(2.5, step * 0.65);
+
+      // خطوط الشبكة ومحور السعر
+      ctx.strokeStyle = "rgba(143, 163, 199, 0.14)";
+      ctx.fillStyle = "#8fa3c7";
+      ctx.font = "11px monospace";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const val = minP + (span * i) / 4;
+        const y = yOf(val);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(val >= 100 ? 2 : 4), padL + plotW + 6, y + 4);
+      }
+
+      // رسم الشموع والحجم
+      lastCandles.forEach((x, i) => {
+        const cx = padL + i * step + step / 2;
+        const up = x.c >= x.o;
+        const color = up ? "#10b981" : "#ef4444";
+
+        const vh = (x.v / maxV) * volH;
+        ctx.fillStyle = up ? "rgba(16,185,129,0.25)" : "rgba(239,68,68,0.25)";
+        ctx.fillRect(cx - bodyW / 2, padT + plotH - vh, bodyW, vh);
+
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(cx, yOf(x.h));
+        ctx.lineTo(cx, yOf(x.l));
+        ctx.stroke();
+
+        const top = Math.min(yOf(x.o), yOf(x.c));
+        const bh = Math.max(2, Math.abs(yOf(x.c) - yOf(x.o)));
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - bodyW / 2, top, bodyW, bh);
+      });
+
+      const active = hoverIdx >= 0 && hoverIdx < lastCandles.length
+        ? lastCandles[hoverIdx]
+        : lastCandles[lastCandles.length - 1];
+
+      if (hoverIdx >= 0 && hoverIdx < lastCandles.length) {
+        const cx = padL + hoverIdx * step + step / 2;
+        ctx.strokeStyle = "rgba(56,189,248,0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      metaEl.innerHTML = `
+        <span>O: ${active.o}</span>
+        <span>H: ${active.h}</span>
+        <span>L: ${active.l}</span>
+        <span>C: ${active.c}</span>
+        <span>Source: ${source}</span>
+      `;
+    }
+
     async function postOrder(path, body, extraHeaders = {}) {
       if (!state.serverReachable) {
         log({ warning: "Server unreachable from current origin; order not transmitted.", path, body });
         return;
+      }
+      if (path === "/api/broker/live-order" && !state.dryRun) {
+        const ok = confirm(`تأكيد تنفيذ أمر حقيقي (LIVE): ${body.side} ${body.quoteOrderQty} USDT على ${body.symbol}؟`);
+        if (!ok) {
+          log("LIVE order cancelled by user.");
+          return;
+        }
       }
       const headers = await buildHeaders(extraHeaders);
       const res = await fetch(`${API_BASE}${path}`, {
@@ -464,7 +731,6 @@
       refreshBroker();
     }
 
-    // أحداث المصادقة
     const signInBtn = document.getElementById("googleSignInBtn");
     const signOutBtn = document.getElementById("googleSignOutBtn");
 
@@ -512,12 +778,15 @@
       log("Signed out from Google.");
     });
 
-    // أحداث التبويبات والأوامر والإعدادات
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeMarket = btn.dataset.market;
+        if (activeMarket === "gold") {
+          activeSymbol = "PAXGUSDT";
+          drawKlinesChart();
+        }
         renderMarket();
       });
     });
@@ -525,15 +794,53 @@
     document.getElementById("marketBody").addEventListener("click", (e) => {
       const tr = e.target.closest("tr");
       if (!tr) return;
-      if (tr.dataset.sym) { activeSymbol = tr.dataset.sym; refreshBroker(); }
-      if (tr.dataset.fut) document.getElementById("futSymbol").value = tr.dataset.fut;
-      if (tr.dataset.opt) document.getElementById("optAsset").value = tr.dataset.opt;
+      if (tr.dataset.sym) {
+        activeSymbol = tr.dataset.sym;
+        refreshBroker();
+      }
+      if (tr.dataset.fut) {
+        document.getElementById("futSymbol").value = tr.dataset.fut;
+        activeSymbol = tr.dataset.fut;
+        drawKlinesChart();
+      }
+      if (tr.dataset.opt) {
+        document.getElementById("optAsset").value = tr.dataset.opt;
+      }
     });
 
     document.getElementById("spotSymbol").addEventListener("change", (e) => {
       activeSymbol = e.target.value;
       refreshBroker();
     });
+
+    document.getElementById("chartSymbol").addEventListener("change", (e) => {
+      activeSymbol = e.target.value;
+      refreshBroker();
+    });
+
+    document.getElementById("chartInterval").addEventListener("change", (e) => {
+      activeInterval = e.target.value;
+      drawKlinesChart();
+    });
+
+    document.getElementById("refreshChartBtn").addEventListener("click", drawKlinesChart);
+
+    const candleCanvas = document.getElementById("candleChart");
+    candleCanvas.addEventListener("mousemove", (e) => {
+      if (!lastCandles.length) return;
+      const rect = candleCanvas.getBoundingClientRect();
+      const padL = 14, padR = 68;
+      const plotW = Math.max(10, rect.width - padL - padR);
+      const step = plotW / lastCandles.length;
+      const idx = Math.floor((e.clientX - rect.left - padL) / step);
+      hoverIdx = (idx >= 0 && idx < lastCandles.length) ? idx : -1;
+      renderCanvas();
+    });
+    candleCanvas.addEventListener("mouseleave", () => {
+      hoverIdx = -1;
+      renderCanvas();
+    });
+    window.addEventListener("resize", () => renderCanvas());
 
     document.getElementById("buySpotBtn").addEventListener("click", () =>
       postOrder("/api/broker/live-order", {
@@ -602,7 +909,6 @@
       await refreshBroker();
     });
 
-    await fetchPublicTickers();
     await refreshBroker();
     setInterval(refreshBroker, 15000);
   </script>
