@@ -470,13 +470,35 @@
         }
       }
     }
+        const pair = data.pair || state.pairs.find((p) => p.symbol === activeSymbol) || state.pairs[0];
+        const quoteFree = pair?.quoteBalance?.free;
+        const baseFree = pair?.baseBalance?.free;
+        document.getElementById("usdtBalance").textContent =
+          state.authenticated && typeof quoteFree === "number" ? `${quoteFree.toFixed(4)} USDT` : "بانتظار المصادقة";
+        document.getElementById("baseBalance").textContent =
+          state.authenticated && typeof baseFree === "number" ? `${baseFree.toFixed(4)} ${pair.baseAsset}` : "--";
 
-    async function refreshBroker() {
-      const dot = document.getElementById("srvDot");
-      const brokerPill = document.getElementById("brokerPill");
-      const modePill = document.getElementById("modePill");
+            const pairsArr = Array.isArray(data.pairs) ? data.pairs : [];
+        const matchedPair =
+          data.pair ||
+          pairsArr.find((p) => String(p.symbol || "").toUpperCase() === activeSymbol) ||
+          pairsArr[0] ||
+          null;
 
-      await fetchGlobalMarket();
+        const baseAsset = matchedPair?.baseAsset || activeSymbol.replace(/(USDT|BUSD|FDUSD|USDC)$/, "");
+        const usdtFree = Number(matchedPair?.quoteBalance?.free);
+        const baseFree = Number(matchedPair?.baseBalance?.free);
+
+        document.getElementById("usdtBalance").textContent =
+          state.authenticated && Number.isFinite(usdtFree)
+            ? `${usdtFree.toFixed(6)} USDT`
+            : (state.authenticated ? "0.000000 USDT" : "بانتظار المصادقة");
+
+        document.getElementById("baseBalance").textContent =
+          state.authenticated && Number.isFinite(baseFree)
+            ? `${baseFree.toFixed(4)} ${baseAsset}`
+            : "--";
+
 
       try {
         const headers = await buildHeaders();
