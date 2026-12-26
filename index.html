@@ -470,20 +470,37 @@
         }
       }
     }
-        const pair = data.pair || state.pairs.find((p) => p.symbol === activeSymbol) || state.pairs[0];
-        const quoteFree = pair?.quoteBalance?.free;
-        const baseFree = pair?.baseBalance?.free;
-        document.getElementById("usdtBalance").textContent =
-          state.authenticated && typeof quoteFree === "number" ? `${quoteFree.toFixed(4)} USDT` : "بانتظار المصادقة";
-        document.getElementById("baseBalance").textContent =
-          state.authenticated && typeof baseFree === "number" ? `${baseFree.toFixed(4)} ${pair.baseAsset}` : "--";
 
-            const pairsArr = Array.isArray(data.pairs) ? data.pairs : [];
+    async function refreshBroker() {
+      const dot = document.getElementById("srvDot");
+      const brokerPill = document.getElementById("brokerPill");
+      const modePill = document.getElementById("modePill");
+
+      await fetchGlobalMarket();
+
+      try {
+        const headers = await buildHeaders();
+        const res = await fetch(`${API_BASE}/api/broker/symbols?symbol=${encodeURIComponent(activeSymbol)}`, { headers });
+        const data = await res.json();
+        state.serverReachable = res.ok;
+        state.authenticated = Boolean(data.authenticated);
+        state.dryRun = data.dryRun !== false;
+
+        if (data.futures?.contracts?.length) state.futures = data.futures;
+        if (data.options?.underlyings?.length) state.options = data.options;
+
+        dot.className = "dot online";
+        brokerPill.textContent = state.authenticated ? "الوسيط: متصل وموثّق" : "الوسيط: متصل (غير موثّق)";
+        brokerPill.className = `pill ${state.authenticated ? "ok" : "warn"}`;
+        modePill.textContent = `وضع: ${state.dryRun ? "DRY_RUN" : "LIVE"}`;
+
+        const pairsArr = Array.isArray(data.pairs) ? data.pairs : [];
         const matchedPair =
           data.pair ||
           pairsArr.find((p) => String(p.symbol || "").toUpperCase() === activeSymbol) ||
           pairsArr[0] ||
           null;
+        state.pairMeta = matchedPair;
 
         const baseAsset = matchedPair?.baseAsset || activeSymbol.replace(/(USDT|BUSD|FDUSD|USDC)$/, "");
         const usdtFree = Number(matchedPair?.quoteBalance?.free);
@@ -498,32 +515,6 @@
           state.authenticated && Number.isFinite(baseFree)
             ? `${baseFree.toFixed(4)} ${baseAsset}`
             : "--";
-
-
-      try {
-        const headers = await buildHeaders();
-        const res = await fetch(`${API_BASE}/api/broker/symbols?symbol=${encodeURIComponent(activeSymbol)}`, { headers });
-        const data = await res.json();
-        state.serverReachable = res.ok;
-        state.authenticated = Boolean(data.authenticated);
-        state.dryRun = data.dryRun !== false;
-        state.pairMeta = data.pair || null;
-
-        if (data.futures?.contracts?.length) state.futures = data.futures;
-        if (data.options?.underlyings?.length) state.options = data.options;
-
-        dot.className = "dot online";
-        brokerPill.textContent = state.authenticated ? "الوسيط: متصل وموثّق" : "الوسيط: متصل (غير موثّق)";
-        brokerPill.className = `pill ${state.authenticated ? "ok" : "warn"}`;
-        modePill.textContent = `وضع: ${state.dryRun ? "DRY_RUN" : "LIVE"}`;
-
-        const pair = data.pair;
-        const quoteFree = pair?.quoteBalance?.free;
-        const baseFree = pair?.baseBalance?.free;
-        document.getElementById("usdtBalance").textContent =
-          state.authenticated && typeof quoteFree === "number" ? `${quoteFree.toFixed(4)} USDT` : "بانتظار المصادقة";
-        document.getElementById("baseBalance").textContent =
-          state.authenticated && typeof baseFree === "number" ? `${baseFree.toFixed(4)} ${pair.baseAsset}` : "--";
       } catch (_) {
         state.serverReachable = false;
         dot.className = "dot offline";
@@ -599,7 +590,6 @@
 
     async function drawKlinesChart() {
       const canvas = document.getElementById("candleChart");
-      const metaEl = document.getElementById("chartMeta");
       const headingEl = document.getElementById("chartHeading");
       if (!canvas) return;
 
@@ -669,7 +659,6 @@
       const step = plotW / lastCandles.length;
       const bodyW = Math.max(2.5, step * 0.65);
 
-      // خطوط الشبكة ومحور السعر
       ctx.strokeStyle = "rgba(143, 163, 199, 0.14)";
       ctx.fillStyle = "#8fa3c7";
       ctx.font = "11px monospace";
@@ -684,7 +673,6 @@
         ctx.fillText(val.toFixed(val >= 100 ? 2 : 4), padL + plotW + 6, y + 4);
       }
 
-      // رسم الشموع والحجم
       lastCandles.forEach((x, i) => {
         const cx = padL + i * step + step / 2;
         const up = x.c >= x.o;
