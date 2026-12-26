@@ -3,166 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>electro-game1 — منصة التداول الحية</title>
+  <title>Electro Trading Terminal — Multi-Asset & Firebase Auth</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #131b2b;
-      --panel-2: #1a253b;
-      --text: #e8eefc;
-      --muted: #93a4c3;
-      --accent: #22c55e;
-      --blue: #2563eb;
-      --danger: #ef4444;
-      --warn: #f59e0b;
-      --border: #25334d;
+      --bg: #070b12;
+      --surface: #0e1522;
+      --surface-2: #152034;
+      --border: #24344f;
+      --text: #eef4ff;
+      --muted: #8fa3c7;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --radius: 14px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 15% 0%, #13213a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .badge {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 12px 20px;
+      background: rgba(14, 21, 34, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .badge.ok { color: var(--accent); border-color: rgba(34,197,94,.45); }
-    .badge.warn { color: var(--warn); border-color: rgba(245,158,11,.45); }
-    .badge.err { color: var(--danger); border-color: rgba(239,68,68,.45); }
-    .btn-google {
-      cursor: pointer; background: var(--blue); border: 1px solid #3b82f6; color: #fff;
-      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.3px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.offline { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     }
-    .btn-google.connected { background: #15803d; border-color: #22c55e; }
-    .btn-icon {
-      cursor: pointer; background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 8px; font-size: 12px;
+    .pill.ok { color: var(--green); border-color: rgba(16,185,129,.45); }
+    .pill.warn { color: var(--amber); border-color: rgba(245,158,11,.45); }
+    .pill.err { color: var(--red); border-color: rgba(239,68,68,.45); }
+    button {
+      cursor: pointer; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-2); color: var(--text); padding: 8px 14px; font-weight: 700; font-size: 13px;
+      transition: transform .08s ease, opacity .15s ease, background .15s ease;
     }
-    .config-bar {
-      display: none; gap: 8px; align-items: center; flex-wrap: wrap;
-      padding: 10px 20px; background: #0f1623; border-bottom: 1px solid var(--border);
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    .btn-auth.ok { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #fff; }
+    .btn-buy { background: linear-gradient(135deg, #059669, #16a34a); border: none; color: #fff; }
+    .btn-sell { background: linear-gradient(135deg, #dc2626, #b91c1c); border: none; color: #fff; }
+
+    .drawer {
+      display: none; gap: 10px; align-items: center; flex-wrap: wrap;
+      padding: 10px 20px; background: #0a101b; border-bottom: 1px solid var(--border);
     }
-    .config-bar.open { display: flex; }
-    .config-bar input {
-      flex: 1; min-width: 240px; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    .drawer.open { display: flex; }
+    .drawer input {
+      flex: 1; min-width: 240px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); direction: ltr;
     }
+
     .tabs {
-      display: flex; gap: 8px; padding: 12px 20px; background: var(--panel);
-      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+      display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 20px;
+      border-bottom: 1px solid var(--border); background: rgba(14,21,34,.55);
     }
-    .tab {
-      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); cursor: pointer; font-weight: 600;
+    .tab.active { background: var(--accent); color: #05101d; border-color: #7dd3fc; }
+
+    .grid {
+      display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px;
+      padding: 18px 20px; max-width: 1400px; margin: 0 auto;
     }
-    .tab.active { background: var(--blue); border-color: #3b82f6; }
-    main { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; padding: 18px 20px; }
-    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h3 { margin-top: 0; font-size: 16px; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .card-head h2 { margin: 0; font-size: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
-    tr.selectable { cursor: pointer; }
-    tr.selectable:hover { background: var(--panel-2); }
-    .wallet-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(36,52,79,.65); text-align: right; }
+    th { color: var(--muted); font-size: 12px; font-weight: 700; }
+    tr.row-click { cursor: pointer; }
+    tr.row-click:hover { background: rgba(56,189,248,.08); }
+    .num { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
+
+    .wallets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .wallet-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .wallet-card small { color: var(--muted); display: block; font-size: 11px; }
+    .wallet-card strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px;
     }
-    .wallet-box {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-    }
-    .wallet-box small { color: var(--muted); display: block; margin-bottom: 4px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
-    input, select, button.action {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-size: 14px;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    button.buy { background: #16a34a; border: none; cursor: pointer; font-weight: 700; color: #fff; }
-    button.sell { background: #dc2626; border: none; cursor: pointer; font-weight: 700; color: #fff; }
-    button.logout { background: #334155; border: none; cursor: pointer; color: #fff; margin-top: 8px; }
-    pre {
-      background: #080c12; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px; font-size: 12px; overflow: auto; max-height: 230px; color: #cbd5e1;
-      direction: ltr; text-align: left;
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .console {
+      margin-top: 12px; background: #05080f; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-size: 12px; color: #cbd5e1; max-height: 220px; overflow: auto;
+      direction: ltr; text-align: left; white-space: pre-wrap;
     }
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
-      <span>electro-game1</span>
-      <span class="badge">منصة التداول الحية</span>
+      <span id="srvDot" class="dot"></span>
+      <span>ELECTRO PRO</span>
+      <span class="pill" id="modePill">وضع: فحص</span>
     </div>
-    <div class="badges">
-      <button id="googleLoginBtn" class="btn-google">تسجيل الدخول بـ Google</button>
-      <span id="syncBadge" class="badge warn">المزامنة: بانتظار الدخول</span>
-      <span id="authBadge" class="badge warn">Binance: جاري الفحص...</span>
-      <span id="dryBadge" class="badge">DRY_RUN: ?</span>
-      <button id="toggleConfigBtn" class="btn-icon" title="إعداد رابط السيرفر">السيرفر ⚙</button>
+    <div class="controls">
+      <button id="googleSignInBtn" class="btn-auth btn-primary">ربط Google</button>
+      <button id="googleSignOutBtn" style="display:none;">خروج</button>
+      <span id="syncPill" class="pill warn">المزامنة: بانتظار الدخول</span>
+      <span id="brokerPill" class="pill warn">الوسيط: غير متصل</span>
+      <button id="drawerToggleBtn">إعداد السيرفر ⚙</button>
     </div>
   </header>
 
-  <div id="configBar" class="config-bar">
-    <span style="font-size:13px;color:var(--muted);">رابط الخادم (API_BASE):</span>
-    <input id="apiBaseInput" type="text" placeholder="http://127.0.0.1:3000" />
-    <button id="saveApiBaseBtn" class="btn-icon" style="background:var(--blue);border-color:#3b82f6;">حفظ وإعادة اتصال</button>
+  <div id="serverDrawer" class="drawer">
+    <span style="font-size:12px;color:var(--muted);">API_BASE:</span>
+    <input id="apiBaseInput" type="text" placeholder="https://your-broker-tunnel.example or http://127.0.0.1:3000" />
+    <button id="saveApiBaseBtn" class="btn-primary">حفظ ومزامنة</button>
   </div>
 
-  <div class="tabs" id="tabsBar">
-    <button class="tab active" data-tab="trending">العملات الرائجة (Spot)</button>
-    <button class="tab" data-tab="gold">الذهب (PAXG)</button>
-    <button class="tab" data-tab="futures">العقود الآجلة (Futures)</button>
-    <button class="tab" data-tab="options">تداول الخيارات (Options)</button>
-  </div>
+  <nav class="tabs" id="marketTabs">
+    <button class="tab active" data-market="trending">العملات الرائجة (Spot)</button>
+    <button class="tab" data-market="gold">الذهب (PAXG)</button>
+    <button class="tab" data-market="futures">العقود الآجلة (Futures)</button>
+    <button class="tab" data-market="options">الخيارات (Options SIM)</button>
+  </nav>
 
-  <main>
+  <main class="grid">
     <section class="card">
-      <h3 id="marketTitle">العملات الرائجة (Spot)</h3>
+      <div class="card-head">
+        <h2 id="marketHeading">العملات الرائجة (Spot)</h2>
+        <span class="pill" id="feedSourcePill">المصدر: Binance Public</span>
+      </div>
       <table>
         <thead>
           <tr>
             <th>الأصل</th>
             <th>السعر الحي</th>
-            <th>النوع</th>
+            <th>التصنيف</th>
           </tr>
         </thead>
-        <tbody id="marketRows">
-          <tr><td colspan="3" style="color:var(--muted);">جاري تحميل الأسعار الحية...</td></tr>
+        <tbody id="marketBody">
+          <tr><td colspan="3" style="color:var(--muted);">جاري تحميل الأسعار...</td></tr>
         </tbody>
       </table>
     </section>
 
     <aside class="card">
-      <h3>المحفظة الحقيقية</h3>
-      <div class="wallet-grid">
-        <div class="wallet-box">
-          <small>رصيد USDT المتاح</small>
-          <strong id="usdtFreeVal">بانتظار المصادقة</strong>
+      <div class="card-head">
+        <h2>المحفظة والتنفيذ</h2>
+        <span class="pill" id="userPill">زائر</span>
+      </div>
+
+      <div class="wallets">
+        <div class="wallet-card">
+          <small>رصيد USDT الحقيقي</small>
+          <strong id="usdtBalance">بانتظار المصادقة</strong>
         </div>
-        <div class="wallet-box">
-          <small>رصيد الأصل النشط</small>
-          <strong id="baseFreeVal">--</strong>
+        <div class="wallet-card">
+          <small>رصيد الأصل المحدد</small>
+          <strong id="baseBalance">--</strong>
         </div>
       </div>
 
-      <h3 id="ticketTitle">تنفيذ أمر فوري</h3>
-
-      <div id="spotPanel">
+      <div id="spotForm">
         <label>الزوج</label>
         <select id="spotSymbol"></select>
-        <label>المبلغ (USDT)</label>
-        <input id="spotAmount" type="number" min="5" step="1" value="10" />
-        <div class="row">
-          <button class="action buy" id="btnSpotBuy">شراء (BUY)</button>
-          <button class="action sell" id="btnSpotSell">بيع (SELL)</button>
+        <label>قيمة الطلب (USDT)</label>
+        <input id="spotQty" type="number" min="5" step="1" value="15" />
+        <div class="actions">
+          <button id="buySpotBtn" class="btn-buy">شراء فوري (BUY)</button>
+          <button id="sellSpotBtn" class="btn-sell">بيع فوري (SELL)</button>
         </div>
       </div>
 
-      <div id="futuresPanel" style="display:none">
-        <label>العقد</label>
+      <div id="futuresForm" style="display:none;">
+        <label>عقد العقود الآجلة</label>
         <select id="futSymbol">
           <option value="BTCUSDT">BTCUSDT</option>
           <option value="ETHUSDT">ETHUSDT</option>
@@ -170,22 +196,22 @@
           <option value="PAXGUSDT">PAXGUSDT (ذهب)</option>
         </select>
         <label>الهامش (USDT)</label>
-        <input id="futMargin" type="number" min="5" step="1" value="10" />
-        <label>الرافعة المالية</label>
-        <select id="futLeverage">
+        <input id="futMargin" type="number" min="5" step="1" value="15" />
+        <label>الرافعة المالية (مقيدة)</label>
+        <select id="futLev">
           <option value="1">1x</option>
           <option value="2">2x</option>
           <option value="3" selected>3x</option>
         </select>
-        <div class="row">
-          <button class="action buy" id="btnFutLong">LONG</button>
-          <button class="action sell" id="btnFutShort">SHORT</button>
+        <div class="actions">
+          <button id="longFutBtn" class="btn-buy">فتح LONG</button>
+          <button id="shortFutBtn" class="btn-sell">فتح SHORT</button>
         </div>
       </div>
 
-      <div id="optionsPanel" style="display:none">
+      <div id="optionsForm" style="display:none;">
         <label>الأصل الأساسي</label>
-        <select id="optUnderlying">
+        <select id="optAsset">
           <option value="BTC">BTC</option>
           <option value="ETH">ETH</option>
           <option value="SOL">SOL</option>
@@ -193,71 +219,87 @@
         </select>
         <label>عدد العقود</label>
         <input id="optContracts" type="number" min="1" max="20" value="1" />
-        <label>المدة (ساعة)</label>
+        <label>مدة الانتهاء</label>
         <select id="optExpiry">
-          <option value="1">1h</option>
-          <option value="24" selected>24h</option>
-          <option value="168">7d</option>
+          <option value="1">1 ساعة</option>
+          <option value="24" selected>24 ساعة</option>
+          <option value="168">7 أيام</option>
         </select>
-        <div class="row">
-          <button class="action buy" id="btnOptCall">شراء CALL</button>
-          <button class="action sell" id="btnOptPut">شراء PUT</button>
+        <div class="actions">
+          <button id="callOptBtn" class="btn-buy">شراء CALL</button>
+          <button id="putOptBtn" class="btn-sell">شراء PUT</button>
         </div>
       </div>
 
-      <button id="googleLogoutBtn" class="action logout" style="display:none;">تسجيل الخروج من Google</button>
-
-      <label>سجل الاستجابة والمزامنة</label>
-      <pre id="logBox">جاهز...</pre>
+      <label>سجل العمليات والمزامنة</label>
+      <div id="consoleLog" class="console">Ready.</div>
     </aside>
   </main>
 
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    // Firebase JS SDK (Modular CDN) - اضبط المفاتيح من Firebase Console -> Project Settings
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
+      browserLocalPersistence,
+      setPersistence,
       signInWithPopup,
       signInWithRedirect,
       signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      onAuthStateChanged,
+      onIdTokenChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-    // === 1. إعدادات Firebase لمشروع electrotycoon-5a3ab ===
-    // استبدل 956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.comD من Firebase Console -> Project Settings
-    const firebaseConfig = {
-      apiKey: "956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.com",
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
       authDomain: "electrotycoon-5a3ab.firebaseapp.com",
       projectId: "electrotycoon-5a3ab",
-      appId: "956953704141-f3g0capo04n0r6i56dda5l47i1uc1cqa.apps.googleusercontent.com"
+      appId: "YOUR_FIREBASE_APP_ID"
     };
 
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
+    const DEFAULT_SYMBOLS = [
+      { symbol: "BTCUSDT", label: "BTC/USDT", category: "trending", price: 0 },
+      { symbol: "ETHUSDT", label: "ETH/USDT", category: "trending", price: 0 },
+      { symbol: "SOLUSDT", label: "SOL/USDT", category: "trending", price: 0 },
+      { symbol: "BNBUSDT", label: "BNB/USDT", category: "trending", price: 0 },
+      { symbol: "XRPUSDT", label: "XRP/USDT", category: "trending", price: 0 },
+      { symbol: "DOGEUSDT", label: "DOGE/USDT", category: "trending", price: 0 },
+      { symbol: "LSKUSDT", label: "LSK/USDT", category: "trending", price: 0 },
+      { symbol: "PAXGUSDT", label: "PAXG/USDT", category: "gold", price: 0 }
+    ];
 
-    // إتاحة المرجع للـ Console وبقية الدوال
+    let API_BASE = (localStorage.getItem("electro_api_base") || "http://127.0.0.1:3000").replace(/\/+$/, "");
+    let activeMarket = "trending";
+    let activeSymbol = "LSKUSDT";
+    let state = {
+      pairs: DEFAULT_SYMBOLS,
+      futures: { contracts: [] },
+      options: { underlyings: ["BTC", "ETH", "SOL", "PAXG"] },
+      authenticated: false,
+      dryRun: true,
+      serverReachable: false
+    };
+
+    const log = (payload) => {
+      const el = document.getElementById("consoleLog");
+      const line = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${line}\n` + el.textContent;
+    };
+
+    // تهيئة Firebase مع إتاحة المراجع عالمياً للتشخيص والمزامنة
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
     window.firebaseAuth = auth;
-    window.firebaseReady = true;
     window.currentIdToken = null;
 
-    // === 2. إعداد رابط السيرفر ===
-    let API_BASE = localStorage.getItem("electro_api_base") || "http://127.0.0.1:3000";
-    const apiBaseInput = document.getElementById("apiBaseInput");
-    apiBaseInput.value = API_BASE;
-
-    let currentTab = "trending";
-    let activeSymbol = "LSKUSDT";
-    let marketData = { pairs: [], futures: { contracts: [] }, options: { underlyings: [] }, authenticated: false, dryRun: true };
-
-    const log = (obj) => {
-      const box = document.getElementById("logBox");
-      box.textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
-    };
-
-    async function getAuthHeaders(extra = {}) {
-      const user = auth.currentUser;
+    async function buildHeaders(extra = {}) {
       const headers = { "Content-Type": "application/json", ...extra };
+      const user = auth.currentUser;
       if (user) {
         const token = await user.getIdToken();
         window.currentIdToken = token;
@@ -269,146 +311,190 @@
       return headers;
     }
 
-    async function syncWithBroker(user) {
-      const syncBadge = document.getElementById("syncBadge");
+    async function syncSession(user) {
+      const syncPill = document.getElementById("syncPill");
+      if (!user) {
+        syncPill.textContent = "المزامنة: بانتظار الدخول";
+        syncPill.className = "pill warn";
+        return;
+      }
       try {
-        const headers = await getAuthHeaders();
-        const r = await fetch(`${API_BASE}/api/auth/sync`, {
+        const headers = await buildHeaders();
+        const res = await fetch(`${API_BASE}/api/auth/sync`, {
           method: "POST",
           headers,
-          body: JSON.stringify({
-            uid: user.uid,
-            email: user.email || null,
-            displayName: user.displayName || null
-          })
+          body: JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName })
         });
-        const data = await r.json();
-        if (r.ok && data.ok) {
-          syncBadge.textContent = "المزامنة: متصلة";
-          syncBadge.className = "badge ok";
-          log({ event: "AUTH_SYNC_OK", data });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok !== false) {
+          syncPill.textContent = "المزامنة: متصلة";
+          syncPill.className = "pill ok";
+          log({ sync: "OK", uid: user.uid });
         } else {
-          syncBadge.textContent = `المزامنة: خطأ ${r.status}`;
-          syncBadge.className = "badge err";
-          log({ event: "AUTH_SYNC_FAIL", status: r.status, data });
+          syncPill.textContent = `المزامنة: ${res.status}`;
+          syncPill.className = "pill err";
+          log({ sync: "FAIL", status: res.status, data });
         }
-      } catch (e) {
-        syncBadge.textContent = "المزامنة: تعذر الاتصال";
-        syncBadge.className = "badge err";
-        log(`تعذر مزامنة الجلسة مع ${API_BASE}: ${e.message}`);
+      } catch (err) {
+        syncPill.textContent = "المزامنة: محجوبة/غير متاحة";
+        syncPill.className = "pill err";
+        log(`SYNC_ERR: ${err.message}`);
       }
     }
 
-    async function refreshMarket() {
+    async function fetchPublicTickers() {
       try {
-        const headers = await getAuthHeaders();
-        const r = await fetch(`${API_BASE}/api/broker/symbols?symbol=${encodeURIComponent(activeSymbol)}`, { headers });
-        const data = await r.json();
-        marketData = data;
-
-        const authBadge = document.getElementById("authBadge");
-        authBadge.textContent = data.authenticated ? "Binance: متصل" : "Binance: غير موثّق (-2015)";
-        authBadge.className = `badge ${data.authenticated ? "ok" : "err"}`;
-
-        const dryBadge = document.getElementById("dryBadge");
-        dryBadge.textContent = `DRY_RUN: ${data.dryRun ? "ON" : "OFF"}`;
-        dryBadge.className = `badge ${data.dryRun ? "warn" : "ok"}`;
-
-        const pairObj = data.pair || data.pairs?.[0] || null;
-        const quoteFree = pairObj?.quoteBalance?.free;
-        const baseFree = pairObj?.baseBalance?.free;
-        const baseAsset = pairObj?.baseAsset || "";
-
-        document.getElementById("usdtFreeVal").textContent = data.authenticated && typeof quoteFree === "number"
-          ? `${quoteFree.toFixed(4)} USDT`
-          : "بانتظار المصادقة";
-        document.getElementById("baseFreeVal").textContent = data.authenticated && typeof baseFree === "number"
-          ? `${baseFree.toFixed(4)} ${baseAsset}`
-          : "--";
-
-        renderTab();
-      } catch (e) {
-        document.getElementById("authBadge").textContent = "السيرفر: غير متصل";
-        document.getElementById("authBadge").className = "badge err";
-        log(`تعذر الاتصال بـ ${API_BASE}: ${e.message}`);
-      }
+        const symbols = DEFAULT_SYMBOLS.map((s) => s.symbol);
+        const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbols=${encodeURIComponent(JSON.stringify(symbols))}`);
+        if (!res.ok) return;
+        const rows = await res.json();
+        const map = new Map(rows.map((r) => [r.symbol, Number(r.price)]));
+        state.pairs = DEFAULT_SYMBOLS.map((item) => ({
+          ...item,
+          price: map.get(item.symbol) ?? item.price,
+          markPrice: map.get(item.symbol) ?? item.price
+        }));
+        state.futures.contracts = state.pairs.filter((p) =>
+          ["BTCUSDT", "ETHUSDT", "SOLUSDT", "PAXGUSDT"].includes(p.symbol)
+        );
+        document.getElementById("feedSourcePill").textContent = "المصدر: Binance Public (حي)";
+      } catch (_) {}
     }
 
-    function renderTab() {
-      const tbody = document.getElementById("marketRows");
-      const spotPanel = document.getElementById("spotPanel");
-      const futuresPanel = document.getElementById("futuresPanel");
-      const optionsPanel = document.getElementById("optionsPanel");
+    async function refreshBroker() {
+      const dot = document.getElementById("srvDot");
+      const brokerPill = document.getElementById("brokerPill");
+      const modePill = document.getElementById("modePill");
+
+      try {
+        const headers = await buildHeaders();
+        const res = await fetch(`${API_BASE}/api/broker/symbols?symbol=${encodeURIComponent(activeSymbol)}`, { headers });
+        const data = await res.json();
+        state.serverReachable = res.ok;
+        state.authenticated = Boolean(data.authenticated);
+        state.dryRun = data.dryRun !== false;
+
+        if (Array.isArray(data.pairs) && data.pairs.length) state.pairs = data.pairs;
+        if (data.futures?.contracts) state.futures = data.futures;
+        if (data.options?.underlyings) state.options = data.options;
+
+        dot.className = "dot online";
+        brokerPill.textContent = state.authenticated ? "الوسيط: متصل وموثّق" : "الوسيط: متصل (غير موثّق)";
+        brokerPill.className = `pill ${state.authenticated ? "ok" : "warn"}`;
+        modePill.textContent = `وضع: ${state.dryRun ? "DRY_RUN" : "LIVE"}`;
+
+        const pair = data.pair || state.pairs.find((p) => p.symbol === activeSymbol) || state.pairs[0];
+        const quoteFree = pair?.quoteBalance?.free;
+        const baseFree = pair?.baseBalance?.free;
+        document.getElementById("usdtBalance").textContent =
+          state.authenticated && typeof quoteFree === "number" ? `${quoteFree.toFixed(4)} USDT` : "بانتظار المصادقة";
+        document.getElementById("baseBalance").textContent =
+          state.authenticated && typeof baseFree === "number" ? `${baseFree.toFixed(4)} ${pair.baseAsset}` : "--";
+      } catch (_) {
+        state.serverReachable = false;
+        dot.className = "dot offline";
+        brokerPill.textContent = "الوسيط: غير متصل";
+        brokerPill.className = "pill err";
+        modePill.textContent = "وضع: معاينة عامة";
+        document.getElementById("usdtBalance").textContent = "غير متاح (HTTPS/Local)";
+        document.getElementById("baseBalance").textContent = "--";
+        await fetchPublicTickers();
+      }
+      renderMarket();
+    }
+
+    function renderMarket() {
+      const tbody = document.getElementById("marketBody");
       const spotSelect = document.getElementById("spotSymbol");
+      document.getElementById("spotForm").style.display = (activeMarket === "trending" || activeMarket === "gold") ? "block" : "none";
+      document.getElementById("futuresForm").style.display = activeMarket === "futures" ? "block" : "none";
+      document.getElementById("optionsForm").style.display = activeMarket === "options" ? "block" : "none";
 
-      spotPanel.style.display = (currentTab === "trending" || currentTab === "gold") ? "block" : "none";
-      futuresPanel.style.display = currentTab === "futures" ? "block" : "none";
-      optionsPanel.style.display = currentTab === "options" ? "block" : "none";
+      spotSelect.innerHTML = state.pairs
+        .map((p) => `<option value="${p.symbol}" ${p.symbol === activeSymbol ? "selected" : ""}>${p.label}</option>`)
+        .join("");
 
-      const pairs = marketData.pairs || [];
-      if (pairs.length) {
-        spotSelect.innerHTML = pairs.map((p) => `<option value="${p.symbol}" ${p.symbol === activeSymbol ? "selected" : ""}>${p.label} (${p.category === "gold" ? "ذهب" : "عملة"})</option>`).join("");
-      }
-
-      if (currentTab === "trending" || currentTab === "gold") {
-        const filtered = pairs.filter((p) => p.category === currentTab);
-        document.getElementById("marketTitle").textContent = currentTab === "gold" ? "الذهب (Spot / PAXG)" : "العملات الرائجة (Spot)";
-        document.getElementById("ticketTitle").textContent = currentTab === "gold" ? "تنفيذ أمر ذهب (Spot)" : "تنفيذ أمر فوري (Spot)";
-        tbody.innerHTML = filtered.length
-          ? filtered.map((p) => `
-            <tr class="selectable" data-sym="${p.symbol}">
-              <td><strong>${p.label}</strong></td>
-              <td>${Number(p.price).toLocaleString()}</td>
-              <td>${currentTab === "gold" ? "ذهب" : "Spot"}</td>
-            </tr>`).join("")
-          : `<tr><td colspan="3" style="color:var(--muted);">لا توجد أزواج معروضة حالياً.</td></tr>`;
-      } else if (currentTab === "futures") {
-        document.getElementById("marketTitle").textContent = "العقود الآجلة (Mark Price Reference)";
-        document.getElementById("ticketTitle").textContent = "فتح عقد آجل (Futures)";
-        const contracts = marketData.futures?.contracts || [];
-        tbody.innerHTML = contracts.length
-          ? contracts.map((c) => `
-            <tr class="selectable" data-fut="${c.symbol}">
-              <td><strong>${c.label}</strong></td>
-              <td>${Number(c.markPrice || c.price).toLocaleString()}</td>
-              <td>Futures</td>
-            </tr>`).join("")
-          : `<tr><td colspan="3" style="color:var(--muted);">لا توجد عقود متاحة حالياً.</td></tr>`;
+      if (activeMarket === "trending" || activeMarket === "gold") {
+        document.getElementById("marketHeading").textContent =
+          activeMarket === "gold" ? "الذهب (PAXG / Spot)" : "العملات الرائجة (Spot)";
+        const list = state.pairs.filter((p) => p.category === activeMarket);
+        tbody.innerHTML = list.map((p) => `
+          <tr class="row-click" data-sym="${p.symbol}">
+            <td><strong>${p.label}</strong></td>
+            <td class="num">${Number(p.price || 0).toLocaleString()}</td>
+            <td>${activeMarket === "gold" ? "ذهب" : "Spot"}</td>
+          </tr>
+        `).join("");
+      } else if (activeMarket === "futures") {
+        document.getElementById("marketHeading").textContent = "العقود الآجلة (Futures)";
+        const list = state.futures?.contracts || [];
+        tbody.innerHTML = list.map((c) => `
+          <tr class="row-click" data-fut="${c.symbol}">
+            <td><strong>${c.label}</strong></td>
+            <td class="num">${Number(c.markPrice || c.price || 0).toLocaleString()}</td>
+            <td>Futures</td>
+          </tr>
+        `).join("");
       } else {
-        document.getElementById("marketTitle").textContent = "تداول الخيارات (Options Simulation)";
-        document.getElementById("ticketTitle").textContent = "شراء عقد خيار (Simulation)";
-        const list = marketData.options?.underlyings || ["BTC", "ETH", "SOL", "PAXG"];
+        document.getElementById("marketHeading").textContent = "تداول الخيارات (Options Simulation)";
+        const list = state.options?.underlyings || ["BTC", "ETH", "SOL", "PAXG"];
         tbody.innerHTML = list.map((u) => `
-          <tr class="selectable" data-opt="${u}">
-            <td><strong>${u}/USDT Options</strong></td>
-            <td>Call / Put</td>
+          <tr class="row-click" data-opt="${u}">
+            <td><strong>${u}/USDT</strong></td>
+            <td class="num">CALL / PUT</td>
             <td>SIM</td>
-          </tr>`).join("");
+          </tr>
+        `).join("");
       }
     }
 
-    // === 3. أحداث تسجيل الدخول والمزامنة ===
-    const loginBtn = document.getElementById("googleLoginBtn");
-    const logoutBtn = document.getElementById("googleLogoutBtn");
+    async function postOrder(path, body, extraHeaders = {}) {
+      if (!state.serverReachable) {
+        log({ warning: "Server unreachable from current origin; order not transmitted.", path, body });
+        return;
+      }
+      const headers = await buildHeaders(extraHeaders);
+      const res = await fetch(`${API_BASE}${path}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      log({ path, status: res.status, data });
+      refreshBroker();
+    }
 
-    onAuthStateChanged(auth, async (user) => {
+    // أحداث المصادقة
+    const signInBtn = document.getElementById("googleSignInBtn");
+    const signOutBtn = document.getElementById("googleSignOutBtn");
+
+    const applyAuthUI = (user) => {
+      const userPill = document.getElementById("userPill");
       if (user) {
-        loginBtn.textContent = user.email || "متصل بـ Google";
-        loginBtn.classList.add("connected");
-        logoutBtn.style.display = "block";
-        await syncWithBroker(user);
+        signInBtn.textContent = user.email || "متصل بـ Google";
+        signInBtn.classList.add("ok");
+        signOutBtn.style.display = "inline-block";
+        userPill.textContent = user.displayName || user.email || user.uid.slice(0, 8);
       } else {
         window.currentIdToken = null;
-        loginBtn.textContent = "تسجيل الدخول بـ Google";
-        loginBtn.classList.remove("connected");
-        logoutBtn.style.display = "none";
-        document.getElementById("syncBadge").textContent = "المزامنة: بانتظار الدخول";
-        document.getElementById("syncBadge").className = "badge warn";
+        signInBtn.textContent = "ربط Google";
+        signInBtn.classList.remove("ok");
+        signOutBtn.style.display = "none";
+        userPill.textContent = "زائر";
       }
-      refreshMarket();
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      applyAuthUI(user);
+      await syncSession(user);
+      await refreshBroker();
     });
 
-    loginBtn.addEventListener("click", async () => {
+    onIdTokenChanged(auth, async (user) => {
+      window.currentIdToken = user ? await user.getIdToken() : null;
+    });
+
+    signInBtn.addEventListener("click", async () => {
       if (auth.currentUser) return;
       try {
         await signInWithPopup(auth, provider);
@@ -416,111 +502,109 @@
         if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
           await signInWithRedirect(auth, provider);
         } else {
-          log(`GOOGLE_AUTH_ERR: ${err.code} — ${err.message}`);
+          log(`AUTH_ERR: ${err.code} - ${err.message}`);
         }
       }
     });
 
-    logoutBtn.addEventListener("click", async () => {
+    signOutBtn.addEventListener("click", async () => {
       await signOut(auth);
-      log("تم تسجيل الخروج من Google.");
+      log("Signed out from Google.");
     });
 
-    // === 4. أحداث التبويبات والأوامر ===
+    // أحداث التبويبات والأوامر والإعدادات
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        currentTab = btn.dataset.tab;
-        renderTab();
+        activeMarket = btn.dataset.market;
+        renderMarket();
       });
     });
 
-    document.getElementById("marketRows").addEventListener("click", (e) => {
+    document.getElementById("marketBody").addEventListener("click", (e) => {
       const tr = e.target.closest("tr");
       if (!tr) return;
-      if (tr.dataset.sym) {
-        activeSymbol = tr.dataset.sym;
-        document.getElementById("spotSymbol").value = activeSymbol;
-        refreshMarket();
-      } else if (tr.dataset.fut) {
-        document.getElementById("futSymbol").value = tr.dataset.fut;
-      } else if (tr.dataset.opt) {
-        document.getElementById("optUnderlying").value = tr.dataset.opt;
-      }
+      if (tr.dataset.sym) { activeSymbol = tr.dataset.sym; refreshBroker(); }
+      if (tr.dataset.fut) document.getElementById("futSymbol").value = tr.dataset.fut;
+      if (tr.dataset.opt) document.getElementById("optAsset").value = tr.dataset.opt;
     });
 
     document.getElementById("spotSymbol").addEventListener("change", (e) => {
       activeSymbol = e.target.value;
-      refreshMarket();
+      refreshBroker();
     });
 
-    async function submitSpot(side) {
-      const symbol = document.getElementById("spotSymbol").value || activeSymbol;
-      const quoteOrderQty = Number(document.getElementById("spotAmount").value);
-      const headers = await getAuthHeaders({
-        "x-idempotency-key": `spot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-      });
-      const r = await fetch(`${API_BASE}/api/broker/live-order`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ symbol, side, quoteOrderQty })
-      });
-      log(await r.json());
-      refreshMarket();
-    }
+    document.getElementById("buySpotBtn").addEventListener("click", () =>
+      postOrder("/api/broker/live-order", {
+        symbol: document.getElementById("spotSymbol").value,
+        side: "BUY",
+        quoteOrderQty: Number(document.getElementById("spotQty").value)
+      }, { "x-idempotency-key": `spot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` })
+    );
 
-    async function submitFutures(side) {
-      const symbol = document.getElementById("futSymbol").value;
-      const marginUsd = Number(document.getElementById("futMargin").value);
-      const leverage = Number(document.getElementById("futLeverage").value);
-      const headers = await getAuthHeaders();
-      const r = await fetch(`${API_BASE}/api/futures/order`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ symbol, side, marginUsd, leverage })
-      });
-      log(await r.json());
-    }
+    document.getElementById("sellSpotBtn").addEventListener("click", () =>
+      postOrder("/api/broker/live-order", {
+        symbol: document.getElementById("spotSymbol").value,
+        side: "SELL",
+        quoteOrderQty: Number(document.getElementById("spotQty").value)
+      }, { "x-idempotency-key": `spot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` })
+    );
 
-    async function submitOptions(type) {
-      const underlying = document.getElementById("optUnderlying").value;
-      const contracts = Number(document.getElementById("optContracts").value);
-      const expiryHours = Number(document.getElementById("optExpiry").value);
-      const headers = await getAuthHeaders();
-      const r = await fetch(`${API_BASE}/api/options/order`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ underlying, type, contracts, expiryHours })
-      });
-      log(await r.json());
-    }
+    document.getElementById("longFutBtn").addEventListener("click", () =>
+      postOrder("/api/futures/order", {
+        symbol: document.getElementById("futSymbol").value,
+        side: "LONG",
+        marginUsd: Number(document.getElementById("futMargin").value),
+        leverage: Number(document.getElementById("futLev").value)
+      })
+    );
 
-    document.getElementById("btnSpotBuy").addEventListener("click", () => submitSpot("BUY"));
-    document.getElementById("btnSpotSell").addEventListener("click", () => submitSpot("SELL"));
-    document.getElementById("btnFutLong").addEventListener("click", () => submitFutures("LONG"));
-    document.getElementById("btnFutShort").addEventListener("click", () => submitFutures("SHORT"));
-    document.getElementById("btnOptCall").addEventListener("click", () => submitOptions("CALL"));
-    document.getElementById("btnOptPut").addEventListener("click", () => submitOptions("PUT"));
+    document.getElementById("shortFutBtn").addEventListener("click", () =>
+      postOrder("/api/futures/order", {
+        symbol: document.getElementById("futSymbol").value,
+        side: "SHORT",
+        marginUsd: Number(document.getElementById("futMargin").value),
+        leverage: Number(document.getElementById("futLev").value)
+      })
+    );
 
-    // === 5. إعداد رابط السيرفر ===
-    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
-      document.getElementById("configBar").classList.toggle("open");
-    });
+    document.getElementById("callOptBtn").addEventListener("click", () =>
+      postOrder("/api/options/order", {
+        underlying: document.getElementById("optAsset").value,
+        type: "CALL",
+        contracts: Number(document.getElementById("optContracts").value),
+        expiryHours: Number(document.getElementById("optExpiry").value)
+      })
+    );
 
-    document.getElementById("saveApiBaseBtn").addEventListener("click", () => {
-      const val = apiBaseInput.value.trim().replace(/\/+$/, "");
+    document.getElementById("putOptBtn").addEventListener("click", () =>
+      postOrder("/api/options/order", {
+        underlying: document.getElementById("optAsset").value,
+        type: "PUT",
+        contracts: Number(document.getElementById("optContracts").value),
+        expiryHours: Number(document.getElementById("optExpiry").value)
+      })
+    );
+
+    const drawer = document.getElementById("serverDrawer");
+    const apiInput = document.getElementById("apiBaseInput");
+    apiInput.value = API_BASE;
+    document.getElementById("drawerToggleBtn").addEventListener("click", () => drawer.classList.toggle("open"));
+    document.getElementById("saveApiBaseBtn").addEventListener("click", async () => {
+      const val = apiInput.value.trim().replace(/\/+$/, "");
       if (!val) return;
       API_BASE = val;
       localStorage.setItem("electro_api_base", API_BASE);
-      document.getElementById("configBar").classList.remove("open");
-      log(`تم تحديث رابط السيرفر إلى: ${API_BASE}`);
-      if (auth.currentUser) syncWithBroker(auth.currentUser);
-      refreshMarket();
+      drawer.classList.remove("open");
+      log(`API_BASE updated: ${API_BASE}`);
+      if (auth.currentUser) await syncSession(auth.currentUser);
+      await refreshBroker();
     });
 
-    refreshMarket();
-    setInterval(refreshMarket, 15000);
+    await fetchPublicTickers();
+    await refreshBroker();
+    setInterval(refreshBroker, 15000);
   </script>
 </body>
 </html>
