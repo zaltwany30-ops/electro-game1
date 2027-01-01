@@ -921,6 +921,41 @@
 
     await refreshBroker();
     setInterval(refreshBroker, 15000);
-  </script>
+</script>
+  <script>
+(() => {
+  const DEFAULT_MT5_API = "https://desktops-anthony-collected-condo.trycloudflare.com";
+
+  window.syncMt5Balance = async function () {
+    const base = localStorage.getItem("electro_api_base") || DEFAULT_MT5_API;
+    const res = await fetch(`${base}/api/mt5/account`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const acc = await res.json();
+
+    const statusEl = document.querySelector("[data-mt5-status], #mt5Status, .auth-badge");
+    const balanceEl = document.querySelector("[data-mt5-balance], #mt5Balance, #balanceValue");
+    if (statusEl) statusEl.textContent = `MT5 #${acc.login} · ${acc.server}`;
+    if (balanceEl) balanceEl.textContent = `${Number(acc.balance).toFixed(2)} ${acc.currency || "USD"}`;
+
+    window.ELECTRO_MT5_ACCOUNT = acc;
+    window.dispatchEvent(new CustomEvent("electro:mt5-account", { detail: acc }));
+    return acc;
+  };
+
+  let timer = null;
+  function startPolling() {
+    if (timer) clearInterval(timer);
+    syncMt5Balance().catch((err) => console.warn("MT5 sync failed:", err));
+    timer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        syncMt5Balance().catch(() => {});
+      }
+    }, 20000);
+  }
+
+  document.addEventListener("DOMContentLoaded", startPolling);
+})();
+</script>
+
 </body>
 </html>
